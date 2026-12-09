@@ -53,6 +53,10 @@ String _environmentValue(String name) {
     compileTimeValue = const String.fromEnvironment('GCP_BRIDGE_API_KEY').trim();
   } else if (name == 'AUTH_URL') {
     compileTimeValue = const String.fromEnvironment('AUTH_URL').trim();
+  } else if (name == 'SUPABASE_URL') {
+    compileTimeValue = const String.fromEnvironment('SUPABASE_URL').trim();
+  } else if (name == 'SUPABASE_ANON_KEY') {
+    compileTimeValue = const String.fromEnvironment('SUPABASE_ANON_KEY').trim();
   }
   if (compileTimeValue.isNotEmpty) return compileTimeValue;
   return dotenv.env[name]?.trim() ?? '';
@@ -91,9 +95,22 @@ class _BootstrapAppState extends State<BootstrapApp> {
       apiKey: bridgeApiKey,
       authUrl: _environmentValue('AUTH_URL'),
     );
+    // DATA_PROVIDER=supabase : le catalogue et ses photos viennent de Supabase ;
+    // pendant la migration, comptes et favoris passent encore par le bridge.
+    final useSupabase =
+        _environmentValue('DATA_PROVIDER').toLowerCase() == 'supabase';
+    api.configureSupabase(
+      url: useSupabase ? _environmentValue('SUPABASE_URL') : '',
+      anonKey: useSupabase ? _environmentValue('SUPABASE_ANON_KEY') : '',
+    );
+    if (useSupabase && !api.usesSupabaseCatalog) {
+      logger.w('DATA_PROVIDER=supabase sans SUPABASE_URL ou SUPABASE_ANON_KEY : '
+          'catalogue lu via le bridge.');
+    }
     kDisableNetworkImages = false;
     logger.i(
-      'Data provider: gcp_bridge (debug: $kDebugMode)',
+      'Data provider: ${api.usesSupabaseCatalog ? 'supabase (catalogue) + gcp_bridge' : 'gcp_bridge'} '
+      '(debug: $kDebugMode)',
     );
 
     if (!useGcpBridge) {

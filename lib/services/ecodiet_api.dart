@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 import 'favorites_service.dart';
+import 'supabase_catalog.dart';
 import '../models/recette.dart';
 import '../models/taste_profile.dart';
 import '../models/user.dart' as app_models;
@@ -15,6 +16,11 @@ const String kMarmitonImageBaseUrl = 'https://assets.afcdn.com/recipe/';
 const String kGcpImageBaseUrl =
     'https://storage.googleapis.com/gcs_dataiku/dataiku/staging/node_7e227912/ECODIETYNOV/0RUJIdkr/';
 bool kDisableNetworkImages = false;
+
+/// Adresse de base des photos de recettes : le bucket Google de Dataiku, ou le
+/// bucket `recettes` de Supabase quand le catalogue vient de Supabase
+/// (voir [EcoDietApi.configureSupabase]).
+String recetteImageBaseUrl = kGcpImageBaseUrl;
 
 /// Journal des erreurs récupérées (fallbacks) : visible en debug uniquement.
 final Logger _log = Logger();
@@ -44,7 +50,7 @@ String recetteImageUrl(String photo) {
       photo.toLowerCase().endsWith('.jpeg') ||
       photo.toLowerCase().endsWith('.png') ||
       photo.toLowerCase().endsWith('.webp')) {
-    return '$kGcpImageBaseUrl$photo';
+    return '$recetteImageBaseUrl$photo';
   }
   return '$kMarmitonImageBaseUrl$photo';
 }
@@ -64,6 +70,8 @@ class EcoDietApi {
   String _authBaseUrl = '';
   String? _sessionToken;
   late http.Client _authHttp = http.Client();
+  // Catalogue lu dans Supabase. Null : catalogue lu via le bridge.
+  SupabaseCatalog? _supabaseCatalog;
   List<Map<String, dynamic>>? _bridgeRecettesCache;
   DateTime? _bridgeRecettesCacheAt;
   static const Duration _bridgeDataCacheTtl = Duration(minutes: 5);
@@ -110,6 +118,25 @@ class EcoDietApi {
     _gcpBridgeApiKey = apiKey?.trim().isEmpty ?? true ? null : apiKey?.trim();
     _clearBridgeDataCaches();
   }
+
+  /// Lit le catalogue (accueil, fiches recettes) et ses photos dans Supabase.
+  /// Pendant la migration, le reste (comptes, favoris…) passe encore par le
+  /// bridge. Sans adresse ou sans clé, le catalogue reste sur le bridge.
+  void configureSupabase({
+    required String url,
+    required String anonKey,
+    http.Client? client,
+  }) {
+    final enabled = url.trim().isNotEmpty && anonKey.trim().isNotEmpty;
+    _supabaseCatalog = enabled
+        ? SupabaseCatalog(url: url, anonKey: anonKey, client: client)
+        : null;
+    recetteImageBaseUrl = _supabaseCatalog?.imageBaseUrl ?? kGcpImageBaseUrl;
+    _clearBridgeDataCaches();
+  }
+
+  /// Vrai si le catalogue est lu dans Supabase.
+  bool get usesSupabaseCatalog => _supabaseCatalog != null;
 
   void _clearBridgeDataCaches() {
     _bridgeRecettesCache = null;
@@ -1207,7 +1234,7 @@ class EcoDietApi {
   /// Vignettes jointes côté serveur (/catalog/previews) : une requête
   /// compressée au lieu des 13 tables brutes. `null` si indisponible.
   Future<List<RecettePreview>?> _catalogPreviews() async {
-    if (!usesAuthService) return null;
+    if (!usesAuthService && !usesSupabaseCatalog) return null;
     if (_catalogCache != null && _isCacheValid(_catalogCacheAt)) {
       return _catalogCache;
     }
@@ -1218,36 +1245,11 @@ class EcoDietApi {
 
   Future<List<RecettePreview>?> _fetchCatalog() async {
     try {
-      final response = await _authHttp.get(
-        Uri.parse('$_authBaseUrl/catalog/previews'),
-        headers: {'Accept': 'application/json'},
-      );
-      if (response.statusCode != 200) return null;
-      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      if (decoded is! List || decoded.isEmpty) return null;
-      List<String> strings(dynamic v) =>
-          v is List ? v.map((e) => '$e').where((e) => e.isNotEmpty).toList() : [];
-      String? optional(dynamic v) {
-        final s = v?.toString().trim() ?? '';
-        return s.isEmpty ? null : s;
-      }
-
-      final previews = [
-        for (final raw in decoded.whereType<Map>())
-          RecettePreview(
-            recetteId: '${raw['recette_id'] ?? ''}',
-            titre: '${raw['titre'] ?? ''}',
-            photo: '${raw['photo'] ?? ''}',
-            dureeMinute: _toInt(raw['duree_minute']),
-            tempsBinId: _toInt(raw['temps_bin_id']),
-            typePlatLibelle: optional(raw['type_plat']),
-            regimeLibelle: optional(raw['regime']),
-            ingredients: strings(raw['ingredients']),
-            equipements: strings(raw['equipements']),
-            allergenes: strings(raw['allergenes']),
-            occasions: strings(raw['occasions']),
-          ),
-      ];
+      final rows = usesSupabaseCatalog
+          ? await _supabaseCatalog!.previewRows()
+          : await _fetchAuthCatalogRows();
+      if (rows == null || rows.isEmpty) return null;
+      final previews = rows.map(_recettePreviewFromCatalogRow).toList();
       _catalogCache = previews;
       _catalogCacheAt = DateTime.now();
       return previews;
@@ -1257,9 +1259,56 @@ class EcoDietApi {
     }
   }
 
+  /// Vignettes jointes par server/auth (/catalog/previews).
+  Future<List<Map<String, dynamic>>?> _fetchAuthCatalogRows() async {
+    final response = await _authHttp.get(
+      Uri.parse('$_authBaseUrl/catalog/previews'),
+      headers: {'Accept': 'application/json'},
+    );
+    if (response.statusCode != 200) return null;
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) return null;
+    return [
+      for (final raw in decoded.whereType<Map>()) Map<String, dynamic>.from(raw),
+    ];
+  }
+
+  /// Une vignette du catalogue : même format pour server/auth et Supabase.
+  RecettePreview _recettePreviewFromCatalogRow(Map<String, dynamic> raw) {
+    List<String> strings(dynamic v) =>
+        v is List ? v.map((e) => '$e').where((e) => e.isNotEmpty).toList() : [];
+    String? optional(dynamic v) {
+      final s = v?.toString().trim() ?? '';
+      return s.isEmpty ? null : s;
+    }
+
+    return RecettePreview(
+      recetteId: '${raw['recette_id'] ?? ''}',
+      titre: '${raw['titre'] ?? ''}',
+      photo: '${raw['photo'] ?? ''}',
+      dureeMinute: _toInt(raw['duree_minute']),
+      tempsBinId: _toInt(raw['temps_bin_id']),
+      typePlatLibelle: optional(raw['type_plat']),
+      regimeLibelle: optional(raw['regime']),
+      ingredients: strings(raw['ingredients']),
+      equipements: strings(raw['equipements']),
+      allergenes: strings(raw['allergenes']),
+      occasions: strings(raw['occasions']),
+    );
+  }
+
   /// Fiche complète jointe côté serveur (/catalog/recettes/:id) : une petite
   /// requête au lieu de 13 tables brutes. `null` si indisponible.
   Future<RecetteComplete?> _catalogRecette(String recetteId) async {
+    if (usesSupabaseCatalog) {
+      try {
+        final row = await _supabaseCatalog!.recetteRow(recetteId);
+        return row == null ? null : _recetteCompleteFromBridgeMap(row);
+      } catch (error, stack) {
+        _logIgnored('_catalogRecette', error, stack);
+        return null;
+      }
+    }
     if (!usesAuthService) return null;
     try {
       final response = await _authHttp.get(
