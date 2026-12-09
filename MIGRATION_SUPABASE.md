@@ -23,6 +23,7 @@ Quitter Google Cloud (bridge Cloud Run, BigQuery, bucket des photos) pour Supaba
 - **Autohébergement plus tard**, comme porte de sortie. C'est le même logiciel : la bascule se prépare dès maintenant (phase 9) et ne demandera pas de changer le code de l'app.
 - **Toute la base est décrite dans `supabase/migrations/`** (voir [supabase/README.md](supabase/README.md)). Aucune modification par clics dans le tableau de bord ; les réglages qui ne sont pas du SQL se notent dans la section « Réglages faits dans le tableau de bord ».
 - **Les photos quittent Google** pour Supabase Storage, compressées en WebP pour économiser le trafic (5 Go par mois sur l'offre gratuite).
+- **Les anciens comptes sont abandonnés.** Les 8 comptes de `dim_utilisateur` ne sont pas importés : chacun recrée son compte dans Supabase. Leurs favoris et dossiers, qui n'existent que dans leur navigateur, ne suivent pas. Pas de script d'import, pas de clé `service_role` à manipuler, pas d'envoi d'e-mails en masse.
 - **Le site reste sur GitHub Pages.** Cloudflare Pages (trafic illimité, adresse de test par pull request) reste une option, indépendante de cette migration.
 
 ## Principe : migrer sans casser la production
@@ -147,28 +148,34 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
 ## Phase 3 : comptes et e-mails
 
 - [ ] **Configurer un serveur d'envoi d'e-mails (SMTP).** C'est obligatoire : sans lui, Supabase n'envoie des e-mails qu'aux membres de l'équipe du projet, et au plus 2 par heure. Avec un SMTP personnalisé, la limite passe à 30 par heure, réglable dans Authentication > Rate Limits. Désactiver le suivi des liens chez le fournisseur, qui peut casser les liens de confirmation.
-- [ ] **Déclarer l'adresse de retour** dans Authentication > URL Configuration : `https://gdemerges.github.io/ecodiet_web/#/reset_password`.
-- [ ] **Tester tôt le lien « mot de passe oublié ».** L'app utilise des adresses avec `#`, et Supabase ajoute ses propres paramètres à l'adresse de retour. C'est le point le plus susceptible de poser problème. `ResetPasswordPage` devra récupérer la session de récupération, puis enregistrer le nouveau mot de passe.
-- [ ] **Choisir la stratégie pour les comptes existants.** Les empreintes actuelles (SHA-256 sans sel) ne peuvent pas être importées dans Supabase Auth. Deux options :
-  - **Importer les e-mails** avec un script d'administration (clé `service_role`, uniquement dans le script et les secrets, jamais dans l'app ni dans Git), puis envoyer à chacun un lien pour choisir un mot de passe. Prévenir les utilisateurs avant, et étaler les envois pour respecter la limite horaire.
-  - **Repartir de zéro**, si les comptes sont peu nombreux ou de test, avec une annonce.
-- [ ] **Récupérer les données restées sur les appareils.** Les favoris, dossiers, préférences et swipes sont aujourd'hui surtout dans le navigateur. À la première connexion Supabase, l'app envoie cette copie locale vers les tables, sur le modèle de `syncLocalFavorites()`.
+- [ ] **Déclarer les adresses de retour** dans Authentication > URL Configuration > Redirect URLs. L'app envoie sa propre adresse avec chaque demande ; Supabase ne l'accepte que si elle est dans cette liste :
+  - projet de test : `http://localhost:8099/**` (l'app compilée servie en local) ;
+  - production : `https://gdemerges.github.io/ecodiet_web/**`.
+- [ ] **Modifier le modèle d'e-mail « Reset password »** (Authentication > Emails > Templates), **une fois le SMTP configuré** : sans SMTP personnalisé, Supabase bloque la modification des modèles (« Set up custom SMTP to edit the source », constaté le 9 décembre 2026). Remplacer le lien `{{ .ConfirmationURL }}` par :
+  ```html
+  <a href="{{ .RedirectTo }}#/reset_password?token={{ .TokenHash }}">Choisir un nouveau mot de passe</a>
+  ```
+  Pourquoi : le lien par défaut passe par Supabase et revient avec des paramètres que l'app, avec ses adresses en `#`, ne lirait pas. Avec ce modèle, le lien ouvre directement la page `#/reset_password` de l'app avec le jeton ; l'app le vérifie (`verifyOTP`), enregistre le nouveau mot de passe, puis déconnecte. Ça marche même si le lien est ouvert dans un autre navigateur que celui de la demande.
+- [ ] **Tester en réel le lien « mot de passe oublié »** sur le projet de test, une fois le SMTP et le modèle réglés. L'inscription, la confirmation de l'adresse et la connexion, elles, marchent avec les modèles par défaut. Le code est prêt et testé avec des réponses simulées (`test/supabase_account_test.dart`).
+- [x] **Stratégie pour les comptes existants : repartir de zéro** (décidé le 9 décembre 2026). Les empreintes actuelles (SHA-256 sans sel) ne pouvaient de toute façon pas être importées dans Supabase Auth. Il n'y a donc rien à récupérer : ni comptes, ni données restées dans les navigateurs.
+- [ ] **Prévenir les anciens utilisateurs, si ce sont de vraies personnes** : par exemple un message sur la page de connexion (« Nouvelle version : crée un nouveau compte »), et le conseil de changer leur mot de passe ailleurs s'ils l'y réutilisent, puisque son empreinte a été exposée.
+- [ ] **Décider du sort des 431 swipes de `recettes_tinder`** : les supprimer avec les anciens comptes, ou les garder sans lien avec personne (popularité des recettes, recommandations).
 
 ## Phase 4 : réécrire la couche de données de l'app
 
 **Méthode retenue (9 décembre 2026).** Plutôt que de découper `EcoDietApi` en deux classes d'un coup, chaque domaine reçoit un lecteur Supabase dans son propre fichier, et `EcoDietApi` lui délègue quand `DATA_PROVIDER=supabase`. Les domaines pas encore migrés passent toujours par le bridge : l'app reste utilisable à chaque étape, et chaque domaine se teste seul. Le découpage en classes se fera en phase 7, quand le bridge disparaîtra.
 
 - [x] **Lire la configuration au démarrage** (`main.dart`) : `_environmentValue()` lit maintenant `SUPABASE_URL` et `SUPABASE_ANON_KEY`, que `deploy.yml` passe déjà depuis les secrets GitHub. Avec `DATA_PROVIDER=supabase` et les deux valeurs, `api.configureSupabase()` est appelé ; sinon, rien ne change. Seule la clé publique (`anon` ou `publishable`) va dans l'app. La production reste sur `DATA_PROVIDER=gcp_bridge` (`assets/env.production`).
-- [ ] **Ajouter `supabase_flutter`** avec le domaine des comptes. Le catalogue n'en a pas besoin : il est public, et de simples requêtes HTTP vers l'API REST suffisent.
+- [x] **Ajouter `supabase_flutter`** (2.18.4) pour les comptes : il garde la session dans le navigateur et la renouvelle seul. `Supabase.initialize` est appelé au démarrage avec `detectSessionInUri: false` : l'app traite elle-même les liens des e-mails. Le catalogue n'en a pas besoin : il est public, et de simples requêtes HTTP vers l'API REST suffisent.
 - [ ] **Écrire la partie Supabase, domaine par domaine**, dans cet ordre (du moins risqué au plus risqué) :
 
 | Ordre | Domaine | Méthodes | Côté Supabase | État |
 |---|---|---|---|---|
 | 1 | Catalogue | `getAllRecettesPreview`, `getRecetteComplete`, `getAllIngredients` | vues `v_recette_preview` et `v_recette_complete`, photos du bucket `recettes` | ✅ Fait |
-| 2 | Comptes | `register`, `login`, `logout`, `restoreSession`, `currentUser`, `isLoggedIn`, `requestPasswordReset`, `confirmPasswordReset`, `isPseudoAvailable`, `isEmailAvailable` | Supabase Auth, fonction `pseudo_disponible`. Pour l'e-mail, se fier à la réponse de l'inscription plutôt qu'à une vérification préalable | |
-| 3 | Favoris | `addToFavorites`, `removeFromFavorites`, `toggleFavorite`, `isFavorite`, `getFavoriteIds`, `getFavorites` | `user_favorite` | |
-| 4 | Dossiers | `createFolder`, `getFolders`, `updateFolder`, `renameFolder`, `deleteFolder`, `addRecipeToFolder`, `removeRecipeFromFolder`, `getRecipesInFolder` | `user_folder`, `folder_recette` | |
-| 5 | Profil | `updateProfile`, `getUserPreferences`, `saveUserPreferences` | `utilisateurs` | |
+| 2 | Comptes | `register`, `login`, `logout`, `restoreSession`, `currentUser`, `isLoggedIn`, `requestPasswordReset`, `confirmPasswordReset`, `isPseudoAvailable`, `isEmailAvailable` | Supabase Auth, fonction `pseudo_disponible`. L'e-mail n'est pas vérifié à l'avance : l'inscription tranche | ✅ Fait (mot de passe oublié : essai réel après le SMTP) |
+| 3 | Favoris | `addToFavorites`, `removeFromFavorites`, `toggleFavorite`, `isFavorite`, `getFavoriteIds`, `getFavorites` | document `user_state` (voir plus bas) | ✅ Fait |
+| 4 | Dossiers | `createFolder`, `getFolders`, `updateFolder`, `renameFolder`, `deleteFolder`, `addRecipeToFolder`, `removeRecipeFromFolder`, `getRecipesInFolder` | document `user_state` | ✅ Code fait, essai réel à faire |
+| 5 | Profil | `updateProfile`, `getUserPreferences`, `saveUserPreferences` | `utilisateurs` (nom, régime, allergies) et document `user_state` | ✅ Code fait, essai réel à faire |
 | 6 | Goûts | `getTasteProfile`, `saveTasteProfile` | `user_swipe`, `v_user_swipe_courant`, en gardant le fonctionnement « hors ligne d'abord » | |
 | 7 | Quiz | `getAllQuizzes`, `getQuizById`, `getQuizQuestions`, `saveQuizScore` | `quiz`, `quiz_question`, `quiz_option`, `user_quiz_score` | |
 
@@ -181,13 +188,28 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
 - Tests : `test/supabase_catalog_test.dart` (8 tests, réponses de Supabase simulées). `flutter analyze` ne signale rien ; les 155 tests passent.
 - Essai réel le 9 décembre 2026, sur le projet de test : accueil et fiche recette affichés ; une requête pour tout le catalogue, une par fiche ; 25 photos venues du bucket `recettes`, aucune de Google ; aucun appel au bridge sans connexion ; aucune erreur dans la console.
 
+**Comptes et données du compte : ce qui a été fait.**
+
+- `lib/services/supabase_account.dart` : inscription, connexion, déconnexion, mot de passe oublié et disponibilité du pseudo avec Supabase Auth ; lecture et écriture du profil (`utilisateurs`) et du document `user_state`. Les erreurs de Supabase sont traduites en messages en français.
+- **Un document par compte plutôt que des tables par domaine.** L'app gardait déjà favoris, dossiers, préférences et nom sur l'appareil, et `server/auth` les synchronisait en un seul document (`/me/state`). La migration `20261209150000_donnees_compte.sql` crée l'équivalent dans Supabase : la table `user_state`, une ligne par compte, que seul son propriétaire peut lire et modifier. L'app reste utilisable hors connexion, et le code des favoris et des dossiers ne change presque pas. Les tables `user_favorite`, `user_folder`, `folder_recette`, `user_regime` et `user_allergene` restent vides : à supprimer en phase 7, ou à remplir plus tard si on veut des statistiques en SQL.
+- Le régime, les allergies et le nom modifiés dans le profil sont aussi recopiés dans `utilisateurs`.
+- L'inscription ne connecte pas, comme avant. Si Supabase demande de confirmer l'adresse, l'app le dit après l'inscription, et à la connexion tant que ce n'est pas fait.
+- **Plus aucune donnée de compte n'est envoyée au bridge** avec les comptes Supabase : ni inscription, ni favoris, ni swipes. Les swipes restent sur l'appareil jusqu'à la migration des goûts.
+- Reprise de session : refusée si la session Supabase a expiré ou appartient à un autre compte. La déconnexion après 2 heures d'inactivité est conservée.
+- Tests : `test/supabase_account_test.dart` (17 tests). `flutter analyze` ne signale rien ; les 172 tests passent.
+- Essai réel le 9 décembre 2026, sur le projet de test, avec un vrai compte :
+  - inscription : compte créé, adresse confirmée par le lien de l'e-mail (modèle par défaut), profil créé automatiquement dans `utilisateurs` et complet (nom, prénom, pseudo, régime) ;
+  - connexion puis ajout d'un favori : un document `user_state` relié au compte, contenant le favori, qui désigne bien une recette existante ;
+  - l'app ne s'est adressée qu'à Supabase : connexion, profil, document, catalogue, photos. Aucun appel au bridge, aucune photo Google, aucune erreur dans la console.
+  - Pas encore essayés en réel : dossiers, modification du profil, mot de passe oublié.
+
 **Lancer l'app en local sur le projet de test** (la clé publique se trouve dans le tableau de bord, Project Settings > API Keys) :
 
 ```bash
 ~/development/flutter/bin/flutter run -d chrome --dart-define=DATA_PROVIDER=supabase --dart-define=SUPABASE_URL=https://pugsudoddjlmiyzjdcxq.supabase.co --dart-define=SUPABASE_ANON_KEY=<clé publique>
 ```
 
-- [ ] **Tests des domaines suivants** : sur le modèle de `test/supabase_catalog_test.dart`. Les tests des fonctions pures et des contrôleurs ne changent pas.
+- [ ] **Tests des domaines suivants** (goûts, quiz) : sur le modèle de `test/supabase_catalog_test.dart` et `test/supabase_account_test.dart`. Les tests des fonctions pures et des contrôleurs ne changent pas.
 
 ## Phase 5 : contenu des quiz
 
@@ -211,7 +233,7 @@ Peut avancer en parallèle de la phase 4.
 - [ ] Alléger `EcoDietApi` : ne garder que les méthodes que l'app appelle. Ne sont jamais appelées : `getAllRecettes`, `getRecetteById`, `getRecettesPreview`, `getAllOccasions`, `getAllTempsBins`, `getUserQuizScores`, `getBestQuizScore`. Les faux des tests (`_FakeApi`) passent par `noSuchMethod` : ils restent valables.
 - [ ] **Fermer la faille pour de bon** :
   - arrêter le bridge Cloud Run, ou au minimum retirer `dim_utilisateur` des tables servies par `?table=` et supprimer `POST /users` ;
-  - supprimer les empreintes de mot de passe de `dim_utilisateur` dans BigQuery, une fois vérifié que rien n'en dépend (phase 0).
+  - supprimer `dim_utilisateur` dans BigQuery (e-mails, empreintes, mesures de santé) : les comptes ne sont pas repris. Une fois vérifié que rien n'en dépend (phase 0), et avec ton accord, puisque c'est chez Google.
 - [ ] Archiver `server/auth`, devenu inutile, et les anciens fichiers SQL de `database/` (la source de vérité est `supabase/`).
 - [ ] Décider du sort de BigQuery, Dataiku et du bucket des photos, selon la décision de la phase 0. Ne rien supprimer chez Google avant d'avoir vérifié que la production tourne sans.
 - [ ] Si des analyses ont besoin des données d'utilisateurs, ajouter un export de Supabase vers BigQuery dans le workflow hebdomadaire, sans e-mails ni mots de passe.
@@ -260,9 +282,9 @@ Tout ce qui n'est pas du SQL, et qu'il faudra refaire sur un autre projet ou en 
 |---|---|---|---|
 | Accès aux données : Data API activée ; droits automatiques sur les nouvelles tables **non** (les migrations les donnent) ; RLS automatique sur les nouvelles tables **oui** | Création du projet, section Data access | Oui / non / oui | Oui / non / oui |
 | Serveur d'envoi d'e-mails (SMTP) | Authentication > Emails > SMTP Settings | | |
-| Adresse du site et adresses de retour | Authentication > URL Configuration | | |
+| Adresses de retour (Redirect URLs) | Authentication > URL Configuration | `http://localhost:8099/**` : à faire | `https://gdemerges.github.io/ecodiet_web/**` |
 | Limites d'envoi | Authentication > Rate Limits | | |
-| Modèles d'e-mails | Authentication > Emails > Templates | | |
+| Modèle « Reset password » : lien vers `{{ .RedirectTo }}#/reset_password?token={{ .TokenHash }}` (phase 3). Modifiable seulement avec un SMTP personnalisé | Authentication > Emails > Templates | À faire, après le SMTP | À faire, après le SMTP |
 
 ---
 
@@ -276,6 +298,7 @@ Tout ce qui n'est pas du SQL, et qu'il faudra refaire sur un autre projet ou en 
 | Fuite de la clé `service_role` | Uniquement dans les secrets GitHub et les scripts d'administration, jamais dans Flutter ni dans Git |
 | Projet gratuit mis en pause | Activité hebdomadaire, vérification avant les démos |
 | Données de santé (allergies) | Région Paris, mention dans la politique de confidentialité, aucune donnée d'utilisateur envoyée à une IA gratuite |
+| Les mesures saisies à l'inscription (poids, taille, date de naissance) restent aussi dans les métadonnées du compte Supabase, donc dans le jeton de session | Les retirer des métadonnées une fois recopiées dans `utilisateurs`, ou ne plus les demander (décision sur les mesures de santé, phase 0) |
 | Une dépendance cachée à BigQuery casse après la bascule | Inventaire de la phase 0, export retour si besoin |
 | Trafic gratuit dépassé (5 Go par mois), surtout à cause des photos | Photos en WebP et miniatures ; plus tard, les servir avec le site |
 | Une modification faite par clics est perdue au passage en autohébergé | Tout passe par `supabase/migrations/` ; réglages notés dans ce fichier |
