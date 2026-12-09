@@ -4,8 +4,15 @@
 #
 # Vercel n'a pas Flutter :
 #   install : télécharge Flutter (même version que deploy.yml) et les paquets ;
-#   build   : compile l'app avec les variables de l'environnement Vercel ;
-#   ignore  : ne compile pas la production (main reste sur GitHub Pages).
+#   build   : compile l'app avec les variables de l'environnement Vercel.
+#
+# Réglages du projet Vercel (Settings > Build and Deployment), et non dans un
+# vercel.json : le projet « ecodiet-web » lirait aussi un vercel.json placé à
+# la racine du dépôt, et y lancerait ce script depuis server/auth.
+#   Install Command    bash scripts/vercel_build.sh install
+#   Build Command      bash scripts/vercel_build.sh build
+#   Output Directory   build/web
+#   Ignored Build Step Only build pre-production (main reste sur GitHub Pages)
 #
 # Variables à définir dans Vercel, pour l'environnement Preview seulement :
 #   DATA_PROVIDER=supabase, SUPABASE_URL et SUPABASE_ANON_KEY (clé publique).
@@ -41,21 +48,11 @@ build() {
     --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
 }
 
-# Vercel : code 0 = ne pas compiler, code 1 = compiler.
-ignore() {
-  if [ "${VERCEL_ENV:-}" = "production" ]; then
-    echo "Production ignorée : le site public reste sur GitHub Pages."
-    exit 0
-  fi
-  exit 1
-}
-
 case "${1:-}" in
   install) install ;;
   build) build ;;
-  ignore) ignore ;;
   *)
-    echo "usage : $0 install|build|ignore" >&2
+    echo "usage : $0 install|build" >&2
     exit 2
     ;;
 esac
