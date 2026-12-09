@@ -1,0 +1,36 @@
+# Base de données Supabase
+
+Ce dossier décrit **toute** la base d'EcoDiet : tables, règles de sécurité (RLS), fonctions, vues, bucket des photos. Recréer la base ailleurs (projet de test, production, serveur autohébergé) revient à rejouer ces fichiers.
+
+| Fichier | Contenu |
+|---|---|
+| `migrations/20261209120000_schema_initial.sql` | Catalogue (`dim_*`, `fact_*`), données des utilisateurs, quiz, RLS, droits |
+| `migrations/20261209120100_profil_utilisateur.sql` | Pseudo, objectif, régime, allergies, mesures de l'inscription (genre, naissance, taille, poids) ; ligne `utilisateurs` créée à l'inscription ; `pseudo_disponible()` |
+| `migrations/20261209120200_user_swipe.sql` | Votes de l'écran « Goûts » et vue du dernier vote |
+| `migrations/20261209120300_vue_catalogue.sql` | Vue `v_recette_preview` : une ligne par recette pour l'accueil |
+| `migrations/20261209120400_stockage_photos.sql` | Bucket public `recettes` pour les photos |
+| `migrations/20261209130000_droits_fonctions.sql` | Retire le droit d'appeler `handle_new_user()` par l'API (conseiller de sécurité) |
+| `migrations/20261209140000_vue_recette_complete.sql` | Vue `v_recette_complete` : la fiche complète d'une recette, au format que l'app sait lire |
+| `seed.sql` | Quelques recettes et un quiz de démonstration, **pour une base locale uniquement** |
+
+## Appliquer les migrations sur un projet hébergé
+
+Avec la [CLI Supabase](https://supabase.com/docs/guides/local-development/cli/getting-started) :
+
+```bash
+supabase login
+supabase link --project-ref <identifiant-du-projet>
+supabase db push --remote
+```
+
+`--remote` vise le projet relié (sans lui, la CLI vise une base locale). `supabase db push --remote` n'applique que les migrations pas encore appliquées ; la CLI demande confirmation avant d'écrire. Ne jamais mettre le mot de passe de la base dans un fichier du dépôt.
+
+## Règles
+
+1. **Toute modification de la base passe par une nouvelle migration** (`supabase migration new <nom>`), jamais par des clics dans le tableau de bord. Sinon, elle sera perdue lors d'un passage en autohébergé.
+2. **Ne jamais modifier une migration déjà appliquée.** Pour corriger, en écrire une nouvelle.
+3. **Toute nouvelle table** reçoit la RLS, ses règles, et des droits explicites (`revoke all … from anon, authenticated`, puis `grant` du strict nécessaire), sur le modèle des migrations existantes.
+4. **Les réglages qui ne sont pas du SQL** (SMTP, adresses de retour, limites d'envoi) se notent dans [MIGRATION_SUPABASE.md](../MIGRATION_SUPABASE.md), section « Réglages faits dans le tableau de bord ».
+5. **Aucun secret dans ce dossier** : ni mot de passe de la base, ni clé `service_role`.
+
+Les anciens fichiers de `database/` (`supabase_schema.sql`, `taste_swipes.sql`…) restent comme référence. La source de vérité est désormais ce dossier.
