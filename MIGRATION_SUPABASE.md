@@ -20,6 +20,7 @@ Quitter Google Cloud (bridge Cloud Run, BigQuery, bucket des photos) pour Supaba
 ## Décisions (9 décembre 2026)
 
 - **Supabase hébergé, offre gratuite, pour commencer** : un projet de test et un projet de production, région Paris.
+  - **Révisé le 9 décembre 2026 : un seul projet pour l'instant.** Le projet de test (`pugsudoddjlmiyzjdcxq`, Irlande) servira aussi au site public. Avant la bascule, il faudra le vider de ses données d'essai (quiz de démonstration, comptes de test). Un projet séparé à Paris reste possible plus tard : les migrations et le script d'import permettent de le remplir à l'identique.
 - **Autohébergement plus tard**, comme porte de sortie. C'est le même logiciel : la bascule se prépare dès maintenant (phase 9) et ne demandera pas de changer le code de l'app.
 - **Toute la base est décrite dans `supabase/migrations/`** (voir [supabase/README.md](supabase/README.md)). Aucune modification par clics dans le tableau de bord ; les réglages qui ne sont pas du SQL se notent dans la section « Réglages faits dans le tableau de bord ».
 - **Les photos quittent Google** pour Supabase Storage, compressées en WebP pour économiser le trafic (5 Go par mois sur l'offre gratuite).
@@ -100,7 +101,7 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
 ## Phase 1 : créer et sécuriser la base
 
 - [x] **Projet de test créé** : `pugsudoddjlmiyzjdcxq`, région `eu-west-1` (Irlande, dans l'UE), relié au dépôt avec `supabase link`.
-- [ ] **Projet de production**, à créer une fois le test validé (l'offre gratuite autorise deux projets actifs). Choisir une région précise dans l'UE, de préférence **West EU (Paris), `eu-west-3`**, plutôt que la région générale « Europe », qui peut placer les données hors de l'UE. Les allergies d'un utilisateur peuvent être considérées comme des données de santé.
+- [ ] **Projet de production** (en attente : un seul projet pour l'instant, voir les décisions), à créer une fois le test validé (l'offre gratuite autorise deux projets actifs). Choisir une région précise dans l'UE, de préférence **West EU (Paris), `eu-west-3`**, plutôt que la région générale « Europe », qui peut placer les données hors de l'UE. Les allergies d'un utilisateur peuvent être considérées comme des données de santé.
 - [x] **Appliquer les migrations** de `supabase/migrations/` sur le projet de test (fait le 9 décembre 2026), avec la CLI : `supabase link`, puis `supabase db push` (voir [supabase/README.md](supabase/README.md)). Elles contiennent :
   - le schéma de référence (tables, index, 25 règles RLS), repris de `database/supabase_schema.sql` sans ses données de démonstration ;
   - des droits réduits au strict nécessaire : un visiteur ne peut que lire le catalogue et les quiz, même si une règle RLS était mal écrite ;
@@ -140,14 +141,14 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
 
   Nouvelle adresse d'une photo : `https://<projet>.supabase.co/storage/v1/object/public/recettes/<nom>`.
 - [ ] **Même copie sur la production**, une fois le projet créé.
-- [ ] **Changer `kGcpImageBaseUrl`** dans `ecodiet_api.dart` pour l'adresse publique du bucket de **production**, au moment de la bascule (phase 6). Pas avant : le site en ligne lirait alors les photos du projet de test.
+- [x] ~~Changer `kGcpImageBaseUrl` au moment de la bascule~~ : inutile. En mode Supabase, l'app prend l'adresse des photos dans le bucket `recettes` du projet configuré (`recetteImageBaseUrl`, déduite de `SUPABASE_URL`). `kGcpImageBaseUrl` ne sert plus qu'en mode `gcp_bridge`.
 - [ ] **Plus tard : convertir les photos en WebP**, avec une miniature pour les cartes de l'accueil. Le trafic serait divisé par cinq environ. Cela change les noms de fichiers : il faudra mettre à jour `fact_recette_base.photo` en même temps.
 
   Ne pas recopier les photos servies par le CDN de Marmiton (`assets.afcdn.com`) : elles ne vous appartiennent pas.
 
 ## Phase 3 : comptes et e-mails
 
-- [ ] **Configurer un serveur d'envoi d'e-mails (SMTP).** C'est obligatoire : sans lui, Supabase n'envoie des e-mails qu'aux membres de l'équipe du projet, et au plus 2 par heure. Avec un SMTP personnalisé, la limite passe à 30 par heure, réglable dans Authentication > Rate Limits. Désactiver le suivi des liens chez le fournisseur, qui peut casser les liens de confirmation.
+- [ ] **Configurer un serveur d'envoi d'e-mails (SMTP).** C'est obligatoire avant d'ouvrir l'app : sans lui, Supabase envoie au plus 2 e-mails par heure pour tout le projet (confirmations d'inscription et mots de passe oubliés confondus), depuis une adresse de Supabase, sans garantie de service. La doc annonce aussi un envoi réservé aux membres de l'équipe, mais le 9 décembre 2026 une confirmation est bien partie vers une adresse hors équipe (journal Auth : `mail.send`, type `confirmation`) : ne pas compter sur cette restriction, ni sur son absence. Le modèle d'e-mail « mot de passe oublié », qu'il faut adapter au routage de l'app, demande aussi un SMTP personnalisé. Avec un SMTP personnalisé, la limite passe à 30 par heure, réglable dans Authentication > Rate Limits. Désactiver le suivi des liens chez le fournisseur, qui peut casser les liens de confirmation.
 - [ ] **Déclarer les adresses de retour** dans Authentication > URL Configuration > Redirect URLs. L'app envoie sa propre adresse avec chaque demande ; Supabase ne l'accepte que si elle est dans cette liste :
   - projet de test : `http://localhost:8099/**` (l'app compilée servie en local) ;
   - production : `https://ecodiet.github.io/ecodiet_web/**`.
@@ -159,7 +160,7 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
 - [ ] **Tester en réel le lien « mot de passe oublié »** sur le projet de test, une fois le SMTP et le modèle réglés. L'inscription, la confirmation de l'adresse et la connexion, elles, marchent avec les modèles par défaut. Le code est prêt et testé avec des réponses simulées (`test/supabase_account_test.dart`).
 - [x] **Stratégie pour les comptes existants : repartir de zéro** (décidé le 9 décembre 2026). Les empreintes actuelles (SHA-256 sans sel) ne pouvaient de toute façon pas être importées dans Supabase Auth. Il n'y a donc rien à récupérer : ni comptes, ni données restées dans les navigateurs.
 - [ ] **Prévenir les anciens utilisateurs, si ce sont de vraies personnes** : par exemple un message sur la page de connexion (« Nouvelle version : crée un nouveau compte »), et le conseil de changer leur mot de passe ailleurs s'ils l'y réutilisent, puisque son empreinte a été exposée.
-- [ ] **Décider du sort des 431 swipes de `recettes_tinder`** : les supprimer avec les anciens comptes, ou les garder sans lien avec personne (popularité des recettes, recommandations).
+- [x] **Sort des 431 swipes de `recettes_tinder`** (décidé le 9 décembre 2026) : ils ne sont pas repris. Ils restent dans BigQuery jusqu'à la décision sur Google (phase 7), et disparaîtront avec lui. Pas de message prévu pour les anciens utilisateurs.
 
 ## Phase 4 : réécrire la couche de données de l'app
 
@@ -260,10 +261,15 @@ Le contenu des quiz est une donnée, comme le catalogue : il ne va pas dans les 
 
 ## Phase 6 : bascule
 
-- [ ] Remplir le projet de production : schéma, recettes, comptes selon la stratégie de la phase 3.
+- [x] Remplir le projet de production : schéma, recettes, comptes selon la stratégie de la phase 3. **Avec un seul projet (9 décembre 2026)** : rien à importer, tout y est déjà. Aucun nettoyage obligatoire : les 2 comptes sont ceux de l'équipe, et le quiz de démonstration remplit une page aujourd'hui vide sur le site en mode Google.
+- [x] **Site URL et Redirect URLs** du projet réglés pour le site public (9 décembre 2026) : Site URL `https://ecodiet.github.io/ecodiet_web/` (au lieu de `http://localhost:3000`), et `https://ecodiet.github.io/ecodiet_web/**` ajoutée aux Redirect URLs. Sans effet sur le site actuel, qui ne passe pas par Supabase.
+- [x] **Contrôle de sécurité refait** avec la clé publique (9 décembre 2026) : un visiteur anonyme lit le catalogue (tables `dim_*`, `fact_*`, vues `v_recette_*`) et le quiz ; toutes les tables de comptes (`utilisateurs`, `user_*`, `folder_recette`, `v_user_swipe_courant`) répondent 401, en lecture comme en écriture. Conseiller de sécurité : les trois avertissements déjà acceptés en phase 1, rien de nouveau.
+- [x] **`assets/env.production` passé à `DATA_PROVIDER=supabase` sur la branche** (9 décembre 2026). Les valeurs du bridge restent : le catalogue s'y replie si Supabase ne répond pas.
+- [x] **Garde-fou dans `deploy.yml`** : avec `DATA_PROVIDER=supabase`, le déploiement s'arrête si les secrets manquent, si `SUPABASE_ANON_KEY` n'est pas une clé `sb_publishable_…` ou si `SUPABASE_URL` n'est pas en `https://<ref>.supabase.co`. Le site en ligne ne change alors pas. Les valeurs ne sont jamais affichées.
+- [x] **Essai d'une compilation identique à GitHub Pages** (9 décembre 2026) : `--base-href /ecodiet_web/`, configuration lue dans `assets/env.production` (sans `--dart-define=DATA_PROVIDER`), servie en local sous `/ecodiet_web/`. Mode Supabase actif, 300 recettes et photos lues dans Supabase, aucun appel au bridge, aucune erreur. 197 tests réussis, analyse sans remarque.
 - [ ] Vérifier que les secrets GitHub `SUPABASE_URL` et `SUPABASE_ANON_KEY` désignent le projet de **production** : `deploy.yml` les passe à la compilation. Tant que `DATA_PROVIDER` vaut `gcp_bridge`, l'app les ignore.
-- [ ] Passer `DATA_PROVIDER=supabase` dans `assets/env.production`, puis pousser sur `main`. Le déploiement GitHub Pages se fait seul.
-- [ ] Envoyer les e-mails de réinitialisation, si c'est l'option choisie, après l'annonce.
+- [ ] **Fusionner `migration-supabase` dans `main`** par une pull request, une fois les secrets en place. Le déploiement GitHub Pages se fait seul ; le garde-fou l'arrête si les secrets ne vont pas. Vérifier ensuite sur `https://ecodiet.github.io/ecodiet_web/` : lien « Mot de passe oublié ? » présent (mode Supabase), connexion, catalogue et photos.
+- [x] ~~Envoyer les e-mails de réinitialisation~~ : sans objet, les anciens comptes sont abandonnés sans message (décisions et phase 3).
 - [ ] Surveiller une à deux semaines : connexions, erreurs dans la console, journaux Supabase.
 - [ ] **Retour arrière possible** en remettant `DATA_PROVIDER=gcp_bridge`. Attention : les comptes et favoris créés entre-temps dans Supabase n'existent pas dans BigQuery.
 
@@ -279,7 +285,7 @@ Le contenu des quiz est une donnée, comme le catalogue : il ne va pas dans les 
 - [ ] Décider du sort de BigQuery, Dataiku et du bucket des photos, selon la décision de la phase 0. Ne rien supprimer chez Google avant d'avoir vérifié que la production tourne sans.
 - [ ] Si des analyses ont besoin des données d'utilisateurs, ajouter un export de Supabase vers BigQuery dans le workflow hebdomadaire, sans e-mails ni mots de passe.
 - [ ] Mettre à jour `README.md`, `.env.example` et `deploy.yml` (retirer ce qui ne sert plus).
-- [ ] Corriger le lien « site » du dépôt sur GitHub (roue dentée à côté de About) : il pointe vers `ecodiet-web.vercel.app`, l'ancien projet Vercel de `server/auth`, supprimé (404). Le site public est `https://ecodiet.github.io/ecodiet_web/` (depuis le passage du dépôt dans l'organisation EcoDiet ; l'ancienne adresse `gdemerges.github.io/ecodiet_web` répond 404).
+- [x] Corriger le lien « site » du dépôt sur GitHub (roue dentée à côté de About), qui pointait vers `ecodiet-web.vercel.app`, l'ancien projet Vercel de `server/auth`, supprimé (404). Fait le 9 décembre 2026. Le site public est `https://ecodiet.github.io/ecodiet_web/` (depuis le passage du dépôt dans l'organisation EcoDiet ; l'ancienne adresse `gdemerges.github.io/ecodiet_web` répond 404).
 - [ ] Optionnel : ne plus rien charger chez Google. Flutter télécharge encore son moteur d'affichage (CanvasKit, sur `www.gstatic.com`) et des polices de secours pour les emojis et les symboles (`fonts.gstatic.com`). `flutter build web --no-web-resources-cdn` sert le moteur avec le site ; les polices de secours demandent un réglage à part. Rien à voir avec les données : à faire seulement si l'on veut zéro appel à Google.
 - [ ] Garder le projet gratuit actif : il est mis en pause après une semaine sans activité. La synchronisation hebdomadaire y contribue, mais vérifier que les conditions de Supabase le permettent. Avant une démo, ouvrir le site quelques jours avant.
 
@@ -325,7 +331,8 @@ Tout ce qui n'est pas du SQL, et qu'il faudra refaire sur un autre projet ou en 
 |---|---|---|---|
 | Accès aux données : Data API activée ; droits automatiques sur les nouvelles tables **non** (les migrations les donnent) ; RLS automatique sur les nouvelles tables **oui** | Création du projet, section Data access | Oui / non / oui | Oui / non / oui |
 | Serveur d'envoi d'e-mails (SMTP) | Authentication > Emails > SMTP Settings | | |
-| Adresses de retour (Redirect URLs) | Authentication > URL Configuration | `http://localhost:8099/**` ; `https://*-cc1337xs-projects.vercel.app/**` (aperçus Vercel) | `https://ecodiet.github.io/ecodiet_web/**` |
+| Adresses de retour (Redirect URLs) | Authentication > URL Configuration | `http://localhost:8099/**` ; `https://*-cc1337xs-projects.vercel.app/**` (aperçus Vercel) ; `https://ecodiet.github.io/ecodiet_web/**` (site public, un seul projet pour l'instant) | `https://ecodiet.github.io/ecodiet_web/**` |
+| Site URL (adresse par défaut des e-mails) | Authentication > URL Configuration | `https://ecodiet.github.io/ecodiet_web/` | `https://ecodiet.github.io/ecodiet_web/` |
 | Limites d'envoi | Authentication > Rate Limits | | |
 | Modèle « Reset password » : lien vers `{{ .RedirectTo }}#/reset_password?token={{ .TokenHash }}` (phase 3). Modifiable seulement avec un SMTP personnalisé | Authentication > Emails > Templates | À faire, après le SMTP | À faire, après le SMTP |
 

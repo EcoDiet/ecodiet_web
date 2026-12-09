@@ -34,6 +34,41 @@ jobs:
       - name: Test
         run: flutter test
 
+      # Avec DATA_PROVIDER=supabase dans assets/env.production, l'app a besoin
+      # des secrets SUPABASE_URL et SUPABASE_ANON_KEY. Sans eux, ou avec une
+      # valeur qui n'est pas la clé publique, le site serait publié sans pouvoir
+      # se connecter : on arrête plutôt le déploiement, et le site en ligne ne
+      # change pas. Les messages n'affichent jamais les valeurs.
+      - name: Check Supabase settings
+        run: |
+          provider="$(sed -n 's/^DATA_PROVIDER=//p' assets/env.production | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
+          if [ "$provider" != "supabase" ]; then
+            echo "DATA_PROVIDER=$provider : pas de vérification Supabase."
+            exit 0
+          fi
+          case "$SUPABASE_URL" in
+            https://*.supabase.co) ;;
+            *)
+              echo "::error::Le secret SUPABASE_URL manque ou n'est pas de la forme https://<ref>.supabase.co."
+              exit 1
+              ;;
+          esac
+          case "$SUPABASE_ANON_KEY" in
+            sb_publishable_*) ;;
+            sb_secret_*)
+              echo "::error::Le secret SUPABASE_ANON_KEY contient une clé SECRÈTE de Supabase. Mettre la clé publique (sb_publishable_…), puis remplacer la clé secrète dans Supabase."
+              exit 1
+              ;;
+            *)
+              echo "::error::Le secret SUPABASE_ANON_KEY manque ou n'est pas la clé publique de Supabase (sb_publishable_…)."
+              exit 1
+              ;;
+          esac
+          echo "Secrets Supabase présents et de la bonne forme."
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+
       - name: Build web
         run: |
           flutter build web --release --base-href /ecodiet_web/ \
