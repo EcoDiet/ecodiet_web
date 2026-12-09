@@ -6,6 +6,7 @@ import '../../models/taste_profile.dart';
 import '../../models/user.dart' show UserPreference;
 import '../../services/ecodiet_api.dart';
 import '../../services/favorites_service.dart';
+import '../../services/goal_fit.dart';
 import '../taste/taste_logic.dart'
     show constraintsFromPreferences, isRecipeAllowed;
 import '../taste/taste_recommendation.dart';
@@ -56,7 +57,9 @@ class _HomeDataCache {
 /// Sans dépendance aux widgets : l'API est injectée, ce qui permet de tester
 /// le comportement avec une fausse implémentation.
 class HomeController extends ChangeNotifier {
-  HomeController({EcoDietApi? api}) : _api = api ?? EcoDietApi();
+  HomeController({EcoDietApi? api}) : _api = api ?? EcoDietApi() {
+    currentGoal.addListener(_onGoalChanged);
+  }
 
   static const int recipesPerPage = 25;
   static const Duration _memoryCacheTtl = Duration(minutes: 3);
@@ -104,6 +107,9 @@ class HomeController extends ChangeNotifier {
   String get searchQuery => _searchQuery;
   RecipeFilters get filters => _filters;
   RecipeSortMode get sortMode => _sortMode;
+
+  /// Objectif de la personne connectée : filtre et tri « mon objectif ».
+  UserGoal? get goal => currentGoal.value;
   bool get hasActiveFilters => _filters.hasAny;
   int get activeFiltersCount => _filters.activeCount;
   bool get isLoggedIn => _api.isLoggedIn;
@@ -206,6 +212,15 @@ class HomeController extends ChangeNotifier {
   void setSortMode(RecipeSortMode mode) {
     _sortMode = mode;
     _recompute(resetPage: true);
+  }
+
+  /// Le filtre et le tri « mon objectif » dépendent de l'objectif choisi.
+  void _onGoalChanged() {
+    if (_filters.goalFitOnly || _sortMode == RecipeSortMode.objectif) {
+      _recompute(resetPage: true);
+    } else {
+      _notify();
+    }
   }
 
   void goToPage(int page) {
@@ -403,12 +418,14 @@ class HomeController extends ChangeNotifier {
   void _recompute({bool resetPage = false}) {
     if (resetPage) _recipePage = 0;
 
+    final goal = currentGoal.value;
     final matching = sortRecipes(
       _recipeSource
           .where((r) => matchesSearch(r, _searchQuery))
-          .where((r) => matchesFilters(r, _filters))
+          .where((r) => matchesFilters(r, _filters, goal: goal))
           .toList(),
       _sortMode,
+      goal: goal,
     );
 
     final maxPage =
@@ -437,6 +454,7 @@ class HomeController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    currentGoal.removeListener(_onGoalChanged);
     super.dispose();
   }
 }

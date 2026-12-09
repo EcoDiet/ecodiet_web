@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
 import 'pages/login_page.dart';
 import 'pages/login/reset_password_page.dart';
 import 'pages/create_account_page.dart';
+import 'pages/feed_page.dart';
 import 'pages/home_page.dart';
 import 'pages/recipe_infos_page.dart';
 import 'pages/profile_page.dart';
@@ -434,16 +435,17 @@ class _MyHomePageState extends State<MyHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    Widget page = selectedIndex == 0
-        ? const HomePage()
-        : selectedIndex == 1
-            ? const FolderPage(
-                id: 'favorites',
-                label: 'Favoris',
-                color: Color(0xFFEA853D),
-                showBackButton: false,
-              )
-            : const ProfilePage();
+    final Widget page = switch (selectedIndex) {
+      0 => const HomePage(),
+      1 => const FeedPage(),
+      2 => const FolderPage(
+          id: 'favorites',
+          label: 'Favoris',
+          color: Color(0xFFEA853D),
+          showBackButton: false,
+        ),
+      _ => const ProfilePage(),
+    };
 
     if (isDesktop(context)) {
       return Scaffold(
@@ -486,16 +488,22 @@ class _MyHomePageState extends State<MyHomePage> {
                     index: 0,
                   ),
                   _buildNavItem(
+                    icon: Icons.dynamic_feed_outlined,
+                    selectedIcon: Icons.dynamic_feed,
+                    label: 'Fil',
+                    index: 1,
+                  ),
+                  _buildNavItem(
                     icon: Icons.favorite_border,
                     selectedIcon: Icons.favorite,
                     label: 'Favoris',
-                    index: 1,
+                    index: 2,
                   ),
                   _buildNavItem(
                     icon: Icons.person_outline,
                     selectedIcon: Icons.person,
                     label: 'Profil',
-                    index: 2,
+                    index: 3,
                   ),
 
                   const Spacer(),
@@ -553,16 +561,22 @@ class _MyHomePageState extends State<MyHomePage> {
                 index: 0,
               ),
               _buildNavPillItem(
+                icon: Icons.dynamic_feed_outlined,
+                selectedIcon: Icons.dynamic_feed_rounded,
+                label: 'Fil',
+                index: 1,
+              ),
+              _buildNavPillItem(
                 icon: Icons.favorite_border_rounded,
                 selectedIcon: Icons.favorite_rounded,
                 label: 'Favoris',
-                index: 1,
+                index: 2,
               ),
               _buildNavPillItem(
                 icon: Icons.person_outline_rounded,
                 selectedIcon: Icons.person_rounded,
                 label: 'Profil',
-                index: 2,
+                index: 3,
               ),
             ],
           ),

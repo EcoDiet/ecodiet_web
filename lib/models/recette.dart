@@ -62,6 +62,9 @@ class RecettePreview {
   /// Pseudo de l'auteur, s'il a un profil public.
   final String? auteurPseudo;
 
+  /// Photo de profil de l'auteur (chemin dans le bucket), ou `null`.
+  final String? auteurPhoto;
+
   /// Moyenne des notes (1 à 5), ou `null` sans note.
   final double? noteMoyenne;
   final int nbNotes;
@@ -84,6 +87,7 @@ class RecettePreview {
     this.auteurId,
     this.creeLe,
     this.auteurPseudo,
+    this.auteurPhoto,
     this.noteMoyenne,
     this.nbNotes = 0,
     this.portions,

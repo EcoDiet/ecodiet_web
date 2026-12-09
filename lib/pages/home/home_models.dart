@@ -39,6 +39,14 @@ class RecipeDisplayModel {
 
   /// Nombre de portions, pour les recettes des membres.
   final int? portions;
+
+  /// Compte qui a publié la recette et date de publication ; `null` pour le
+  /// catalogue d'origine.
+  final String? authorId;
+  final DateTime? createdAt;
+
+  /// Photo de profil de l'auteur (chemin dans le bucket), ou `null`.
+  final String? authorPhoto;
   bool isFavorite;
 
   RecipeDisplayModel({
@@ -60,6 +68,9 @@ class RecipeDisplayModel {
     this.rating,
     this.ratingCount = 0,
     this.portions,
+    this.authorId,
+    this.createdAt,
+    this.authorPhoto,
     this.isFavorite = false,
   });
 
@@ -94,6 +105,9 @@ class RecipeDisplayModel {
       rating: recette.noteMoyenne,
       ratingCount: recette.nbNotes,
       portions: recette.portions,
+      authorId: recette.auteurId,
+      createdAt: recette.creeLe,
+      authorPhoto: recette.auteurPhoto,
       isFavorite: favoriteIds.contains(recette.recetteId),
     );
   }
@@ -128,6 +142,19 @@ enum RecipeSortMode {
 
   /// Du moins au plus polluant ; les recettes sans estimation en dernier.
   carboneAsc,
+
+  /// Meilleur score santé d'abord ; sans estimation en dernier.
+  santeAsc,
+
+  /// Meilleure moyenne d'abord, à égalité la plus notée ; sans note en dernier.
+  noteDesc,
+
+  /// Plus adaptées à l'objectif de la personne connectée d'abord.
+  objectif,
+
+  /// Recettes des membres, de la plus récente à la plus ancienne ; le
+  /// catalogue d'origine ensuite.
+  recentDesc,
 }
 
 extension RecipeSortModeLabel on RecipeSortMode {
@@ -145,6 +172,14 @@ extension RecipeSortModeLabel on RecipeSortMode {
         return 'Temps décroissant';
       case RecipeSortMode.carboneAsc:
         return 'Impact carbone croissant';
+      case RecipeSortMode.santeAsc:
+        return 'Meilleur score santé';
+      case RecipeSortMode.noteDesc:
+        return 'Mieux notées';
+      case RecipeSortMode.objectif:
+        return 'Adaptées à mon objectif';
+      case RecipeSortMode.recentDesc:
+        return 'Plus récentes';
     }
   }
 }
@@ -160,6 +195,20 @@ class RecipeFilters {
   /// Seulement les recettes au badge « De saison ».
   bool inSeasonOnly;
 
+  /// Note carbone et score santé au plus égaux à ces lettres (A est la
+  /// meilleure) ; les recettes sans estimation sont écartées.
+  CarbonGrade? maxCarbonGrade;
+  HealthGrade? maxHealthGrade;
+
+  /// Moyenne des membres au moins égale ; les recettes sans note sont écartées.
+  double? minRating;
+
+  /// Seulement les recettes « très adaptées » à son objectif.
+  bool goalFitOnly;
+
+  /// Seulement les recettes publiées par des membres.
+  bool membersOnly;
+
   RecipeFilters({
     required this.ingredients,
     required this.utensils,
@@ -168,6 +217,11 @@ class RecipeFilters {
     this.minTimeMinutes,
     this.maxTimeMinutes,
     this.inSeasonOnly = false,
+    this.maxCarbonGrade,
+    this.maxHealthGrade,
+    this.minRating,
+    this.goalFitOnly = false,
+    this.membersOnly = false,
   });
 
   factory RecipeFilters.empty() {
@@ -188,6 +242,11 @@ class RecipeFilters {
       minTimeMinutes: minTimeMinutes,
       maxTimeMinutes: maxTimeMinutes,
       inSeasonOnly: inSeasonOnly,
+      maxCarbonGrade: maxCarbonGrade,
+      maxHealthGrade: maxHealthGrade,
+      minRating: minRating,
+      goalFitOnly: goalFitOnly,
+      membersOnly: membersOnly,
     );
   }
 
@@ -201,6 +260,11 @@ class RecipeFilters {
     count += allergens.length;
     if (minTimeMinutes != null || maxTimeMinutes != null) count++;
     if (inSeasonOnly) count++;
+    if (maxCarbonGrade != null) count++;
+    if (maxHealthGrade != null) count++;
+    if (minRating != null) count++;
+    if (goalFitOnly) count++;
+    if (membersOnly) count++;
     return count;
   }
 
@@ -212,5 +276,10 @@ class RecipeFilters {
     minTimeMinutes = null;
     maxTimeMinutes = null;
     inSeasonOnly = false;
+    maxCarbonGrade = null;
+    maxHealthGrade = null;
+    minRating = null;
+    goalFitOnly = false;
+    membersOnly = false;
   }
 }

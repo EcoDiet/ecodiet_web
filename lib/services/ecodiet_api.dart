@@ -234,6 +234,32 @@ class EcoDietApi {
           (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
   }
 
+  /// Fil : recettes des comptes que la personne connectée suit, de la plus
+  /// récente à la plus ancienne. Vide si elle ne suit personne.
+  Future<List<RecettePreview>> getFollowingFeed() async {
+    final service = social;
+    final me = supabaseUserId;
+    if (service == null || me == null) return const [];
+    final ids = await service.followingIds(me);
+    if (ids.isEmpty) return const [];
+    final all = await _catalogPreviews() ?? const <RecettePreview>[];
+    return all.where((r) => ids.contains(r.auteurId)).toList()
+      ..sort((a, b) =>
+          (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
+  }
+
+  /// Dernières recettes des autres membres, pour trouver des comptes à suivre.
+  Future<List<RecettePreview>> getRecentMemberRecipes({int limit = 12}) async {
+    final me = supabaseUserId;
+    final all = await _catalogPreviews() ?? const <RecettePreview>[];
+    final members = all
+        .where((r) => r.auteurId != null && r.auteurId != me)
+        .toList()
+      ..sort((a, b) =>
+          (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
+    return members.take(limit).toList();
+  }
+
   /// Oublie le catalogue en mémoire : la prochaine lecture le recharge, avec
   /// une recette tout juste publiée ou supprimée.
   void invalidateCatalogCache() {
@@ -1597,6 +1623,7 @@ class EcoDietApi {
       auteurId: optional(raw['auteur_id']),
       creeLe: DateTime.tryParse('${raw['cree_le'] ?? ''}'),
       auteurPseudo: optional(raw['auteur_pseudo']),
+      auteurPhoto: optional(raw['auteur_photo']),
       noteMoyenne: double.tryParse(optional(raw['note_moyenne']) ?? ''),
       nbNotes: _toInt(raw['nb_notes']),
       portions: int.tryParse(optional(raw['portions']) ?? ''),

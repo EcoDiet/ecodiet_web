@@ -219,6 +219,20 @@ class SocialService {
     }
   }
 
+  /// Identifiants des comptes que [id] suit (sans les profils).
+  Future<Set<String>> followingIds(String id) async {
+    try {
+      final rows = await _client
+          .from('abonnements')
+          .select('suivi_id')
+          .eq('abonne_id', id)
+          .limit(2000);
+      return {for (final row in rows) '${row['suivi_id']}'};
+    } catch (_) {
+      throw const SocialException('Fil indisponible : vérifie ta connexion.');
+    }
+  }
+
   /// Les comptes qui suivent [id], du plus récent au plus ancien.
   Future<List<PublicProfile>> followers(String id) =>
       _relations('abonne', 'abonnements_abonne_id_fkey', 'suivi_id', id);

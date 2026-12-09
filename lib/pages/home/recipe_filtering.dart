@@ -1,4 +1,5 @@
 import '../../models/user.dart' show UserPreference;
+import '../../services/goal_fit.dart';
 import '../../utils/text_labels.dart';
 import 'home_models.dart';
 
@@ -311,7 +312,20 @@ bool matchesSearch(RecipeDisplayModel recipe, String query) {
   return _indexOf(recipe).searchFields.any((field) => field.contains(query));
 }
 
-bool matchesFilters(RecipeDisplayModel recipe, RecipeFilters filters) {
+/// Verdict de [recipe] pour [goal], ou `null`.
+GoalFit? recipeGoalFit(RecipeDisplayModel recipe, UserGoal? goal) =>
+    goal == null
+        ? null
+        : evaluateGoalFit(goal,
+            nutrition: recipe.health,
+            portions: recipe.portions,
+            carbon: recipe.carbon,
+            inSeason: recipe.inSeason);
+
+/// [goal] : objectif de la personne connectée, pour [RecipeFilters.goalFitOnly]
+/// (filtre ignoré sans objectif).
+bool matchesFilters(RecipeDisplayModel recipe, RecipeFilters filters,
+    {UserGoal? goal}) {
   final index = _indexOf(recipe);
   final ingredientTags = index.ingredientTags;
   final utensilText = index.utensilText;
@@ -343,6 +357,27 @@ bool matchesFilters(RecipeDisplayModel recipe, RecipeFilters filters) {
   }
 
   if (filters.inSeasonOnly && !recipe.inSeason) return false;
+
+  final maxCarbon = filters.maxCarbonGrade;
+  if (maxCarbon != null &&
+      (recipe.carbon == null || recipe.carbon!.grade.index > maxCarbon.index)) {
+    return false;
+  }
+  final maxHealth = filters.maxHealthGrade;
+  if (maxHealth != null &&
+      (recipe.health == null || recipe.health!.grade.index > maxHealth.index)) {
+    return false;
+  }
+  if (filters.minRating != null &&
+      (recipe.rating == null || recipe.rating! < filters.minRating!)) {
+    return false;
+  }
+  if (filters.goalFitOnly &&
+      goal != null &&
+      recipeGoalFit(recipe, goal)?.level != GoalFitLevel.good) {
+    return false;
+  }
+  if (filters.membersOnly && recipe.authorId == null) return false;
 
   if (filters.diets.isNotEmpty &&
       !filters.diets.any((v) =>
@@ -443,7 +478,9 @@ int? parseDurationMinutes(String duration) {
   return int.tryParse(match.group(1)!);
 }
 
-List<Recipe> sortRecipes(List<Recipe> recipes, RecipeSortMode mode) {
+/// [goal] sert au tri [RecipeSortMode.objectif] (ordre gardé sans objectif).
+List<Recipe> sortRecipes(List<Recipe> recipes, RecipeSortMode mode,
+    {UserGoal? goal}) {
   final sorted = [...recipes];
   switch (mode) {
     case RecipeSortMode.pertinence:
@@ -473,6 +510,36 @@ List<Recipe> sortRecipes(List<Recipe> recipes, RecipeSortMode mode) {
     case RecipeSortMode.carboneAsc:
       sorted.sort((a, b) => (a.carbon?.intensity ?? double.infinity)
           .compareTo(b.carbon?.intensity ?? double.infinity));
+      return sorted;
+    case RecipeSortMode.santeAsc:
+      // Valeur Nutri-Score : plus elle est basse, meilleure est la recette.
+      sorted.sort((a, b) => (a.health?.score.value ?? 1 << 20)
+          .compareTo(b.health?.score.value ?? 1 << 20));
+      return sorted;
+    case RecipeSortMode.noteDesc:
+      sorted.sort((a, b) {
+        final byRating = (b.rating ?? -1).compareTo(a.rating ?? -1);
+        return byRating != 0
+            ? byRating
+            : b.ratingCount.compareTo(a.ratingCount);
+      });
+      return sorted;
+    case RecipeSortMode.objectif:
+      if (goal == null) return sorted;
+      final points = {
+        for (final r in sorted)
+          r.id: recipeGoalFit(r, goal)?.points ?? -1 << 20,
+      };
+      // À points égaux, l'ordre de départ (pertinence) est gardé.
+      final rank = {for (var i = 0; i < sorted.length; i++) sorted[i].id: i};
+      sorted.sort((a, b) {
+        final byPoints = points[b.id]!.compareTo(points[a.id]!);
+        return byPoints != 0 ? byPoints : rank[a.id]!.compareTo(rank[b.id]!);
+      });
+      return sorted;
+    case RecipeSortMode.recentDesc:
+      final old = DateTime.fromMillisecondsSinceEpoch(0);
+      sorted.sort((a, b) => (b.createdAt ?? old).compareTo(a.createdAt ?? old));
       return sorted;
   }
 }

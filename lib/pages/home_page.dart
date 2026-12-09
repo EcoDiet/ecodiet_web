@@ -604,6 +604,8 @@ class _HomePageState extends State<HomePage> {
       initialValue: _c.sortMode,
       onSelected: _c.setSortMode,
       itemBuilder: (context) => RecipeSortMode.values
+          // Le tri par objectif demande d'en avoir choisi un.
+          .where((mode) => mode != RecipeSortMode.objectif || _c.goal != null)
           .map(
             (mode) => PopupMenuItem<RecipeSortMode>(
               value: mode,
