@@ -118,7 +118,7 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
   - ajouter une recette ou un allergène : refusé (HTTP 401) ;
   - appeler `pseudo_disponible()` : autorisé, répond oui ou non ;
   - appeler `handle_new_user()` : introuvable par l'API ;
-  - conseiller de sécurité (`supabase db advisors --remote --type security`) : aucune table sans RLS. Restent deux avertissements acceptés : `pseudo_disponible()` (appelable par les visiteurs, c'est voulu) et `rls_auto_enable()` (créée par Supabase pour l'option « RLS automatique »).
+  - conseiller de sécurité (`supabase db advisors --remote --type security`) : aucune table sans RLS. Restent deux avertissements acceptés : `pseudo_disponible()` (appelable par les visiteurs, c'est voulu) et `rls_auto_enable()` (créée par Supabase pour l'option « RLS automatique »). Depuis l'arrivée des comptes, un troisième : la protection contre les mots de passe divulgués (vérification auprès de HaveIBeenPwned) est désactivée. Elle se règle dans Authentication ; d'après la documentation de Supabase, c'est une option des offres payantes. À réexaminer avant la production.
 
 ## Phase 2 : charger et synchroniser les recettes
 
@@ -176,7 +176,7 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
 | 3 | Favoris | `addToFavorites`, `removeFromFavorites`, `toggleFavorite`, `isFavorite`, `getFavoriteIds`, `getFavorites` | document `user_state` (voir plus bas) | ✅ Fait |
 | 4 | Dossiers | `createFolder`, `getFolders`, `updateFolder`, `renameFolder`, `deleteFolder`, `addRecipeToFolder`, `removeRecipeFromFolder`, `getRecipesInFolder` | document `user_state` | ✅ Code fait, essai réel à faire |
 | 5 | Profil | `updateProfile`, `getUserPreferences`, `saveUserPreferences` | `utilisateurs` (nom, régime, allergies) et document `user_state` | ✅ Code fait, essai réel à faire |
-| 6 | Goûts | `getTasteProfile`, `saveTasteProfile` | `user_swipe`, `v_user_swipe_courant`, en gardant le fonctionnement « hors ligne d'abord » | |
+| 6 | Goûts | `getTasteProfile`, `saveTasteProfile` | `user_swipe`, `v_user_swipe_courant`, en gardant le fonctionnement « hors ligne d'abord » | ✅ Fait |
 | 7 | Quiz | `getAllQuizzes`, `getQuizById`, `getQuizQuestions`, `saveQuizScore` | `quiz`, `quiz_question`, `quiz_option`, `user_quiz_score` | |
 
 **Catalogue : ce qui a été fait.**
@@ -202,6 +202,14 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
   - connexion puis ajout d'un favori : un document `user_state` relié au compte, contenant le favori, qui désigne bien une recette existante ;
   - l'app ne s'est adressée qu'à Supabase : connexion, profil, document, catalogue, photos. Aucun appel au bridge, aucune photo Google, aucune erreur dans la console.
   - Pas encore essayés en réel : dossiers, modification du profil, mot de passe oublié.
+
+**Goûts (swipes) : ce qui a été fait.**
+
+- L'app gardait déjà ses votes sur l'appareil et les renvoyait tant que le serveur ne les avait pas reçus. Avec les comptes Supabase, l'envoi va dans `user_swipe` et la lecture vient de `v_user_swipe_courant` (le dernier vote par recette), seulement pour la personne connectée.
+- L'app renvoie tous ses votes à chaque envoi. La migration `20261209160000_swipes_sans_doublon.sql` ajoute un index unique (compte, recette, instant du vote) : un vote déjà reçu est ignoré au lieu d'être recopié.
+- Les votes faits pendant l'inscription, avant la confirmation de l'adresse, restent sur l'appareil et partent à la première connexion (vérifié par les tests, pas encore en réel).
+- Tests : 4 de plus dans `test/supabase_account_test.dart`. `flutter analyze` ne signale rien ; les 176 tests passent.
+- Essai réel le 9 décembre 2026 : 12 swipes (8 « ça me tente », 4 « pas pour moi ») → 12 lignes dans `user_swipe`, reliées au compte, envoyées en une seule requête. Après rechargement de l'app : votes relus depuis Supabase, rien de renvoyé, toujours 12 lignes. La session a été reprise toute seule au rechargement. Aucun appel au bridge, aucune erreur.
 
 **Lancer l'app en local sur le projet de test** (la clé publique se trouve dans le tableau de bord, Project Settings > API Keys) :
 
