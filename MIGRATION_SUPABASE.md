@@ -150,7 +150,7 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
 - [ ] **Configurer un serveur d'envoi d'e-mails (SMTP).** C'est obligatoire : sans lui, Supabase n'envoie des e-mails qu'aux membres de l'équipe du projet, et au plus 2 par heure. Avec un SMTP personnalisé, la limite passe à 30 par heure, réglable dans Authentication > Rate Limits. Désactiver le suivi des liens chez le fournisseur, qui peut casser les liens de confirmation.
 - [ ] **Déclarer les adresses de retour** dans Authentication > URL Configuration > Redirect URLs. L'app envoie sa propre adresse avec chaque demande ; Supabase ne l'accepte que si elle est dans cette liste :
   - projet de test : `http://localhost:8099/**` (l'app compilée servie en local) ;
-  - production : `https://gdemerges.github.io/ecodiet_web/**`.
+  - production : `https://ecodiet.github.io/ecodiet_web/**`.
 - [ ] **Modifier le modèle d'e-mail « Reset password »** (Authentication > Emails > Templates), **une fois le SMTP configuré** : sans SMTP personnalisé, Supabase bloque la modification des modèles (« Set up custom SMTP to edit the source », constaté le 9 décembre 2026). Remplacer le lien `{{ .ConfirmationURL }}` par :
   ```html
   <a href="{{ .RedirectTo }}#/reset_password?token={{ .TokenHash }}">Choisir un nouveau mot de passe</a>
@@ -235,9 +235,9 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
 
 ## Aperçu en ligne de la branche (Vercel)
 
-**Constat (9 décembre 2026).** Le projet Vercel `ecodiet-web` (compte `cc1337xs-projects`) n'héberge pas l'app : son Root Directory est `server/auth`, et il n'a aucune variable d'environnement. Le serveur exige `AUTH_SECRET` et `USERS_TABLE` dès le démarrage, donc il répond 500, et le site public ne l'appelle pas (pas d'`AUTH_URL` dans `assets/env.production`). Le site public est uniquement sur GitHub Pages. Vercel crée quand même un aperçu de `server/auth` pour chaque branche envoyée : sans effet.
+**Constat (9 décembre 2026).** Le projet Vercel `ecodiet-web` (compte `cc1337xs-projects`) n'héberge pas l'app : son Root Directory est `server/auth`, et il n'a aucune variable d'environnement. Le serveur exige `AUTH_SECRET` et `USERS_TABLE` dès le démarrage, donc il répond 500, et le site public ne l'appelle pas (pas d'`AUTH_URL` dans `assets/env.production`). Le site public est uniquement sur GitHub Pages. Vercel créait quand même un aperçu de `server/auth` pour chaque branche envoyée, sans effet. **Projet `ecodiet-web` supprimé le 9 décembre 2026**, avec ton accord : il ne servait à rien, et aucune règle de GitHub n'exigeait sa coche. `ecodiet-web.vercel.app` répond désormais 404.
 
-**Un second projet Vercel, `ecodiet_app`, pour essayer l'app de la branche en ligne.** Il compile la racine du dépôt. `scripts/vercel_build.sh` fait le travail : Vercel n'a pas Flutter, donc le script télécharge la version de `deploy.yml` (3.44.0), puis compile l'app avec les variables Supabase. Sans ces variables, la compilation s'arrête avec un message, au lieu de produire une app qui parlerait à Google. La production (`main`) n'y est jamais compilée : le site public reste sur GitHub Pages. Les aperçus sont protégés par Vercel : il faut être membre de l'équipe pour les ouvrir. **Pas de `vercel.json` dans le dépôt** : essayé le 9 décembre 2026, le projet `ecodiet-web` le lisait aussi, alors que son dossier racine est `server/auth`. Il lançait le script depuis ce dossier et échouait. Les commandes sont donc réglées dans le tableau de bord du projet `ecodiet_app`, et rappelées en tête du script.
+**Le projet Vercel `ecodiet_app`, pour essayer l'app de la branche en ligne.** Il compile la racine du dépôt. `scripts/vercel_build.sh` fait le travail : Vercel n'a pas Flutter, donc le script télécharge la version de `deploy.yml` (3.44.0), puis compile l'app avec les variables Supabase. Sans ces variables, la compilation s'arrête avec un message, au lieu de produire une app qui parlerait à Google. La production (`main`) n'y est jamais compilée : le site public reste sur GitHub Pages. Les aperçus sont protégés par Vercel : il faut être membre de l'équipe pour les ouvrir. **Pas de `vercel.json` dans le dépôt** : essayé le 9 décembre 2026, l'ancien projet `ecodiet-web` le lisait aussi, alors que son dossier racine était `server/auth`. Il lançait le script depuis ce dossier et échouait. Ce projet est supprimé, mais tout autre projet Vercel relié au dépôt ferait de même. Les commandes sont donc réglées dans le tableau de bord du projet `ecodiet_app`, et rappelées en tête du script.
 
 Réglages faits le 9 décembre 2026 :
 
@@ -274,11 +274,12 @@ Le contenu des quiz est une donnée, comme le catalogue : il ne va pas dans les 
 - [ ] **Fermer la faille pour de bon** :
   - arrêter le bridge Cloud Run, ou au minimum retirer `dim_utilisateur` des tables servies par `?table=` et supprimer `POST /users` ;
   - supprimer `dim_utilisateur` dans BigQuery (e-mails, empreintes, mesures de santé) : les comptes ne sont pas repris. Une fois vérifié que rien n'en dépend (phase 0), et avec ton accord, puisque c'est chez Google.
-- [ ] Archiver `server/auth`, devenu inutile, et les anciens fichiers SQL de `database/` (la source de vérité est `supabase/`). Supprimer ou déconnecter en même temps le projet Vercel `ecodiet-web`, qui ne compile que `server/auth`, avec l'accord de l'équipe.
+- [ ] Archiver `server/auth`, devenu inutile, et les anciens fichiers SQL de `database/` (la source de vérité est `supabase/`). (Le projet Vercel `ecodiet-web`, qui le compilait, est déjà supprimé.)
 - [ ] Garder ou supprimer le projet Vercel `ecodiet_app` (aperçus de branches) une fois la bascule faite, et retirer alors `https://*-cc1337xs-projects.vercel.app/**` des Redirect URLs.
 - [ ] Décider du sort de BigQuery, Dataiku et du bucket des photos, selon la décision de la phase 0. Ne rien supprimer chez Google avant d'avoir vérifié que la production tourne sans.
 - [ ] Si des analyses ont besoin des données d'utilisateurs, ajouter un export de Supabase vers BigQuery dans le workflow hebdomadaire, sans e-mails ni mots de passe.
 - [ ] Mettre à jour `README.md`, `.env.example` et `deploy.yml` (retirer ce qui ne sert plus).
+- [ ] Corriger le lien « site » du dépôt sur GitHub (roue dentée à côté de About) : il pointe vers `ecodiet-web.vercel.app`, l'ancien projet Vercel de `server/auth`, supprimé (404). Le site public est `https://ecodiet.github.io/ecodiet_web/` (depuis le passage du dépôt dans l'organisation EcoDiet ; l'ancienne adresse `gdemerges.github.io/ecodiet_web` répond 404).
 - [ ] Optionnel : ne plus rien charger chez Google. Flutter télécharge encore son moteur d'affichage (CanvasKit, sur `www.gstatic.com`) et des polices de secours pour les emojis et les symboles (`fonts.gstatic.com`). `flutter build web --no-web-resources-cdn` sert le moteur avec le site ; les polices de secours demandent un réglage à part. Rien à voir avec les données : à faire seulement si l'on veut zéro appel à Google.
 - [ ] Garder le projet gratuit actif : il est mis en pause après une semaine sans activité. La synchronisation hebdomadaire y contribue, mais vérifier que les conditions de Supabase le permettent. Avant une démo, ouvrir le site quelques jours avant.
 
@@ -324,7 +325,7 @@ Tout ce qui n'est pas du SQL, et qu'il faudra refaire sur un autre projet ou en 
 |---|---|---|---|
 | Accès aux données : Data API activée ; droits automatiques sur les nouvelles tables **non** (les migrations les donnent) ; RLS automatique sur les nouvelles tables **oui** | Création du projet, section Data access | Oui / non / oui | Oui / non / oui |
 | Serveur d'envoi d'e-mails (SMTP) | Authentication > Emails > SMTP Settings | | |
-| Adresses de retour (Redirect URLs) | Authentication > URL Configuration | `http://localhost:8099/**` ; `https://*-cc1337xs-projects.vercel.app/**` (aperçus Vercel) | `https://gdemerges.github.io/ecodiet_web/**` |
+| Adresses de retour (Redirect URLs) | Authentication > URL Configuration | `http://localhost:8099/**` ; `https://*-cc1337xs-projects.vercel.app/**` (aperçus Vercel) | `https://ecodiet.github.io/ecodiet_web/**` |
 | Limites d'envoi | Authentication > Rate Limits | | |
 | Modèle « Reset password » : lien vers `{{ .RedirectTo }}#/reset_password?token={{ .TokenHash }}` (phase 3). Modifiable seulement avec un SMTP personnalisé | Authentication > Emails > Templates | À faire, après le SMTP | À faire, après le SMTP |
 

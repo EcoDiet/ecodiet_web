@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Aperçu de l'app sur Vercel, dans un projet dédié à l'app (racine du dépôt).
-# Le projet Vercel « ecodiet-web », lui, ne compile que server/auth.
 #
 # Vercel n'a pas Flutter :
 #   install : télécharge Flutter (même version que deploy.yml) et les paquets ;
 #   build   : compile l'app avec les variables de l'environnement Vercel.
 #
 # Réglages du projet Vercel (Settings > Build and Deployment), et non dans un
-# vercel.json : le projet « ecodiet-web » lirait aussi un vercel.json placé à
-# la racine du dépôt, et y lancerait ce script depuis server/auth.
+# vercel.json : tout autre projet Vercel relié au dépôt lirait aussi un
+# vercel.json placé à la racine, et y lancerait ce script depuis son propre
+# dossier (constaté avec l'ancien projet de server/auth).
 #   Install Command    bash scripts/vercel_build.sh install
 #   Build Command      bash scripts/vercel_build.sh build
 #   Output Directory   build/web
