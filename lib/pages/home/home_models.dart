@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../models/recette.dart';
+import '../../services/carbon_calculator.dart';
 import '../../services/ecodiet_api.dart';
+import '../../services/season_calendar.dart';
 import '../../utils/text_labels.dart';
 
 /// Modèle local pour une recette avec favoris
@@ -17,6 +19,12 @@ class RecipeDisplayModel {
   final String duration;
   final double? budgetEur;
   final String? imageUrl;
+
+  /// Saisonnalité au mois courant ; `null` sans produit frais significatif.
+  final RecipeSeason? season;
+
+  /// Impact carbone estimé ; `null` si trop d'ingrédients sont inconnus.
+  final RecipeCarbon? carbon;
   bool isFavorite;
 
   RecipeDisplayModel({
@@ -31,11 +39,17 @@ class RecipeDisplayModel {
     required this.duration,
     this.budgetEur,
     this.imageUrl,
+    this.season,
+    this.carbon,
     this.isFavorite = false,
   });
 
+  /// Badge « De saison » : tous les produits frais sont de saison ce mois-ci.
+  bool get inSeason => season?.inSeason ?? false;
+
   static RecipeDisplayModel fromPreview(
-      RecettePreview recette, Set<String> favoriteIds) {
+      RecettePreview recette, Set<String> favoriteIds,
+      {DateTime? now}) {
     final rawCategory = (recette.typePlatLibelle ?? 'Recette').trim();
     final category = normalizeTypeLabel(rawCategory);
     final diets = (recette.regimeLibelle ?? '').trim();
@@ -53,6 +67,9 @@ class RecipeDisplayModel {
       budgetEur: null,
       imageUrl:
           recette.photo.isNotEmpty ? recetteImageUrl(recette.photo) : null,
+      season: SeasonCalendar.instance
+          .evaluate(recette.ingredients, (now ?? DateTime.now()).month),
+      carbon: CarbonCalculator.instance.evaluate(recette.ingredients),
       isFavorite: favoriteIds.contains(recette.recetteId),
     );
   }
@@ -84,6 +101,9 @@ enum RecipeSortMode {
   titreDesc,
   tempsAsc,
   tempsDesc,
+
+  /// Du moins au plus polluant ; les recettes sans estimation en dernier.
+  carboneAsc,
 }
 
 extension RecipeSortModeLabel on RecipeSortMode {
@@ -99,6 +119,8 @@ extension RecipeSortModeLabel on RecipeSortMode {
         return 'Temps croissant';
       case RecipeSortMode.tempsDesc:
         return 'Temps décroissant';
+      case RecipeSortMode.carboneAsc:
+        return 'Impact carbone croissant';
     }
   }
 }
@@ -111,6 +133,9 @@ class RecipeFilters {
   int? minTimeMinutes;
   int? maxTimeMinutes;
 
+  /// Seulement les recettes au badge « De saison ».
+  bool inSeasonOnly;
+
   RecipeFilters({
     required this.ingredients,
     required this.utensils,
@@ -118,6 +143,7 @@ class RecipeFilters {
     required this.allergens,
     this.minTimeMinutes,
     this.maxTimeMinutes,
+    this.inSeasonOnly = false,
   });
 
   factory RecipeFilters.empty() {
@@ -137,6 +163,7 @@ class RecipeFilters {
       allergens: {...allergens},
       minTimeMinutes: minTimeMinutes,
       maxTimeMinutes: maxTimeMinutes,
+      inSeasonOnly: inSeasonOnly,
     );
   }
 
@@ -149,6 +176,7 @@ class RecipeFilters {
     count += diets.length;
     count += allergens.length;
     if (minTimeMinutes != null || maxTimeMinutes != null) count++;
+    if (inSeasonOnly) count++;
     return count;
   }
 
@@ -159,5 +187,6 @@ class RecipeFilters {
     allergens.clear();
     minTimeMinutes = null;
     maxTimeMinutes = null;
+    inSeasonOnly = false;
   }
 }

@@ -197,6 +197,11 @@ class _FilterPanelState extends State<_FilterPanel> {
         _activeFilterChip(_timeRangeLabel(), () => _setTimeRange(null, null)),
       );
     }
+    if (_draft.inSeasonOnly) {
+      chips.add(_activeFilterChip('De saison', () {
+        setState(() => _draft.inSeasonOnly = false);
+      }));
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Wrap(spacing: 8, runSpacing: 8, children: chips),
@@ -236,6 +241,18 @@ class _FilterPanelState extends State<_FilterPanel> {
             onSelected: () => _setTimeRange(121, null),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildSeasonFilterCard() {
+    return _FilterCard(
+      title: 'Saison',
+      child: _TimeFilterChip(
+        label: 'De saison uniquement',
+        selected: _draft.inSeasonOnly,
+        onSelected: () =>
+            setState(() => _draft.inSeasonOnly = !_draft.inSeasonOnly),
       ),
     );
   }
@@ -314,6 +331,8 @@ class _FilterPanelState extends State<_FilterPanel> {
               ),
               const SizedBox(height: 12),
               _buildTimeFilterCard(),
+              const SizedBox(height: 12),
+              _buildSeasonFilterCard(),
               const SizedBox(height: 12),
               _FilterMultiSelectCard(
                 title: 'Type de plat / régime',

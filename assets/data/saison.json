@@ -1,0 +1,1158 @@
+{
+ "source": "ADEME, Impact CO2 : fruits et légumes de saison (licence ouverte)",
+ "produits": {
+  "abricot": {
+   "nom": "Abricot",
+   "mois": [
+    6,
+    7,
+    8
+   ],
+   "importe": false
+  },
+  "ail": {
+   "nom": "Ail",
+   "mois": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "ananas": {
+   "nom": "Ananas",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": true
+  },
+  "artichaut": {
+   "nom": "Artichaut",
+   "mois": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "asperge": {
+   "nom": "Asperge",
+   "mois": [
+    4,
+    5,
+    6
+   ],
+   "importe": false
+  },
+  "aubergine": {
+   "nom": "Aubergine",
+   "mois": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "avocat": {
+   "nom": "Avocat",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": true
+  },
+  "banane": {
+   "nom": "Banane",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": true
+  },
+  "betterave": {
+   "nom": "Betterave",
+   "mois": [
+    1,
+    2,
+    3,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "blette": {
+   "nom": "Blette",
+   "mois": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "importe": false
+  },
+  "brocoli": {
+   "nom": "Brocoli",
+   "mois": [
+    9,
+    10,
+    11
+   ],
+   "importe": false
+  },
+  "carambole": {
+   "nom": "Carambole",
+   "mois": [
+    1,
+    11,
+    12
+   ],
+   "importe": true
+  },
+  "carotte": {
+   "nom": "Carotte",
+   "mois": [
+    1,
+    2,
+    3,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "cassis": {
+   "nom": "Cassis",
+   "mois": [
+    6,
+    7,
+    8
+   ],
+   "importe": false
+  },
+  "celeri": {
+   "nom": "Céleri",
+   "mois": [
+    1,
+    2,
+    3,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "cerise": {
+   "nom": "Cerise",
+   "mois": [
+    6,
+    7
+   ],
+   "importe": false
+  },
+  "champignonmorille": {
+   "nom": "Champignon (morille crue)",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "chataigne": {
+   "nom": "Châtaigne",
+   "mois": [
+    10,
+    11
+   ],
+   "importe": false
+  },
+  "chou": {
+   "nom": "Chou",
+   "mois": [
+    1,
+    2,
+    3,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "choudebruxelles": {
+   "nom": "Chou de Bruxelles",
+   "mois": [
+    1,
+    2,
+    3,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "choufleur": {
+   "nom": "Chou-fleur",
+   "mois": [
+    1,
+    2,
+    3,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "citron": {
+   "nom": "Citron",
+   "mois": [
+    1,
+    2
+   ],
+   "importe": false
+  },
+  "clementine": {
+   "nom": "Clémentine",
+   "mois": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "coing": {
+   "nom": "Coing",
+   "mois": [
+    10
+   ],
+   "importe": false
+  },
+  "concombre": {
+   "nom": "Concombre",
+   "mois": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "importe": false
+  },
+  "courge": {
+   "nom": "Courge",
+   "mois": [
+    1,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "courgette": {
+   "nom": "Courgette",
+   "mois": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "importe": false
+  },
+  "cresson": {
+   "nom": "Cresson",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "datte": {
+   "nom": "Datte",
+   "mois": [
+    1,
+    10,
+    11,
+    12
+   ],
+   "importe": true
+  },
+  "echalote": {
+   "nom": "Échalote",
+   "mois": [
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "endive": {
+   "nom": "Endive",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    10
+   ],
+   "importe": false
+  },
+  "epinard": {
+   "nom": "Épinard",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "fenouil": {
+   "nom": "Fenouil",
+   "mois": [
+    4,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "importe": false
+  },
+  "figue": {
+   "nom": "Figue",
+   "mois": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "importe": false
+  },
+  "fraise": {
+   "nom": "Fraise",
+   "mois": [
+    5,
+    6,
+    7
+   ],
+   "importe": false
+  },
+  "framboise": {
+   "nom": "Framboise",
+   "mois": [
+    6,
+    7,
+    8
+   ],
+   "importe": false
+  },
+  "fruitdelapassion": {
+   "nom": "Fruit de la passion",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": true
+  },
+  "grenade": {
+   "nom": "Grenade",
+   "mois": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "groseille": {
+   "nom": "Groseille",
+   "mois": [
+    6,
+    7,
+    8
+   ],
+   "importe": false
+  },
+  "haricotvert": {
+   "nom": "Haricot vert (cru)",
+   "mois": [
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "importe": false
+  },
+  "kaki": {
+   "nom": "Kaki",
+   "mois": [
+    1,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "kiwi": {
+   "nom": "Kiwi",
+   "mois": [
+    1,
+    2,
+    3,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "laitue": {
+   "nom": "Laitue",
+   "mois": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "mache": {
+   "nom": "Mâche",
+   "mois": [
+    1,
+    2,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "mais": {
+   "nom": "Maïs",
+   "mois": [
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "mandarine": {
+   "nom": "Mandarine",
+   "mois": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "mangue": {
+   "nom": "Mangue (importée par avion)",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": true
+  },
+  "manguebateau": {
+   "nom": "Mangue (importée par bateau)",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": true
+  },
+  "melon": {
+   "nom": "Melon",
+   "mois": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "mure": {
+   "nom": "Mûre",
+   "mois": [
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "myrtille": {
+   "nom": "Myrtille",
+   "mois": [
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "navet": {
+   "nom": "Navet",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "nectarine": {
+   "nom": "Nectarine",
+   "mois": [
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "noisette": {
+   "nom": "Noisette",
+   "mois": [
+    9,
+    10,
+    11
+   ],
+   "importe": false
+  },
+  "noix": {
+   "nom": "Noix",
+   "mois": [
+    9,
+    10
+   ],
+   "importe": false
+  },
+  "noixdecoco": {
+   "nom": "Noix de coco",
+   "mois": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "importe": true
+  },
+  "oignon": {
+   "nom": "Oignon",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "orange": {
+   "nom": "Orange",
+   "mois": [
+    1,
+    2,
+    3
+   ],
+   "importe": false
+  },
+  "pamplemousse": {
+   "nom": "Pamplemousse",
+   "mois": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "importe": false
+  },
+  "panais": {
+   "nom": "Panais",
+   "mois": [
+    1,
+    2,
+    3,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "pasteque": {
+   "nom": "Pastèque",
+   "mois": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "peche": {
+   "nom": "Pêche",
+   "mois": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "petitpois": {
+   "nom": "Petit pois",
+   "mois": [
+    5,
+    6,
+    7
+   ],
+   "importe": false
+  },
+  "poire": {
+   "nom": "Poire",
+   "mois": [
+    1,
+    2,
+    3,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "poireau": {
+   "nom": "Poireau",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "poivron": {
+   "nom": "Poivron",
+   "mois": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "pomme": {
+   "nom": "Pomme",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "potiron": {
+   "nom": "Potiron",
+   "mois": [
+    1,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "prune": {
+   "nom": "Prune",
+   "mois": [
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "radis": {
+   "nom": "Radis",
+   "mois": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "importe": false
+  },
+  "raisin": {
+   "nom": "Raisin",
+   "mois": [
+    9,
+    10
+   ],
+   "importe": false
+  },
+  "reineclaude": {
+   "nom": "Reine claude",
+   "mois": [
+    9
+   ],
+   "importe": false
+  },
+  "rhubarbe": {
+   "nom": "Rhubarbe",
+   "mois": [
+    4,
+    5,
+    6
+   ],
+   "importe": false
+  },
+  "salsifis": {
+   "nom": "Salsifis",
+   "mois": [
+    1,
+    2,
+    3,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "tomate": {
+   "nom": "Tomate",
+   "mois": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "topinambour": {
+   "nom": "Topinambour",
+   "mois": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "importe": false
+  }
+ },
+ "transforme": "\\b(boites?|conserves?|surgele\\w*|congele\\w*|concentre|coulis|puree|tomates? pelees?|sauce|seche\\w*|secs?|confit\\w*|confiture|compote|sirop|vinaigre|a l (ail|oignon)|sel d|sel de|poudre|moulue?s?|farine|fecule|semoule|pulpe|boursin|a la tomates?|lait de coco|creme de|jus d orange|graines?)\\b",
+ "regles": [
+  [
+   "choudebruxelles",
+   "\\bchoux? de bruxelles\\b"
+  ],
+  [
+   "choufleur",
+   "\\bchoux?[ -]fleurs?\\b"
+  ],
+  [
+   "noixdecoco",
+   "\\bnoix de coco\\b"
+  ],
+  [
+   "chou",
+   "\\bchoux?\\b(?![ -]fleur| de bruxelles)"
+  ],
+  [
+   "pomme",
+   "\\bpommes?\\b(?! de terre)"
+  ],
+  [
+   "orange",
+   "\\boranges?\\b"
+  ],
+  [
+   "citron",
+   "\\bcitrons?\\b(?! vert)"
+  ],
+  [
+   "clementine",
+   "\\bclementines?\\b"
+  ],
+  [
+   "mandarine",
+   "\\bmandarines?\\b"
+  ],
+  [
+   "kiwi",
+   "\\bkiwis?\\b"
+  ],
+  [
+   "poire",
+   "\\bpoires?\\b"
+  ],
+  [
+   "ananas",
+   "\\bananas\\b"
+  ],
+  [
+   "banane",
+   "\\bbananes?\\b"
+  ],
+  [
+   "avocat",
+   "\\bavocats?\\b"
+  ],
+  [
+   "carambole",
+   "\\bcaramboles?\\b"
+  ],
+  [
+   "datte",
+   "\\bdattes?\\b"
+  ],
+  [
+   "mangue",
+   "\\bmangues?\\b"
+  ],
+  [
+   "cerise",
+   "(?<!tomate )(?<!tomates )\\bcerises?\\b"
+  ],
+  [
+   "fruitdelapassion",
+   "\\bfruits? de la passion\\b"
+  ],
+  [
+   "grenade",
+   "\\bgrenades?\\b"
+  ],
+  [
+   "kaki",
+   "\\bkakis?\\b"
+  ],
+  [
+   "pamplemousse",
+   "\\bpamplemousses?\\b"
+  ],
+  [
+   "rhubarbe",
+   "\\brhubarbes?\\b"
+  ],
+  [
+   "fraise",
+   "\\bfraises?\\b"
+  ],
+  [
+   "cassis",
+   "\\bcassis\\b"
+  ],
+  [
+   "groseille",
+   "\\bgroseilles?\\b"
+  ],
+  [
+   "melon",
+   "\\bmelons?\\b"
+  ],
+  [
+   "peche",
+   "\\bpeches?\\b"
+  ],
+  [
+   "abricot",
+   "\\babricots?\\b"
+  ],
+  [
+   "framboise",
+   "\\bframboises?\\b"
+  ],
+  [
+   "pasteque",
+   "\\bpasteques?\\b"
+  ],
+  [
+   "figue",
+   "\\bfigues?\\b"
+  ],
+  [
+   "myrtille",
+   "\\bmyrtilles?\\b"
+  ],
+  [
+   "prune",
+   "\\bprunes?\\b"
+  ],
+  [
+   "nectarine",
+   "\\bnectarines?\\b"
+  ],
+  [
+   "reineclaude",
+   "\\breines?[ -]claudes?\\b"
+  ],
+  [
+   "raisin",
+   "(?<!pepin de )(?<!pepins de )\\braisins?\\b"
+  ],
+  [
+   "coing",
+   "\\bcoings?\\b"
+  ],
+  [
+   "noisette",
+   "(?<!huile de )\\bnoisettes?\\b(?! de beurre)"
+  ],
+  [
+   "noix",
+   "(?<!huile de )\\bnoix\\b(?! de (muscade|saint|st|beurre|cajou|coco|pecan|macadamia|petoncle))"
+  ],
+  [
+   "chataigne",
+   "\\bchataignes?\\b"
+  ],
+  [
+   "ail",
+   "\\bail\\b"
+  ],
+  [
+   "betterave",
+   "\\bbetteraves?\\b"
+  ],
+  [
+   "carotte",
+   "\\bcarottes?\\b"
+  ],
+  [
+   "celeri",
+   "\\bceleris?\\b"
+  ],
+  [
+   "courge",
+   "\\b(courges?|butternut)\\b"
+  ],
+  [
+   "potiron",
+   "\\b(potirons?|potimarrons?)\\b"
+  ],
+  [
+   "cresson",
+   "\\bcresson\\b"
+  ],
+  [
+   "endive",
+   "\\bendives?\\b"
+  ],
+  [
+   "epinard",
+   "\\bepinards?\\b"
+  ],
+  [
+   "mache",
+   "\\bmache\\b"
+  ],
+  [
+   "navet",
+   "\\bnavets?\\b"
+  ],
+  [
+   "oignon",
+   "\\boignons?\\b"
+  ],
+  [
+   "panais",
+   "\\bpanais\\b"
+  ],
+  [
+   "poireau",
+   "\\bpoireaux?\\b"
+  ],
+  [
+   "salsifis",
+   "\\bsalsifis\\b"
+  ],
+  [
+   "radis",
+   "\\bradis\\b"
+  ],
+  [
+   "asperge",
+   "\\basperges?\\b"
+  ],
+  [
+   "fenouil",
+   "\\bfenouils?\\b"
+  ],
+  [
+   "artichaut",
+   "\\bartichauts?\\b"
+  ],
+  [
+   "concombre",
+   "\\bconcombres?\\b"
+  ],
+  [
+   "courgette",
+   "\\bcourgettes?\\b"
+  ],
+  [
+   "laitue",
+   "\\b(laitues?|salade verte|salade)\\b(?! de fruits)"
+  ],
+  [
+   "petitpois",
+   "\\bpetits? pois\\b"
+  ],
+  [
+   "blette",
+   "\\b(blettes?|bettes?)\\b"
+  ],
+  [
+   "haricotvert",
+   "\\bharicots? verts?\\b"
+  ],
+  [
+   "poivron",
+   "\\bpoivrons?\\b"
+  ],
+  [
+   "aubergine",
+   "\\baubergines?\\b"
+  ],
+  [
+   "tomate",
+   "\\btomates?\\b"
+  ],
+  [
+   "brocoli",
+   "\\bbrocolis?\\b"
+  ],
+  [
+   "echalote",
+   "\\bechalotes?\\b"
+  ],
+  [
+   "topinambour",
+   "\\btopinambours?\\b"
+  ],
+  [
+   "champignonmorille",
+   "\\bmorilles?\\b"
+  ]
+ ],
+ "regles_brutes": [
+  [
+   "mais",
+   "(?<!huile de )\\bmaïs\\b"
+  ]
+ ]
+}

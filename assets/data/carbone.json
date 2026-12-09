@@ -1,0 +1,2099 @@
+{
+ "source": "ADEME, AGRIBALYSE 4 - Synthèse, changement climatique en kg CO2e/kg (licence ouverte)",
+ "produits": {
+  "10001": {
+   "nom": "Calmar ou calamar ou encornet, cru",
+   "co2": 6.1905
+  },
+  "10009": {
+   "nom": "Homard, bouilli/cuit à l'eau",
+   "co2": 41.8176
+  },
+  "10014": {
+   "nom": "Moule commune, crue",
+   "co2": 5.5222
+  },
+  "10021": {
+   "nom": "Crevette, crue",
+   "co2": 14.3417
+  },
+  "1004": {
+   "nom": "Rhum",
+   "co2": 4.547
+  },
+  "10045": {
+   "nom": "Coquille Saint-Jacques, noix, crue",
+   "co2": 12.2297
+  },
+  "1023": {
+   "nom": "Eau de vie de vin, type armagnac, cognac",
+   "co2": 4.547
+  },
+  "11000": {
+   "nom": "Ail, cru",
+   "co2": 0.3792
+  },
+  "11003": {
+   "nom": "Ciboule ou Ciboulette, fraîche",
+   "co2": 0.7589
+  },
+  "11005": {
+   "nom": "Curry, poudre",
+   "co2": 7.521
+  },
+  "11006": {
+   "nom": "Gingembre, poudre",
+   "co2": 2.084
+  },
+  "11007": {
+   "nom": "Gélatine, sèche",
+   "co2": 2.5346
+  },
+  "11008": {
+   "nom": "Ketchup",
+   "co2": 2.1186
+  },
+  "11013": {
+   "nom": "Moutarde",
+   "co2": 1.5603
+  },
+  "11014": {
+   "nom": "Persil, frais",
+   "co2": 1.1511
+  },
+  "11015": {
+   "nom": "Poivre noir, poudre",
+   "co2": 7.4528
+  },
+  "11018": {
+   "nom": "Vinaigre",
+   "co2": 1.2391
+  },
+  "11025": {
+   "nom": "Cannelle, poudre",
+   "co2": 7.503
+  },
+  "11027": {
+   "nom": "Menthe, fraîche",
+   "co2": 0.7582
+  },
+  "11033": {
+   "nom": "Basilic, frais",
+   "co2": 0.9057
+  },
+  "11039": {
+   "nom": "Safran",
+   "co2": 8.0955
+  },
+  "11042": {
+   "nom": "Cumin, graine",
+   "co2": 7.903
+  },
+  "11046": {
+   "nom": "Levure chimique ou Poudre à lever",
+   "co2": 2.0074
+  },
+  "11048": {
+   "nom": "Noix de muscade",
+   "co2": 7.3172
+  },
+  "11049": {
+   "nom": "Paprika",
+   "co2": 7.9092
+  },
+  "11053": {
+   "nom": "Laurier, feuille",
+   "co2": 1.9472
+  },
+  "11054": {
+   "nom": "Mayonnaise (70% MG min.)",
+   "co2": 2.9856
+  },
+  "11060": {
+   "nom": "Herbes de Provence, séchées",
+   "co2": 2.7563
+  },
+  "11065": {
+   "nom": "Vanille, extrait alcoolique",
+   "co2": 6.6547
+  },
+  "11068": {
+   "nom": "Romarin, frais",
+   "co2": 0.9057
+  },
+  "11070": {
+   "nom": "Thym, frais",
+   "co2": 0.9548
+  },
+  "11074": {
+   "nom": "Gingembre, racine crue",
+   "co2": 0.5308
+  },
+  "11089": {
+   "nom": "Curcuma, poudre",
+   "co2": 8.0809
+  },
+  "11092": {
+   "nom": "Estragon, frais",
+   "co2": 0.7582
+  },
+  "11093": {
+   "nom": "Aneth, frais",
+   "co2": 0.9057
+  },
+  "11094": {
+   "nom": "Coriandre, fraiche",
+   "co2": 0.8339
+  },
+  "11100": {
+   "nom": "Sauce barbecue, préemballée",
+   "co2": 14.1271
+  },
+  "11104": {
+   "nom": "Sauce soja, préemballée",
+   "co2": 1.0204
+  },
+  "11112": {
+   "nom": "Harissa (sauce condimentaire)",
+   "co2": 1.7452
+  },
+  "11114": {
+   "nom": "Sauce tomate à la viande ou Sauce bolognaise, préemballée",
+   "co2": 6.6511
+  },
+  "11143": {
+   "nom": "Sauce béchamel, maison",
+   "co2": 2.0492
+  },
+  "11194": {
+   "nom": "Sauce Nuoc Mâm ou Sauce au poisson, préemballée",
+   "co2": 1.17
+  },
+  "12001": {
+   "nom": "Camembert, sans précision",
+   "co2": 4.1868
+  },
+  "12045": {
+   "nom": "Reblochon",
+   "co2": 4.174
+  },
+  "12061": {
+   "nom": "Feta de brebis",
+   "co2": 4.7465
+  },
+  "12110": {
+   "nom": "Comté",
+   "co2": 5.163
+  },
+  "12114": {
+   "nom": "Gruyère",
+   "co2": 5.1372
+  },
+  "12115": {
+   "nom": "Emmental ou emmenthal",
+   "co2": 5.092
+  },
+  "12120": {
+   "nom": "Parmesan",
+   "co2": 5.0872
+  },
+  "12300": {
+   "nom": "Fromage fondu en tranchettes",
+   "co2": 4.2775
+  },
+  "12500": {
+   "nom": "Roquefort",
+   "co2": 5.236
+  },
+  "12726": {
+   "nom": "Cheddar",
+   "co2": 5.4628
+  },
+  "12749": {
+   "nom": "Raclette (fromage)",
+   "co2": 5.2265
+  },
+  "12758": {
+   "nom": "Tomme ou tome de vache",
+   "co2": 4.6838
+  },
+  "12812": {
+   "nom": "Fromage de chèvre bûche",
+   "co2": 5.3161
+  },
+  "13002": {
+   "nom": "Ananas, pulpe, cru",
+   "co2": 1.2444
+  },
+  "13004": {
+   "nom": "Avocat, pulpe, cru",
+   "co2": 1.4584
+  },
+  "13005": {
+   "nom": "Banane, pulpe, crue",
+   "co2": 0.793
+  },
+  "13009": {
+   "nom": "Citron, pulpe, cru",
+   "co2": 0.7151
+  },
+  "13025_1": {
+   "nom": "Mangue importée par bateau, pulpe, crue",
+   "co2": 0.5441
+  },
+  "13039": {
+   "nom": "Pomme, pulpe et peau, crue",
+   "co2": 0.5288
+  },
+  "13046": {
+   "nom": "Raisin, sec",
+   "co2": 0.7579
+  },
+  "13067": {
+   "nom": "Citron vert ou Lime, pulpe, cru",
+   "co2": 0.5857
+  },
+  "13107": {
+   "nom": "Poire, pulpe, crue",
+   "co2": 0.498
+  },
+  "13112": {
+   "nom": "Raisin, cru",
+   "co2": 0.4939
+  },
+  "13147": {
+   "nom": "Olives vertes, fourrées ou farcies (anchois, poivrons, etc.)",
+   "co2": 1.1807
+  },
+  "15000": {
+   "nom": "Amande (avec peau)",
+   "co2": 1.1228
+  },
+  "15004": {
+   "nom": "Noisette",
+   "co2": 0.4555
+  },
+  "15005": {
+   "nom": "Noix, séchée, cerneaux",
+   "co2": 2.4911
+  },
+  "15010": {
+   "nom": "Sésame, graine",
+   "co2": 3.1794
+  },
+  "15019": {
+   "nom": "Noix de cajou, grillée, salée",
+   "co2": 2.9617
+  },
+  "15024": {
+   "nom": "Châtaigne, crue",
+   "co2": 0.7679
+  },
+  "15025": {
+   "nom": "Pignon de pin",
+   "co2": 2.1096
+  },
+  "16400": {
+   "nom": "Beurre à 82% MG, doux",
+   "co2": 6.3338
+  },
+  "16520": {
+   "nom": "Saindoux",
+   "co2": 2.5238
+  },
+  "16615": {
+   "nom": "Matière grasse végétale ou margarine, 80% MG, doux",
+   "co2": 2.7095
+  },
+  "17040": {
+   "nom": "Huile d'arachide",
+   "co2": 4.2214
+  },
+  "17130": {
+   "nom": "Huile de colza",
+   "co2": 3.1298
+  },
+  "17270": {
+   "nom": "Huile d'olive vierge extra",
+   "co2": 1.3123
+  },
+  "17440": {
+   "nom": "Huile de tournesol",
+   "co2": 2.1567
+  },
+  "18041": {
+   "nom": "Lait de coco ou Crème de coco",
+   "co2": 0.7729
+  },
+  "19041": {
+   "nom": "Lait demi-écrémé, UHT",
+   "co2": 0.9829
+  },
+  "19410": {
+   "nom": "Crème de lait, 30% MG, épaisse, rayon frais",
+   "co2": 3.1872
+  },
+  "19415": {
+   "nom": "Crème de lait, 30% MG, semi-épaisse, UHT",
+   "co2": 3.0855
+  },
+  "19590": {
+   "nom": "Mozzarella au lait de vache",
+   "co2": 3.9075
+  },
+  "19593": {
+   "nom": "Yaourt, lait fermenté ou spécialité laitière, nature",
+   "co2": 1.5914
+  },
+  "19646": {
+   "nom": "Fromage blanc nature, 3% MG environ",
+   "co2": 1.7439
+  },
+  "20009": {
+   "nom": "Carotte, crue",
+   "co2": 0.4054
+  },
+  "20014": {
+   "nom": "Chou rouge, cru",
+   "co2": 0.7121
+  },
+  "20016": {
+   "nom": "Chou-fleur, cru",
+   "co2": 1.0194
+  },
+  "20019": {
+   "nom": "Concombre, pulpe et peau, cru",
+   "co2": 1.6555
+  },
+  "20020": {
+   "nom": "Courgette, pulpe et peau, crue",
+   "co2": 0.5885
+  },
+  "20023": {
+   "nom": "Céleri branche, cru",
+   "co2": 0.7011
+  },
+  "20026": {
+   "nom": "Endive, crue",
+   "co2": 0.9098
+  },
+  "20028": {
+   "nom": "Fenouil, cru",
+   "co2": 0.9308
+  },
+  "20034": {
+   "nom": "Oignon, cru",
+   "co2": 0.3923
+  },
+  "20039": {
+   "nom": "Poireau, cru",
+   "co2": 0.7967
+  },
+  "20041": {
+   "nom": "Poivron, vert, jaune ou rouge, cru",
+   "co2": 3.0996
+  },
+  "20045": {
+   "nom": "Radis rouge, cru",
+   "co2": 0.4366
+  },
+  "20047_1": {
+   "nom": "Tomate, crue",
+   "co2": 2.2664
+  },
+  "20052": {
+   "nom": "Artichaut, cru",
+   "co2": 2.5331
+  },
+  "20053": {
+   "nom": "Aubergine, crue",
+   "co2": 0.4933
+  },
+  "20055": {
+   "nom": "Céleri-rave, cru",
+   "co2": 0.484
+  },
+  "20057": {
+   "nom": "Brocoli, cru",
+   "co2": 0.9388
+  },
+  "20058": {
+   "nom": "Chou de Bruxelles, cru",
+   "co2": 0.8093
+  },
+  "20059": {
+   "nom": "Épinard, cru",
+   "co2": 0.4263
+  },
+  "20061_1": {
+   "nom": "Haricot vert, cru",
+   "co2": 0.5033
+  },
+  "20064": {
+   "nom": "Navet, pelé, cru",
+   "co2": 0.4054
+  },
+  "20066": {
+   "nom": "Maïs doux, appertisé, égoutté",
+   "co2": 1.362
+  },
+  "20069": {
+   "nom": "Chou vert, cru",
+   "co2": 0.7217
+  },
+  "20072": {
+   "nom": "Petits pois, crus",
+   "co2": 0.6938
+  },
+  "20073": {
+   "nom": "Asperge, pelée, crue",
+   "co2": 1.2134
+  },
+  "20079": {
+   "nom": "Champignon, appertisé, égoutté",
+   "co2": 3.0
+  },
+  "20097": {
+   "nom": "Échalote, crue",
+   "co2": 0.391
+  },
+  "20105": {
+   "nom": "Champignon, morille, crue",
+   "co2": 2.2859
+  },
+  "20128": {
+   "nom": "Courge musquée, pulpe, crue",
+   "co2": 0.6948
+  },
+  "20151": {
+   "nom": "Piment, cru",
+   "co2": 1.2596
+  },
+  "20167": {
+   "nom": "Chou chinois ou pak-choi ou pé-tsai, cru",
+   "co2": 0.7217
+  },
+  "20169": {
+   "nom": "Tomate, pulpe, appertisée",
+   "co2": 1.2343
+  },
+  "20172": {
+   "nom": "Tomate cerise, crue",
+   "co2": 0.6581
+  },
+  "20218": {
+   "nom": "Chou frisé, cru",
+   "co2": 1.0118
+  },
+  "20260": {
+   "nom": "Tomate, coulis, appertisé (purée de tomates mi-réduite à 11%)",
+   "co2": 1.8386
+  },
+  "20268": {
+   "nom": "Tomate, double concentré, appertisé",
+   "co2": 2.8164
+  },
+  "2028": {
+   "nom": "Jus de citron, pur jus",
+   "co2": 0.8619
+  },
+  "20501": {
+   "nom": "Haricot blanc, sec",
+   "co2": 0.5073
+  },
+  "20504": {
+   "nom": "Lentille, sèche",
+   "co2": 1.0359
+  },
+  "20516": {
+   "nom": "Pois chiche, sec",
+   "co2": 1.3517
+  },
+  "20524": {
+   "nom": "Haricot rouge, appertisé, égoutté",
+   "co2": 2.2832
+  },
+  "20530": {
+   "nom": "Haricot mungo, sec",
+   "co2": 0.4232
+  },
+  "20532": {
+   "nom": "Pois chiche, appertisé, égoutté",
+   "co2": 3.4606
+  },
+  "21500": {
+   "nom": "Agneau, côtelette, crue",
+   "co2": 30.1953
+  },
+  "21502": {
+   "nom": "Agneau, gigot, cru",
+   "co2": 30.1971
+  },
+  "21504": {
+   "nom": "Agneau, épaule, crue",
+   "co2": 24.093
+  },
+  "22000": {
+   "nom": "Oeuf, cru",
+   "co2": 2.1173
+  },
+  "23412": {
+   "nom": "Pâte brisée, matière grasse végétale, cuite",
+   "co2": 3.1572
+  },
+  "23421": {
+   "nom": "Pâte feuilletée, surgelée, crue",
+   "co2": 3.3023
+  },
+  "23799": {
+   "nom": "Crêpe, nature, préemballée, rayon frais",
+   "co2": 1.4243
+  },
+  "25220": {
+   "nom": "Choucroute, sans garniture, égouttée",
+   "co2": 1.5348
+  },
+  "25604": {
+   "nom": "Salade verte, crue, sans assaisonnement",
+   "co2": 0.9
+  },
+  "25620": {
+   "nom": "Guacamole, préemballé",
+   "co2": 1.7147
+  },
+  "26036": {
+   "nom": "Saumon, cru, élevage",
+   "co2": 5.63
+  },
+  "26037": {
+   "nom": "Saumon fumé",
+   "co2": 7.9372
+  },
+  "26039": {
+   "nom": "Thon, au naturel, appertisé, égoutté",
+   "co2": 5.7956
+  },
+  "26043": {
+   "nom": "Cabillaud, cru",
+   "co2": 12.1888
+  },
+  "26046": {
+   "nom": "Surimi, bâtonnets, tranche ou râpé saveur crabe",
+   "co2": 7.5923
+  },
+  "26076": {
+   "nom": "Thon germon ou thon blanc, cru",
+   "co2": 9.49
+  },
+  "26098": {
+   "nom": "Morue, salée, sèche",
+   "co2": 12.1888
+  },
+  "26134": {
+   "nom": "Lieu noir, cru",
+   "co2": 8.4026
+  },
+  "26187": {
+   "nom": "Anchois commun, mariné",
+   "co2": 5.5644
+  },
+  "26264": {
+   "nom": "Gnocchi à la pomme de terre, cru",
+   "co2": 0.9907
+  },
+  "27008": {
+   "nom": "Truite d'élevage, crue",
+   "co2": 5.6786
+  },
+  "28003": {
+   "nom": "Porc, longe, crue",
+   "co2": 6.3732
+  },
+  "28100": {
+   "nom": "Porc, côte, crue",
+   "co2": 6.5801
+  },
+  "28720": {
+   "nom": "Lardon fumé, cru",
+   "co2": 5.7409
+  },
+  "28727": {
+   "nom": "Filet de bacon",
+   "co2": 8.1851
+  },
+  "28811": {
+   "nom": "Jambon de Bayonne",
+   "co2": 13.1045
+  },
+  "28910": {
+   "nom": "Jambon cuit, choix",
+   "co2": 7.0833
+  },
+  "30050": {
+   "nom": "Chair à saucisse, crue",
+   "co2": 6.0363
+  },
+  "30110": {
+   "nom": "Saucisse de Toulouse, crue",
+   "co2": 5.2623
+  },
+  "30134": {
+   "nom": "Saucisse de Francfort",
+   "co2": 4.396
+  },
+  "30150": {
+   "nom": "Merguez, crue",
+   "co2": 23.4665
+  },
+  "30300": {
+   "nom": "Saucisson sec",
+   "co2": 8.5835
+  },
+  "30315": {
+   "nom": "Chorizo",
+   "co2": 7.9585
+  },
+  "31008": {
+   "nom": "Miel",
+   "co2": 42.8251
+  },
+  "31016": {
+   "nom": "Sucre blanc",
+   "co2": 0.781
+  },
+  "31017": {
+   "nom": "Sucre roux",
+   "co2": 0.634
+  },
+  "31085": {
+   "nom": "Chocolat noir à 40% de cacao minimum, à pâtisser, tablette",
+   "co2": 15.4227
+  },
+  "34001": {
+   "nom": "Lapin, viande crue",
+   "co2": 5.2217
+  },
+  "36016": {
+   "nom": "Poulet, viande et peau, cru",
+   "co2": 4.6617
+  },
+  "36017": {
+   "nom": "Poulet, filet, sans peau, cru",
+   "co2": 5.4037
+  },
+  "36019": {
+   "nom": "Poulet, haut de cuisse, viande, cru",
+   "co2": 5.2217
+  },
+  "36102": {
+   "nom": "Caille, viande et peau, cuite",
+   "co2": 7.0008
+  },
+  "36203": {
+   "nom": "Canard, cuisse avec peau, sans os, crue",
+   "co2": 3.6525
+  },
+  "36206": {
+   "nom": "Canard, magret, cru",
+   "co2": 10.7364
+  },
+  "36304": {
+   "nom": "Dinde, escalope, crue",
+   "co2": 5.4037
+  },
+  "37001": {
+   "nom": "Pâte à pizza crue",
+   "co2": 1.4285
+  },
+  "4008": {
+   "nom": "Pomme de terre, sans peau, crue",
+   "co2": 0.8123
+  },
+  "40700": {
+   "nom": "Gésier, poulet, cru",
+   "co2": 1.3888
+  },
+  "4101": {
+   "nom": "Patate douce, crue",
+   "co2": 0.428
+  },
+  "5000": {
+   "nom": "Bière brune",
+   "co2": 1.3523
+  },
+  "5006": {
+   "nom": "Cidre brut",
+   "co2": 1.603
+  },
+  "5214": {
+   "nom": "Vin rouge",
+   "co2": 1.5489
+  },
+  "5215": {
+   "nom": "Vin blanc sec",
+   "co2": 1.7577
+  },
+  "6202": {
+   "nom": "Boeuf, boule de macreuse, crue",
+   "co2": 27.4514
+  },
+  "6252": {
+   "nom": "Bœuf, steak haché 10% MG, cru",
+   "co2": 33.7852
+  },
+  "6270": {
+   "nom": "Boeuf, paleron, cru",
+   "co2": 34.3929
+  },
+  "6521": {
+   "nom": "Veau, escalope, crue",
+   "co2": 11.219
+  },
+  "6560": {
+   "nom": "Veau, épaule, crue",
+   "co2": 8.9581
+  },
+  "7001": {
+   "nom": "Pain, baguette, courante",
+   "co2": 0.7769
+  },
+  "7200": {
+   "nom": "Pain de mie, courant",
+   "co2": 1.4062
+  },
+  "7259": {
+   "nom": "Pain pour hamburger ou hot dog (bun), préemballé",
+   "co2": 1.6687
+  },
+  "7815_1": {
+   "nom": "Tortilla souple (à garnir), à base de blé",
+   "co2": 1.2887
+  },
+  "8110": {
+   "nom": "Confit de canard",
+   "co2": 5.4435
+  },
+  "8321": {
+   "nom": "Foie gras, entier",
+   "co2": 22.093
+  },
+  "8703": {
+   "nom": "Boudin noir, rayon frais",
+   "co2": 2.0307
+  },
+  "9100": {
+   "nom": "Riz blanc, cru",
+   "co2": 1.72
+  },
+  "9340": {
+   "nom": "Quinoa, cru",
+   "co2": 2.3945
+  },
+  "9435": {
+   "nom": "Farine de blé tendre ou froment T65",
+   "co2": 0.7901
+  },
+  "9510": {
+   "nom": "Amidon de maïs ou fécule de maïs",
+   "co2": 1.5176
+  },
+  "9610": {
+   "nom": "Semoule de blé dur, crue",
+   "co2": 1.6704
+  },
+  "9690": {
+   "nom": "Boulgour de blé, cru",
+   "co2": 0.8366
+  },
+  "9810": {
+   "nom": "Pâtes sèches standard, crues",
+   "co2": 1.7501
+  }
+ },
+ "negligeable": "\\b(eau|sel|gros sel|fleur de sel|bouillon|fond (de|blanc|brun)|fumet|glacons?|court[- ]bouillon|kub|tabasco|wasabi|glutamate|bicarbonate|nori|the)\\b",
+ "regles": [
+  [
+   "\\b(boeuf|bœuf|bourguignon|macreuse|gite|jarret de boeuf|joue de boeuf|bavette|rumsteck|entrecote|faux[- ]filet|onglet|basse[- ]cote|aiguillette|plat de cote)\\b",
+   "6202",
+   200
+  ],
+  [
+   "\\bpaleron\\b",
+   "6270",
+   200
+  ],
+  [
+   "\\b(viande hachee|boeuf hache|steak hache|steaks haches|hache de boeuf)\\b",
+   "6252",
+   125
+  ],
+  [
+   "\\b(veau|blanquette|tendron|osso[- ]?buco)\\b",
+   "6560",
+   200
+  ],
+  [
+   "\\bescalopes? de veau\\b",
+   "6521",
+   150
+  ],
+  [
+   "\\b(porc|cochon|jambonneau|echine|filet mignon|mignons? de porc|travers|joue de porc|roti de porc|cotes? de porc|poitrine de porc|palette)\\b",
+   "28003",
+   200
+  ],
+  [
+   "\\b(agneau|gigot|mouton|souris d agneau)\\b",
+   "21502",
+   200
+  ],
+  [
+   "\\bepaule d agneau\\b",
+   "21504",
+   1500
+  ],
+  [
+   "\\bcotelettes? (d agneau|de mouton)\\b",
+   "21500",
+   80
+  ],
+  [
+   "\\bcotelettes? de porc\\b",
+   "28100",
+   120
+  ],
+  [
+   "\\b(poulet|volaille|hauts? de cuisse)\\b",
+   "36016",
+   250
+  ],
+  [
+   "\\bpilons?\\b",
+   "36016",
+   120
+  ],
+  [
+   "\\b(blancs?|filets?|escalopes?|aiguillettes?) de (poulet|volaille)\\b",
+   "36017",
+   150
+  ],
+  [
+   "\\bcuisses? de poulet\\b",
+   "36019",
+   250
+  ],
+  [
+   "\\bdinde\\b",
+   "36304",
+   150
+  ],
+  [
+   "\\bmagrets?\\b",
+   "36206",
+   350
+  ],
+  [
+   "\\b(canard|cuisses? de canard)\\b",
+   "36203",
+   250
+  ],
+  [
+   "\\bconfit de canard|cuisses? de canard confites?\\b",
+   "8110",
+   250
+  ],
+  [
+   "\\blapin\\b",
+   "34001",
+   1200
+  ],
+  [
+   "\\blardons?\\b",
+   "28720",
+   0
+  ],
+  [
+   "\\b(lard|poitrine fumee|poitrine salee)\\b",
+   "28720",
+   0
+  ],
+  [
+   "\\bbacon\\b",
+   "28727",
+   15
+  ],
+  [
+   "\\bjambon (cru|de bayonne|de parme|serrano|sec)\\b",
+   "28811",
+   20
+  ],
+  [
+   "\\bjambon\\b",
+   "28910",
+   45
+  ],
+  [
+   "\\bchorizo\\b",
+   "30315",
+   0
+  ],
+  [
+   "\\bmerguez\\b",
+   "30150",
+   60
+  ],
+  [
+   "\\b(knacks?|knackis?|saucisses? de (francfort|strasbourg)|hot[- ]dog)\\b",
+   "30134",
+   50
+  ],
+  [
+   "\\b(saucisses?|chipolatas?|diots?)\\b",
+   "30110",
+   100
+  ],
+  [
+   "\\bchair a saucisse\\b",
+   "30050",
+   0
+  ],
+  [
+   "\\bboudin\\b",
+   "8703",
+   120
+  ],
+  [
+   "\\bsaucisson\\b",
+   "30300",
+   0
+  ],
+  [
+   "\\bfoie gras\\b",
+   "8321",
+   0
+  ],
+  [
+   "\\bpaupiettes?\\b",
+   "6560",
+   150
+  ],
+  [
+   "\\bsaumon\\b",
+   "26036",
+   150
+  ],
+  [
+   "\\bsaumon fume\\b",
+   "26037",
+   30
+  ],
+  [
+   "\\bthon\\b",
+   "26076",
+   150
+  ],
+  [
+   "\\bthon (en boite|au naturel|a l huile)\\b",
+   "26039",
+   140
+  ],
+  [
+   "\\b(cabillaud|dos de cabillaud|merlu|colin|poisson blanc|lotte|dorade|bar|sole|saint[- ]pierre|eglefin|haddock)\\b",
+   "26043",
+   150
+  ],
+  [
+   "\\blieu\\b",
+   "26134",
+   150
+  ],
+  [
+   "\\b(poissons?|raies?|filets? de poisson)\\b",
+   "26043",
+   150
+  ],
+  [
+   "\\b(saint[- ]jacques|noix de saint[- ]jacques|petoncles?|noix de petoncle)\\b",
+   "10045",
+   25
+  ],
+  [
+   "\\b(crevettes?|gambas|langoustines?)\\b",
+   "10021",
+   20
+  ],
+  [
+   "\\bmoules?\\b",
+   "10014",
+   0
+  ],
+  [
+   "\\b(calamars?|encornets?|seiches?)\\b",
+   "10001",
+   100
+  ],
+  [
+   "\\banchois\\b",
+   "26187",
+   4
+  ],
+  [
+   "\\bsurimi\\b",
+   "26046",
+   15
+  ],
+  [
+   "\\b(oeufs?|jaunes? d oeufs?|blancs? d oeufs?)\\b",
+   "22000",
+   55
+  ],
+  [
+   "\\bbeurre\\b",
+   "16400",
+   10
+  ],
+  [
+   "\\bnoix de beurre\\b",
+   "16400",
+   10
+  ],
+  [
+   "\\bmatiere grasse\\b",
+   "16400",
+   10
+  ],
+  [
+   "\\b(creme fraiche|creme epaisse|creme)\\b",
+   "19410",
+   0
+  ],
+  [
+   "\\b(creme liquide|creme fleurette|creme entiere liquide)\\b",
+   "19415",
+   0
+  ],
+  [
+   "\\blait\\b",
+   "19041",
+   0
+  ],
+  [
+   "\\b(gruyere|fromage rape|rape)\\b",
+   "12114",
+   0
+  ],
+  [
+   "\\bemmental\\b",
+   "12115",
+   0
+  ],
+  [
+   "\\bparmesan|parmigiano\\b",
+   "12120",
+   0
+  ],
+  [
+   "\\bcomte\\b",
+   "12110",
+   0
+  ],
+  [
+   "\\bmozzarella\\b",
+   "19590",
+   125
+  ],
+  [
+   "\\bcheddar\\b",
+   "12726",
+   20
+  ],
+  [
+   "\\b(chevre|buche de chevre|crottin)\\b",
+   "12812",
+   60
+  ],
+  [
+   "\\bfeta\\b",
+   "12061",
+   200
+  ],
+  [
+   "\\b(camembert|brie|coulommiers)\\b",
+   "12001",
+   250
+  ],
+  [
+   "\\b(reblochon)\\b",
+   "12045",
+   450
+  ],
+  [
+   "\\braclette\\b",
+   "12749",
+   40
+  ],
+  [
+   "\\b(tomme|tome|beaufort|cantal|abondance)\\b",
+   "12758",
+   0
+  ],
+  [
+   "\\b(fromage blanc|faisselle|ricotta|mascarpone|boursin|fromage frais|carre frais|kiri|vache qui rit)\\b",
+   "19646",
+   0
+  ],
+  [
+   "\\b(yaourt|yogourt|yaourts)\\b",
+   "19593",
+   125
+  ],
+  [
+   "\\bfromage\\b",
+   "12114",
+   0
+  ],
+  [
+   "\\b(pommes? de terre|patates?)\\b(?! douces?)",
+   "4008",
+   150
+  ],
+  [
+   "\\bpatates? douces?\\b",
+   "4101",
+   300
+  ],
+  [
+   "\\b(pates|spaghettis?|tagliatelles?|penne|macaronis?|coquillettes?|fusilli|lasagnes?|nouilles|vermicelles?|linguine)\\b",
+   "9810",
+   0
+  ],
+  [
+   "\\briz\\b",
+   "9100",
+   0
+  ],
+  [
+   "\\bsemoule\\b",
+   "9610",
+   0
+  ],
+  [
+   "\\bquinoa\\b",
+   "9340",
+   0
+  ],
+  [
+   "\\bboulgour\\b",
+   "9690",
+   0
+  ],
+  [
+   "\\bgnocchis?\\b",
+   "26264",
+   0
+  ],
+  [
+   "\\bfarine\\b",
+   "9435",
+   0
+  ],
+  [
+   "\\b(maizena|fecule|amidon)\\b",
+   "9510",
+   0
+  ],
+  [
+   "\\b(pains?|baguettes?)\\b",
+   "7001",
+   250
+  ],
+  [
+   "\\b(chapelure|croutons?|panure)\\b",
+   "7001",
+   0
+  ],
+  [
+   "\\bpain de mie\\b",
+   "7200",
+   25
+  ],
+  [
+   "\\b(toastinettes?|fromage fondu|tranchettes?)\\b",
+   "12300",
+   20
+  ],
+  [
+   "\\b(pains? (pour|a) (hamburgers?|burgers?|hot ?dogs?)|pains? au lait|buns?)\\b",
+   "7259",
+   60
+  ],
+  [
+   "\\bpate brisee|pate sablee\\b",
+   "23412",
+   230
+  ],
+  [
+   "\\bpate feuilletee\\b",
+   "23421",
+   230
+  ],
+  [
+   "\\bpate a pizza\\b",
+   "37001",
+   260
+  ],
+  [
+   "\\b(tortillas?|wraps?|galettes? de ble)\\b",
+   "7815_1",
+   40
+  ],
+  [
+   "\\b(lentilles?)\\b",
+   "20504",
+   0
+  ],
+  [
+   "\\bpois chiches?\\b",
+   "20516",
+   0
+  ],
+  [
+   "\\bpois chiches? (en boite|egouttes?|cuits?)\\b",
+   "20532",
+   0
+  ],
+  [
+   "\\bharicots? blancs?|lingots|mojettes?|haricots? coco|soissons\\b",
+   "20501",
+   0
+  ],
+  [
+   "\\bharicots? rouges?\\b",
+   "20524",
+   0
+  ],
+  [
+   "\\boignons?\\b",
+   "20034",
+   100
+  ],
+  [
+   "\\bechalotes?\\b",
+   "20097",
+   30
+  ],
+  [
+   "\\bail\\b",
+   "11000",
+   40
+  ],
+  [
+   "\\bgousses? d ail\\b",
+   "11000",
+   5
+  ],
+  [
+   "\\bcarottes?\\b",
+   "20009",
+   100
+  ],
+  [
+   "\\bpoireaux?\\b",
+   "20039",
+   150
+  ],
+  [
+   "\\bnavets?|rave\\b",
+   "20064",
+   100
+  ],
+  [
+   "\\bcourgettes?\\b",
+   "20020",
+   200
+  ],
+  [
+   "\\baubergines?\\b",
+   "20053",
+   250
+  ],
+  [
+   "\\bpoivrons?\\b",
+   "20041",
+   150
+  ],
+  [
+   "\\btomates?\\b",
+   "20047_1",
+   120
+  ],
+  [
+   "\\btomates? cerises?\\b",
+   "20172",
+   15
+  ],
+  [
+   "\\b(concentre de tomates?|double concentre)\\b",
+   "20268",
+   0
+  ],
+  [
+   "\\b(coulis|puree de tomates?|sauce tomate|passata)\\b",
+   "20260",
+   0
+  ],
+  [
+   "\\b(tomates? pelees|tomates? concassees|pulpe de tomates?|tomates? en (boite|des|morceaux))\\b",
+   "20169",
+   0
+  ],
+  [
+   "\\bchampignons?|girolles?|cepes?|pleurotes?\\b",
+   "20079",
+   20
+  ],
+  [
+   "\\bmorilles?\\b",
+   "20105",
+   5
+  ],
+  [
+   "\\bepinards?\\b",
+   "20059",
+   0
+  ],
+  [
+   "\\bchou[- ]fleur\\b",
+   "20016",
+   800
+  ],
+  [
+   "\\bbrocolis?\\b",
+   "20057",
+   400
+  ],
+  [
+   "\\bchoux? de bruxelles\\b",
+   "20058",
+   15
+  ],
+  [
+   "\\bchou chinois|pak[- ]?choi\\b",
+   "20167",
+   500
+  ],
+  [
+   "\\bchou rouge\\b",
+   "20014",
+   1000
+  ],
+  [
+   "\\bchou frise\\b",
+   "20218",
+   1000
+  ],
+  [
+   "\\bchoux?\\b",
+   "20069",
+   1000
+  ],
+  [
+   "\\bharicots? verts?\\b",
+   "20061_1",
+   0
+  ],
+  [
+   "\\bpetits? pois\\b",
+   "20072",
+   0
+  ],
+  [
+   "\\bceleri[- ]rave\\b",
+   "20055",
+   600
+  ],
+  [
+   "\\bceleri\\b",
+   "20023",
+   40
+  ],
+  [
+   "\\bconcombres?\\b",
+   "20019",
+   300
+  ],
+  [
+   "\\bavocats?\\b",
+   "13004",
+   150
+  ],
+  [
+   "\\b(salade|laitue|mache|roquette|mesclun|scarole|frisee|batavia)\\b",
+   "25604",
+   10
+  ],
+  [
+   "\\bendives?\\b",
+   "20026",
+   100
+  ],
+  [
+   "\\bfenouils?\\b",
+   "20028",
+   250
+  ],
+  [
+   "\\bradis\\b",
+   "20045",
+   10
+  ],
+  [
+   "\\b(courge|butternut|potiron|potimarron|citrouille)\\b",
+   "20128",
+   1000
+  ],
+  [
+   "\\bpiments?( oiseau| frais| rouge| vert)?\\b",
+   "20151",
+   5
+  ],
+  [
+   "\\bolives?\\b",
+   "13147",
+   4
+  ],
+  [
+   "\\b(cornichons?|capres)\\b",
+   "13147",
+   10
+  ],
+  [
+   "\\bchoucroute\\b",
+   "25220",
+   0
+  ],
+  [
+   "\\bgingembre\\b",
+   "11074",
+   0
+  ],
+  [
+   "\\bgingembre (en poudre|moulu)\\b",
+   "11006",
+   0
+  ],
+  [
+   "\\bcitrons?( vert| jaune)?\\b",
+   "13009",
+   100
+  ],
+  [
+   "\\bjus de citrons?|jus d un citron|citron presse\\b",
+   "2028",
+   40
+  ],
+  [
+   "\\bcitron vert|limes?\\b",
+   "13067",
+   70
+  ],
+  [
+   "\\bpommes?\\b(?! de terre)",
+   "13039",
+   150
+  ],
+  [
+   "\\bpoires?\\b",
+   "13107",
+   150
+  ],
+  [
+   "\\bbananes?\\b",
+   "13005",
+   120
+  ],
+  [
+   "\\bmangues?\\b",
+   "13025_1",
+   300
+  ],
+  [
+   "\\bananas\\b",
+   "13002",
+   1000
+  ],
+  [
+   "\\braisins? secs?\\b",
+   "13046",
+   0
+  ],
+  [
+   "\\braisins?\\b",
+   "13112",
+   0
+  ],
+  [
+   "\\b(noix de coco rapee|lait de coco|creme de coco)\\b",
+   "18041",
+   0
+  ],
+  [
+   "\\bnoix\\b(?! de (muscade|saint|beurre|petoncle|coco|cajou))",
+   "15005",
+   5
+  ],
+  [
+   "\\bnoisettes?\\b(?! de beurre)",
+   "15004",
+   1
+  ],
+  [
+   "\\b(amandes?|poudre d amande)\\b",
+   "15000",
+   1
+  ],
+  [
+   "\\bpignons?\\b",
+   "15025",
+   0
+  ],
+  [
+   "\\bpersil(lade)?\\b",
+   "11014",
+   0
+  ],
+  [
+   "\\bthym\\b",
+   "11070",
+   0
+  ],
+  [
+   "\\bbasilic\\b",
+   "11033",
+   0
+  ],
+  [
+   "\\bcoriandre\\b",
+   "11094",
+   0
+  ],
+  [
+   "\\bciboulette|ciboule|oignons? (verts?|nouveaux?)\\b",
+   "11003",
+   0
+  ],
+  [
+   "\\blaurier\\b",
+   "11053",
+   0
+  ],
+  [
+   "\\b(menthe)\\b",
+   "11027",
+   0
+  ],
+  [
+   "\\baneth\\b",
+   "11093",
+   0
+  ],
+  [
+   "\\bestragon\\b",
+   "11092",
+   0
+  ],
+  [
+   "\\bromarin\\b",
+   "11068",
+   0
+  ],
+  [
+   "\\bbouquet garni\\b",
+   "11070",
+   10
+  ],
+  [
+   "\\bherbes (de provence|aromatiques|fraiches|fines)|fines herbes\\b",
+   "11060",
+   0
+  ],
+  [
+   "\\bpoivre|baies roses\\b",
+   "11015",
+   0
+  ],
+  [
+   "\\b(muscade|noix de muscade)\\b",
+   "11048",
+   0
+  ],
+  [
+   "\\bpaprika|piment d espelette|piment de cayenne|chili\\b",
+   "11049",
+   0
+  ],
+  [
+   "\\b(curry|massala|garam|colombo|tandoori|ras el hanout|epices?)\\b",
+   "11005",
+   0
+  ],
+  [
+   "\\bcumin\\b",
+   "11042",
+   0
+  ],
+  [
+   "\\bcannelle\\b",
+   "11025",
+   0
+  ],
+  [
+   "\\bcurcuma\\b",
+   "11089",
+   0
+  ],
+  [
+   "\\bclous? de girofle|girofle|badiane|anis\\b",
+   "11015",
+   0
+  ],
+  [
+   "\\bvanille\\b",
+   "11065",
+   0
+  ],
+  [
+   "\\bhuile d olive|huile olive|huile dolive\\b",
+   "17270",
+   0
+  ],
+  [
+   "\\bhuile d arachide|huile darachide\\b",
+   "17040",
+   0
+  ],
+  [
+   "\\bhuile de colza\\b",
+   "17130",
+   0
+  ],
+  [
+   "\\bhuile\\b",
+   "17440",
+   0
+  ],
+  [
+   "\\bsucre roux|cassonade|vergeoise\\b",
+   "31017",
+   0
+  ],
+  [
+   "\\bsucre\\b",
+   "31016",
+   0
+  ],
+  [
+   "\\bmiel\\b",
+   "31008",
+   0
+  ],
+  [
+   "\\bchocolat\\b",
+   "31085",
+   0
+  ],
+  [
+   "\\blevure\\b",
+   "11046",
+   0
+  ],
+  [
+   "\\bgelatine\\b",
+   "11007",
+   2
+  ],
+  [
+   "\\bmoutarde\\b",
+   "11013",
+   0
+  ],
+  [
+   "\\bketchup\\b",
+   "11008",
+   0
+  ],
+  [
+   "\\bmayonnaise\\b",
+   "11054",
+   0
+  ],
+  [
+   "\\bsauce soja|soja sale\\b",
+   "11104",
+   0
+  ],
+  [
+   "\\bnuoc[- ]?mam|sauce (au |de )?poisson\\b",
+   "11194",
+   0
+  ],
+  [
+   "\\bharissa\\b",
+   "11112",
+   0
+  ],
+  [
+   "\\bvinaigre\\b",
+   "11018",
+   0
+  ],
+  [
+   "\\bvin blanc|vin jaune|muscadet|riesling\\b",
+   "5215",
+   0
+  ],
+  [
+   "\\bvin( rouge)?\\b",
+   "5214",
+   0
+  ],
+  [
+   "\\bbieres?\\b",
+   "5000",
+   0
+  ],
+  [
+   "\\bcidre\\b",
+   "5006",
+   0
+  ],
+  [
+   "\\bartichauts?\\b",
+   "20052",
+   250
+  ],
+  [
+   "\\basperges?\\b",
+   "20073",
+   25
+  ],
+  [
+   "\\b(mais)\\b(?! (a|selon|pas|si|plus|bon|non))",
+   "20066",
+   0
+  ],
+  [
+   "\\bgesiers?\\b",
+   "40700",
+   0
+  ],
+  [
+   "\\bsesame\\b",
+   "15010",
+   0
+  ],
+  [
+   "\\bsafran\\b",
+   "11039",
+   0
+  ],
+  [
+   "\\bbechamel\\b",
+   "11143",
+   0
+  ],
+  [
+   "\\b(chataignes?|marrons?)\\b",
+   "15024",
+   10
+  ],
+  [
+   "\\bnoix de cajou\\b",
+   "15019",
+   0
+  ],
+  [
+   "\\b(roquefort|bleu|fourme)\\b",
+   "12500",
+   0
+  ],
+  [
+   "\\bmont d or\\b",
+   "12001",
+   500
+  ],
+  [
+   "\\bsauce bolognaise|bolognaise\\b",
+   "11114",
+   0
+  ],
+  [
+   "\\bhomard\\b",
+   "10009",
+   0
+  ],
+  [
+   "\\btruites?\\b",
+   "27008",
+   150
+  ],
+  [
+   "\\bmorue\\b",
+   "26098",
+   0
+  ],
+  [
+   "\\b(galinette|grondin|rascasse|vive|congre|rouget|merlan)\\b",
+   "26043",
+   150
+  ],
+  [
+   "\\b(coques|palourdes?|tellines?|bulots?|huitres?)\\b",
+   "10014",
+   0
+  ],
+  [
+   "\\bsaindoux\\b",
+   "16520",
+   0
+  ],
+  [
+   "\\bmargarine\\b",
+   "16615",
+   0
+  ],
+  [
+   "\\bcrepes?\\b",
+   "23799",
+   60
+  ],
+  [
+   "\\b(poule|coq|chapon|pintade)\\b",
+   "36016",
+   1500
+  ],
+  [
+   "\\bcailles?\\b",
+   "36102",
+   200
+  ],
+  [
+   "\\b(pancetta|ventreche|petit sale)\\b",
+   "28720",
+   0
+  ],
+  [
+   "\\bandouillettes?|crepinettes?\\b",
+   "30110",
+   150
+  ],
+  [
+   "\\bviande a pot[- ]au[- ]feu|pot[- ]au[- ]feu\\b",
+   "6202",
+   0
+  ],
+  [
+   "\\b(sanglier|chevreuil|biche)\\b",
+   "6202",
+   0
+  ],
+  [
+   "\\bguacamole\\b",
+   "25620",
+   0
+  ],
+  [
+   "\\bsauce barbecue\\b",
+   "11100",
+   0
+  ],
+  [
+   "\\bsauce (d )?huitres?|sauce teriyaki|sauce yakitori|sauce worcestershire\\b",
+   "11104",
+   0
+  ],
+  [
+   "\\bgermes de soja|soja frais\\b",
+   "20530",
+   0
+  ],
+  [
+   "\\b(cerfeuil|sauge|herbes hachees|genievre|sarriette|marjolaine|origan)\\b",
+   "11060",
+   0
+  ],
+  [
+   "\\b(crozets?|cannellonis?|canneloni|ravioles?)\\b",
+   "9810",
+   0
+  ],
+  [
+   "\\b(julienne de legumes|legumes)\\b",
+   "20009",
+   0
+  ],
+  [
+   "\\b(cognac|armagnac|calvados|whisky|porto|madere|marsala|pastis|liqueur|eau de vie|kirsch|grand marnier|vodka)\\b",
+   "1023",
+   0
+  ],
+  [
+   "\\brhum\\b",
+   "1004",
+   0
+  ]
+ ],
+ "unites": [
+  [
+   "morceaux? de sucre|carres? de (sucre|chocolat)",
+   5
+  ],
+  [
+   "kg|kilos?",
+   1000
+  ],
+  [
+   "g|gr|grammes?",
+   1
+  ],
+  [
+   "mg",
+   0.001
+  ],
+  [
+   "l|litres?",
+   1000
+  ],
+  [
+   "dl",
+   100
+  ],
+  [
+   "cl",
+   10
+  ],
+  [
+   "ml",
+   1
+  ],
+  [
+   "cuilleres? a cafe|c a cafe|cac|cc",
+   5
+  ],
+  [
+   "cuilleres? a soupe|c a soupe|cas|cs|cuilleres?",
+   15
+  ],
+  [
+   "pincees?",
+   1
+  ],
+  [
+   "gousses?",
+   5
+  ],
+  [
+   "brins?|branches?|feuilles?|tiges?",
+   2
+  ],
+  [
+   "bouquets?|bottes?",
+   30
+  ],
+  [
+   "tranches?",
+   30
+  ],
+  [
+   "boites?",
+   400
+  ],
+  [
+   "petites? boites?",
+   140
+  ],
+  [
+   "sachets?",
+   10
+  ],
+  [
+   "verres?",
+   150
+  ],
+  [
+   "tasses?|bols?",
+   200
+  ],
+  [
+   "poignees?",
+   30
+  ],
+  [
+   "noix",
+   10
+  ],
+  [
+   "noisettes?",
+   5
+  ],
+  [
+   "filets? (?=d |de (jus|vinaigre|citron|creme|miel|sauce|cognac))",
+   5
+  ],
+  [
+   "cubes?",
+   10
+  ],
+  [
+   "pots?",
+   125
+  ],
+  [
+   "briques?",
+   200
+  ],
+  [
+   "bouteilles?",
+   750
+  ],
+  [
+   "barquettes?",
+   250
+  ],
+  [
+   "paquets?",
+   250
+  ],
+  [
+   "tablettes?",
+   200
+  ],
+  [
+   "morceaux?",
+   150
+  ],
+  [
+   "des",
+   3
+  ],
+  [
+   "zestes?",
+   2
+  ],
+  [
+   "traits?",
+   5
+  ],
+  [
+   "doigts?",
+   5
+  ]
+ ],
+ "piece_defaut": 100,
+ "piece_epice": 2,
+ "vrac": 50,
+ "prefixe_epice": "11",
+ "plafonds": {
+  "20268": 140
+ }
+}

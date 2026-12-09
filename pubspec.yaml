@@ -32,6 +32,10 @@ flutter:
     - lib/assets/logo/EcoDiet-Logo-beige.png
     - assets/env.development
     - assets/env.production
+    # Calendrier de saison des ingrédients (généré par scripts/saison_mapping.py).
+    - assets/data/saison.json
+    # Impact carbone des ingrédients (généré par scripts/carbone_mapping.py).
+    - assets/data/carbone.json
     # Inter et Montserrat (graisses 400 à 800) servies avec l'app : google_fonts
     # les lit ici au lieu de les télécharger depuis fonts.gstatic.com.
     - assets/fonts/

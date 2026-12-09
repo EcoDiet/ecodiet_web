@@ -1,6 +1,8 @@
 import 'package:eco_diet_v0/models/user.dart' show UserPreference;
 import 'package:eco_diet_v0/pages/home/home_models.dart';
 import 'package:eco_diet_v0/pages/home/recipe_filtering.dart';
+import 'package:eco_diet_v0/services/carbon_calculator.dart';
+import 'package:eco_diet_v0/services/season_calendar.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 RecipeDisplayModel _recipe({
@@ -87,6 +89,45 @@ void main() {
     test('sortRecipes trie par temps croissant', () {
       final sorted = sortRecipes([poulet, curry], RecipeSortMode.tempsAsc);
       expect(sorted.map((r) => r.id), ['1', '2']);
+    });
+
+    RecipeDisplayModel scored(String id,
+            {double? carbon, bool inSeason = false}) =>
+        RecipeDisplayModel(
+          id: id,
+          title: id,
+          category: 'plat',
+          ingredients: '',
+          duration: '',
+          carbon: carbon == null
+              ? null
+              : RecipeCarbon(intensity: carbon, coverage: 1),
+          season: RecipeSeason(score: inSeason ? 1 : 0, hasImported: false),
+        );
+
+    test('tri carbone : du moins au plus polluant, sans estimation en dernier',
+        () {
+      final sorted = sortRecipes(
+        [
+          scored('boeuf', carbon: 21),
+          scored('inconnu'),
+          scored('legumes', carbon: 0.6),
+          scored('poulet', carbon: 3.5),
+        ],
+        RecipeSortMode.carboneAsc,
+      );
+      expect(sorted.map((r) => r.id), ['legumes', 'poulet', 'boeuf', 'inconnu']);
+    });
+
+    test('filtre « De saison » : garde seulement les recettes de saison', () {
+      final filters = RecipeFilters.empty()..inSeasonOnly = true;
+      expect(filters.activeCount, 1);
+      expect(matchesFilters(scored('soupe', inSeason: true), filters), isTrue);
+      expect(matchesFilters(scored('ratatouille'), filters), isFalse);
+      expect(matchesFilters(_recipe(), filters), isFalse);
+      expect(filters.copy().inSeasonOnly, isTrue);
+      filters.reset();
+      expect(filters.inSeasonOnly, isFalse);
     });
   });
 

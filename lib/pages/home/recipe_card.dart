@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../utils/responsive.dart';
 import '../../widgets/favorite_button.dart';
+import '../../widgets/carbon_badge.dart';
+import '../../widgets/season_badge.dart';
 import '../taste/taste_logic.dart' show recipeIngredientSummary;
 import 'home_models.dart';
 import '../../widgets/cover_network_image.dart';
@@ -27,7 +29,9 @@ class RecipeCard extends StatelessWidget {
     final desktop = isDesktop(context);
     return Semantics(
       label:
-          'Recette : ${recipe.title}, ${recipe.category}, ${recipe.duration}',
+          'Recette : ${recipe.title}, ${recipe.category}, ${recipe.duration}'
+          '${recipe.inSeason ? ', de saison' : ''}'
+          '${recipe.carbon != null ? ', impact carbone ${recipe.carbon!.grade.label.toLowerCase()}' : ''}',
       button: true,
       child: InkWell(
         onTap: () => Navigator.pushNamed(
@@ -84,6 +88,18 @@ class RecipeCard extends StatelessWidget {
                       ),
                       if (recipe.imageUrl != null)
                         CoverNetworkImage(imageUrl: recipe.imageUrl!),
+                      if (recipe.inSeason)
+                        const Positioned(
+                          top: 8,
+                          left: 8,
+                          child: SeasonBadge(),
+                        ),
+                      if (recipe.carbon != null)
+                        Positioned(
+                          bottom: 8,
+                          left: 8,
+                          child: CarbonBadge(carbon: recipe.carbon!),
+                        ),
                       // Badge durée
                       Positioned(
                         top: 8,
