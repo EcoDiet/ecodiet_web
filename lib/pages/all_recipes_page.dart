@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../utils/responsive.dart';
+import '../widgets/season_badge.dart';
 import 'home_page.dart';
 import 'taste/taste_logic.dart' show recipeIngredientSummary;
 
@@ -85,7 +86,8 @@ class _AllRecipesPageState extends State<AllRecipesPage> {
 
   Widget _buildRecipeCard(BuildContext context, Recipe recipe) {
     return Semantics(
-      label: 'Recette : ${recipe.title}, ${recipe.category}, ${recipe.duration}',
+      label: 'Recette : ${recipe.title}, ${recipe.category}, ${recipe.duration}'
+          '${recipe.inSeason ? ', de saison' : ''}',
       button: true,
       child: InkWell(
         onTap: () => Navigator.pushNamed(
@@ -143,6 +145,8 @@ class _AllRecipesPageState extends State<AllRecipesPage> {
                           color: Colors.white.withValues(alpha: 0.6),
                         ),
                       ),
+                    if (recipe.inSeason)
+                      const Positioned(top: 8, left: 8, child: SeasonBadge()),
                     Positioned(
                       top: 8,
                       right: 8,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/recette.dart';
 import '../../services/ecodiet_api.dart';
+import '../../services/season_calendar.dart';
 import '../../utils/text_labels.dart';
 
 /// Modèle local pour une recette avec favoris
@@ -17,6 +18,9 @@ class RecipeDisplayModel {
   final String duration;
   final double? budgetEur;
   final String? imageUrl;
+
+  /// Saisonnalité au mois courant ; `null` sans produit frais significatif.
+  final RecipeSeason? season;
   bool isFavorite;
 
   RecipeDisplayModel({
@@ -31,11 +35,16 @@ class RecipeDisplayModel {
     required this.duration,
     this.budgetEur,
     this.imageUrl,
+    this.season,
     this.isFavorite = false,
   });
 
+  /// Badge « De saison » : tous les produits frais sont de saison ce mois-ci.
+  bool get inSeason => season?.inSeason ?? false;
+
   static RecipeDisplayModel fromPreview(
-      RecettePreview recette, Set<String> favoriteIds) {
+      RecettePreview recette, Set<String> favoriteIds,
+      {DateTime? now}) {
     final rawCategory = (recette.typePlatLibelle ?? 'Recette').trim();
     final category = normalizeTypeLabel(rawCategory);
     final diets = (recette.regimeLibelle ?? '').trim();
@@ -53,6 +62,8 @@ class RecipeDisplayModel {
       budgetEur: null,
       imageUrl:
           recette.photo.isNotEmpty ? recetteImageUrl(recette.photo) : null,
+      season: SeasonCalendar.instance
+          .evaluate(recette.ingredients, (now ?? DateTime.now()).month),
       isFavorite: favoriteIds.contains(recette.recetteId),
     );
   }
