@@ -24,9 +24,17 @@ class SupabaseCatalog {
   /// Adresse de base des photos : le bucket public `recettes`.
   String get imageBaseUrl => '$_baseUrl/storage/v1/object/public/recettes/';
 
-  /// Une ligne par recette (vue `v_recette_preview`). `null` si indisponible.
+  /// Taille demandée pour une page du catalogue. L'API coupe de toute façon
+  /// chaque réponse à `max_rows` lignes (1 000, voir `supabase/config.jsonc`).
+  static const int pageSize = 1000;
+
+  /// Garde-fou contre une boucle sans fin si l'API répondait mal.
+  static const int _maxPages = 100;
+
+  /// Une ligne par recette (vue `v_recette_preview`), tout le catalogue.
+  /// `null` si indisponible, jamais un catalogue partiel.
   Future<List<Map<String, dynamic>>?> previewRows() =>
-      _select('v_recette_preview', {'select': '*', 'order': 'recette_id'});
+      _selectAll('v_recette_preview', {'select': '*', 'order': 'recette_id'});
 
   /// Fiche complète d'une recette (vue `v_recette_complete`), ou `null` si
   /// elle n'existe pas ou si Supabase ne répond pas.
@@ -66,18 +74,67 @@ class SupabaseCatalog {
   Future<List<Map<String, dynamic>>?> _select(
     String view,
     Map<String, String> query,
+  ) async =>
+      (await _get(view, query))?.rows;
+
+  /// Lit toutes les lignes, page par page (`offset` / `limit`), dans l'ordre
+  /// de `query['order']`. Sans cela, l'API renvoie au plus `max_rows` lignes
+  /// sans le signaler : au-delà de 1 000 recettes, les suivantes
+  /// disparaîtraient de l'accueil. Le total (`Prefer: count=exact`) indique
+  /// quand s'arrêter, même si `max_rows` est inférieur à [pageSize].
+  Future<List<Map<String, dynamic>>?> _selectAll(
+    String view,
+    Map<String, String> query,
   ) async {
-    final uri = Uri.parse('$_baseUrl/rest/v1/$view')
-        .replace(queryParameters: query);
+    final rows = <Map<String, dynamic>>[];
+    int? total;
+    for (var page = 0; page < _maxPages; page++) {
+      final result = await _get(
+        view,
+        {...query, 'offset': '${rows.length}', 'limit': '$pageSize'},
+        countExact: true,
+      );
+      if (result == null) return null; // pas de catalogue à moitié chargé
+      rows.addAll(result.rows);
+      total ??= result.total;
+      final done = result.rows.isEmpty ||
+          (total != null
+              ? rows.length >= total
+              : result.rows.length < pageSize);
+      if (done) return rows;
+    }
+    return null;
+  }
+
+  Future<({List<Map<String, dynamic>> rows, int? total})?> _get(
+    String view,
+    Map<String, String> query, {
+    bool countExact = false,
+  }) async {
+    final uri =
+        Uri.parse('$_baseUrl/rest/v1/$view').replace(queryParameters: query);
     final response = await _http.get(uri, headers: {
       'apikey': _anonKey,
       'Accept': 'application/json',
+      if (countExact) 'Prefer': 'count=exact',
     });
-    if (response.statusCode != 200) return null;
+    // 206 : réponse partielle d'une lecture paginée avec total.
+    if (response.statusCode != 200 && response.statusCode != 206) return null;
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! List) return null;
-    return [
-      for (final row in decoded.whereType<Map>()) Map<String, dynamic>.from(row),
-    ];
+    return (
+      rows: [
+        for (final row in decoded.whereType<Map>())
+          Map<String, dynamic>.from(row),
+      ],
+      total: _totalFromContentRange(response.headers['content-range']),
+    );
+  }
+
+  /// `0-999/1156` -> 1156 ; `null` si absent ou inconnu (`*`).
+  static int? _totalFromContentRange(String? value) {
+    if (value == null) return null;
+    final slash = value.lastIndexOf('/');
+    return slash < 0 ? null : int.tryParse(value.substring(slash + 1));
   }
 }

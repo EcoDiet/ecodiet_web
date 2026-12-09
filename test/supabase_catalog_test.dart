@@ -121,7 +121,8 @@ void main() {
 
   setUp(() {
     requests = [];
-    api.configureDataBridge(enabled: true, baseUrl: 'https://bridge.example.test');
+    api.configureDataBridge(
+        enabled: true, baseUrl: 'https://bridge.example.test');
     api.configureSupabase(
       url: '$_url/',
       anonKey: 'cle-publique',
@@ -192,8 +193,8 @@ void main() {
     expect(complete!.recette.titre, 'Épinards crémeux');
     expect(complete.recette.etapes, "['Laver', 'Cuire']");
     expect(complete.tempsBin?.libelle, '<30min');
-    expect(complete.ingredients.map((i) => i.nomIngredient),
-        ['crème', 'épinard']);
+    expect(
+        complete.ingredients.map((i) => i.nomIngredient), ['crème', 'épinard']);
     expect(complete.equipements.single.nomEquipement, 'Poêle');
     expect(complete.allergenes.single.libelle, 'lactose');
     expect(complete.regime?.libelle, 'vegetarian');
@@ -270,6 +271,64 @@ void main() {
     test('recette inconnue : null', () async {
       final c = catalog((_) => _json(200, <Object>[]));
       expect(await c.recetteRow('absente'), isNull);
+    });
+
+    // Simule l'API qui coupe chaque réponse à `maxRows` lignes, comme
+    // `max_rows` de Supabase, sur un catalogue de `total` recettes.
+    http.Response paged(http.Request r,
+        {required int total, required int maxRows}) {
+      final offset = int.parse(r.url.queryParameters['offset'] ?? '0');
+      final limit = int.parse(r.url.queryParameters['limit'] ?? '$maxRows');
+      final end = [offset + limit, offset + maxRows, total]
+          .reduce((a, b) => a < b ? a : b);
+      final rows = [
+        for (var i = offset; i < end; i++) {'recette_id': 'r$i'}
+      ];
+      return http.Response.bytes(
+        utf8.encode(jsonEncode(rows)),
+        end < total ? 206 : 200,
+        headers: {
+          'content-type': 'application/json; charset=utf-8',
+          'content-range':
+              rows.isEmpty ? '*/$total' : '$offset-${end - 1}/$total',
+        },
+      );
+    }
+
+    test('catalogue de plus de max_rows recettes : toutes les pages sont lues',
+        () async {
+      final requests = <http.Request>[];
+      final c = catalog((r) {
+        requests.add(r);
+        return paged(r, total: 2345, maxRows: 1000);
+      });
+      final rows = await c.previewRows();
+      expect(rows, hasLength(2345));
+      expect(rows!.map((e) => e['recette_id']).toSet(), hasLength(2345));
+      expect(requests, hasLength(3));
+      expect(requests.map((r) => r.url.queryParameters['offset']),
+          ['0', '1000', '2000']);
+      expect(
+          requests.every((r) => r.url.queryParameters['order'] == 'recette_id'),
+          isTrue);
+      expect(requests.first.headers['Prefer'], 'count=exact');
+    });
+
+    test('max_rows plus petit que la page demandée : le total sert de repère',
+        () async {
+      final c = catalog((r) => paged(r, total: 250, maxRows: 100));
+      expect(await c.previewRows(), hasLength(250));
+    });
+
+    test('une page en erreur : null, jamais un catalogue partiel', () async {
+      var calls = 0;
+      final c = catalog((r) {
+        calls++;
+        return calls == 1
+            ? paged(r, total: 1500, maxRows: 1000)
+            : _json(500, {'message': 'panne'});
+      });
+      expect(await c.previewRows(), isNull);
     });
   });
 }
