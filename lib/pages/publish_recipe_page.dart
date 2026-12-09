@@ -6,8 +6,10 @@ import 'package:image_picker/image_picker.dart';
 import '../services/ecodiet_api.dart';
 import '../services/recipe_draft.dart';
 import '../services/recipe_publisher.dart';
+import '../services/nutrition_calculator.dart';
 import '../services/season_calendar.dart';
 import '../widgets/carbon_badge.dart';
+import '../widgets/health_badge.dart';
 import 'home/home_controller.dart';
 
 // Identifiants des tables dim_* (identiques dans tous les projets : le
@@ -88,6 +90,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
   final _api = EcoDietApi();
   final _titre = TextEditingController();
   final _duree = TextEditingController();
+  final _portions = TextEditingController();
   final _ingredients = <_IngredientRow>[_IngredientRow()];
   final _etapes = <TextEditingController>[TextEditingController()];
   final _allergenesChoisis = <int>{};
@@ -123,6 +126,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
   void dispose() {
     _titre.dispose();
     _duree.dispose();
+    _portions.dispose();
     for (final row in _ingredients) {
       row.dispose();
     }
@@ -161,6 +165,10 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
     final duree = int.tryParse(_duree.text.trim());
     if (duree == null || duree < 1 || duree > 1440) {
       return 'Indique la durée totale, en minutes.';
+    }
+    final portions = int.tryParse(_portions.text.trim());
+    if (portions == null || portions < 1 || portions > 50) {
+      return 'Indique le nombre de portions (de 1 à 50).';
     }
     if (_typePlatId == null) return 'Choisis le type de plat.';
     if (_regimeId == null) return 'Choisis le régime de la recette.';
@@ -201,6 +209,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
         titre: titre,
         photo: _photo!,
         dureeMinute: int.parse(_duree.text.trim()),
+        portions: int.parse(_portions.text.trim()),
         typePlatId: _typePlatId!,
         regimeId: _regimeId!,
         ingredients: _lines,
@@ -333,6 +342,13 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
       decoration: const InputDecoration(
           labelText: 'Durée totale', suffixText: 'min'),
     );
+    // Redessine la carte des scores : les valeurs par portion en dépendent.
+    final portions = TextField(
+      controller: _portions,
+      keyboardType: TextInputType.number,
+      onChanged: (_) => setState(() {}),
+      decoration: const InputDecoration(labelText: 'Portions'),
+    );
     final type = DropdownButtonFormField<int>(
       initialValue: _typePlatId,
       isExpanded: true,
@@ -360,6 +376,8 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
           children: [
             SizedBox(width: 140, child: duration),
             const SizedBox(width: 12),
+            SizedBox(width: 110, child: portions),
+            const SizedBox(width: 12),
             Expanded(child: type),
             const SizedBox(width: 12),
             Expanded(child: regime),
@@ -367,7 +385,11 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
         );
       }
       return Column(children: [
-        duration,
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: duration),
+          const SizedBox(width: 12),
+          Expanded(child: portions),
+        ]),
         const SizedBox(height: 12),
         type,
         const SizedBox(height: 12),
@@ -518,6 +540,8 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
     final scores = scoreDraft(lines, month: month);
     final carbon = scores.carbon;
     final season = scores.season;
+    final health = scores.health;
+    final portions = int.tryParse(_portions.text.trim());
 
     final Widget carbonText;
     if (lines.isEmpty) {
@@ -562,6 +586,10 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
                 style: TextStyle(fontWeight: FontWeight.bold, color: _green)),
             const SizedBox(height: 8),
             carbonText,
+            if (health != null) ...[
+              const SizedBox(height: 6),
+              _healthLine(health, portions),
+            ],
             if (seasonText != null) ...[
               const SizedBox(height: 6),
               Text(seasonText),
@@ -570,6 +598,24 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
         ),
       ),
     );
+  }
+
+  /// « Note santé bonne : 180 kcal pour 100 g, 450 kcal par portion. »
+  Widget _healthLine(RecipeNutrition health, int? portions) {
+    final per100g = health.per100g.kcal.round();
+    final perPortion = portions != null && portions >= 1 && portions <= 50
+        ? health.perPortion(portions).kcal.round()
+        : null;
+    return Row(children: [
+      HealthBadge(nutrition: health),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Text(
+          'Note santé ${health.grade.label.toLowerCase()} : $per100g kcal pour 100 g'
+          '${perPortion != null ? ', $perPortion kcal par portion' : ''}.',
+        ),
+      ),
+    ]);
   }
 
   Widget _stepRow(int i) {

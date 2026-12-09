@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:eco_diet_v0/services/carbon_calculator.dart';
+import 'package:eco_diet_v0/services/nutrition_calculator.dart';
 import 'package:eco_diet_v0/services/recipe_draft.dart';
 import 'package:eco_diet_v0/services/recipe_publisher.dart';
 import 'package:eco_diet_v0/services/season_calendar.dart';
@@ -16,6 +17,10 @@ void main() {
   );
   final calendar = SeasonCalendar.fromJson(
     jsonDecode(File('assets/data/saison.json').readAsStringSync())
+        as Map<String, dynamic>,
+  );
+  final nutrition = NutritionCalculator.fromJson(
+    jsonDecode(File('assets/data/nutrition.json').readAsStringSync())
         as Map<String, dynamic>,
   );
 
@@ -74,7 +79,10 @@ void main() {
       ingredientLine(1, IngredientUnit.teaspoon, 'sel'),
     ];
     final scores = scoreDraft(lines,
-        month: 7, calculator: calculator, calendar: calendar);
+        month: 7,
+        calculator: calculator,
+        calendar: calendar,
+        nutrition: nutrition);
     expect(scores.carbon, isNotNull);
     expect(scores.carbon!.grade, CarbonGrade.a);
     expect(scores.carbon!.intensity,
@@ -82,12 +90,20 @@ void main() {
     expect(scores.recognized, 2);
     expect(scores.counted, 2);
     expect(scores.season, isNotNull);
+    // Courgettes et carottes salées : score santé A, comme au catalogue.
+    expect(scores.health, isNotNull);
+    expect(scores.health!.grade, HealthGrade.a);
+    expect(scores.health!.fruitVegPercent, greaterThan(80));
   });
 
   test('scores du brouillon : pas de note sous 75 % de lignes reconnues', () {
     final scores = scoreDraft(['200 g de tomates', '3 zorglubs'],
-        month: 7, calculator: calculator, calendar: calendar);
+        month: 7,
+        calculator: calculator,
+        calendar: calendar,
+        nutrition: nutrition);
     expect(scores.carbon, isNull);
+    expect(scores.health, isNull);
     expect(scores.recognized, 1);
     expect(scores.counted, 2);
   });

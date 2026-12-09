@@ -341,6 +341,9 @@ class RecetteComplete {
   final String? auteurPseudo;
   final String? auteurPhoto;
 
+  /// Nombre de portions ; `null` pour le catalogue d'origine.
+  final int? portions;
+
   RecetteComplete({
     required this.recette,
     this.tempsBin,
@@ -353,5 +356,6 @@ class RecetteComplete {
     this.auteurId,
     this.auteurPseudo,
     this.auteurPhoto,
+    this.portions,
   });
 }

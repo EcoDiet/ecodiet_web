@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import '../services/carbon_calculator.dart';
+import '../services/nutrition_calculator.dart';
 import '../services/ecodiet_api.dart';
 import '../services/favorites_service.dart';
 import '../models/recette.dart';
 import '../models/user.dart';
 import '../utils/responsive.dart';
+import 'recipe_infos/health_score_card.dart';
 import 'recipe_infos/recipe_info_widgets.dart';
 import 'recipe_infos/recipe_text.dart';
 import 'taste/taste_logic.dart' show ingredientLine;
@@ -312,6 +314,13 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     ];
   }
 
+  /// Valeurs nutritionnelles et score santé (Ciqual), ou `null` sans
+  /// estimation fiable.
+  RecipeNutrition? _nutrition() => recette == null
+      ? null
+      : NutritionCalculator.instance
+          .evaluate(recette!.ingredients.map((i) => i.nomIngredient));
+
   /// Impact carbone estimé (Agribalyse), ou `null` sans estimation fiable.
   RecipeCarbon? _carbon() => recette == null
       ? null
@@ -545,6 +554,8 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
         const SizedBox(height: 16),
         // Empreinte carbone
         CarbonFootprintCard(carbon: _carbon()),
+        const SizedBox(height: 12),
+        HealthScoreCard(nutrition: _nutrition(), portions: recette?.portions),
 
         if (_hasMetaInlineData(occasions)) ...[
           const SizedBox(height: 20),
@@ -703,6 +714,9 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                   _buildInfoCards(),
                   const SizedBox(height: 16),
                   CarbonFootprintCard(carbon: _carbon()),
+                  const SizedBox(height: 12),
+                  HealthScoreCard(
+                      nutrition: _nutrition(), portions: recette?.portions),
                   const SizedBox(height: 20),
                   _actionButtons(true),
                 ],

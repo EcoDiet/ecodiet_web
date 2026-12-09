@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../utils/responsive.dart';
 import '../../widgets/favorite_button.dart';
 import '../../widgets/carbon_badge.dart';
+import '../../widgets/health_badge.dart';
 import '../../widgets/season_badge.dart';
 import '../taste/taste_logic.dart' show recipeIngredientSummary;
 import 'home_models.dart';
@@ -31,7 +32,8 @@ class RecipeCard extends StatelessWidget {
       label:
           'Recette : ${recipe.title}, ${recipe.category}, ${recipe.duration}'
           '${recipe.inSeason ? ', de saison' : ''}'
-          '${recipe.carbon != null ? ', impact carbone ${recipe.carbon!.grade.label.toLowerCase()}' : ''}',
+          '${recipe.carbon != null ? ', impact carbone ${recipe.carbon!.grade.label.toLowerCase()}' : ''}'
+          '${recipe.health != null ? ', score santé ${recipe.health!.grade.letter}' : ''}',
       button: true,
       child: InkWell(
         onTap: () => Navigator.pushNamed(
@@ -94,11 +96,22 @@ class RecipeCard extends StatelessWidget {
                           left: 8,
                           child: SeasonBadge(),
                         ),
-                      if (recipe.carbon != null)
+                      if (recipe.carbon != null || recipe.health != null)
                         Positioned(
                           bottom: 8,
                           left: 8,
-                          child: CarbonBadge(carbon: recipe.carbon!),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (recipe.carbon != null)
+                                CarbonBadge(carbon: recipe.carbon!),
+                              if (recipe.carbon != null &&
+                                  recipe.health != null)
+                                const SizedBox(width: 4),
+                              if (recipe.health != null)
+                                HealthBadge(nutrition: recipe.health!),
+                            ],
+                          ),
                         ),
                       // Badge durée
                       Positioned(

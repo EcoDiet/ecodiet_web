@@ -54,7 +54,13 @@ class IngredientImpact {
   /// kg CO2e par kg de produit.
   final double co2PerKg;
 
-  const IngredientImpact(this.code, this.grams, this.co2PerKg);
+  /// Masse tirée d'un poids par pièce (« 1 cuisse de dinde »), pas d'une
+  /// unité (« 700 g », « 2 cuillères ») : le score santé peut la corriger
+  /// avec un poids écrit plus loin dans la ligne.
+  final bool byPiece;
+
+  const IngredientImpact(this.code, this.grams, this.co2PerKg,
+      {this.byPiece = false});
 
   static const negligible = IngredientImpact(null, 0, 0);
 
@@ -173,7 +179,11 @@ class CarbonCalculator {
   }
 
   /// Masse estimée en grammes (« 1.5 kg », « 2 cuillères à soupe », « 3 »…).
-  double _mass(String text, double piece, {required bool spice}) {
+  double _mass(String text, double piece, {required bool spice}) =>
+      _measure(text, piece, spice: spice).$1;
+
+  /// Masse estimée, et vrai si elle vient d'un poids par pièce.
+  (double, bool) _measure(String text, double piece, {required bool spice}) {
     var t = text;
     double? n;
     final number = _number.firstMatch(t);
@@ -194,13 +204,18 @@ class CarbonCalculator {
     }
     t = t.replaceFirst(_adjective, '');
     for (final (unit, grams) in _units) {
-      if (unit.hasMatch(t)) return (n ?? 1) * grams;
+      if (unit.hasMatch(t)) return ((n ?? 1) * grams, false);
     }
     if (piece == 0) {
       piece = spice ? _spicePiece : (n != null ? _defaultPiece : _bulk);
     }
-    return (n ?? 1) * piece;
+    return ((n ?? 1) * piece, true);
   }
+
+  /// Masse estimée d'une ligne, avec [piece] grammes par pièce quand elle
+  /// n'a pas d'unité (sert au score santé pour le sel et les bouillons).
+  double estimateGrams(String ingredient, double piece) =>
+      _mass(mainClause(normalizeIngredient(ingredient)), piece, spice: false);
 
   /// Impact d'une ligne, [IngredientImpact.negligible] pour l'eau ou le sel,
   /// ou `null` si aucun produit n'est reconnu.
@@ -216,11 +231,12 @@ class CarbonCalculator {
           return IngredientImpact.negligible;
         }
         if (rule == null) return null;
-        var grams =
-            _mass(main, rule.piece, spice: rule.code.startsWith(_spicePrefix));
+        var (grams, byPiece) = _measure(main, rule.piece,
+            spice: rule.code.startsWith(_spicePrefix));
         final ceiling = _ceilings[rule.code];
         if (ceiling != null && grams > ceiling) grams = ceiling;
-        return IngredientImpact(rule.code, grams, _co2[rule.code] ?? 0);
+        return IngredientImpact(rule.code, grams, _co2[rule.code] ?? 0,
+            byPiece: byPiece);
       });
 
   /// Impact de la recette, ou `null` si trop d'ingrédients sont inconnus.

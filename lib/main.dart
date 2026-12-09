@@ -17,6 +17,7 @@ import 'pages/taste_swipe_page.dart';
 import 'pages/publish_recipe_page.dart';
 import 'pages/user_profile_page.dart';
 import 'services/carbon_calculator.dart';
+import 'services/nutrition_calculator.dart';
 import 'services/ecodiet_api.dart';
 import 'services/season_calendar.dart';
 import 'utils/responsive.dart';
@@ -153,6 +154,11 @@ class _BootstrapAppState extends State<BootstrapApp> {
     await CarbonCalculator.load();
   } catch (e) {
     logger.w('Impact carbone non chargé: $e');
+  }
+  try {
+    await NutritionCalculator.load();
+  } catch (e) {
+    logger.w('Valeurs nutritionnelles non chargées: $e');
   }
 
   // Restaure la session utilisateur si elle existe.

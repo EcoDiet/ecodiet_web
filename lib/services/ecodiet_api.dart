@@ -1119,6 +1119,7 @@ class EcoDietApi {
       auteurId: text('auteur_id'),
       auteurPseudo: text('auteur_pseudo'),
       auteurPhoto: text('auteur_photo'),
+      portions: int.tryParse(text('portions') ?? ''),
     );
   }
 

@@ -7,6 +7,7 @@
 // SeasonCalendar. Les quantités saisies rendent juste l'estimation plus sûre.
 
 import 'carbon_calculator.dart';
+import 'nutrition_calculator.dart';
 import 'season_calendar.dart';
 
 /// Unité d'une ligne d'ingrédient, avec son libellé dans le formulaire.
@@ -124,7 +125,11 @@ class DraftScores {
     required this.season,
     required this.recognized,
     required this.counted,
+    this.health,
   });
+
+  /// Valeurs nutritionnelles et score santé ; `null` comme pour [carbon].
+  final RecipeNutrition? health;
 
   /// `null` si trop d'ingrédients sont inconnus (voir [CarbonCalculator.minCoverage]).
   final RecipeCarbon? carbon;
@@ -142,6 +147,7 @@ DraftScores scoreDraft(
   required int month,
   CarbonCalculator? calculator,
   SeasonCalendar? calendar,
+  NutritionCalculator? nutrition,
 }) {
   final calc = calculator ?? CarbonCalculator.instance;
   var recognized = 0, counted = 0;
@@ -161,6 +167,8 @@ DraftScores scoreDraft(
     season: (calendar ?? SeasonCalendar.instance).evaluate(lines, month),
     recognized: recognized,
     counted: counted,
+    health: (nutrition ?? NutritionCalculator.instance)
+        .evaluate(lines, carbon: calc),
   );
 }
 

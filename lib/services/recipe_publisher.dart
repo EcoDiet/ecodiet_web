@@ -22,6 +22,7 @@ class RecipeDraft {
     required this.regimeId,
     required this.ingredients,
     required this.etapes,
+    required this.portions,
     this.allergenes = const [],
     this.occasions = const [],
   });
@@ -37,6 +38,9 @@ class RecipeDraft {
   /// Lignes complètes : « 200 g de farine ».
   final List<String> ingredients;
   final List<String> etapes;
+
+  /// Nombre de portions, de 1 à 50.
+  final int portions;
   final List<int> allergenes;
   final List<int> occasions;
 }
@@ -135,6 +139,7 @@ class RecipePublisher {
         'p_etapes': draft.etapes,
         'p_allergenes': draft.allergenes,
         'p_occasions': draft.occasions,
+        'p_portions': draft.portions,
       });
       return id as String;
     } on PostgrestException catch (e) {
