@@ -42,6 +42,29 @@ build() {
       "dans les variables Vercel (environnement Preview)." >&2
     exit 1
   fi
+  # La valeur finit dans le JavaScript de l'app : seule la clé publique y a
+  # sa place. Le message ne montre jamais la valeur reçue.
+  case "$SUPABASE_ANON_KEY" in
+    sb_publishable_*) ;;
+    sb_secret_*)
+      echo "SUPABASE_ANON_KEY contient une clé SECRÈTE de Supabase : elle ne" \
+        "doit jamais aller dans l'app. Mettre la clé publique (sb_publishable_…)," \
+        "puis remplacer la clé secrète dans Supabase, car elle a circulé." >&2
+      exit 1
+      ;;
+    *)
+      echo "SUPABASE_ANON_KEY n'est pas une clé publique Supabase : elle doit" \
+        "commencer par sb_publishable_ (Supabase > Project Settings > API Keys)." >&2
+      exit 1
+      ;;
+  esac
+  case "$SUPABASE_URL" in
+    https://*.supabase.co) ;;
+    *)
+      echo "SUPABASE_URL doit être de la forme https://<ref>.supabase.co." >&2
+      exit 1
+      ;;
+  esac
   "$FLUTTER" --suppress-analytics build web --release \
     --dart-define=DATA_PROVIDER="$DATA_PROVIDER" \
     --dart-define=SUPABASE_URL="$SUPABASE_URL" \
