@@ -9,6 +9,7 @@ import '../utils/responsive.dart';
 import 'recipe_infos/health_score_card.dart';
 import 'recipe_infos/recipe_info_widgets.dart';
 import 'recipe_infos/recipe_text.dart';
+import 'recipe_infos/reviews_section.dart';
 import 'taste/taste_logic.dart' show ingredientLine;
 import '../widgets/profile_avatar.dart';
 import '../widgets/cover_network_image.dart';
@@ -579,8 +580,25 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
         const SizedBox(height: 32),
         // Boutons
         _actionButtons(false),
+        ..._reviews(desktop: false),
       ],
     );
+  }
+
+  /// Notes et commentaires, une fois la recette chargée.
+  List<Widget> _reviews({required bool desktop}) {
+    final r = recette;
+    if (r == null) return const [];
+    return [
+      SizedBox(height: desktop ? 8 : 32),
+      RecipeReviewsSection(
+        key: ValueKey(r.recette.recetteId),
+        recetteId: r.recette.recetteId,
+        authorId: r.auteurId,
+        desktop: desktop,
+      ),
+      const SizedBox(height: 24),
+    ];
   }
 
   Widget _buildMobileInfoRow() {
@@ -742,6 +760,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
               numbered: true),
         ],
         const SizedBox(height: 24),
+        ..._reviews(desktop: true),
       ],
     );
   }

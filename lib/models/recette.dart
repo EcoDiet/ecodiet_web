@@ -62,6 +62,10 @@ class RecettePreview {
   /// Pseudo de l'auteur, s'il a un profil public.
   final String? auteurPseudo;
 
+  /// Moyenne des notes (1 à 5), ou `null` sans note.
+  final double? noteMoyenne;
+  final int nbNotes;
+
   RecettePreview({
     required this.recetteId,
     required this.titre,
@@ -77,6 +81,8 @@ class RecettePreview {
     this.auteurId,
     this.creeLe,
     this.auteurPseudo,
+    this.noteMoyenne,
+    this.nbNotes = 0,
   });
 
   /// Recette publiée par un utilisateur.
@@ -344,6 +350,11 @@ class RecetteComplete {
   /// Nombre de portions ; `null` pour le catalogue d'origine.
   final int? portions;
 
+  /// Moyenne des notes (1 à 5), ou `null` sans note.
+  final double? noteMoyenne;
+  final int nbNotes;
+  final int nbCommentaires;
+
   RecetteComplete({
     required this.recette,
     this.tempsBin,
@@ -357,5 +368,8 @@ class RecetteComplete {
     this.auteurPseudo,
     this.auteurPhoto,
     this.portions,
+    this.noteMoyenne,
+    this.nbNotes = 0,
+    this.nbCommentaires = 0,
   });
 }

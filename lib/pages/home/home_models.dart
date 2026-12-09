@@ -32,6 +32,10 @@ class RecipeDisplayModel {
 
   /// Pseudo de l'auteur, pour les recettes publiées par un membre.
   final String? authorPseudo;
+
+  /// Moyenne des notes des membres, ou `null` sans note.
+  final double? rating;
+  final int ratingCount;
   bool isFavorite;
 
   RecipeDisplayModel({
@@ -50,6 +54,8 @@ class RecipeDisplayModel {
     this.carbon,
     this.health,
     this.authorPseudo,
+    this.rating,
+    this.ratingCount = 0,
     this.isFavorite = false,
   });
 
@@ -81,6 +87,8 @@ class RecipeDisplayModel {
       carbon: CarbonCalculator.instance.evaluate(recette.ingredients),
       health: NutritionCalculator.instance.evaluate(recette.ingredients),
       authorPseudo: recette.auteurPseudo,
+      rating: recette.noteMoyenne,
+      ratingCount: recette.nbNotes,
       isFavorite: favoriteIds.contains(recette.recetteId),
     );
   }

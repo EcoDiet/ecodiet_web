@@ -5,6 +5,7 @@ import '../../widgets/favorite_button.dart';
 import '../../widgets/carbon_badge.dart';
 import '../../widgets/health_badge.dart';
 import '../../widgets/season_badge.dart';
+import '../recipe_infos/reviews_section.dart' show formatRating;
 import '../taste/taste_logic.dart' show recipeIngredientSummary;
 import 'home_models.dart';
 import '../../widgets/cover_network_image.dart';
@@ -33,7 +34,8 @@ class RecipeCard extends StatelessWidget {
           'Recette : ${recipe.title}, ${recipe.category}, ${recipe.duration}'
           '${recipe.inSeason ? ', de saison' : ''}'
           '${recipe.carbon != null ? ', impact carbone ${recipe.carbon!.grade.label.toLowerCase()}' : ''}'
-          '${recipe.health != null ? ', score santé ${recipe.health!.grade.letter}' : ''}',
+          '${recipe.health != null ? ', score santé ${recipe.health!.grade.letter}' : ''}'
+          '${recipe.rating != null ? ', notée ${formatRating(recipe.rating!)} sur 5 par ${recipe.ratingCount} membre${recipe.ratingCount > 1 ? 's' : ''}' : ''}',
       button: true,
       child: InkWell(
         onTap: () => Navigator.pushNamed(
@@ -167,16 +169,36 @@ class RecipeCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 4),
-                          Text(
-                            recipe.authorPseudo == null
-                                ? recipe.category
-                                : '${recipe.category} · @${recipe.authorPseudo}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF2F6B3F),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          Row(
+                            children: [
+                              if (recipe.rating != null) ...[
+                                const Icon(Icons.star_rounded,
+                                    size: 14, color: Color(0xFFE0A526)),
+                                const SizedBox(width: 2),
+                                Text(
+                                  '${formatRating(recipe.rating!)} '
+                                  '(${recipe.ratingCount}) · ',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF1F2E1F),
+                                  ),
+                                ),
+                              ],
+                              Expanded(
+                                child: Text(
+                                  recipe.authorPseudo == null
+                                      ? recipe.category
+                                      : '${recipe.category} · @${recipe.authorPseudo}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF2F6B3F),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 2),
                           if (reason != null)

@@ -8,6 +8,7 @@ import 'package:logger/logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 import 'favorites_service.dart';
 import 'recipe_publisher.dart';
+import 'review_service.dart';
 import 'social_service.dart';
 import 'supabase_account.dart';
 import 'supabase_catalog.dart';
@@ -150,6 +151,9 @@ class EcoDietApi {
     _social = enabled && accountClient != null
         ? SocialService(accountClient)
         : null;
+    _reviews = enabled && accountClient != null
+        ? ReviewService(accountClient)
+        : null;
     recetteImageBaseUrl = _supabaseCatalog?.imageBaseUrl ?? kGcpImageBaseUrl;
     _clearBridgeDataCaches();
   }
@@ -170,6 +174,12 @@ class EcoDietApi {
   /// qu'une personne est connectée ; `null` sinon.
   SocialService? get social =>
       _supabaseAccount?.userId == null ? null : _social;
+
+  ReviewService? _reviews;
+
+  /// Notes et commentaires, si le catalogue est dans Supabase (lecture sans
+  /// compte ; écrire demande une personne connectée) ; `null` sinon.
+  ReviewService? get reviews => _reviews;
 
   /// Identifiant Supabase de la personne connectée, ou `null`.
   String? get supabaseUserId => _supabaseAccount?.userId;
@@ -1120,6 +1130,9 @@ class EcoDietApi {
       auteurPseudo: text('auteur_pseudo'),
       auteurPhoto: text('auteur_photo'),
       portions: int.tryParse(text('portions') ?? ''),
+      noteMoyenne: double.tryParse(text('note_moyenne') ?? ''),
+      nbNotes: int.tryParse(text('nb_notes') ?? '') ?? 0,
+      nbCommentaires: int.tryParse(text('nb_commentaires') ?? '') ?? 0,
     );
   }
 
@@ -1536,6 +1549,8 @@ class EcoDietApi {
       auteurId: optional(raw['auteur_id']),
       creeLe: DateTime.tryParse('${raw['cree_le'] ?? ''}'),
       auteurPseudo: optional(raw['auteur_pseudo']),
+      noteMoyenne: double.tryParse(optional(raw['note_moyenne']) ?? ''),
+      nbNotes: _toInt(raw['nb_notes']),
     );
   }
 

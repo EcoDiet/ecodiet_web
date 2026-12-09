@@ -19,7 +19,7 @@ Le but : un réseau social de la cuisine, où chaque recette reçoit automatique
 | 1 | Publier une recette | Photo, ingrédients avec quantités, étapes ; scores carbone et saison calculés à la création | **fait** |
 | 2 | Profils et abonnements | Pseudo et bio, page publique de chaque utilisateur avec ses recettes, bouton « S'abonner », « par @pseudo » sur les recettes | **fait** |
 | 3 | Score santé et portions | Valeurs nutritionnelles des ingrédients depuis la table **Ciqual 2025** de l'ANSES (licence Etalab 2.0 ; extrait de 209 aliments dans `scripts/ciqual2025_extrait.json`, regénéré par `scripts/nutrition_mapping.py`), note A à E calculée avec la méthode du **Nutri-Score** 2023, sous le nom « Score santé » (le logo officiel est une marque de Santé publique France). Pastille sur les cartes, détail pour 100 g et par portion sur la fiche, score en direct dans le formulaire ; nombre de portions demandé à la publication. Calcul aussi pour les 301 recettes du catalogue (287 notées ; les autres ont trop d'ingrédients inconnus) | **fait** |
-| 4 | Notes et commentaires | Noter et commenter les recettes des autres ; supprimer ses commentaires, en signaler | à faire |
+| 4 | Notes et commentaires | Note de 1 à 5 étoiles (privée ; moyenne publique sur la fiche et les cartes ; pas sur sa propre recette), commentaires signés du pseudo. On supprime ses commentaires et ceux de ses recettes ; un commentaire signalé trois fois est masqué (voir « Modérer les commentaires ») | **fait** |
 | 5 | Score « adapté à mon objectif » | Calculé à l'affichage, pour la personne qui regarde, à partir de son objectif (prise de masse, perte de poids…) et des calories et protéines par portion. Présenté comme une indication, pas comme un conseil médical | à faire |
 | 6 | Fil et recherche | Fil des recettes des comptes suivis ; recherche filtrée par scores | à faire |
 | 7 | Reels | Vidéos courtes du résultat, avec un lien vers la recette et le profil. Demande d'abord de choisir un hébergement vidéo : le plan gratuit de Supabase (1 Go de stockage, 5 Go de trafic par mois) ne tient que quelques dizaines de vidéos | à faire |
@@ -53,6 +53,24 @@ Copié du projet public le 9 décembre 2026 :
 - **le quiz de démonstration** ([supabase/quiz/demo.sql](supabase/quiz/demo.sql)), comme sur le site public.
 
 Aucun compte ni aucune donnée d'utilisateur n'a été copié.
+
+## Modérer les commentaires
+
+Un commentaire signalé par trois comptes différents est masqué : il reste en base, et seul son auteur le voit encore (avec une mention). Pour relire les commentaires masqués, dans le projet `ecodiet-beta` > **SQL Editor** :
+
+```sql
+select c.commentaire_id, c.recette_id, p.pseudo, c.texte,
+       array_agg(s.motif) as motifs
+from commentaires c
+join profils p on p.user_id = c.auteur_id
+left join signalements s using (commentaire_id)
+where c.masque
+group by c.commentaire_id, p.pseudo
+order by c.cree_le desc;
+```
+
+- **Le garder masqué** : rien à faire. Le supprimer : `delete from commentaires where commentaire_id = …;`
+- **Le rétablir** (signalements injustifiés) : `delete from signalements where commentaire_id = …;` puis `update commentaires set masque = false where commentaire_id = …;`
 
 ## Réglages faits dans les tableaux de bord
 

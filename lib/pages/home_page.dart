@@ -11,6 +11,7 @@ import 'profile/public_profile_editor.dart';
 import 'taste/taste_entry.dart';
 import 'taste/taste_recommendation.dart' show topIngredients;
 import '../services/ecodiet_api.dart';
+import '../services/review_service.dart';
 
 export 'home/home_models.dart';
 export '../widgets/favorite_button.dart';
@@ -37,7 +38,16 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _c.addListener(_onControllerChanged);
+    ReviewService.changes.addListener(_onReviewsChanged);
     _c.load();
+  }
+
+  /// Une note change la moyenne d'une carte : on recharge le catalogue, sans
+  /// cache, pour le retour à l'accueil.
+  void _onReviewsChanged() {
+    if (!mounted) return;
+    EcoDietApi().invalidateCatalogCache();
+    _c.load(forceRefresh: true);
   }
 
   @override
@@ -45,6 +55,7 @@ class _HomePageState extends State<HomePage> {
     _debounceTimer?.cancel();
     _searchController.dispose();
     _c.removeListener(_onControllerChanged);
+    ReviewService.changes.removeListener(_onReviewsChanged);
     if (_ownsController) _c.dispose();
     super.dispose();
   }
