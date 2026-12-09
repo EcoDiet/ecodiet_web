@@ -4,6 +4,7 @@ import '../../utils/responsive.dart';
 import '../../widgets/favorite_button.dart';
 import '../../widgets/carbon_badge.dart';
 import '../../widgets/health_badge.dart';
+import '../../services/goal_fit.dart';
 import '../../widgets/season_badge.dart';
 import '../recipe_infos/reviews_section.dart' show formatRating;
 import '../taste/taste_logic.dart' show recipeIngredientSummary;
@@ -115,6 +116,51 @@ class RecipeCard extends StatelessWidget {
                             ],
                           ),
                         ),
+                      // « Pour toi » : recette très adaptée à son objectif.
+                      Positioned(
+                        bottom: 8,
+                        right: 8,
+                        child: ValueListenableBuilder<UserGoal?>(
+                          valueListenable: currentGoal,
+                          builder: (context, goal, _) {
+                            final fit = goal == null
+                                ? null
+                                : evaluateGoalFit(goal,
+                                    nutrition: recipe.health,
+                                    portions: recipe.portions,
+                                    carbon: recipe.carbon,
+                                    inSeason: recipe.inSeason);
+                            if (fit?.level != GoalFitLevel.good) {
+                              return const SizedBox.shrink();
+                            }
+                            return Tooltip(
+                              message:
+                                  'Très adaptée à ton objectif : ${goal!.label.toLowerCase()}',
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 7, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF2F6B3F),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.flag_rounded,
+                                        size: 11, color: Colors.white),
+                                    SizedBox(width: 3),
+                                    Text('Pour toi',
+                                        style: TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white)),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
                       // Badge durée
                       Positioned(
                         top: 8,

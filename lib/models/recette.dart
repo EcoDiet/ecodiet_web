@@ -66,6 +66,9 @@ class RecettePreview {
   final double? noteMoyenne;
   final int nbNotes;
 
+  /// Nombre de portions ; `null` pour le catalogue d'origine.
+  final int? portions;
+
   RecettePreview({
     required this.recetteId,
     required this.titre,
@@ -83,6 +86,7 @@ class RecettePreview {
     this.auteurPseudo,
     this.noteMoyenne,
     this.nbNotes = 0,
+    this.portions,
   });
 
   /// Recette publiée par un utilisateur.

@@ -128,7 +128,7 @@ class SupabaseAccount {
     if (id == null) return null;
     return _client
         .from('utilisateurs')
-        .select('nom, prenom, pseudo, regime, allergies')
+        .select('nom, prenom, pseudo, regime, allergies, objectif')
         .eq('user_id', id)
         .maybeSingle();
   }

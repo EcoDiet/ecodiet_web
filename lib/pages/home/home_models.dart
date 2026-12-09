@@ -36,6 +36,9 @@ class RecipeDisplayModel {
   /// Moyenne des notes des membres, ou `null` sans note.
   final double? rating;
   final int ratingCount;
+
+  /// Nombre de portions, pour les recettes des membres.
+  final int? portions;
   bool isFavorite;
 
   RecipeDisplayModel({
@@ -56,6 +59,7 @@ class RecipeDisplayModel {
     this.authorPseudo,
     this.rating,
     this.ratingCount = 0,
+    this.portions,
     this.isFavorite = false,
   });
 
@@ -89,6 +93,7 @@ class RecipeDisplayModel {
       authorPseudo: recette.auteurPseudo,
       rating: recette.noteMoyenne,
       ratingCount: recette.nbNotes,
+      portions: recette.portions,
       isFavorite: favoriteIds.contains(recette.recetteId),
     );
   }

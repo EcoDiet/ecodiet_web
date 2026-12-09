@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../models/recette.dart';
@@ -236,6 +237,9 @@ class HomeController extends ChangeNotifier {
     // Lancée en parallèle du reste : elle synchronise aussi les swipes avec
     // le serveur et ne doit pas retarder le chargement des recettes.
     final tasteFuture = _loadTasteProfile();
+    // Objectif de la personne connectée, pour la pastille « Pour toi » des
+    // cartes : lu une fois par compte, sans retarder l'accueil.
+    unawaited(_api.loadGoal());
 
     final cache = _memoryCache;
     if (!forceRefresh &&

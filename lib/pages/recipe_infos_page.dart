@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import '../services/carbon_calculator.dart';
 import '../services/nutrition_calculator.dart';
+import '../services/season_calendar.dart';
 import '../services/ecodiet_api.dart';
 import '../services/favorites_service.dart';
 import '../models/recette.dart';
 import '../models/user.dart';
 import '../utils/responsive.dart';
+import 'recipe_infos/goal_fit_card.dart';
 import 'recipe_infos/health_score_card.dart';
 import 'recipe_infos/recipe_info_widgets.dart';
 import 'recipe_infos/recipe_text.dart';
@@ -557,6 +559,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
         CarbonFootprintCard(carbon: _carbon()),
         const SizedBox(height: 12),
         HealthScoreCard(nutrition: _nutrition(), portions: recette?.portions),
+        ..._goalFit(),
 
         if (_hasMetaInlineData(occasions)) ...[
           const SizedBox(height: 20),
@@ -583,6 +586,25 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
         ..._reviews(desktop: false),
       ],
     );
+  }
+
+  /// « Pour ton objectif », une fois la recette chargée.
+  List<Widget> _goalFit() {
+    final r = recette;
+    if (r == null) return const [];
+    final lines = r.ingredients.map((i) => i.nomIngredient).toList();
+    return [
+      const SizedBox(height: 12),
+      GoalFitCard(
+        nutrition: _nutrition(),
+        portions: r.portions,
+        carbon: _carbon(),
+        inSeason: SeasonCalendar.instance
+                .evaluate(lines, DateTime.now().month)
+                ?.inSeason ??
+            false,
+      ),
+    ];
   }
 
   /// Notes et commentaires, une fois la recette chargée.
@@ -735,6 +757,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                   const SizedBox(height: 12),
                   HealthScoreCard(
                       nutrition: _nutrition(), portions: recette?.portions),
+                  ..._goalFit(),
                   const SizedBox(height: 20),
                   _actionButtons(true),
                 ],

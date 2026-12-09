@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 import 'favorites_service.dart';
+import 'goal_fit.dart';
 import 'recipe_publisher.dart';
 import 'review_service.dart';
 import 'social_service.dart';
@@ -183,6 +184,47 @@ class EcoDietApi {
 
   /// Identifiant Supabase de la personne connectée, ou `null`.
   String? get supabaseUserId => _supabaseAccount?.userId;
+
+  /// Compte dont l'objectif est déjà dans [currentGoal].
+  String? _goalLoadedFor;
+
+  /// Vrai si l'on peut choisir son objectif (compte Supabase connecté).
+  bool get canSetGoal => supabaseUserId != null;
+
+  /// Lit l'objectif de la personne connectée dans `utilisateurs` et le met
+  /// dans [currentGoal] (une fois par compte, sauf avec [force]).
+  Future<UserGoal?> loadGoal({bool force = false}) async {
+    final id = supabaseUserId;
+    if (id == null) {
+      _goalLoadedFor = null;
+      currentGoal.value = null;
+      return null;
+    }
+    if (!force && _goalLoadedFor == id) return currentGoal.value;
+    try {
+      final row = await _supabaseAccount!.profile();
+      currentGoal.value = UserGoal.fromCode(row?['objectif']?.toString());
+      _goalLoadedFor = id;
+    } catch (error, stack) {
+      _logIgnored('loadGoal', error, stack);
+    }
+    return currentGoal.value;
+  }
+
+  /// Enregistre l'objectif de la personne connectée ; faux en cas d'échec.
+  Future<bool> saveGoal(UserGoal goal) async {
+    final id = supabaseUserId;
+    if (id == null) return false;
+    try {
+      await _supabaseAccount!.updateProfile({'objectif': goal.code});
+      currentGoal.value = goal;
+      _goalLoadedFor = id;
+      return true;
+    } catch (error, stack) {
+      _logIgnored('saveGoal', error, stack);
+      return false;
+    }
+  }
 
   /// Recettes publiées par [userId], de la plus récente à la plus ancienne.
   Future<List<RecettePreview>> getRecipesByAuthor(String userId) async {
@@ -1370,6 +1412,10 @@ class EcoDietApi {
         nom: text('nom'),
         prenom: text('prenom'),
       );
+      if (profile != null) {
+        currentGoal.value = UserGoal.fromCode(text('objectif'));
+        _goalLoadedFor = id;
+      }
       await _pullServerState();
       await _applyLocalIdentity();
       await _saveBridgeSession(_currentUser!);
@@ -1385,6 +1431,8 @@ class EcoDietApi {
   /// Déconnexion
   Future<void> logout() async {
     _currentUser = null;
+    _goalLoadedFor = null;
+    currentGoal.value = null;
     await _clearBridgeSession();
     FavoritesService().clear();
     _resetLocalBridgeStateCache();
@@ -1551,6 +1599,7 @@ class EcoDietApi {
       auteurPseudo: optional(raw['auteur_pseudo']),
       noteMoyenne: double.tryParse(optional(raw['note_moyenne']) ?? ''),
       nbNotes: _toInt(raw['nb_notes']),
+      portions: int.tryParse(optional(raw['portions']) ?? ''),
     );
   }
 
