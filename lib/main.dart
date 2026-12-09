@@ -12,6 +12,7 @@ import 'pages/profile_page.dart';
 import 'pages/quiz_page.dart';
 import 'pages/folder_page.dart';
 import 'pages/taste_swipe_page.dart';
+import 'services/carbon_calculator.dart';
 import 'services/ecodiet_api.dart';
 import 'services/season_calendar.dart';
 import 'utils/responsive.dart';
@@ -103,11 +104,17 @@ class _BootstrapAppState extends State<BootstrapApp> {
       );
     }
 
-  // Calendrier de saison des ingrédients : sans lui, pas de badge « De saison ».
+  // Calendrier de saison et impact carbone des ingrédients : sans eux, les
+  // cartes n'ont simplement pas de badge.
   try {
     await SeasonCalendar.load();
   } catch (e) {
     logger.w('Calendrier de saison non chargé: $e');
+  }
+  try {
+    await CarbonCalculator.load();
+  } catch (e) {
+    logger.w('Impact carbone non chargé: $e');
   }
 
   // Restaure la session utilisateur si elle existe.

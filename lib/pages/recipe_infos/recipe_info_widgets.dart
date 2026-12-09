@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../services/carbon_calculator.dart';
 import '../../services/ecodiet_api.dart';
 import '../../widgets/cover_network_image.dart';
 
@@ -282,12 +283,17 @@ class InfoCard extends StatelessWidget {
   }
 }
 
-/// Encart impact carbone (valeur non encore calculée).
+/// Encart impact carbone : estimation Agribalyse en kg CO2e par kg de plat,
+/// avec sa classe A à E, ou « - » quand trop d'ingrédients sont inconnus.
 class CarbonFootprintCard extends StatelessWidget {
-  const CarbonFootprintCard({super.key});
+  final RecipeCarbon? carbon;
+
+  const CarbonFootprintCard({super.key, this.carbon});
 
   @override
   Widget build(BuildContext context) {
+    final carbon = this.carbon;
+    final grade = carbon?.grade;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -312,32 +318,66 @@ class CarbonFootprintCard extends StatelessWidget {
             child: const Icon(Icons.eco, color: Color(0xFF2F6B3F), size: 24),
           ),
           const SizedBox(width: 12),
-          const Text(
-            'Impact carbone',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF1F2E1F),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Impact carbone',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF1F2E1F),
+                  ),
+                ),
+                Text(
+                  grade == null
+                      ? 'Estimation indisponible'
+                      : '${grade.label} · estimation Agribalyse',
+                  style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+                ),
+              ],
             ),
           ),
-          const Spacer(),
+          const SizedBox(width: 8),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              const Text(
-                '-',
-                style: TextStyle(
+              Text(
+                carbon == null
+                    ? '-'
+                    : carbon.intensityLabel.replaceAll('/kg', ''),
+                style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF2F6B3F),
                 ),
               ),
               Text(
-                'par portion',
+                'par kg de plat',
                 style: TextStyle(fontSize: 12, color: Colors.grey[700]),
               ),
             ],
           ),
+          if (grade != null) ...[
+            const SizedBox(width: 10),
+            Container(
+              width: 32,
+              height: 32,
+              alignment: Alignment.center,
+              decoration:
+                  BoxDecoration(color: grade.color, shape: BoxShape.circle),
+              child: Text(
+                grade.letter,
+                semanticsLabel: 'Classe ${grade.letter}',
+                style: const TextStyle(
+                  fontSize: 15,
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

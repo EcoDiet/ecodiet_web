@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../utils/responsive.dart';
+import '../widgets/carbon_badge.dart';
 import '../widgets/season_badge.dart';
 import 'home_page.dart';
 import 'taste/taste_logic.dart' show recipeIngredientSummary;
@@ -87,7 +88,8 @@ class _AllRecipesPageState extends State<AllRecipesPage> {
   Widget _buildRecipeCard(BuildContext context, Recipe recipe) {
     return Semantics(
       label: 'Recette : ${recipe.title}, ${recipe.category}, ${recipe.duration}'
-          '${recipe.inSeason ? ', de saison' : ''}',
+          '${recipe.inSeason ? ', de saison' : ''}'
+          '${recipe.carbon != null ? ', impact carbone ${recipe.carbon!.grade.label.toLowerCase()}' : ''}',
       button: true,
       child: InkWell(
         onTap: () => Navigator.pushNamed(
@@ -147,6 +149,12 @@ class _AllRecipesPageState extends State<AllRecipesPage> {
                       ),
                     if (recipe.inSeason)
                       const Positioned(top: 8, left: 8, child: SeasonBadge()),
+                    if (recipe.carbon != null)
+                      Positioned(
+                        bottom: 8,
+                        left: 8,
+                        child: CarbonBadge(carbon: recipe.carbon!),
+                      ),
                     Positioned(
                       top: 8,
                       right: 8,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/recette.dart';
+import '../../services/carbon_calculator.dart';
 import '../../services/ecodiet_api.dart';
 import '../../services/season_calendar.dart';
 import '../../utils/text_labels.dart';
@@ -21,6 +22,9 @@ class RecipeDisplayModel {
 
   /// Saisonnalité au mois courant ; `null` sans produit frais significatif.
   final RecipeSeason? season;
+
+  /// Impact carbone estimé ; `null` si trop d'ingrédients sont inconnus.
+  final RecipeCarbon? carbon;
   bool isFavorite;
 
   RecipeDisplayModel({
@@ -36,6 +40,7 @@ class RecipeDisplayModel {
     this.budgetEur,
     this.imageUrl,
     this.season,
+    this.carbon,
     this.isFavorite = false,
   });
 
@@ -64,6 +69,7 @@ class RecipeDisplayModel {
           recette.photo.isNotEmpty ? recetteImageUrl(recette.photo) : null,
       season: SeasonCalendar.instance
           .evaluate(recette.ingredients, (now ?? DateTime.now()).month),
+      carbon: CarbonCalculator.instance.evaluate(recette.ingredients),
       isFavorite: favoriteIds.contains(recette.recetteId),
     );
   }

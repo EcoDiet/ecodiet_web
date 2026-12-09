@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/carbon_calculator.dart';
 import '../services/ecodiet_api.dart';
 import '../services/favorites_service.dart';
 import '../models/recette.dart';
@@ -310,6 +311,12 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     ];
   }
 
+  /// Impact carbone estimé (Agribalyse), ou `null` sans estimation fiable.
+  RecipeCarbon? _carbon() => recette == null
+      ? null
+      : CarbonCalculator.instance
+          .evaluate(recette!.ingredients.map((i) => i.nomIngredient));
+
   List<String> _equipmentLabels() =>
       recette?.equipements.map((e) => displayLabel(e.nomEquipement)).toList() ??
       [];
@@ -528,7 +535,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
         _buildMobileInfoRow(),
         const SizedBox(height: 16),
         // Empreinte carbone
-        const CarbonFootprintCard(),
+        CarbonFootprintCard(carbon: _carbon()),
 
         if (_hasMetaInlineData(occasions)) ...[
           const SizedBox(height: 20),
@@ -678,7 +685,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                   const SizedBox(height: 20),
                   _buildInfoCards(),
                   const SizedBox(height: 16),
-                  const CarbonFootprintCard(),
+                  CarbonFootprintCard(carbon: _carbon()),
                   const SizedBox(height: 20),
                   _actionButtons(true),
                 ],
