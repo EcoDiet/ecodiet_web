@@ -174,8 +174,8 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
 | 1 | Catalogue | `getAllRecettesPreview`, `getRecetteComplete`, `getAllIngredients` | vues `v_recette_preview` et `v_recette_complete`, photos du bucket `recettes` | ✅ Fait |
 | 2 | Comptes | `register`, `login`, `logout`, `restoreSession`, `currentUser`, `isLoggedIn`, `requestPasswordReset`, `confirmPasswordReset`, `isPseudoAvailable`, `isEmailAvailable` | Supabase Auth, fonction `pseudo_disponible`. L'e-mail n'est pas vérifié à l'avance : l'inscription tranche | ✅ Fait (mot de passe oublié : essai réel après le SMTP) |
 | 3 | Favoris | `addToFavorites`, `removeFromFavorites`, `toggleFavorite`, `isFavorite`, `getFavoriteIds`, `getFavorites` | document `user_state` (voir plus bas) | ✅ Fait |
-| 4 | Dossiers | `createFolder`, `getFolders`, `updateFolder`, `renameFolder`, `deleteFolder`, `addRecipeToFolder`, `removeRecipeFromFolder`, `getRecipesInFolder` | document `user_state` | ✅ Code fait, essai réel à faire |
-| 5 | Profil | `updateProfile`, `getUserPreferences`, `saveUserPreferences` | `utilisateurs` (nom, régime, allergies) et document `user_state` | ✅ Code fait, essai réel à faire |
+| 4 | Dossiers | `createFolder`, `getFolders`, `updateFolder`, `renameFolder`, `deleteFolder`, `addRecipeToFolder`, `removeRecipeFromFolder`, `getRecipesInFolder` | document `user_state` | ✅ Fait |
+| 5 | Profil | `updateProfile`, `getUserPreferences`, `saveUserPreferences` | `utilisateurs` (nom, régime, allergies) et document `user_state` | ✅ Fait |
 | 6 | Goûts | `getTasteProfile`, `saveTasteProfile` | `user_swipe`, `v_user_swipe_courant`, en gardant le fonctionnement « hors ligne d'abord » | ✅ Fait |
 | 7 | Quiz | `getAllQuizzes`, `getQuizById`, `getQuizQuestions`, `saveQuizScore` | `quiz`, `quiz_question`, `quiz_option`, `user_quiz_score` | ✅ Fait (contenu de démonstration seulement, voir phase 5) |
 
@@ -187,6 +187,7 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
 - `getAllAllergenes`, `getAllRegimes`, `getAllTypesPlat` et `getAllEquipements` restent vides, comme aujourd'hui : l'accueil construit ses filtres à partir des recettes. Les brancher sur les tables `dim_*` changerait les listes affichées, ce qui est une décision à part.
 - Tests : `test/supabase_catalog_test.dart` (8 tests, réponses de Supabase simulées). `flutter analyze` ne signale rien ; les 155 tests passent.
 - Essai réel le 9 décembre 2026, sur le projet de test : accueil et fiche recette affichés ; une requête pour tout le catalogue, une par fiche ; 25 photos venues du bucket `recettes`, aucune de Google ; aucun appel au bridge sans connexion ; aucune erreur dans la console.
+- Après la fusion de `main` le 9 décembre 2026 (impact carbone, badge « De saison », tri par impact) : les badges et le bloc « Impact carbone » des fiches marchent avec les recettes de Supabase. Ils se calculent dans l'app à partir de la liste d'ingrédients, que `v_recette_preview` fournit sous la même forme que le bridge.
 
 **Comptes et données du compte : ce qui a été fait.**
 
@@ -201,7 +202,11 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
   - inscription : compte créé, adresse confirmée par le lien de l'e-mail (modèle par défaut), profil créé automatiquement dans `utilisateurs` et complet (nom, prénom, pseudo, régime) ;
   - connexion puis ajout d'un favori : un document `user_state` relié au compte, contenant le favori, qui désigne bien une recette existante ;
   - l'app ne s'est adressée qu'à Supabase : connexion, profil, document, catalogue, photos. Aucun appel au bridge, aucune photo Google, aucune erreur dans la console.
-  - Pas encore essayés en réel : dossiers, modification du profil, mot de passe oublié.
+  - Pas encore essayé en réel : mot de passe oublié (il faut d'abord le SMTP).
+- Second essai réel le 9 décembre 2026, avec le même compte :
+  - dossiers : un dossier créé depuis le profil, puis une recette ajoutée depuis sa fiche. Le document `user_state` contient le dossier et sa recette ; après rechargement, le profil affiche « 1 recette » et le dossier s'ouvre sur la bonne recette ;
+  - profil : nom, régime et allergies modifiés, puis remis comme avant. Chaque enregistrement arrive dans `utilisateurs`, y compris un régime vidé ; les codes de régime sont ceux de l'inscription (`flexitarian`, `omnivore`…) ;
+  - l'app n'a contacté que Supabase pour les données. Aucun appel au bridge, aucune erreur dans la console.
 
 **Goûts (swipes) : ce qui a été fait.**
 
@@ -258,6 +263,7 @@ Le contenu des quiz est une donnée, comme le catalogue : il ne va pas dans les 
 - [ ] Décider du sort de BigQuery, Dataiku et du bucket des photos, selon la décision de la phase 0. Ne rien supprimer chez Google avant d'avoir vérifié que la production tourne sans.
 - [ ] Si des analyses ont besoin des données d'utilisateurs, ajouter un export de Supabase vers BigQuery dans le workflow hebdomadaire, sans e-mails ni mots de passe.
 - [ ] Mettre à jour `README.md`, `.env.example` et `deploy.yml` (retirer ce qui ne sert plus).
+- [ ] Optionnel : ne plus rien charger chez Google. Flutter télécharge encore son moteur d'affichage (CanvasKit, sur `www.gstatic.com`) et des polices de secours pour les emojis et les symboles (`fonts.gstatic.com`). `flutter build web --no-web-resources-cdn` sert le moteur avec le site ; les polices de secours demandent un réglage à part. Rien à voir avec les données : à faire seulement si l'on veut zéro appel à Google.
 - [ ] Garder le projet gratuit actif : il est mis en pause après une semaine sans activité. La synchronisation hebdomadaire y contribue, mais vérifier que les conditions de Supabase le permettent. Avant une démo, ouvrir le site quelques jours avant.
 
 ## Phase 8 (bonus) : recettes similaires
