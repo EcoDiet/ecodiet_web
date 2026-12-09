@@ -521,6 +521,10 @@
    "nom": "Pois chiche, appertisé, égoutté",
    "co2": 3.4606
   },
+  "21500": {
+   "nom": "Agneau, côtelette, crue",
+   "co2": 30.1953
+  },
   "21502": {
    "nom": "Agneau, gigot, cru",
    "co2": 30.1971
@@ -604,6 +608,10 @@
   "28003": {
    "nom": "Porc, longe, crue",
    "co2": 6.3732
+  },
+  "28100": {
+   "nom": "Porc, côte, crue",
+   "co2": 6.5801
   },
   "28720": {
    "nom": "Lardon fumé, cru",
@@ -845,9 +853,24 @@
    1500
   ],
   [
-   "\\b(poulet|volaille|pilons?|hauts? de cuisse)\\b",
+   "\\bcotelettes? (d agneau|de mouton)\\b",
+   "21500",
+   80
+  ],
+  [
+   "\\bcotelettes? de porc\\b",
+   "28100",
+   120
+  ],
+  [
+   "\\b(poulet|volaille|hauts? de cuisse)\\b",
    "36016",
    250
+  ],
+  [
+   "\\bpilons?\\b",
+   "36016",
+   120
   ],
   [
    "\\b(blancs?|filets?|escalopes?|aiguillettes?) de (poulet|volaille)\\b",
@@ -1845,7 +1868,7 @@
    60
   ],
   [
-   "\\b(poule|coq|chapon|pintade|cailles?)\\b",
+   "\\b(poule|coq|chapon|pintade)\\b",
    "36016",
    1500
   ],
@@ -1921,6 +1944,10 @@
   ]
  ],
  "unites": [
+  [
+   "morceaux? de sucre|carres? de (sucre|chocolat)",
+   5
+  ],
   [
    "kg|kilos?",
    1000
@@ -2040,6 +2067,14 @@
   [
    "tablettes?",
    200
+  ],
+  [
+   "morceaux?",
+   150
+  ],
+  [
+   "des",
+   3
   ],
   [
    "zestes?",

@@ -56,7 +56,10 @@ REGLES = [
      r'cotes? de porc|poitrine de porc|palette)\b', '28003', 200),
     (r'\b(agneau|gigot|mouton|souris d agneau)\b', '21502', 200),
     (r'\bepaule d agneau\b', '21504', 1500),
-    (r'\b(poulet|volaille|pilons?|hauts? de cuisse)\b', '36016', 250),
+    (r'\bcotelettes? (d agneau|de mouton)\b', '21500', 80),
+    (r'\bcotelettes? de porc\b', '28100', 120),
+    (r'\b(poulet|volaille|hauts? de cuisse)\b', '36016', 250),
+    (r'\bpilons?\b', '36016', 120),
     (r'\b(blancs?|filets?|escalopes?|aiguillettes?) de (poulet|volaille)\b', '36017', 150),
     (r'\bcuisses? de poulet\b', '36019', 250),
     (r'\bdinde\b', '36304', 150),
@@ -267,7 +270,7 @@ REGLES = [
     (r'\bsaindoux\b', '16520', 0),
     (r'\bmargarine\b', '16615', 0),
     (r'\bcrepes?\b', '23799', 60),
-    (r'\b(poule|coq|chapon|pintade|cailles?)\b', '36016', 1500),
+    (r'\b(poule|coq|chapon|pintade)\b', '36016', 1500),
     (r'\bcailles?\b', '36102', 200),
     (r'\b(pancetta|ventreche|petit sale)\b', '28720', 0),
     (r'\bandouillettes?|crepinettes?\b', '30110', 150),
@@ -287,6 +290,7 @@ REGLES = [
 
 # Unités : grammes par unité (masse volumique de 1 pour les liquides).
 UNITES = [
+    (r'morceaux? de sucre|carres? de (sucre|chocolat)', 5),
     (r'kg|kilos?', 1000), (r'g|gr|grammes?', 1), (r'mg', 0.001),
     (r'l|litres?', 1000), (r'dl', 100), (r'cl', 10), (r'ml', 1),
     (r'cuilleres? a cafe|c a cafe|cac|cc', 5),
@@ -297,7 +301,7 @@ UNITES = [
     (r'tasses?|bols?', 200), (r'poignees?', 30), (r'noix', 10), (r'noisettes?', 5),
     (r'filets? (?=d |de (jus|vinaigre|citron|creme|miel|sauce|cognac))', 5), (r'cubes?', 10), (r'pots?', 125), (r'briques?', 200),
     (r'bouteilles?', 750), (r'barquettes?', 250), (r'paquets?', 250),
-    (r'tablettes?', 200), (r'zestes?', 2), (r'traits?', 5), (r'doigts?', 5),
+    (r'tablettes?', 200), (r'morceaux?', 150), (r'des', 3), (r'zestes?', 2), (r'traits?', 5), (r'doigts?', 5),
 ]
 # Sans poids par pièce connu : 100 g, ou 2 g pour une épice ou un condiment (codes 11…).
 # Sans nombre ni unité (« crème fraîche », « thym ») : une pièce, ou 50 g / 2 g en vrac.
