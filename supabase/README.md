@@ -13,6 +13,7 @@ Ce dossier décrit **toute** la base d'EcoDiet : tables, règles de sécurité (
 | `migrations/20261209140000_vue_recette_complete.sql` | Vue `v_recette_complete` : la fiche complète d'une recette, au format que l'app sait lire |
 | `migrations/20261209150000_donnees_compte.sql` | Table `user_state` : favoris, dossiers, préférences et nom de chaque compte, en un document JSON |
 | `migrations/20261209160000_swipes_sans_doublon.sql` | Index unique sur les swipes : un vote renvoyé par l'app n'est pas recopié |
+| `quiz/demo.sql` | Quiz de démonstration, pour le projet de **test** seulement. Le contenu des quiz est une donnée : il n'est pas dans les migrations. Appliquer avec `supabase db query --remote --yes --file supabase/quiz/demo.sql` |
 | `seed.sql` | Quelques recettes et un quiz de démonstration, **pour une base locale uniquement** |
 
 ## Appliquer les migrations sur un projet hébergé

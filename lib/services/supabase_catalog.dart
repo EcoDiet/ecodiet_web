@@ -39,6 +39,30 @@ class SupabaseCatalog {
     return (rows == null || rows.isEmpty) ? null : rows.first;
   }
 
+  /// Tous les quiz, du plus ancien au plus récent. `null` si indisponible.
+  Future<List<Map<String, dynamic>>?> quizRows() =>
+      _select('quiz', {'select': '*', 'order': 'quiz_id'});
+
+  /// Un quiz, ou `null` s'il n'existe pas ou si Supabase ne répond pas.
+  Future<Map<String, dynamic>?> quizRow(int quizId) async {
+    final rows = await _select('quiz', {
+      'select': '*',
+      'quiz_id': 'eq.$quizId',
+      'limit': '1',
+    });
+    return (rows == null || rows.isEmpty) ? null : rows.first;
+  }
+
+  /// Questions d'un quiz dans l'ordre, chacune avec ses réponses
+  /// (`quiz_option`), en une seule requête. `null` si indisponible.
+  Future<List<Map<String, dynamic>>?> quizQuestionRows(int quizId) =>
+      _select('quiz_question', {
+        'select': '*,quiz_option(*)',
+        'quiz_id': 'eq.$quizId',
+        'order': 'order_index',
+        'quiz_option.order': 'order_index',
+      });
+
   Future<List<Map<String, dynamic>>?> _select(
     String view,
     Map<String, String> query,

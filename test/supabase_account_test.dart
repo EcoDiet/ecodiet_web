@@ -360,6 +360,27 @@ void main() {
     });
   });
 
+  group('quiz', () {
+    test('score enregistré pour la personne connectée', () async {
+      await signIn();
+      routes['POST /rest/v1/user_quiz_score'] = (_) => http.Response('', 201);
+
+      expect(await api.saveQuizScore(7, 2, 3), isTrue);
+
+      expect(jsonDecode(only('POST', '/rest/v1/user_quiz_score').body), {
+        'user_id': _uid,
+        'quiz_id': 7,
+        'score': 2,
+        'total_questions': 3,
+      });
+    });
+
+    test('sans connexion : rien n\'est envoyé', () async {
+      expect(await api.saveQuizScore(7, 2, 3), isFalse);
+      expect(requests, isEmpty);
+    });
+  });
+
   group('mot de passe oublié', () {
     test('bouton proposé', () {
       expect(api.canResetPassword, isTrue);

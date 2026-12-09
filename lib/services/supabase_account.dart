@@ -191,6 +191,18 @@ class SupabaseAccount {
     );
   }
 
+  /// Enregistre le score d'un quiz terminé par la personne connectée.
+  Future<void> saveQuizScore(int quizId, int score, int totalQuestions) async {
+    final id = userId;
+    if (id == null) throw const AccountException('Non connecté');
+    await _client.from('user_quiz_score').insert({
+      'user_id': id,
+      'quiz_id': quizId,
+      'score': score,
+      'total_questions': totalQuestions,
+    });
+  }
+
   /// Message en français pour les erreurs connues de Supabase Auth.
   static String _message(AuthException e, String fallback) {
     switch (e.code) {

@@ -71,6 +71,48 @@ const _completeRow = {
   'type_plat': null,
 };
 
+const _quiz = {
+  'quiz_id': 7,
+  'title': 'Bases de nutrition',
+  'description': 'Trois questions',
+  'image_url': null,
+  'difficulty': 1,
+};
+
+const _questions = [
+  {
+    'question_id': 21,
+    'quiz_id': 7,
+    'question_text': 'Quel macronutriment est le plus énergétique ?',
+    'explanation': 'Les lipides : environ 9 kcal par gramme.',
+    'order_index': 1,
+    // Volontairement dans le désordre : l'app les remet dans l'ordre.
+    'quiz_option': [
+      {
+        'option_id': 3,
+        'question_id': 21,
+        'option_text': 'Lipides',
+        'is_correct': true,
+        'order_index': 3,
+      },
+      {
+        'option_id': 1,
+        'question_id': 21,
+        'option_text': 'Glucides',
+        'is_correct': false,
+        'order_index': 1,
+      },
+      {
+        'option_id': 2,
+        'question_id': 21,
+        'option_text': 'Protéines',
+        'is_correct': false,
+        'order_index': 2,
+      },
+    ],
+  },
+];
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -92,6 +134,17 @@ void main() {
           return _json(200, [_completeRow]);
         }
         if (view == 'v_recette_complete') return _json(200, <Object>[]);
+        if (view == 'quiz' && request.url.queryParameters['quiz_id'] == null) {
+          return _json(200, [_quiz]);
+        }
+        if (view == 'quiz') {
+          return _json(
+              200,
+              request.url.queryParameters['quiz_id'] == 'eq.7'
+                  ? [_quiz]
+                  : <Object>[]);
+        }
+        if (view == 'quiz_question') return _json(200, _questions);
         return _json(404, {'message': 'inattendu'});
       }),
     );
@@ -160,6 +213,43 @@ void main() {
     api.configureSupabase(url: _url, anonKey: ' ');
     expect(api.usesSupabaseCatalog, isFalse);
     expect(recetteImageUrl('r1.jpg'), '${kGcpImageBaseUrl}r1.jpg');
+  });
+
+  group('quiz', () {
+    test('liste des quiz pour l\'accueil', () async {
+      final quizzes = await api.getAllQuizzes();
+      expect(quizzes.single.quizId, 7);
+      expect(quizzes.single.title, 'Bases de nutrition');
+      expect(requests.single.url.queryParameters['order'], 'quiz_id');
+    });
+
+    test('un quiz par son numéro', () async {
+      expect((await api.getQuizById(7))?.title, 'Bases de nutrition');
+      expect(await api.getQuizById(99), isNull);
+    });
+
+    test('questions et réponses en une requête, réponses dans l\'ordre',
+        () async {
+      final questions = await api.getQuizQuestions(7);
+
+      final question = questions.single;
+      expect(question.questionText,
+          'Quel macronutriment est le plus énergétique ?');
+      expect(question.options.map((o) => o.optionText),
+          ['Glucides', 'Protéines', 'Lipides']);
+      expect(question.correctAnswerIndex, 2);
+      final query = requests.single.url.queryParameters;
+      expect(query['select'], '*,quiz_option(*)');
+      expect(query['quiz_id'], 'eq.7');
+      expect(query['quiz_option.order'], 'order_index');
+    });
+
+    test('sans Supabase : pas de quiz, comme avant', () async {
+      api.configureSupabase(url: '', anonKey: '');
+      expect(await api.getAllQuizzes(), isEmpty);
+      expect(await api.getQuizQuestions(7), isEmpty);
+      expect(requests, isEmpty);
+    });
   });
 
   group('SupabaseCatalog', () {
