@@ -224,7 +224,7 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ),
         ),
-        if (_api.usesAuthService)
+        if (_api.canResetPassword)
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(

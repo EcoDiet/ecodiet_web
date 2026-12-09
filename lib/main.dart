@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:logger/logger.dart';
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show FlutterAuthClientOptions, Supabase;
 import 'pages/login_page.dart';
 import 'pages/login/reset_password_page.dart';
 import 'pages/create_account_page.dart';
@@ -95,21 +97,38 @@ class _BootstrapAppState extends State<BootstrapApp> {
       apiKey: bridgeApiKey,
       authUrl: _environmentValue('AUTH_URL'),
     );
-    // DATA_PROVIDER=supabase : le catalogue et ses photos viennent de Supabase ;
-    // pendant la migration, comptes et favoris passent encore par le bridge.
+    // DATA_PROVIDER=supabase : catalogue, photos, comptes et données du compte
+    // viennent de Supabase ; pendant la migration, goûts et quiz passent
+    // encore par le bridge.
     final useSupabase =
         _environmentValue('DATA_PROVIDER').toLowerCase() == 'supabase';
+    final supabaseUrl = useSupabase ? _environmentValue('SUPABASE_URL') : '';
+    final supabaseKey =
+        useSupabase ? _environmentValue('SUPABASE_ANON_KEY') : '';
+    if (supabaseUrl.isNotEmpty && supabaseKey.isNotEmpty) {
+      // La session est gardée dans le navigateur et renouvelée seule. Les
+      // liens des e-mails sont traités par l'app elle-même (route
+      // /reset_password), pas lus automatiquement dans l'adresse.
+      await Supabase.initialize(
+        url: supabaseUrl,
+        publishableKey: supabaseKey,
+        authOptions: const FlutterAuthClientOptions(detectSessionInUri: false),
+      );
+    }
     api.configureSupabase(
-      url: useSupabase ? _environmentValue('SUPABASE_URL') : '',
-      anonKey: useSupabase ? _environmentValue('SUPABASE_ANON_KEY') : '',
+      url: supabaseUrl,
+      anonKey: supabaseKey,
+      accountClient: supabaseUrl.isNotEmpty && supabaseKey.isNotEmpty
+          ? Supabase.instance.client
+          : null,
     );
     if (useSupabase && !api.usesSupabaseCatalog) {
       logger.w('DATA_PROVIDER=supabase sans SUPABASE_URL ou SUPABASE_ANON_KEY : '
-          'catalogue lu via le bridge.');
+          'tout passe par le bridge.');
     }
     kDisableNetworkImages = false;
     logger.i(
-      'Data provider: ${api.usesSupabaseCatalog ? 'supabase (catalogue) + gcp_bridge' : 'gcp_bridge'} '
+      'Data provider: ${api.usesSupabaseAccounts ? 'supabase (catalogue, comptes) + gcp_bridge' : 'gcp_bridge'} '
       '(debug: $kDebugMode)',
     );
 
