@@ -9,6 +9,7 @@ import 'home/quiz_card.dart';
 import 'home/recipe_card.dart';
 import 'taste/taste_entry.dart';
 import 'taste/taste_recommendation.dart' show topIngredients;
+import '../services/ecodiet_api.dart';
 
 export 'home/home_models.dart';
 export '../widgets/favorite_button.dart';
@@ -369,7 +370,7 @@ class _HomePageState extends State<HomePage> {
           ),
           const Spacer(),
           SizedBox(
-            width: 430,
+            width: _canPublish ? 482 : 430,
             child: Row(
               children: [
                 Expanded(
@@ -379,6 +380,10 @@ class _HomePageState extends State<HomePage> {
                 _buildFilterButton(),
                 const SizedBox(width: 8),
                 _buildSortButton(),
+                if (_canPublish) ...[
+                  const SizedBox(width: 8),
+                  _buildPublishButton(),
+                ],
               ],
             ),
           ),
@@ -448,8 +453,40 @@ class _HomePageState extends State<HomePage> {
         _buildFilterButton(),
         const SizedBox(width: 8),
         _buildSortButton(),
+        if (_canPublish) ...[
+          const SizedBox(width: 8),
+          _buildPublishButton(),
+        ],
       ],
     );
+  }
+
+  /// Publier une recette : comptes Supabase et personne connectée seulement.
+  bool get _canPublish => EcoDietApi().recipePublisher != null;
+
+  Widget _buildPublishButton() {
+    return Tooltip(
+      message: 'Publier une recette',
+      child: Material(
+        color: const Color(0xFF2F6B3F),
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          onTap: _openPublish,
+          borderRadius: BorderRadius.circular(10),
+          child: const SizedBox(
+            width: 44,
+            height: 44,
+            child: Icon(Icons.add_rounded, color: Colors.white),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openPublish() async {
+    await Navigator.pushNamed(context, '/publish');
+    // Une recette publiée vide le cache de l'accueil : on recharge.
+    if (mounted) await _c.load();
   }
 
   Widget _buildSearchField({required ValueChanged<String> onChanged}) {

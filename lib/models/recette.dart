@@ -53,6 +53,12 @@ class RecettePreview {
   final List<String> occasions;
   final String? regimeLibelle;
 
+  /// Compte qui a publié la recette ; `null` pour le catalogue d'origine.
+  final String? auteurId;
+
+  /// Date de publication (recettes des utilisateurs).
+  final DateTime? creeLe;
+
   RecettePreview({
     required this.recetteId,
     required this.titre,
@@ -65,7 +71,12 @@ class RecettePreview {
     this.allergenes = const [],
     this.occasions = const [],
     this.regimeLibelle,
+    this.auteurId,
+    this.creeLe,
   });
+
+  /// Recette publiée par un utilisateur.
+  bool get isUserRecipe => auteurId != null;
 
   factory RecettePreview.fromMap(Map<String, dynamic> map) {
     final typePlat = _firstNestedString(

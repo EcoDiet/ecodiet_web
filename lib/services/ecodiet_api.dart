@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 import 'favorites_service.dart';
+import 'recipe_publisher.dart';
 import 'supabase_account.dart';
 import 'supabase_catalog.dart';
 import '../models/recette.dart';
@@ -142,12 +143,43 @@ class EcoDietApi {
     _supabaseAccount = enabled && accountClient != null
         ? SupabaseAccount(accountClient)
         : null;
+    _recipePublisher = enabled && accountClient != null
+        ? RecipePublisher(accountClient)
+        : null;
     recetteImageBaseUrl = _supabaseCatalog?.imageBaseUrl ?? kGcpImageBaseUrl;
     _clearBridgeDataCaches();
   }
 
   /// Vrai si le catalogue est lu dans Supabase.
   bool get usesSupabaseCatalog => _supabaseCatalog != null;
+
+  RecipePublisher? _recipePublisher;
+
+  /// Publication de recettes, si les comptes sont dans Supabase et qu'une
+  /// personne est connectée ; `null` sinon.
+  RecipePublisher? get recipePublisher =>
+      _supabaseAccount?.userId == null ? null : _recipePublisher;
+
+  /// Identifiant Supabase de la personne connectée, ou `null`.
+  String? get supabaseUserId => _supabaseAccount?.userId;
+
+  /// Oublie le catalogue en mémoire : la prochaine lecture le recharge, avec
+  /// une recette tout juste publiée ou supprimée.
+  void invalidateCatalogCache() {
+    _catalogCache = null;
+    _catalogCacheAt = null;
+  }
+
+  /// Recettes publiées par la personne connectée, de la plus récente à la
+  /// plus ancienne.
+  Future<List<RecettePreview>> getMyPublishedRecipes() async {
+    final userId = supabaseUserId;
+    if (userId == null) return const [];
+    final all = await _catalogPreviews() ?? const <RecettePreview>[];
+    final mine = all.where((r) => r.auteurId == userId).toList()
+      ..sort((a, b) => (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
+    return mine;
+  }
 
   /// Vrai si les comptes sont gérés par Supabase Auth.
   bool get usesSupabaseAccounts => _supabaseAccount != null;
@@ -1476,6 +1508,8 @@ class EcoDietApi {
       equipements: strings(raw['equipements']),
       allergenes: strings(raw['allergenes']),
       occasions: strings(raw['occasions']),
+      auteurId: optional(raw['auteur_id']),
+      creeLe: DateTime.tryParse('${raw['cree_le'] ?? ''}'),
     );
   }
 
