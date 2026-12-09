@@ -3,18 +3,21 @@
 Source : API Impact CO2 de l'ADEME, https://impactco2.fr/api/v1/fruitsetlegumes?month=N
 (licence ouverte). Les 12 mois sont fusionnés dans scripts/saison_ademe.json.
 
-Les lignes de DIM_INGREDIENTS sont du texte libre (« 0.5 avocat », « 2 kg d épinards
+Les lignes d'ingrédients sont du texte libre (« 0.5 avocat », « 2 kg d épinards
 frais ») : on y cherche le nom d'un produit ADEME par mots-clés, en écartant les produits
 transformés (conserve, surgelé, séché, coulis…), dont la saison ne compte pas. Une
 alternative (« … ou en boîte », « (surgelé hors saison) ») n'écarte pas la ligne.
 
-Entrée : BDD/DIM/DIM_INGREDIENTS.csv (dossier non versionné).
+Sortie principale : assets/data/saison.json, embarqué dans l'app. Il contient le
+calendrier et les règles (pas une liste de lignes déjà classées) : l'app classe
+elle-même chaque ligne au chargement (lib/services/season_calendar.dart), y compris
+celles des recettes ajoutées après coup.
 
-Sorties (dans BDD/) :
-  DIM/DIM_PRODUIT_SAISON.csv     produit_slug, nom, categorie, importe
-  FACT/FACT_PRODUIT_MOIS.csv     produit_slug, mois
-  FACT/FACT_INGREDIENT_PRODUIT.csv  ingredient_id, produit_slug
-et assets/data/saison.json : même contenu, embarqué dans l'app (lib/services/season_calendar.dart).
+Si BDD/DIM/DIM_INGREDIENTS.csv (non versionné) est présent, le script classe aussi la
+base actuelle et écrit dans BDD/ :
+  DIM/DIM_PRODUIT_SAISON.csv, FACT/FACT_PRODUIT_MOIS.csv, FACT/FACT_INGREDIENT_PRODUIT.csv
+  attendu_saison.json : résultat attendu par ligne, comparé à l'app par
+                        test/ingredient_rules_parity_test.dart
 
 Usage : python3 scripts/saison_mapping.py
 """
@@ -22,8 +25,9 @@ Usage : python3 scripts/saison_mapping.py
 import csv
 import json
 import re
-import unicodedata
 from pathlib import Path
+
+from texte_ingredient import norm, principal
 
 SCRIPTS = Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent / 'BDD'
@@ -38,7 +42,8 @@ IMPORTES = {
 # Mots qui signalent un produit transformé : la ligne entière est écartée.
 TRANSFORME = re.compile(
     r'\b(boites?|conserves?|surgele\w*|congele\w*|concentre|coulis|puree|tomates? pelees?|'
-    r'sauce|seche\w*|secs?|confit\w*|confiture|compote|sirop|huile|vinaigre|'
+    r'sauce|seche\w*|secs?|confit\w*|confiture|compote|sirop|vinaigre|a l (ail|oignon)|'
+    r'sel d|sel de|'
     r'poudre|moulue?s?|farine|fecule|semoule|pulpe|boursin|a la tomates?|lait de coco|creme de|'
     r'jus d orange|graines?)\b'
 )
@@ -62,7 +67,8 @@ MOTIFS = [
     ('carambole', r'\bcaramboles?\b'),
     ('datte', r'\bdattes?\b'),
     ('mangue', r'\bmangues?\b'),
-    ('cerise', r'\bcerises?\b'),
+    # « tomates cerise » : la cerise n'est qu'une variété de tomate.
+    ('cerise', r'(?<!tomate )(?<!tomates )\bcerises?\b'),
     ('fruitdelapassion', r'\bfruits? de la passion\b'),
     ('grenade', r'\bgrenades?\b'),
     ('kaki', r'\bkakis?\b'),
@@ -81,10 +87,11 @@ MOTIFS = [
     ('prune', r'\bprunes?\b'),
     ('nectarine', r'\bnectarines?\b'),
     ('reineclaude', r'\breines?[ -]claudes?\b'),
-    ('raisin', r'\braisins?\b'),
+    ('raisin', r'(?<!pepin de )(?<!pepins de )\braisins?\b'),
     ('coing', r'\bcoings?\b'),
-    ('noisette', r'\bnoisettes?\b(?! de beurre)'),
-    ('noix', r'\bnoix\b(?! de (muscade|saint|st|beurre|cajou|coco|pecan|macadamia|petoncle))'),
+    # « huile de noix » : l'huile n'est pas le fruit.
+    ('noisette', r'(?<!huile de )\bnoisettes?\b(?! de beurre)'),
+    ('noix', r'(?<!huile de )\bnoix\b(?! de (muscade|saint|st|beurre|cajou|coco|pecan|macadamia|petoncle))'),
     ('chataigne', r'\bchataignes?\b'),
     ('ail', r'\bail\b'),
     ('betterave', r'\bbetteraves?\b'),
@@ -121,41 +128,47 @@ MOTIFS = [
 ]
 
 
-def norm(s: str) -> str:
-    s = unicodedata.normalize('NFD', s.lower())
-    s = ''.join(c for c in s if unicodedata.category(c) != 'Mn')
-    s = re.sub(r"[\"'’`]", ' ', s)
-    return re.sub(r'\s+', ' ', s).strip()
-
-
-def cle_app(nom: str) -> str:
-    """Clé de l'ingrédient dans saison.json : même calcul que SeasonCalendar.key en Dart."""
-    s = nom.replace('’', "'").replace('"', '').lower()
-    return re.sub(r'\s+', ' ', s).strip()
+# Règles appliquées au texte en minuscules mais avec ses accents : « maïs » avec le
+# tréma, pour ne pas confondre avec la conjonction « mais ».
+MOTIFS_BRUTS = [('mais', r'(?<!huile de )\bmaïs\b')]
 
 
 def produits(nom: str) -> list[str]:
-    raw = nom.lower()
     texte = norm(nom)
     # Seule la partie principale compte : dans « 2 tomates fraîches ou pelées » ou
     # « 4 tomates (en conserve hors saison) », la conserve n'est qu'une alternative.
-    principal = re.split(r'\(| ou ', texte, maxsplit=1)[0]
-    if TRANSFORME.search(principal):
+    if TRANSFORME.search(principal(texte)):
         return []
-    trouves = [slug for slug, motif in MOTIFS if re.search(motif, texte)]
-    # « tomates cerise » : la cerise n'est qu'une variété de tomate.
-    if 'tomate' in trouves and 'cerise' in trouves:
-        trouves.remove('cerise')
-    # « maïs » : seulement avec le tréma, pour ne pas confondre avec la conjonction.
-    if 'maïs' in raw:
-        trouves.append('mais')
-    return trouves
+    brut = nom.lower()
+    return ([slug for slug, motif in MOTIFS if re.search(motif, texte)]
+            + [slug for slug, motif in MOTIFS_BRUTS if re.search(motif, brut)])
 
 
 def main() -> None:
     ademe = json.loads((SCRIPTS / 'saison_ademe.json').read_text(encoding='utf-8'))
     connus = {p['slug'] for p in ademe}
-    assert all(slug in connus for slug, _ in MOTIFS), 'slug absent du calendrier ADEME'
+    assert all(slug in connus for slug, _ in MOTIFS + MOTIFS_BRUTS), 'slug absent du calendrier ADEME'
+
+    app = {
+        'source': 'ADEME, Impact CO2 : fruits et légumes de saison (licence ouverte)',
+        'produits': {
+            p['slug']: {'nom': p['name'], 'mois': p['months'], 'importe': p['slug'] in IMPORTES}
+            for p in ademe
+        },
+        'transforme': TRANSFORME.pattern,
+        'regles': [[slug, motif] for slug, motif in MOTIFS],
+        'regles_brutes': [[slug, motif] for slug, motif in MOTIFS_BRUTS],
+    }
+    sortie = ROOT.parent / 'assets' / 'data' / 'saison.json'
+    sortie.parent.mkdir(exist_ok=True)
+    sortie.write_text(json.dumps(app, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    print(f'{sortie.relative_to(ROOT.parent)} : {len(MOTIFS) + len(MOTIFS_BRUTS)} règles, '
+          f'{len(ademe)} produits')
+
+    source = ROOT / 'DIM' / 'DIM_INGREDIENTS.csv'
+    if not source.exists():
+        print('BDD/ absent : base actuelle non classée')
+        return
 
     with open(ROOT / 'DIM' / 'DIM_PRODUIT_SAISON.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
@@ -170,36 +183,23 @@ def main() -> None:
             for m in p['months']:
                 w.writerow([p['slug'], m])
 
-    lignes = list(csv.DictReader(open(ROOT / 'DIM' / 'DIM_INGREDIENTS.csv', encoding='utf-8')))
-    paires = []
+    lignes = list(csv.DictReader(open(source, encoding='utf-8')))
+    attendu, paires = {}, []
     for row in lignes:
-        for slug in produits(row['nom_ingredient']):
-            paires.append((int(row['ingredient_id']), slug))
+        trouves = produits(row['nom_ingredient'])
+        attendu[row['nom_ingredient']] = trouves
+        paires += [(int(row['ingredient_id']), slug) for slug in trouves]
     paires.sort()
 
     with open(ROOT / 'FACT' / 'FACT_INGREDIENT_PRODUIT.csv', 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
         w.writerow(['ingredient_id', 'produit_slug'])
         w.writerows(paires)
+    (ROOT / 'attendu_saison.json').write_text(
+        json.dumps(attendu, ensure_ascii=False, indent=0) + '\n', encoding='utf-8')
 
-    noms = {row['ingredient_id']: row['nom_ingredient'] for row in lignes}
-    app = {
-        'source': 'ADEME, Impact CO2 : fruits et légumes de saison (licence ouverte)',
-        'produits': {
-            p['slug']: {'nom': p['name'], 'mois': p['months'], 'importe': p['slug'] in IMPORTES}
-            for p in ademe
-        },
-        'ingredients': {},
-    }
-    for ingredient_id, slug in paires:
-        app['ingredients'].setdefault(cle_app(noms[str(ingredient_id)]), []).append(slug)
-    sortie = ROOT.parent / 'assets' / 'data' / 'saison.json'
-    sortie.parent.mkdir(exist_ok=True)
-    sortie.write_text(json.dumps(app, ensure_ascii=False, separators=(',', ':')) + '\n',
-                      encoding='utf-8')
-
-    print(f'{len(lignes)} ingrédients, {len({i for i, _ in paires})} reliés à un produit, '
-          f'{len(paires)} correspondances')
+    print(f'base actuelle : {len(lignes)} ingrédients, {len({i for i, _ in paires})} reliés à '
+          f'un produit, {len(paires)} correspondances')
 
 
 if __name__ == '__main__':

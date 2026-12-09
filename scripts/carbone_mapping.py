@@ -4,8 +4,8 @@ Source : ADEME, AGRIBALYSE 4 - Synthèse (licence ouverte), portail data.ademe.f
 indicateur « Changement climatique » en kg CO2e par kg de produit. L'extrait utilisé
 est figé dans scripts/agribalyse4_climat.json.
 
-Chaque ligne de BDD/DIM/DIM_INGREDIENTS.csv (texte libre : « 1.5 kg de boeuf
-macreuse », « 2 oignons ») reçoit :
+Chaque ligne d'ingrédient (texte libre : « 1.5 kg de boeuf macreuse », « 2 oignons »)
+reçoit :
   - un produit Agribalyse, par mots-clés (la règle qui apparaît le plus tôt dans la
     ligne l'emporte, puis la plus longue) ;
   - une masse estimée en grammes, à partir de la quantité et de l'unité, ou d'un
@@ -13,9 +13,14 @@ macreuse », « 2 oignons ») reçoit :
 L'eau, le sel, le bouillon et les glaçons sont ignorés : ils ne pèsent presque rien
 en carbone et leur masse diluerait l'intensité du plat.
 
-Sortie : assets/data/carbone.json, lu par lib/services/carbon_calculator.dart.
-  ingredients : clé (même calcul que saison) -> [grammes, kg CO2e par kg, code AGB]
-                ou 0 pour un ingrédient négligeable.
+Sortie : assets/data/carbone.json. Il contient les règles, les unités et les valeurs
+Agribalyse (pas une liste de lignes déjà classées) : l'app classe elle-même chaque ligne
+au chargement (lib/services/carbon_calculator.dart), y compris celles des recettes
+ajoutées après coup.
+
+Si BDD/DIM/DIM_INGREDIENTS.csv (non versionné) est présent, le script classe aussi la
+base actuelle, écrit BDD/attendu_carbone.json (comparé à l'app par
+test/ingredient_rules_parity_test.dart) et, avec --rapport, liste les lignes inconnues.
 
 Usage : python3 scripts/carbone_mapping.py [--rapport]
 """
@@ -24,9 +29,10 @@ import csv
 import json
 import re
 import sys
-import unicodedata
 from collections import Counter
 from pathlib import Path
+
+from texte_ingredient import norm, principal
 
 SCRIPTS = Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
@@ -296,22 +302,9 @@ UNITES = [
 # Sans poids par pièce connu : 100 g, ou 2 g pour une épice ou un condiment (codes 11…).
 # Sans nombre ni unité (« crème fraîche », « thym ») : une pièce, ou 50 g / 2 g en vrac.
 PIECE_DEFAUT, PIECE_EPICE, VRAC = 100, 2, 50
-
-
-def norm(s: str) -> str:
-    s = unicodedata.normalize('NFD', s.lower())
-    s = ''.join(c for c in s if unicodedata.category(c) != 'Mn')
-    s = re.sub(r"[\"'’`\\]", ' ', s)
-    # Apostrophes perdues dans les données : « jaunes doeuf », « lhuile dolive ».
-    s = re.sub(r'\b([dl])(oeufs?|agneau|huitres?|huile|olive|arachide|ail|eau|epices?|oignons?)\b',
-               r'\1 \2', s)
-    return re.sub(r'\s+', ' ', s).strip()
-
-
-def cle_app(nom: str) -> str:
-    """Même clé que saison.json (SeasonCalendar.key en Dart)."""
-    s = nom.replace('’', "'").replace('"', '').lower()
-    return re.sub(r'\s+', ' ', s).strip()
+PREFIXE_EPICE = '11'
+# Masse maximale par produit : une boîte de concentré de tomates fait 70 à 140 g.
+PLAFONDS = {'20268': 140}
 
 
 def produit(texte: str):
@@ -352,11 +345,6 @@ def masse(texte: str, piece: int, epice: bool = False) -> float:
     return (n if n is not None else 1) * piece
 
 
-def principal(texte: str) -> str:
-    """Partie avant une alternative : « 2 tomates (ou 1 boîte) » -> « 2 tomates »."""
-    return re.split(r'\(| ou ', texte, maxsplit=1)[0].strip() or texte
-
-
 def _position(texte: str, code: str) -> int:
     debuts = [m.start() for motif, c, _ in REGLES if c == code for m in [re.search(motif, texte)] if m]
     return min(debuts) if debuts else len(texte)
@@ -373,10 +361,8 @@ def analyser(nom: str):
     if trouve is None:
         return None
     code, piece = trouve
-    g = masse(p, piece, epice=code.startswith('11'))
-    if code == '20268':  # concentré de tomates : une boîte en fait 70 à 140 g
-        g = min(g, 140)
-    return code, g
+    g = masse(p, piece, epice=code.startswith(PREFIXE_EPICE))
+    return code, min(g, PLAFONDS.get(code, g))
 
 
 def main() -> None:
@@ -384,30 +370,40 @@ def main() -> None:
     for _, code, _ in REGLES:
         assert code in agb, f'code AGB inconnu : {code}'
 
-    lignes = list(csv.DictReader(open(ROOT / 'BDD' / 'DIM' / 'DIM_INGREDIENTS.csv', encoding='utf-8')))
-    ingredients, inconnus = {}, Counter()
-    usage = Counter(r['ingredient_id'] for r in
-                    csv.DictReader(open(ROOT / 'BDD' / 'FACT' / 'FACT_INGREDIENTS_RECETTE.csv', encoding='utf-8')))
-    for row in lignes:
-        res = analyser(row['nom_ingredient'])
-        cle = cle_app(row['nom_ingredient'])
-        if res is None:
-            inconnus[row['nom_ingredient']] += usage[row['ingredient_id']]
-        elif res == 0:
-            ingredients[cle] = 0
-        else:
-            code, g = res
-            ingredients[cle] = [round(g, 1), agb[code]['co2'], code]
-
     sortie = ROOT / 'assets' / 'data' / 'carbone.json'
     sortie.write_text(json.dumps({
         'source': 'ADEME, AGRIBALYSE 4 - Synthèse, changement climatique en kg CO2e/kg (licence ouverte)',
-        'produits': {c: agb[c]['nom'] for c in sorted({v[2] for v in ingredients.values() if v})},
-        'ingredients': ingredients,
-    }, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+        'produits': {c: {'nom': agb[c]['nom'], 'co2': agb[c]['co2']}
+                     for c in sorted({code for _, code, _ in REGLES})},
+        'negligeable': NEGLIGEABLE.pattern,
+        'regles': [[motif, code, piece] for motif, code, piece in REGLES],
+        'unites': [[motif, grammes] for motif, grammes in UNITES],
+        'piece_defaut': PIECE_DEFAUT, 'piece_epice': PIECE_EPICE, 'vrac': VRAC,
+        'prefixe_epice': PREFIXE_EPICE, 'plafonds': PLAFONDS,
+    }, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    print(f'{sortie.relative_to(ROOT)} : {len(REGLES)} règles, {len(UNITES)} unités')
 
-    print(f'{len(lignes)} ingrédients : {sum(1 for v in ingredients.values() if v)} reliés, '
-          f'{sum(1 for v in ingredients.values() if v == 0)} négligeables, {len(inconnus)} inconnus')
+    source = ROOT / 'BDD' / 'DIM' / 'DIM_INGREDIENTS.csv'
+    if not source.exists():
+        print('BDD/ absent : base actuelle non classée')
+        return
+    lignes = list(csv.DictReader(open(source, encoding='utf-8')))
+    usage = Counter(r['ingredient_id'] for r in
+                    csv.DictReader(open(ROOT / 'BDD' / 'FACT' / 'FACT_INGREDIENTS_RECETTE.csv', encoding='utf-8')))
+    attendu, inconnus = {}, Counter()
+    for row in lignes:
+        res = analyser(row['nom_ingredient'])
+        if res is None:
+            inconnus[row['nom_ingredient']] += usage[row['ingredient_id']]
+            attendu[row['nom_ingredient']] = None
+        else:
+            attendu[row['nom_ingredient']] = 0 if res == 0 else [round(res[1], 3), res[0]]
+    (ROOT / 'BDD' / 'attendu_carbone.json').write_text(
+        json.dumps(attendu, ensure_ascii=False, indent=0) + '\n', encoding='utf-8')
+
+    print(f'base actuelle : {len(lignes)} ingrédients, '
+          f'{sum(1 for v in attendu.values() if v)} reliés, '
+          f'{sum(1 for v in attendu.values() if v == 0)} négligeables, {len(inconnus)} inconnus')
     if '--rapport' in sys.argv:
         for nom, n in inconnus.most_common():
             print(f'  ? {n:3d}  {nom}')

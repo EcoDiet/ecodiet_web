@@ -16,8 +16,13 @@ void main() {
   );
   const decembre = 12, juillet = 7;
 
-  test('la clé ignore guillemets, casse et espaces', () {
-    expect(SeasonCalendar.key(' "2 Gousses  d ail" '), '2 gousses d ail');
+  test('une ligne absente de la base est classée par les règles', () {
+    // Formulation inédite : ni la quantité ni l'adjectif n'existent en base.
+    expect(calendar.productsOf('7 Poireaux bien frais du marché'), ['poireau']);
+    expect(calendar.productsOf('2 tomates cerises'), ['tomate']);
+    expect(calendar.productsOf('1 boîte de petits pois'), isEmpty);
+    expect(calendar.productsOf('1 cuillère d huile de maïs'), isEmpty);
+    expect(calendar.productsOf('200 g de maïs'), ['mais']);
   });
 
   test('légumes d\'hiver : de saison en décembre, pas en juillet', () {
@@ -49,8 +54,7 @@ void main() {
   testWidgets('la carte affiche « De saison » seulement si la recette l\'est',
       (tester) async {
     SeasonCalendar.instance = calendar;
-    addTearDown(() => SeasonCalendar.instance =
-        SeasonCalendar(products: {}, ingredients: {}));
+    addTearDown(() => SeasonCalendar.instance = SeasonCalendar.empty());
 
     RecipeDisplayModel card(List<String> ingredients) =>
         RecipeDisplayModel.fromPreview(

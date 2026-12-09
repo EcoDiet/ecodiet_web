@@ -1,1 +1,1158 @@
-{"source":"ADEME, Impact CO2 : fruits et légumes de saison (licence ouverte)","produits":{"abricot":{"nom":"Abricot","mois":[6,7,8],"importe":false},"ail":{"nom":"Ail","mois":[7,8,9,10,11,12],"importe":false},"ananas":{"nom":"Ananas","mois":[1,2,3,4,5,6,7,8,9,10,11,12],"importe":true},"artichaut":{"nom":"Artichaut","mois":[5,6,7,8,9],"importe":false},"asperge":{"nom":"Asperge","mois":[4,5,6],"importe":false},"aubergine":{"nom":"Aubergine","mois":[6,7,8,9],"importe":false},"avocat":{"nom":"Avocat","mois":[1,2,3,4,5,6,7,8,9,10,11,12],"importe":true},"banane":{"nom":"Banane","mois":[1,2,3,4,5,6,7,8,9,10,11,12],"importe":true},"betterave":{"nom":"Betterave","mois":[1,2,3,10,11,12],"importe":false},"blette":{"nom":"Blette","mois":[6,7,8,9,10,11],"importe":false},"brocoli":{"nom":"Brocoli","mois":[9,10,11],"importe":false},"carambole":{"nom":"Carambole","mois":[1,11,12],"importe":true},"carotte":{"nom":"Carotte","mois":[1,2,3,9,10,11,12],"importe":false},"cassis":{"nom":"Cassis","mois":[6,7,8],"importe":false},"celeri":{"nom":"Céleri","mois":[1,2,3,10,11,12],"importe":false},"cerise":{"nom":"Cerise","mois":[6,7],"importe":false},"champignonmorille":{"nom":"Champignon (morille crue)","mois":[1,2,3,4,5,6,7,8,9,10,11,12],"importe":false},"chataigne":{"nom":"Châtaigne","mois":[10,11],"importe":false},"chou":{"nom":"Chou","mois":[1,2,3,10,11,12],"importe":false},"choudebruxelles":{"nom":"Chou de Bruxelles","mois":[1,2,3,10,11,12],"importe":false},"choufleur":{"nom":"Chou-fleur","mois":[1,2,3,9,10,11,12],"importe":false},"citron":{"nom":"Citron","mois":[1,2],"importe":false},"clementine":{"nom":"Clémentine","mois":[1,2,11,12],"importe":false},"coing":{"nom":"Coing","mois":[10],"importe":false},"concombre":{"nom":"Concombre","mois":[5,6,7,8,9,10],"importe":false},"courge":{"nom":"Courge","mois":[1,9,10,11,12],"importe":false},"courgette":{"nom":"Courgette","mois":[5,6,7,8,9,10],"importe":false},"cresson":{"nom":"Cresson","mois":[1,2,3,4,5,6,7,8,9,10,11,12],"importe":false},"datte":{"nom":"Datte","mois":[1,10,11,12],"importe":true},"echalote":{"nom":"Échalote","mois":[10,11,12],"importe":false},"endive":{"nom":"Endive","mois":[1,2,3,4,5,10],"importe":false},"epinard":{"nom":"Épinard","mois":[1,2,3,4,5,9,10,11,12],"importe":false},"fenouil":{"nom":"Fenouil","mois":[4,6,7,8,9,10,11],"importe":false},"figue":{"nom":"Figue","mois":[7,8,9,10],"importe":false},"fraise":{"nom":"Fraise","mois":[5,6,7],"importe":false},"framboise":{"nom":"Framboise","mois":[6,7,8],"importe":false},"fruitdelapassion":{"nom":"Fruit de la passion","mois":[1,2,3,4,5,6,7,8,9,10,11,12],"importe":true},"grenade":{"nom":"Grenade","mois":[1,2,11,12],"importe":false},"groseille":{"nom":"Groseille","mois":[6,7,8],"importe":false},"haricotvert":{"nom":"Haricot vert (cru)","mois":[6,7,8,9,10],"importe":false},"kaki":{"nom":"Kaki","mois":[1,10,11,12],"importe":false},"kiwi":{"nom":"Kiwi","mois":[1,2,3,11,12],"importe":false},"laitue":{"nom":"Laitue","mois":[5,6,7,8,9],"importe":false},"mache":{"nom":"Mâche","mois":[1,2,10,11,12],"importe":false},"mais":{"nom":"Maïs","mois":[7,8,9],"importe":false},"mandarine":{"nom":"Mandarine","mois":[1,2,11,12],"importe":false},"mangue":{"nom":"Mangue (importée par avion)","mois":[1,2,3,4,5,6,7,8,9,10,11,12],"importe":true},"manguebateau":{"nom":"Mangue (importée par bateau)","mois":[1,2,3,4,5,6,7,8,9,10,11,12],"importe":true},"melon":{"nom":"Melon","mois":[6,7,8,9],"importe":false},"mure":{"nom":"Mûre","mois":[8,9],"importe":false},"myrtille":{"nom":"Myrtille","mois":[7,8,9],"importe":false},"navet":{"nom":"Navet","mois":[1,2,3,4,5,10,11,12],"importe":false},"nectarine":{"nom":"Nectarine","mois":[8,9],"importe":false},"noisette":{"nom":"Noisette","mois":[9,10,11],"importe":false},"noix":{"nom":"Noix","mois":[9,10],"importe":false},"noixdecoco":{"nom":"Noix de coco","mois":[1,2,11,12],"importe":true},"oignon":{"nom":"Oignon","mois":[1,2,3,4,9,10,11,12],"importe":false},"orange":{"nom":"Orange","mois":[1,2,3],"importe":false},"pamplemousse":{"nom":"Pamplemousse","mois":[2,3,4,5,6],"importe":false},"panais":{"nom":"Panais","mois":[1,2,3,10,11,12],"importe":false},"pasteque":{"nom":"Pastèque","mois":[6,7,8,9],"importe":false},"peche":{"nom":"Pêche","mois":[6,7,8,9],"importe":false},"petitpois":{"nom":"Petit pois","mois":[5,6,7],"importe":false},"poire":{"nom":"Poire","mois":[1,2,3,8,9,10,11,12],"importe":false},"poireau":{"nom":"Poireau","mois":[1,2,3,4,9,10,11,12],"importe":false},"poivron":{"nom":"Poivron","mois":[6,7,8,9],"importe":false},"pomme":{"nom":"Pomme","mois":[1,2,3,4,8,9,10,11,12],"importe":false},"potiron":{"nom":"Potiron","mois":[1,9,10,11,12],"importe":false},"prune":{"nom":"Prune","mois":[7,8,9],"importe":false},"radis":{"nom":"Radis","mois":[3,4,5,6],"importe":false},"raisin":{"nom":"Raisin","mois":[9,10],"importe":false},"reineclaude":{"nom":"Reine claude","mois":[9],"importe":false},"rhubarbe":{"nom":"Rhubarbe","mois":[4,5,6],"importe":false},"salsifis":{"nom":"Salsifis","mois":[1,2,3,11,12],"importe":false},"tomate":{"nom":"Tomate","mois":[6,7,8,9],"importe":false},"topinambour":{"nom":"Topinambour","mois":[1,2,11,12],"importe":false}},"ingredients":{"1 courgette coupée en lamelles et revenue à la poêle avec de lhuile dolive":["courgette"],"1 cuillère à soupe d oignon haché":["oignon"],"1 demi d oignon":["oignon"],"1 gousse d ail coupée en lamelles":["ail"],"1 gousse d ail finement hachées":["ail"],"1 gousse d ail hâché":["ail"],"1 gousse d ail pilée":["ail"],"1 gousse d ail pressée et dégermée ou 1 cuillère à café dail en poudre":["ail"],"1 gousse d ail écrasée":["ail"],"1 gousse d ail émincée":["ail"],"1 gousse d ail":["ail"],"1 kg d oignon":["oignon"],"1.5 kg d épinards":["epinard"],"100 g d oignon (environ 2)":["oignon"],"2 gousses d ail (ou plus suivant les goûts)":["ail"],"2 gousses d ail coupées en longueur 4 ou 6 fois (enlever le germe)":["ail"],"2 gousses d ail finement hâchées":["ail"],"2 gousses d ail selon le goût":["ail"],"2 gousses d ail écrasées":["ail"],"2 gousses d ail":["ail"],"2 kg d endive":["endive"],"2 kg d épinards frais":["epinard"],"2 oignons (ou même léquivalent en oignons émincés surgelés)":["oignon"],"20 oignons grelots (taille dune bille) ou 10 sauciers (2 x plus gros)":["oignon"],"200 g d oignon émincés":["oignon"],"200 g d épinards frais":["epinard"],"3 ail (ou de lail semoule)":["ail"],"3 gousses d ail et 3cm de racine de gingembre frais mixés en une pâte":["ail"],"3 gousses d ail hache":["ail"],"3 gousses d ail pilé":["ail"],"3 gousses d ail selon le goût":["ail"],"3 gousses d ail":["ail"],"350 g d aubergine":["aubergine"],"350 g d oignon":["oignon"],"4 gousses d ail (en fonction du goût de chacun...)":["ail"],"4 gousses d ail (écrasées)":["ail"],"4 gousses d ail":["ail"],"400 g d oignon":["oignon"],"420 g d épinards hachés frais ou surgelés selon la saison":["epinard"],"5 gousses d ail":["ail"],"50 g d oignon":["oignon"],"500 g d oignon":["oignon"],"6 gousses d ail":["ail"],"8 gousses d ail en chemises":["ail"],"8 gousses d ail frais ou 4 sèches":["ail"],"8 gousses d ail":["ail"],"0.25 concombre":["concombre"],"0.5 avocat":["avocat"],"0.5 chou chinois":["chou"],"0.5 citron":["citron"],"0.5 courgette":["courgette"],"0.5 céleri vert":["celeri"],"0.5 jus de citron":["citron"],"0.5 poireau":["poireau"],"1 ail":["ail"],"1 ail (toutes les gousses non épluchées)":["ail"],"1 ail entière":["ail"],"1 ail non épluchée":["ail"],"1 aubergine":["aubergine"],"1 botte de céleri branche":["celeri"],"1 branche de céleri":["celeri"],"1 branche de fenouil":["fenouil"],"1 carotte":["carotte"],"1 carotte (facultatif mais... le lapin aime bien la carotte!)":["carotte"],"1 chou":["chou"],"1 chou blanc":["chou"],"1 chou frisé":["chou"],"1 chou moyen":["chou"],"1 chou romanesco":["chou"],"1 chou rond":["chou"],"1 chou vert":["chou"],"1 chou vert moyen":["chou"],"1 chou-fleur":["choufleur"],"1 citron":["citron"],"1 citron (pour son jus)":["citron"],"1 citron jaune":["citron"],"1 citron pressé":["citron"],"1 cl de jus de citron":["citron"],"1 concombre":["concombre"],"1 courge butternut de 1":["courge"],"1 courge spaghetti (environ 2 kg)":["courge"],"1 courgette":["courgette"],"1 courgette (ne pas la peler)":["courgette"],"1 courgette ou 2 petites":["courgette"],"1 cuillère à café de jus de citron":["citron"],"1 cuillère à soupe de persil et ail haché":["ail"],"1 demi de citron":["citron"],"1 filet de jus de citron":["citron"],"1 jus de citron":["citron"],"1 kg de carotte":["carotte"],"1 kg de chou-fleur (surgelé)":["choufleur"],"1 kg de châtaignes":["chataigne"],"1 kg de tomate":["tomate"],"1 mangue":["mangue"],"1 navet":["navet"],"1 oignon":["oignon"],"1 oignon (rose de roscoff bien sûr)":["oignon"],"1 oignon blanc":["oignon"],"1 oignon en lamelles":["oignon"],"1 oignon finement haché":["oignon"],"1 oignon jaune":["oignon"],"1 oignon jaune ou rouge selon les goûts":["oignon"],"1 oignon piqué de 2 clous de girofle":["oignon"],"1 oignon piqué de 3 clous de girofle":["oignon"],"1 oignon piqué de clous de girofle":["oignon"],"1 oignon rouge":["oignon"],"1 oignon très finement émincé":["oignon"],"1 oignon émincé":["oignon"],"1 poignée de tomates cerise":["tomate"],"1 poireau":["poireau"],"1 poivron":["poivron"],"1 poivron rouge":["poivron"],"1 poivron rouge (facultatif si dans mélange chinois)":["poivron"],"1 poivron vert":["poivron"],"1 pomme (fruit)":["pomme"],"1 tomate":["tomate"],"1 tomate (si de saison)":["tomate"],"1 tomate ou hors saison une tomate en boîte pelée":["tomate"],"1 échalote":["echalote"],"1.5 poivron":["poivron"],"10 carottes":["carotte"],"10 feuilles de salade verte":["laitue"],"10 navets":["navet"],"10 tomates mûres":["tomate"],"10 tranches de tomate":["tomate"],"12 carottes":["carotte"],"12 carottes (comptez-en 3 par personne environ)":["carotte"],"12 oignons":["oignon"],"12 oignons grelots":["oignon"],"12 échalotes pelées":["echalote"],"2 ail":["ail"],"2 aubergines":["aubergine"],"2 avocats":["avocat"],"2 branches de céleri":["celeri"],"2 bulbes de fenouil":["fenouil"],"2 carottes":["carotte"],"2 carottes (grosses)":["carotte"],"2 carottes coupées en rondelles":["carotte"],"2 carottes moyennes":["carotte"],"2 citrons":["citron"],"2 citrons (le jus en bouteille convient parfaitement":["citron"],"2 courgettes":["courgette"],"2 cuillères à soupe de jus de citron":["citron"],"2 cuillères à soupe de noix pilées":["noix"],"2 céleri":["celeri"],"2 feuilles de salade verte":["laitue"],"2 kg de carotte (surgelées ou non)":["carotte"],"2 navets":["navet"],"2 oignons":["oignon"],"2 oignons (ciselés)":["oignon"],"2 oignons (ou 3 moyens)":["oignon"],"2 oignons blancs":["oignon"],"2 oignons coupés en rondelles":["oignon"],"2 oignons doux":["oignon"],"2 oignons frais":["oignon"],"2 oignons jaunes":["oignon"],"2 oignons moyens":["oignon"],"2 oignons moyens hachés":["oignon"],"2 oignons rouges":["oignon"],"2 oignons verts tendres coupés très finement":["oignon"],"2 oignons émincés":["oignon"],"2 oignons émincés (revenus également à la poêle)":["oignon"],"2 poireaux":["poireau"],"2 poivrons":["poivron"],"2 poivrons (coupés en lamelles et revenus à la poêle":["poivron"],"2 poivrons rouges":["poivron"],"2 poivrons verts":["poivron"],"2 rondelles de citron":["citron"],"2 tomates":["tomate"],"2 tomates fraîches ou pelées":["tomate"],"2 tomates moyennes":["tomate"],"2 tomates moyennes passées au mixer( hors saison":["tomate"],"2 échalotes":["echalote"],"2 échalotes émincées":["echalote"],"20 tomates cerise":["tomate"],"200 g d\\ oignon grelots":["oignon"],"200 g de carotte":["carotte"],"250 g de courge":["courge"],"3 avocats":["avocat"],"3 carottes":["carotte"],"3 cuillères à soupe de céleri rave râpé":["celeri"],"3 cuillères à soupe de petits pois":["petitpois"],"3 navets":["navet"],"3 navets ou une branche de céleri":["celeri","navet"],"3 oignons":["oignon"],"3 oignons avec tige":["oignon"],"3 oignons jaunes":["oignon"],"3 oignons émincés":["oignon"],"3 poireaux":["poireau"],"3 poivrons (peu importe la couleur)":["poivron"],"3 pommes reinettes ou golden":["pomme"],"3 tomates":["tomate"],"3 tomates fermes":["tomate"],"3 échalotes":["echalote"],"3 échalotes grises":["echalote"],"300 g de brocoli":["brocoli"],"300 g de navet":["navet"],"350 g de courgette":["courgette"],"350 g de poivron de couleur rouge et vert":["poivron"],"4 aubergines":["aubergine"],"4 carottes":["carotte"],"4 courgettes":["courgette"],"4 cuillères de jus de citron":["citron"],"4 endives fraîches":["endive"],"4 navets":["navet"],"4 navets forts (long et très fins":["navet"],"4 navets ronds":["navet"],"4 oignons":["oignon"],"4 oignons blancs ou rouges émincés":["oignon"],"4 oignons de taille moyenne":["oignon"],"4 poireaux":["poireau"],"4 poivrons":["poivron"],"4 rave ou navets":["navet"],"4 tomates":["tomate"],"4 tomates (en conserve hors saison)":["tomate"],"4 tomates (ou 8 petites)":["tomate"],"4 tomates bien mûres":["tomate"],"4 échalotes":["echalote"],"5 carottes":["carotte"],"5 navets moyens":["navet"],"5 oignons":["oignon"],"5 tomates":["tomate"],"5 tomates (+/- une demie brique de coulis de tomate)":["tomate"],"5 échalotes (ou à défaut":["echalote"],"500 g de chou de bruxelles":["choudebruxelles"],"500 g de haricots verts":["haricotvert"],"500 g de tomate bien mûres":["tomate"],"500 g de tomate coupées en morceaux":["tomate"],"6 carottes":["carotte"],"6 courgettes moyennes":["courgette"],"6 oignons nouveaux":["oignon"],"6 radis roses hachés":["radis"],"6 tomates fraîches (ou pelées en boîte":["tomate"],"600 g de carotte":["carotte"],"7 oignons":["oignon"],"700 g de poivron (verts et rouges)":["poivron"],"8 carottes":["carotte"],"8 carottes en botte":["carotte"],"8 courgettes":["courgette"],"8 feuilles de laitue":["laitue"],"8 navets":["navet"],"8 navets en bottes":["navet"],"8 oignons":["oignon"],"8 oignons moyens":["oignon"],"800 g de carotte":["carotte"],"850 g de tomate (fraîches ou en boîte selon la saison)":["tomate"],"ail":["ail"],"ananas":["ananas"],"artichaut":["artichaut"],"asperge":["asperge"],"aubergine":["aubergine"],"avocat":["avocat"],"banane":["banane"],"brocoli":["brocoli"],"chou blanchi":["chou"],"chou-fleur":["choufleur"],"citron":["citron"],"citron jaune":["citron"],"courgette":["courgette"],"endive":["endive"],"jus de citron":["citron"],"kiwi":["kiwi"],"maïs":["mais"],"nature et au choux)":["chou"],"noix":["noix"],"oignon":["oignon"],"oignon blanc":["oignon"],"oignons)":["oignon"],"poivron":["poivron"],"pomme":["pomme"],"salade":["laitue"],"salade verte":["laitue"],"sinon prévoir un citron pour 4 côtelettes)":["citron"],"tomate":["tomate"],"tomate fraiche":["tomate"],"tomate fraîche":["tomate"],"échalote":["echalote"],"épinards":["epinard"]}}
+{
+ "source": "ADEME, Impact CO2 : fruits et légumes de saison (licence ouverte)",
+ "produits": {
+  "abricot": {
+   "nom": "Abricot",
+   "mois": [
+    6,
+    7,
+    8
+   ],
+   "importe": false
+  },
+  "ail": {
+   "nom": "Ail",
+   "mois": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "ananas": {
+   "nom": "Ananas",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": true
+  },
+  "artichaut": {
+   "nom": "Artichaut",
+   "mois": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "asperge": {
+   "nom": "Asperge",
+   "mois": [
+    4,
+    5,
+    6
+   ],
+   "importe": false
+  },
+  "aubergine": {
+   "nom": "Aubergine",
+   "mois": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "avocat": {
+   "nom": "Avocat",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": true
+  },
+  "banane": {
+   "nom": "Banane",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": true
+  },
+  "betterave": {
+   "nom": "Betterave",
+   "mois": [
+    1,
+    2,
+    3,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "blette": {
+   "nom": "Blette",
+   "mois": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "importe": false
+  },
+  "brocoli": {
+   "nom": "Brocoli",
+   "mois": [
+    9,
+    10,
+    11
+   ],
+   "importe": false
+  },
+  "carambole": {
+   "nom": "Carambole",
+   "mois": [
+    1,
+    11,
+    12
+   ],
+   "importe": true
+  },
+  "carotte": {
+   "nom": "Carotte",
+   "mois": [
+    1,
+    2,
+    3,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "cassis": {
+   "nom": "Cassis",
+   "mois": [
+    6,
+    7,
+    8
+   ],
+   "importe": false
+  },
+  "celeri": {
+   "nom": "Céleri",
+   "mois": [
+    1,
+    2,
+    3,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "cerise": {
+   "nom": "Cerise",
+   "mois": [
+    6,
+    7
+   ],
+   "importe": false
+  },
+  "champignonmorille": {
+   "nom": "Champignon (morille crue)",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "chataigne": {
+   "nom": "Châtaigne",
+   "mois": [
+    10,
+    11
+   ],
+   "importe": false
+  },
+  "chou": {
+   "nom": "Chou",
+   "mois": [
+    1,
+    2,
+    3,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "choudebruxelles": {
+   "nom": "Chou de Bruxelles",
+   "mois": [
+    1,
+    2,
+    3,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "choufleur": {
+   "nom": "Chou-fleur",
+   "mois": [
+    1,
+    2,
+    3,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "citron": {
+   "nom": "Citron",
+   "mois": [
+    1,
+    2
+   ],
+   "importe": false
+  },
+  "clementine": {
+   "nom": "Clémentine",
+   "mois": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "coing": {
+   "nom": "Coing",
+   "mois": [
+    10
+   ],
+   "importe": false
+  },
+  "concombre": {
+   "nom": "Concombre",
+   "mois": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "importe": false
+  },
+  "courge": {
+   "nom": "Courge",
+   "mois": [
+    1,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "courgette": {
+   "nom": "Courgette",
+   "mois": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "importe": false
+  },
+  "cresson": {
+   "nom": "Cresson",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "datte": {
+   "nom": "Datte",
+   "mois": [
+    1,
+    10,
+    11,
+    12
+   ],
+   "importe": true
+  },
+  "echalote": {
+   "nom": "Échalote",
+   "mois": [
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "endive": {
+   "nom": "Endive",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    10
+   ],
+   "importe": false
+  },
+  "epinard": {
+   "nom": "Épinard",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "fenouil": {
+   "nom": "Fenouil",
+   "mois": [
+    4,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "importe": false
+  },
+  "figue": {
+   "nom": "Figue",
+   "mois": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "importe": false
+  },
+  "fraise": {
+   "nom": "Fraise",
+   "mois": [
+    5,
+    6,
+    7
+   ],
+   "importe": false
+  },
+  "framboise": {
+   "nom": "Framboise",
+   "mois": [
+    6,
+    7,
+    8
+   ],
+   "importe": false
+  },
+  "fruitdelapassion": {
+   "nom": "Fruit de la passion",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": true
+  },
+  "grenade": {
+   "nom": "Grenade",
+   "mois": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "groseille": {
+   "nom": "Groseille",
+   "mois": [
+    6,
+    7,
+    8
+   ],
+   "importe": false
+  },
+  "haricotvert": {
+   "nom": "Haricot vert (cru)",
+   "mois": [
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "importe": false
+  },
+  "kaki": {
+   "nom": "Kaki",
+   "mois": [
+    1,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "kiwi": {
+   "nom": "Kiwi",
+   "mois": [
+    1,
+    2,
+    3,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "laitue": {
+   "nom": "Laitue",
+   "mois": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "mache": {
+   "nom": "Mâche",
+   "mois": [
+    1,
+    2,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "mais": {
+   "nom": "Maïs",
+   "mois": [
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "mandarine": {
+   "nom": "Mandarine",
+   "mois": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "mangue": {
+   "nom": "Mangue (importée par avion)",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": true
+  },
+  "manguebateau": {
+   "nom": "Mangue (importée par bateau)",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": true
+  },
+  "melon": {
+   "nom": "Melon",
+   "mois": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "mure": {
+   "nom": "Mûre",
+   "mois": [
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "myrtille": {
+   "nom": "Myrtille",
+   "mois": [
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "navet": {
+   "nom": "Navet",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "nectarine": {
+   "nom": "Nectarine",
+   "mois": [
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "noisette": {
+   "nom": "Noisette",
+   "mois": [
+    9,
+    10,
+    11
+   ],
+   "importe": false
+  },
+  "noix": {
+   "nom": "Noix",
+   "mois": [
+    9,
+    10
+   ],
+   "importe": false
+  },
+  "noixdecoco": {
+   "nom": "Noix de coco",
+   "mois": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "importe": true
+  },
+  "oignon": {
+   "nom": "Oignon",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "orange": {
+   "nom": "Orange",
+   "mois": [
+    1,
+    2,
+    3
+   ],
+   "importe": false
+  },
+  "pamplemousse": {
+   "nom": "Pamplemousse",
+   "mois": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "importe": false
+  },
+  "panais": {
+   "nom": "Panais",
+   "mois": [
+    1,
+    2,
+    3,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "pasteque": {
+   "nom": "Pastèque",
+   "mois": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "peche": {
+   "nom": "Pêche",
+   "mois": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "petitpois": {
+   "nom": "Petit pois",
+   "mois": [
+    5,
+    6,
+    7
+   ],
+   "importe": false
+  },
+  "poire": {
+   "nom": "Poire",
+   "mois": [
+    1,
+    2,
+    3,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "poireau": {
+   "nom": "Poireau",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "poivron": {
+   "nom": "Poivron",
+   "mois": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "pomme": {
+   "nom": "Pomme",
+   "mois": [
+    1,
+    2,
+    3,
+    4,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "potiron": {
+   "nom": "Potiron",
+   "mois": [
+    1,
+    9,
+    10,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "prune": {
+   "nom": "Prune",
+   "mois": [
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "radis": {
+   "nom": "Radis",
+   "mois": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "importe": false
+  },
+  "raisin": {
+   "nom": "Raisin",
+   "mois": [
+    9,
+    10
+   ],
+   "importe": false
+  },
+  "reineclaude": {
+   "nom": "Reine claude",
+   "mois": [
+    9
+   ],
+   "importe": false
+  },
+  "rhubarbe": {
+   "nom": "Rhubarbe",
+   "mois": [
+    4,
+    5,
+    6
+   ],
+   "importe": false
+  },
+  "salsifis": {
+   "nom": "Salsifis",
+   "mois": [
+    1,
+    2,
+    3,
+    11,
+    12
+   ],
+   "importe": false
+  },
+  "tomate": {
+   "nom": "Tomate",
+   "mois": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "importe": false
+  },
+  "topinambour": {
+   "nom": "Topinambour",
+   "mois": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "importe": false
+  }
+ },
+ "transforme": "\\b(boites?|conserves?|surgele\\w*|congele\\w*|concentre|coulis|puree|tomates? pelees?|sauce|seche\\w*|secs?|confit\\w*|confiture|compote|sirop|vinaigre|a l (ail|oignon)|sel d|sel de|poudre|moulue?s?|farine|fecule|semoule|pulpe|boursin|a la tomates?|lait de coco|creme de|jus d orange|graines?)\\b",
+ "regles": [
+  [
+   "choudebruxelles",
+   "\\bchoux? de bruxelles\\b"
+  ],
+  [
+   "choufleur",
+   "\\bchoux?[ -]fleurs?\\b"
+  ],
+  [
+   "noixdecoco",
+   "\\bnoix de coco\\b"
+  ],
+  [
+   "chou",
+   "\\bchoux?\\b(?![ -]fleur| de bruxelles)"
+  ],
+  [
+   "pomme",
+   "\\bpommes?\\b(?! de terre)"
+  ],
+  [
+   "orange",
+   "\\boranges?\\b"
+  ],
+  [
+   "citron",
+   "\\bcitrons?\\b(?! vert)"
+  ],
+  [
+   "clementine",
+   "\\bclementines?\\b"
+  ],
+  [
+   "mandarine",
+   "\\bmandarines?\\b"
+  ],
+  [
+   "kiwi",
+   "\\bkiwis?\\b"
+  ],
+  [
+   "poire",
+   "\\bpoires?\\b"
+  ],
+  [
+   "ananas",
+   "\\bananas\\b"
+  ],
+  [
+   "banane",
+   "\\bbananes?\\b"
+  ],
+  [
+   "avocat",
+   "\\bavocats?\\b"
+  ],
+  [
+   "carambole",
+   "\\bcaramboles?\\b"
+  ],
+  [
+   "datte",
+   "\\bdattes?\\b"
+  ],
+  [
+   "mangue",
+   "\\bmangues?\\b"
+  ],
+  [
+   "cerise",
+   "(?<!tomate )(?<!tomates )\\bcerises?\\b"
+  ],
+  [
+   "fruitdelapassion",
+   "\\bfruits? de la passion\\b"
+  ],
+  [
+   "grenade",
+   "\\bgrenades?\\b"
+  ],
+  [
+   "kaki",
+   "\\bkakis?\\b"
+  ],
+  [
+   "pamplemousse",
+   "\\bpamplemousses?\\b"
+  ],
+  [
+   "rhubarbe",
+   "\\brhubarbes?\\b"
+  ],
+  [
+   "fraise",
+   "\\bfraises?\\b"
+  ],
+  [
+   "cassis",
+   "\\bcassis\\b"
+  ],
+  [
+   "groseille",
+   "\\bgroseilles?\\b"
+  ],
+  [
+   "melon",
+   "\\bmelons?\\b"
+  ],
+  [
+   "peche",
+   "\\bpeches?\\b"
+  ],
+  [
+   "abricot",
+   "\\babricots?\\b"
+  ],
+  [
+   "framboise",
+   "\\bframboises?\\b"
+  ],
+  [
+   "pasteque",
+   "\\bpasteques?\\b"
+  ],
+  [
+   "figue",
+   "\\bfigues?\\b"
+  ],
+  [
+   "myrtille",
+   "\\bmyrtilles?\\b"
+  ],
+  [
+   "prune",
+   "\\bprunes?\\b"
+  ],
+  [
+   "nectarine",
+   "\\bnectarines?\\b"
+  ],
+  [
+   "reineclaude",
+   "\\breines?[ -]claudes?\\b"
+  ],
+  [
+   "raisin",
+   "(?<!pepin de )(?<!pepins de )\\braisins?\\b"
+  ],
+  [
+   "coing",
+   "\\bcoings?\\b"
+  ],
+  [
+   "noisette",
+   "(?<!huile de )\\bnoisettes?\\b(?! de beurre)"
+  ],
+  [
+   "noix",
+   "(?<!huile de )\\bnoix\\b(?! de (muscade|saint|st|beurre|cajou|coco|pecan|macadamia|petoncle))"
+  ],
+  [
+   "chataigne",
+   "\\bchataignes?\\b"
+  ],
+  [
+   "ail",
+   "\\bail\\b"
+  ],
+  [
+   "betterave",
+   "\\bbetteraves?\\b"
+  ],
+  [
+   "carotte",
+   "\\bcarottes?\\b"
+  ],
+  [
+   "celeri",
+   "\\bceleris?\\b"
+  ],
+  [
+   "courge",
+   "\\b(courges?|butternut)\\b"
+  ],
+  [
+   "potiron",
+   "\\b(potirons?|potimarrons?)\\b"
+  ],
+  [
+   "cresson",
+   "\\bcresson\\b"
+  ],
+  [
+   "endive",
+   "\\bendives?\\b"
+  ],
+  [
+   "epinard",
+   "\\bepinards?\\b"
+  ],
+  [
+   "mache",
+   "\\bmache\\b"
+  ],
+  [
+   "navet",
+   "\\bnavets?\\b"
+  ],
+  [
+   "oignon",
+   "\\boignons?\\b"
+  ],
+  [
+   "panais",
+   "\\bpanais\\b"
+  ],
+  [
+   "poireau",
+   "\\bpoireaux?\\b"
+  ],
+  [
+   "salsifis",
+   "\\bsalsifis\\b"
+  ],
+  [
+   "radis",
+   "\\bradis\\b"
+  ],
+  [
+   "asperge",
+   "\\basperges?\\b"
+  ],
+  [
+   "fenouil",
+   "\\bfenouils?\\b"
+  ],
+  [
+   "artichaut",
+   "\\bartichauts?\\b"
+  ],
+  [
+   "concombre",
+   "\\bconcombres?\\b"
+  ],
+  [
+   "courgette",
+   "\\bcourgettes?\\b"
+  ],
+  [
+   "laitue",
+   "\\b(laitues?|salade verte|salade)\\b(?! de fruits)"
+  ],
+  [
+   "petitpois",
+   "\\bpetits? pois\\b"
+  ],
+  [
+   "blette",
+   "\\b(blettes?|bettes?)\\b"
+  ],
+  [
+   "haricotvert",
+   "\\bharicots? verts?\\b"
+  ],
+  [
+   "poivron",
+   "\\bpoivrons?\\b"
+  ],
+  [
+   "aubergine",
+   "\\baubergines?\\b"
+  ],
+  [
+   "tomate",
+   "\\btomates?\\b"
+  ],
+  [
+   "brocoli",
+   "\\bbrocolis?\\b"
+  ],
+  [
+   "echalote",
+   "\\bechalotes?\\b"
+  ],
+  [
+   "topinambour",
+   "\\btopinambours?\\b"
+  ],
+  [
+   "champignonmorille",
+   "\\bmorilles?\\b"
+  ]
+ ],
+ "regles_brutes": [
+  [
+   "mais",
+   "(?<!huile de )\\bmaïs\\b"
+  ]
+ ]
+}

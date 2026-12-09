@@ -40,6 +40,18 @@ void main() {
     expect(carbon.intensityLabel, endsWith('kg CO2e/kg'));
   });
 
+  test('une ligne absente de la base est classée par les règles', () {
+    final beef = calculator.analyse('3,5 kg de joue de bœuf bien persillée')!;
+    expect(beef.code, '6202');
+    expect(beef.grams, 3500);
+    final spoon = calculator.analyse('2 cuillères à café de curcuma bio')!;
+    expect(spoon.code, '11089');
+    expect(spoon.grams, 10);
+    expect(calculator.analyse('1 litre de bouillon de légumes maison')!.isNegligible,
+        isTrue);
+    expect(calculator.analyse('un ingrédient mystère'), isNull);
+  });
+
   test('trop d\'ingrédients inconnus : pas d\'estimation', () {
     expect(
       calculator.evaluate(['relish', '1 sachet de mloukhia', '2 carottes']),
@@ -50,7 +62,7 @@ void main() {
 
   testWidgets('la carte affiche la classe carbone', (tester) async {
     CarbonCalculator.instance = calculator;
-    addTearDown(() => CarbonCalculator.instance = CarbonCalculator({}));
+    addTearDown(() => CarbonCalculator.instance = CarbonCalculator.empty());
 
     final recipe = RecipeDisplayModel.fromPreview(
       RecettePreview(

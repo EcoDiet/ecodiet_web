@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
 
-import '../pages/recipe_infos/recipe_text.dart' show fixMojibake;
+import 'ingredient_text.dart';
 
 /// Un produit du calendrier de saison de l'ADEME (« Tomate », mois 6 à 9).
 class SeasonProduct {
@@ -37,18 +37,29 @@ class RecipeSeason {
   bool get inSeason => score == 1 && !hasImported;
 }
 
-/// Calendrier de saison des ingrédients, généré par `scripts/saison_mapping.py`
-/// dans `assets/data/saison.json`. Vide tant que [load] n'a pas réussi : les
-/// recettes n'ont alors simplement pas de badge.
+/// Calendrier de saison et règles de reconnaissance des produits, générés par
+/// `scripts/saison_mapping.py` dans `assets/data/saison.json`. Chaque ligne
+/// d'ingrédient est classée ici, au premier usage : une recette ajoutée après
+/// coup l'est aussi. Vide tant que [load] n'a pas réussi : les recettes n'ont
+/// alors simplement pas de badge.
 class SeasonCalendar {
   final Map<String, SeasonProduct> products;
 
-  /// Clé d'ingrédient ([key]) → produits reconnus dans la ligne.
-  final Map<String, List<String>> ingredients;
+  /// Produit transformé (conserve, surgelé, coulis…) : la ligne est écartée.
+  final RegExp? _processed;
 
-  SeasonCalendar({required this.products, required this.ingredients});
+  /// (produit, motif) appliqués au texte normalisé, puis au texte en minuscules
+  /// avec ses accents.
+  final List<(String, RegExp)> _rules;
+  final List<(String, RegExp)> _rawRules;
 
-  static SeasonCalendar instance = SeasonCalendar(products: {}, ingredients: {});
+  final _cache = <String, List<String>>{};
+
+  SeasonCalendar._(this.products, this._processed, this._rules, this._rawRules);
+
+  SeasonCalendar.empty() : this._({}, null, const [], const []);
+
+  static SeasonCalendar instance = SeasonCalendar.empty();
 
   static Future<void> load() async {
     final raw = await rootBundle.loadString('assets/data/saison.json');
@@ -56,34 +67,49 @@ class SeasonCalendar {
   }
 
   factory SeasonCalendar.fromJson(Map<String, dynamic> json) {
-    final products = <String, SeasonProduct>{
-      for (final e in (json['produits'] as Map<String, dynamic>).entries)
-        e.key: SeasonProduct(
-          name: e.value['nom'] as String,
-          months: {for (final m in e.value['mois'] as List) (m as num).toInt()},
-          imported: e.value['importe'] == true,
-        ),
-    };
-    final ingredients = <String, List<String>>{
-      for (final e in (json['ingredients'] as Map<String, dynamic>).entries)
-        e.key: [for (final s in e.value as List) s as String],
-    };
-    return SeasonCalendar(products: products, ingredients: ingredients);
+    List<(String, RegExp)> rules(String key) => [
+          for (final r in json[key] as List)
+            (r[0] as String, RegExp(r[1] as String)),
+        ];
+    return SeasonCalendar._(
+      {
+        for (final e in (json['produits'] as Map<String, dynamic>).entries)
+          e.key: SeasonProduct(
+            name: e.value['nom'] as String,
+            months: {
+              for (final m in e.value['mois'] as List) (m as num).toInt()
+            },
+            imported: e.value['importe'] == true,
+          ),
+      },
+      RegExp(json['transforme'] as String),
+      rules('regles'),
+      rules('regles_brutes'),
+    );
   }
 
-  /// Même normalisation que `cle_app` dans `scripts/saison_mapping.py`.
-  static String key(String ingredient) => fixMojibake(ingredient)
-      .replaceAll('"', '')
-      .toLowerCase()
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
+  /// Produits du calendrier reconnus dans une ligne d'ingrédient
+  /// (« 4 poireaux » → poireau). Même logique que `produits` dans le script.
+  List<String> productsOf(String ingredient) =>
+      _cache.putIfAbsent(ingredient, () {
+        final text = normalizeIngredient(ingredient);
+        // « 2 tomates fraîches ou pelées » : la conserve n'est qu'une alternative.
+        if (_processed?.hasMatch(mainClause(text)) ?? true) return const [];
+        final raw = lowerIngredient(ingredient);
+        return [
+          for (final (slug, rule) in _rules)
+            if (rule.hasMatch(text)) slug,
+          for (final (slug, rule) in _rawRules)
+            if (rule.hasMatch(raw)) slug,
+        ];
+      });
 
   /// Saison de la recette au mois [month] (1 à 12), ou `null` si elle n'a aucun
   /// produit frais significatif (féculents, viande, produits de toute l'année…).
   RecipeSeason? evaluate(Iterable<String> ingredientNames, int month) {
     final found = <SeasonProduct>{
       for (final name in ingredientNames)
-        for (final slug in ingredients[key(name)] ?? const <String>[])
+        for (final slug in productsOf(name))
           if (products[slug] case final product?) product,
     };
     final hasImported = found.any((p) => p.imported);
