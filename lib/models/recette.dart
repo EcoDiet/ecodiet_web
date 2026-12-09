@@ -59,6 +59,9 @@ class RecettePreview {
   /// Date de publication (recettes des utilisateurs).
   final DateTime? creeLe;
 
+  /// Pseudo de l'auteur, s'il a un profil public.
+  final String? auteurPseudo;
+
   RecettePreview({
     required this.recetteId,
     required this.titre,
@@ -73,6 +76,7 @@ class RecettePreview {
     this.regimeLibelle,
     this.auteurId,
     this.creeLe,
+    this.auteurPseudo,
   });
 
   /// Recette publiée par un utilisateur.
@@ -330,6 +334,13 @@ class RecetteComplete {
   final Regime? regime;
   final TypePlat? typePlat;
 
+  /// Compte qui a publié la recette ; `null` pour le catalogue d'origine.
+  final String? auteurId;
+
+  /// Pseudo et photo de l'auteur, s'il a un profil public.
+  final String? auteurPseudo;
+  final String? auteurPhoto;
+
   RecetteComplete({
     required this.recette,
     this.tempsBin,
@@ -339,5 +350,8 @@ class RecetteComplete {
     this.occasions = const [],
     this.regime,
     this.typePlat,
+    this.auteurId,
+    this.auteurPseudo,
+    this.auteurPhoto,
   });
 }

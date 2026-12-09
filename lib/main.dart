@@ -15,6 +15,7 @@ import 'pages/quiz_page.dart';
 import 'pages/folder_page.dart';
 import 'pages/taste_swipe_page.dart';
 import 'pages/publish_recipe_page.dart';
+import 'pages/user_profile_page.dart';
 import 'services/carbon_calculator.dart';
 import 'services/ecodiet_api.dart';
 import 'services/season_calendar.dart';
@@ -286,6 +287,11 @@ class MyApp extends StatelessWidget {
         '/profile': (context) => const ProfilePage(),
         '/taste': (context) => const TasteSwipePage(),
         '/publish': (context) => const PublishRecipePage(),
+        '/user': (context) {
+          final args = ModalRoute.of(context)!.settings.arguments
+              as Map<String, dynamic>?;
+          return UserProfilePage(userId: args?['id'] as String?);
+        },
         '/recipe': (context) {
           final args = ModalRoute.of(context)!.settings.arguments
               as Map<String, dynamic>?;

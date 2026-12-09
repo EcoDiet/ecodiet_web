@@ -8,6 +8,7 @@ import '../utils/responsive.dart';
 import 'recipe_infos/recipe_info_widgets.dart';
 import 'recipe_infos/recipe_text.dart';
 import 'taste/taste_logic.dart' show ingredientLine;
+import '../widgets/profile_avatar.dart';
 import '../widgets/cover_network_image.dart';
 
 class RecipeInfosPage extends StatefulWidget {
@@ -510,6 +511,14 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
             height: 1.2,
           ),
         ),
+        if (recette?.auteurId case final auteurId?) ...[
+          const SizedBox(height: 8),
+          AuthorLink(
+            userId: auteurId,
+            pseudo: recette?.auteurPseudo,
+            photo: recette?.auteurPhoto,
+          ),
+        ],
         // Catégorie pill
         if (category != null && category.isNotEmpty) ...[
           const SizedBox(height: 8),
@@ -677,6 +686,14 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                       color: Color(0xFF1F2E1F),
                     ),
                   ),
+                  if (recette?.auteurId case final auteurId?) ...[
+                    const SizedBox(height: 8),
+                    AuthorLink(
+                      userId: auteurId,
+                      pseudo: recette?.auteurPseudo,
+                      photo: recette?.auteurPhoto,
+                    ),
+                  ],
                   const SizedBox(height: 8),
                   Text(
                     category ?? 'D\u00e9tail de la recette',

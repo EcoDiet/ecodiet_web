@@ -4,6 +4,7 @@ import '../models/user.dart' show UserFolder;
 import '../utils/responsive.dart';
 import 'profile/folder_dialogs.dart';
 import 'profile/my_recipes_section.dart';
+import 'profile/public_profile_card.dart';
 import 'profile/profile_edit_dialog.dart';
 import 'profile/profile_controller.dart';
 import 'profile/profile_widgets.dart';
@@ -151,6 +152,8 @@ class _ProfilePageState extends State<ProfilePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const PublicProfileCard(),
+              const SizedBox(height: 24),
               const MyRecipesSection(),
               const SizedBox(height: 24),
               MobileFoldersSection(
@@ -187,6 +190,8 @@ class _ProfilePageState extends State<ProfilePage> {
           profileTag: _c.profileTag,
           onEdit: _editProfile,
         ),
+        const SizedBox(height: 24),
+        const PublicProfileCard(),
         const SizedBox(height: 24),
         const MyRecipesSection(),
         const SizedBox(height: 24),

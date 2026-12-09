@@ -7,6 +7,7 @@ import 'home/home_controller.dart';
 import 'home/home_models.dart';
 import 'home/quiz_card.dart';
 import 'home/recipe_card.dart';
+import 'profile/public_profile_editor.dart';
 import 'taste/taste_entry.dart';
 import 'taste/taste_recommendation.dart' show topIngredients;
 import '../services/ecodiet_api.dart';
@@ -484,6 +485,12 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _openPublish() async {
+    if (!await ensurePublicProfile(context,
+        reason:
+            'Tes recettes seront signées de ton pseudo : choisis-le avant de publier.')) {
+      return;
+    }
+    if (!mounted) return;
     await Navigator.pushNamed(context, '/publish');
     // Une recette publiée vide le cache de l'accueil : on recharge.
     if (mounted) await _c.load();

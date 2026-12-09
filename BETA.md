@@ -10,6 +10,22 @@ La bêta sert à construire et essayer les nouvelles fonctions (profils, recette
 | Projet Supabase | `pugsudoddjlmiyzjdcxq` (Irlande) | `ecodiet-beta`, `acmiombeweljucnhbjts` (Paris) |
 | Inscriptions | ouvertes | **fermées** : seuls les comptes créés à la main peuvent se connecter |
 
+## Feuille de route
+
+Le but : un réseau social de la cuisine, où chaque recette reçoit automatiquement des scores (carbone, saison, santé, et adéquation à l'objectif de chacun).
+
+| # | Étape | Contenu | État |
+|---|---|---|---|
+| 1 | Publier une recette | Photo, ingrédients avec quantités, étapes ; scores carbone et saison calculés à la création | **fait** |
+| 2 | Profils et abonnements | Pseudo et bio, page publique de chaque utilisateur avec ses recettes, bouton « S'abonner », « par @pseudo » sur les recettes | **fait** |
+| 3 | Score santé et portions | Valeurs nutritionnelles des ingrédients depuis la table **Ciqual** de l'ANSES (mêmes codes qu'Agribalyse, déjà utilisé pour le carbone), note de type **Nutri-Score** A à E ; nombre de portions dans le formulaire ; calcul aussi pour les 300 recettes du catalogue | à faire |
+| 4 | Notes et commentaires | Noter et commenter les recettes des autres ; supprimer ses commentaires, en signaler | à faire |
+| 5 | Score « adapté à mon objectif » | Calculé à l'affichage, pour la personne qui regarde, à partir de son objectif (prise de masse, perte de poids…) et des calories et protéines par portion. Présenté comme une indication, pas comme un conseil médical | à faire |
+| 6 | Fil et recherche | Fil des recettes des comptes suivis ; recherche filtrée par scores | à faire |
+| 7 | Reels | Vidéos courtes du résultat, avec un lien vers la recette et le profil. Demande d'abord de choisir un hébergement vidéo : le plan gratuit de Supabase (1 Go de stockage, 5 Go de trafic par mois) ne tient que quelques dizaines de vidéos | à faire |
+
+Pourquoi Ciqual plutôt qu'Open Food Facts : Open Food Facts décrit surtout des produits emballés (code-barres), alors que les recettes utilisent des ingrédients de base (tomate, farine, poulet), que Ciqual décrit avec leurs macro et micronutriments.
+
 ## Travailler sur la bêta
 
 1. **Le code** se modifie sur la branche `beta`. Chaque envoi (`git push`) sur `beta` recompile le site bêta en quelques minutes. Les autres branches ne déclenchent rien sur Vercel.

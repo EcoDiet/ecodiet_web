@@ -5,8 +5,13 @@ import '../../services/ecodiet_api.dart';
 import '../../services/recipe_publisher.dart';
 import '../../widgets/cover_network_image.dart';
 import '../home/home_controller.dart';
+import 'public_profile_editor.dart';
 
 const _green = Color(0xFF2F6B3F);
+
+/// Texte de la boîte qui demande un pseudo avant de publier.
+const _publishReason =
+    'Tes recettes seront signées de ton pseudo : choisis-le avant de publier.';
 
 /// « Mes recettes » sur le profil : les recettes publiées par la personne
 /// connectée, pour les ouvrir ou les supprimer, et un bouton pour en publier.
@@ -35,6 +40,8 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
   }
 
   Future<void> _publish() async {
+    if (!await ensurePublicProfile(context, reason: _publishReason)) return;
+    if (!mounted) return;
     await Navigator.pushNamed(context, '/publish');
     if (mounted) await _load();
   }

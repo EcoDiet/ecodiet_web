@@ -81,14 +81,14 @@ class RecipePublisher {
     return null;
   }
 
-  static const _extensions = {
+  static const imageExtensions = {
     'image/jpeg': 'jpg',
     'image/png': 'png',
     'image/webp': 'webp',
   };
 
   /// Nom de fichier imprévisible : 32 caractères hexadécimaux.
-  static String _randomName() {
+  static String randomFileName() {
     final random = Random.secure();
     return List.generate(16, (_) => random.nextInt(256))
         .map((b) => b.toRadixString(16).padLeft(2, '0'))
@@ -110,7 +110,7 @@ class RecipePublisher {
       throw const PublishException('Photo trop lourde : 5 Mo au plus.');
     }
 
-    final path = 'utilisateurs/$userId/${_randomName()}.${_extensions[type]}';
+    final path = 'utilisateurs/$userId/${randomFileName()}.${imageExtensions[type]}';
     try {
       await _client.storage.from(bucket).uploadBinary(
             path,

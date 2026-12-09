@@ -8,6 +8,7 @@ import 'package:logger/logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 import 'favorites_service.dart';
 import 'recipe_publisher.dart';
+import 'social_service.dart';
 import 'supabase_account.dart';
 import 'supabase_catalog.dart';
 import '../models/recette.dart';
@@ -146,6 +147,9 @@ class EcoDietApi {
     _recipePublisher = enabled && accountClient != null
         ? RecipePublisher(accountClient)
         : null;
+    _social = enabled && accountClient != null
+        ? SocialService(accountClient)
+        : null;
     recetteImageBaseUrl = _supabaseCatalog?.imageBaseUrl ?? kGcpImageBaseUrl;
     _clearBridgeDataCaches();
   }
@@ -160,8 +164,23 @@ class EcoDietApi {
   RecipePublisher? get recipePublisher =>
       _supabaseAccount?.userId == null ? null : _recipePublisher;
 
+  SocialService? _social;
+
+  /// Profils publics et abonnements, si les comptes sont dans Supabase et
+  /// qu'une personne est connectée ; `null` sinon.
+  SocialService? get social =>
+      _supabaseAccount?.userId == null ? null : _social;
+
   /// Identifiant Supabase de la personne connectée, ou `null`.
   String? get supabaseUserId => _supabaseAccount?.userId;
+
+  /// Recettes publiées par [userId], de la plus récente à la plus ancienne.
+  Future<List<RecettePreview>> getRecipesByAuthor(String userId) async {
+    final all = await _catalogPreviews() ?? const <RecettePreview>[];
+    return all.where((r) => r.auteurId == userId).toList()
+      ..sort((a, b) =>
+          (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
+  }
 
   /// Oublie le catalogue en mémoire : la prochaine lecture le recharge, avec
   /// une recette tout juste publiée ou supprimée.
@@ -175,10 +194,7 @@ class EcoDietApi {
   Future<List<RecettePreview>> getMyPublishedRecipes() async {
     final userId = supabaseUserId;
     if (userId == null) return const [];
-    final all = await _catalogPreviews() ?? const <RecettePreview>[];
-    final mine = all.where((r) => r.auteurId == userId).toList()
-      ..sort((a, b) => (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
-    return mine;
+    return getRecipesByAuthor(userId);
   }
 
   /// Vrai si les comptes sont gérés par Supabase Auth.
@@ -1086,6 +1102,11 @@ class EcoDietApi {
       typePlat = TypePlat.fromMap(map['type_plat'] as Map<String, dynamic>);
     }
 
+    String? text(String key) {
+      final value = map[key]?.toString().trim() ?? '';
+      return value.isEmpty ? null : value;
+    }
+
     return RecetteComplete(
       recette: recette,
       tempsBin: tempsBin,
@@ -1095,6 +1116,9 @@ class EcoDietApi {
       occasions: occasions,
       regime: regime,
       typePlat: typePlat,
+      auteurId: text('auteur_id'),
+      auteurPseudo: text('auteur_pseudo'),
+      auteurPhoto: text('auteur_photo'),
     );
   }
 
@@ -1510,6 +1534,7 @@ class EcoDietApi {
       occasions: strings(raw['occasions']),
       auteurId: optional(raw['auteur_id']),
       creeLe: DateTime.tryParse('${raw['cree_le'] ?? ''}'),
+      auteurPseudo: optional(raw['auteur_pseudo']),
     );
   }
 

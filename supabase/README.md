@@ -14,6 +14,7 @@ Ce dossier décrit **toute** la base d'EcoDiet : tables, règles de sécurité (
 | `migrations/20261209150000_donnees_compte.sql` | Table `user_state` : favoris, dossiers, préférences et nom de chaque compte, en un document JSON |
 | `migrations/20261209160000_swipes_sans_doublon.sql` | Index unique sur les swipes : un vote renvoyé par l'app n'est pas recopié |
 | `migrations/20261209170000_recettes_utilisateurs.sql` | **Bêta.** Recettes publiées par les utilisateurs : auteur et date sur `fact_recette_base`, fonctions `publier_recette()` et `supprimer_recette()`, envoi des photos dans `recettes/utilisateurs/<id>/`. Appliquée au projet bêta seulement (voir [BETA.md](../BETA.md)) |
+| `migrations/20261209180000_profils_abonnements.sql` | **Bêta.** Profils publics (`profils` : pseudo, bio, photo, lisibles par tous, écrits seulement par `definir_profil()`), abonnements (`abonnements`), vue `v_profil` avec les compteurs, pseudo et photo de l'auteur dans les vues du catalogue. Appliquée au projet bêta seulement |
 | `quiz/demo.sql` | Quiz de démonstration, pour le projet de **test** seulement. Le contenu des quiz est une donnée : il n'est pas dans les migrations. Appliquer avec `supabase db query --remote --yes --file supabase/quiz/demo.sql` |
 | `seed.sql` | Quelques recettes et un quiz de démonstration, **pour une base locale uniquement** |
 

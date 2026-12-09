@@ -155,7 +155,9 @@ class RecipeCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            recipe.category,
+                            recipe.authorPseudo == null
+                                ? recipe.category
+                                : '${recipe.category} · @${recipe.authorPseudo}',
                             style: const TextStyle(
                               fontSize: 12,
                               color: Color(0xFF2F6B3F),

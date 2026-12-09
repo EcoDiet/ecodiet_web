@@ -25,6 +25,9 @@ class RecipeDisplayModel {
 
   /// Impact carbone estimé ; `null` si trop d'ingrédients sont inconnus.
   final RecipeCarbon? carbon;
+
+  /// Pseudo de l'auteur, pour les recettes publiées par un membre.
+  final String? authorPseudo;
   bool isFavorite;
 
   RecipeDisplayModel({
@@ -41,6 +44,7 @@ class RecipeDisplayModel {
     this.imageUrl,
     this.season,
     this.carbon,
+    this.authorPseudo,
     this.isFavorite = false,
   });
 
@@ -70,6 +74,7 @@ class RecipeDisplayModel {
       season: SeasonCalendar.instance
           .evaluate(recette.ingredients, (now ?? DateTime.now()).month),
       carbon: CarbonCalculator.instance.evaluate(recette.ingredients),
+      authorPseudo: recette.auteurPseudo,
       isFavorite: favoriteIds.contains(recette.recetteId),
     );
   }
