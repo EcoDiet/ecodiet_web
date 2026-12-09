@@ -101,6 +101,9 @@ enum RecipeSortMode {
   titreDesc,
   tempsAsc,
   tempsDesc,
+
+  /// Du moins au plus polluant ; les recettes sans estimation en dernier.
+  carboneAsc,
 }
 
 extension RecipeSortModeLabel on RecipeSortMode {
@@ -116,6 +119,8 @@ extension RecipeSortModeLabel on RecipeSortMode {
         return 'Temps croissant';
       case RecipeSortMode.tempsDesc:
         return 'Temps décroissant';
+      case RecipeSortMode.carboneAsc:
+        return 'Impact carbone croissant';
     }
   }
 }
@@ -128,6 +133,9 @@ class RecipeFilters {
   int? minTimeMinutes;
   int? maxTimeMinutes;
 
+  /// Seulement les recettes au badge « De saison ».
+  bool inSeasonOnly;
+
   RecipeFilters({
     required this.ingredients,
     required this.utensils,
@@ -135,6 +143,7 @@ class RecipeFilters {
     required this.allergens,
     this.minTimeMinutes,
     this.maxTimeMinutes,
+    this.inSeasonOnly = false,
   });
 
   factory RecipeFilters.empty() {
@@ -154,6 +163,7 @@ class RecipeFilters {
       allergens: {...allergens},
       minTimeMinutes: minTimeMinutes,
       maxTimeMinutes: maxTimeMinutes,
+      inSeasonOnly: inSeasonOnly,
     );
   }
 
@@ -166,6 +176,7 @@ class RecipeFilters {
     count += diets.length;
     count += allergens.length;
     if (minTimeMinutes != null || maxTimeMinutes != null) count++;
+    if (inSeasonOnly) count++;
     return count;
   }
 
@@ -176,5 +187,6 @@ class RecipeFilters {
     allergens.clear();
     minTimeMinutes = null;
     maxTimeMinutes = null;
+    inSeasonOnly = false;
   }
 }

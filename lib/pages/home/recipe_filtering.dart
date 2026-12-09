@@ -342,6 +342,8 @@ bool matchesFilters(RecipeDisplayModel recipe, RecipeFilters filters) {
     return false;
   }
 
+  if (filters.inSeasonOnly && !recipe.inSeason) return false;
+
   if (filters.diets.isNotEmpty &&
       !filters.diets.any((v) =>
           matchesDiet(recipe, normalizeAscii(v).toLowerCase(), dietText))) {
@@ -467,6 +469,10 @@ List<Recipe> sortRecipes(List<Recipe> recipes, RecipeSortMode mode) {
         final bMin = parseDurationMinutes(b.duration) ?? -1;
         return bMin.compareTo(aMin);
       });
+      return sorted;
+    case RecipeSortMode.carboneAsc:
+      sorted.sort((a, b) => (a.carbon?.intensity ?? double.infinity)
+          .compareTo(b.carbon?.intensity ?? double.infinity));
       return sorted;
   }
 }
