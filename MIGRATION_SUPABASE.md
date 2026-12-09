@@ -233,6 +233,21 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
 
 - [ ] **Tests des domaines suivants** (goûts, quiz) : sur le modèle de `test/supabase_catalog_test.dart` et `test/supabase_account_test.dart`. Les tests des fonctions pures et des contrôleurs ne changent pas.
 
+## Aperçu en ligne de la branche (Vercel)
+
+**Constat (9 décembre 2026).** Le projet Vercel `ecodiet-web` (compte `cc1337xs-projects`) n'héberge pas l'app : son Root Directory est `server/auth`, et il n'a aucune variable d'environnement. Le serveur exige `AUTH_SECRET` et `USERS_TABLE` dès le démarrage, donc il répond 500, et le site public ne l'appelle pas (pas d'`AUTH_URL` dans `assets/env.production`). Le site public est uniquement sur GitHub Pages. Vercel crée quand même un aperçu de `server/auth` pour chaque branche envoyée : sans effet.
+
+**Un second projet Vercel, `ecodiet_app`, pour essayer l'app de la branche en ligne.** Il compile la racine du dépôt. `vercel.json` et `scripts/vercel_build.sh` décrivent tout : Vercel n'a pas Flutter, donc le script télécharge la version de `deploy.yml` (3.44.0), puis compile l'app avec les variables Supabase. Sans ces variables, la compilation s'arrête avec un message, au lieu de produire une app qui parlerait à Google. La production (`main`) n'y est jamais compilée : le site public reste sur GitHub Pages. Les aperçus sont protégés par Vercel : il faut être membre de l'équipe pour les ouvrir. Le projet `ecodiet-web` n'est pas touché : il ne lit que `server/auth`.
+
+Réglages faits le 9 décembre 2026 :
+
+- [x] **Projet créé** par import du dépôt, nommé `ecodiet_app` : Framework Preset `Other`, Root Directory à la racine, Install Command `bash scripts/vercel_build.sh install`, relié à `EcoDiet/ecodiet_web` (production : `main` ; aperçus : toutes les autres branches). L'import depuis l'adresse de la branche a publié la branche telle quelle en production, sans compilation (le script n'était pas encore sur GitHub) : les fichiers du dépôt étaient lisibles sur `ecodietweb.vercel.app`. Rien qui ne soit déjà public sur GitHub, mais **le domaine a été retiré** du projet (Settings > Domains) : il répond 404. À refaire avec un autre import : importer le dépôt, pas une branche.
+- [x] **Ne jamais compiler `main`** : Settings > Build and Deployment > Ignored Build Step > « Only build pre-production ». Tant que `vercel.json` n'est pas sur `main`, c'est ce réglage qui protège.
+- [x] **Variables**, environnement **Preview seulement** : `DATA_PROVIDER` = `supabase` et `SUPABASE_URL` = l'adresse du projet de test (type Config) ; `SUPABASE_ANON_KEY` = la clé publique `sb_publishable_…` de Supabase > Project Settings > API Keys (type Secret, collée par toi). Jamais la clé secrète ni `service_role`.
+- [x] **Protection** : les adresses de déploiement demandent une connexion Vercel (vérifié : redirection vers la connexion).
+- [x] **Adresse de retour** dans Supabase (projet de test) > Authentication > URL Configuration > Redirect URLs : `https://*-cc1337xs-projects.vercel.app/**`. Plus large que le nom du projet, parce que Vercel transforme le tiret bas de `ecodiet_app` dans ses adresses ; le motif ne couvre que les déploiements de l'équipe Vercel.
+- [ ] **Envoyer la branche** : Vercel compile l'aperçu en quelques minutes. Le journal de compilation et l'adresse de l'aperçu sont dans Vercel > Deployments.
+
 ## Phase 5 : contenu des quiz
 
 Peut avancer en parallèle de la phase 4.
@@ -259,7 +274,8 @@ Le contenu des quiz est une donnée, comme le catalogue : il ne va pas dans les 
 - [ ] **Fermer la faille pour de bon** :
   - arrêter le bridge Cloud Run, ou au minimum retirer `dim_utilisateur` des tables servies par `?table=` et supprimer `POST /users` ;
   - supprimer `dim_utilisateur` dans BigQuery (e-mails, empreintes, mesures de santé) : les comptes ne sont pas repris. Une fois vérifié que rien n'en dépend (phase 0), et avec ton accord, puisque c'est chez Google.
-- [ ] Archiver `server/auth`, devenu inutile, et les anciens fichiers SQL de `database/` (la source de vérité est `supabase/`).
+- [ ] Archiver `server/auth`, devenu inutile, et les anciens fichiers SQL de `database/` (la source de vérité est `supabase/`). Supprimer ou déconnecter en même temps le projet Vercel `ecodiet-web`, qui ne compile que `server/auth`, avec l'accord de l'équipe.
+- [ ] Garder ou supprimer le projet Vercel `ecodiet_app` (aperçus de branches) une fois la bascule faite, et retirer alors `https://*-cc1337xs-projects.vercel.app/**` des Redirect URLs.
 - [ ] Décider du sort de BigQuery, Dataiku et du bucket des photos, selon la décision de la phase 0. Ne rien supprimer chez Google avant d'avoir vérifié que la production tourne sans.
 - [ ] Si des analyses ont besoin des données d'utilisateurs, ajouter un export de Supabase vers BigQuery dans le workflow hebdomadaire, sans e-mails ni mots de passe.
 - [ ] Mettre à jour `README.md`, `.env.example` et `deploy.yml` (retirer ce qui ne sert plus).
@@ -308,7 +324,7 @@ Tout ce qui n'est pas du SQL, et qu'il faudra refaire sur un autre projet ou en 
 |---|---|---|---|
 | Accès aux données : Data API activée ; droits automatiques sur les nouvelles tables **non** (les migrations les donnent) ; RLS automatique sur les nouvelles tables **oui** | Création du projet, section Data access | Oui / non / oui | Oui / non / oui |
 | Serveur d'envoi d'e-mails (SMTP) | Authentication > Emails > SMTP Settings | | |
-| Adresses de retour (Redirect URLs) | Authentication > URL Configuration | `http://localhost:8099/**` : à faire | `https://gdemerges.github.io/ecodiet_web/**` |
+| Adresses de retour (Redirect URLs) | Authentication > URL Configuration | `http://localhost:8099/**` ; `https://*-cc1337xs-projects.vercel.app/**` (aperçus Vercel) | `https://gdemerges.github.io/ecodiet_web/**` |
 | Limites d'envoi | Authentication > Rate Limits | | |
 | Modèle « Reset password » : lien vers `{{ .RedirectTo }}#/reset_password?token={{ .TokenHash }}` (phase 3). Modifiable seulement avec un SMTP personnalisé | Authentication > Emails > Templates | À faire, après le SMTP | À faire, après le SMTP |
 
