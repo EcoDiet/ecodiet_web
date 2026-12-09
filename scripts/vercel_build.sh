@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Aperçu de l'app sur Vercel, dans un projet dédié à l'app (racine du dépôt).
+# Site bêta de l'app sur Vercel (projet ecodiet_app), compilé depuis la
+# branche beta. Le site public reste sur GitHub Pages, compilé depuis main.
 #
 # Vercel n'a pas Flutter :
 #   install : télécharge Flutter (même version que deploy.yml) et les paquets ;
@@ -12,11 +13,13 @@
 #   Install Command    bash scripts/vercel_build.sh install
 #   Build Command      bash scripts/vercel_build.sh build
 #   Output Directory   build/web
-#   Ignored Build Step Only build pre-production (main reste sur GitHub Pages)
+#   Ignored Build Step Only build production
+# Et dans Settings > Environments > Production : branche « beta ». Seule cette
+# branche est donc compilée ; les autres branches ne déclenchent rien.
 #
-# Variables à définir dans Vercel, pour l'environnement Preview seulement :
-#   DATA_PROVIDER=supabase, SUPABASE_URL et SUPABASE_ANON_KEY (clé publique).
-# Sans elles, la compilation s'arrête : ce projet sert à essayer Supabase.
+# Variables à définir dans Vercel, pour l'environnement Production :
+#   DATA_PROVIDER=supabase, SUPABASE_URL (projet Supabase bêta) et
+#   SUPABASE_ANON_KEY (sa clé publique). Sans elles, la compilation s'arrête.
 set -euo pipefail
 
 FLUTTER_VERSION="3.44.0"
