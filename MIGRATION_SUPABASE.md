@@ -177,7 +177,7 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
 | 4 | Dossiers | `createFolder`, `getFolders`, `updateFolder`, `renameFolder`, `deleteFolder`, `addRecipeToFolder`, `removeRecipeFromFolder`, `getRecipesInFolder` | document `user_state` | ✅ Code fait, essai réel à faire |
 | 5 | Profil | `updateProfile`, `getUserPreferences`, `saveUserPreferences` | `utilisateurs` (nom, régime, allergies) et document `user_state` | ✅ Code fait, essai réel à faire |
 | 6 | Goûts | `getTasteProfile`, `saveTasteProfile` | `user_swipe`, `v_user_swipe_courant`, en gardant le fonctionnement « hors ligne d'abord » | ✅ Fait |
-| 7 | Quiz | `getAllQuizzes`, `getQuizById`, `getQuizQuestions`, `saveQuizScore` | `quiz`, `quiz_question`, `quiz_option`, `user_quiz_score` | |
+| 7 | Quiz | `getAllQuizzes`, `getQuizById`, `getQuizQuestions`, `saveQuizScore` | `quiz`, `quiz_question`, `quiz_option`, `user_quiz_score` | ✅ Fait (contenu de démonstration seulement, voir phase 5) |
 
 **Catalogue : ce qui a été fait.**
 
@@ -211,6 +211,15 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
 - Tests : 4 de plus dans `test/supabase_account_test.dart`. `flutter analyze` ne signale rien ; les 176 tests passent.
 - Essai réel le 9 décembre 2026 : 12 swipes (8 « ça me tente », 4 « pas pour moi ») → 12 lignes dans `user_swipe`, reliées au compte, envoyées en une seule requête. Après rechargement de l'app : votes relus depuis Supabase, rien de renvoyé, toujours 12 lignes. La session a été reprise toute seule au rechargement. Aucun appel au bridge, aucune erreur.
 
+**Quiz : ce qui a été fait.**
+
+- L'écran des quiz existait déjà, mais restait caché : les fonctions de lecture renvoyaient une liste vide. Avec Supabase, la liste des quiz, un quiz et ses questions sont lus avec la clé publique (`SupabaseCatalog`). Les questions arrivent avec leurs réponses en une seule requête (`select=*,quiz_option(*)`).
+- Le score d'un quiz terminé est enregistré dans `user_quiz_score` pour la personne connectée ; sans connexion, rien n'est envoyé.
+- Les bonnes réponses (`quiz_option.is_correct`) sont lisibles par tous : l'app en a besoin pour corriger sur place. Ça convient à un quiz pour apprendre ; ce serait à revoir pour un concours.
+- `getUserQuizScores` et `getBestQuizScore` restent vides : l'app ne les appelle pas (voir phase 7).
+- Tests : 4 dans `test/supabase_catalog_test.dart` et 2 dans `test/supabase_account_test.dart`. Les 182 tests passent.
+- Essai réel le 9 décembre 2026, avec le quiz de démonstration : section « Testez vos connaissances » affichée sur l'accueil, 3 questions avec leurs explications, score de 2 sur 3 affiché puis enregistré, relié au compte. Aucun appel au bridge, aucune erreur.
+
 **Lancer l'app en local sur le projet de test** (la clé publique se trouve dans le tableau de bord, Project Settings > API Keys) :
 
 ```bash
@@ -223,6 +232,9 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
 
 Peut avancer en parallèle de la phase 4.
 
+Le contenu des quiz est une donnée, comme le catalogue : il ne va pas dans les migrations, mais dans `supabase/quiz/`, un fichier SQL par lot de quiz, rejouable.
+
+- [x] **Quiz de démonstration** (`supabase/quiz/demo.sql`) : 1 quiz, 3 questions, repris de l'ancienne base de démonstration avec les accents corrigés. Chargé sur le projet de test le 9 décembre 2026. **À ne pas charger en production.**
 - [ ] Écrire les quiz à la main, ou les générer à partir des recettes avec un LLM en lot (par exemple l'offre gratuite de Gemini, sans aucune donnée d'utilisateur).
 - [ ] Faire relire chaque question par un humain avant de l'insérer dans `quiz`, `quiz_question` et `quiz_option`.
 
