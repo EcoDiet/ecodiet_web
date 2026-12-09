@@ -18,6 +18,7 @@ dependencies:
   flutter_dotenv: ^6.0.0
   google_fonts: ^8.2.1
   shared_preferences: ^2.5.5
+  supabase_flutter: ^2.18.4
 
 dev_dependencies:
   flutter_test:

@@ -5,7 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 import 'favorites_service.dart';
+import 'supabase_account.dart';
+import 'supabase_catalog.dart';
 import '../models/recette.dart';
 import '../models/taste_profile.dart';
 import '../models/user.dart' as app_models;
@@ -15,6 +18,11 @@ const String kMarmitonImageBaseUrl = 'https://assets.afcdn.com/recipe/';
 const String kGcpImageBaseUrl =
     'https://storage.googleapis.com/gcs_dataiku/dataiku/staging/node_7e227912/ECODIETYNOV/0RUJIdkr/';
 bool kDisableNetworkImages = false;
+
+/// Adresse de base des photos de recettes : le bucket Google de Dataiku, ou le
+/// bucket `recettes` de Supabase quand le catalogue vient de Supabase
+/// (voir [EcoDietApi.configureSupabase]).
+String recetteImageBaseUrl = kGcpImageBaseUrl;
 
 /// Journal des erreurs récupérées (fallbacks) : visible en debug uniquement.
 final Logger _log = Logger();
@@ -44,7 +52,7 @@ String recetteImageUrl(String photo) {
       photo.toLowerCase().endsWith('.jpeg') ||
       photo.toLowerCase().endsWith('.png') ||
       photo.toLowerCase().endsWith('.webp')) {
-    return '$kGcpImageBaseUrl$photo';
+    return '$recetteImageBaseUrl$photo';
   }
   return '$kMarmitonImageBaseUrl$photo';
 }
@@ -64,6 +72,11 @@ class EcoDietApi {
   String _authBaseUrl = '';
   String? _sessionToken;
   late http.Client _authHttp = http.Client();
+  // Catalogue lu dans Supabase. Null : catalogue lu via le bridge.
+  SupabaseCatalog? _supabaseCatalog;
+  // Comptes et données du compte dans Supabase. Null : bridge ou server/auth.
+  SupabaseAccount? _supabaseAccount;
+  bool _lastSignupNeedsEmailConfirmation = false;
   List<Map<String, dynamic>>? _bridgeRecettesCache;
   DateTime? _bridgeRecettesCacheAt;
   static const Duration _bridgeDataCacheTtl = Duration(minutes: 5);
@@ -109,6 +122,48 @@ class EcoDietApi {
     _gcpBridgeBaseUrl = baseUrl.trim().replaceAll(RegExp(r'/$'), '');
     _gcpBridgeApiKey = apiKey?.trim().isEmpty ?? true ? null : apiKey?.trim();
     _clearBridgeDataCaches();
+  }
+
+  /// Lit le catalogue (accueil, fiches recettes) et ses photos dans Supabase,
+  /// et, avec [accountClient], y gère aussi les comptes et leurs données
+  /// (favoris, dossiers, préférences, nom). Pendant la migration, les goûts
+  /// et les quiz passent encore par le bridge. Sans adresse ou sans clé, tout
+  /// reste sur le bridge.
+  void configureSupabase({
+    required String url,
+    required String anonKey,
+    http.Client? client,
+    SupabaseClient? accountClient,
+  }) {
+    final enabled = url.trim().isNotEmpty && anonKey.trim().isNotEmpty;
+    _supabaseCatalog = enabled
+        ? SupabaseCatalog(url: url, anonKey: anonKey, client: client)
+        : null;
+    _supabaseAccount = enabled && accountClient != null
+        ? SupabaseAccount(accountClient)
+        : null;
+    recetteImageBaseUrl = _supabaseCatalog?.imageBaseUrl ?? kGcpImageBaseUrl;
+    _clearBridgeDataCaches();
+  }
+
+  /// Vrai si le catalogue est lu dans Supabase.
+  bool get usesSupabaseCatalog => _supabaseCatalog != null;
+
+  /// Vrai si les comptes sont gérés par Supabase Auth.
+  bool get usesSupabaseAccounts => _supabaseAccount != null;
+
+  /// Vrai si l'app peut envoyer un lien « mot de passe oublié ».
+  bool get canResetPassword => usesAuthService || usesSupabaseAccounts;
+
+  /// Vrai si la dernière inscription attend la confirmation de l'e-mail.
+  bool get lastSignupNeedsEmailConfirmation =>
+      _lastSignupNeedsEmailConfirmation;
+
+  /// Adresse de l'app, sans route : les liens des e-mails y ramènent.
+  String? get _appRedirectUrl {
+    final base = Uri.base;
+    if (!base.isScheme('http') && !base.isScheme('https')) return null;
+    return '${base.origin}${base.path}';
   }
 
   void _clearBridgeDataCaches() {
@@ -171,6 +226,11 @@ class EcoDietApi {
     } catch (error, stack) {
       _logIgnored('_clearBridgeSession', error, stack);
     }
+    try {
+      if (_supabaseAccount?.userId != null) await _supabaseAccount!.signOut();
+    } catch (error, stack) {
+      _logIgnored('_clearBridgeSession', error, stack);
+    }
   }
 
   Future<bool> _restoreBridgeSession() async {
@@ -212,6 +272,13 @@ class EcoDietApi {
           return false;
         }
         _sessionToken = token;
+      }
+      if (usesSupabaseAccounts &&
+          _supabaseAccount!.userId != map['user_id']?.toString()) {
+        // Session Supabase expirée, ou ouverte pour un autre compte.
+        await _clearBridgeSession();
+        _currentUser = null;
+        return false;
       }
 
       _currentUser = app_models.User(
@@ -355,17 +422,44 @@ class EcoDietApi {
     return doc;
   }
 
+  /// Vrai si les données du compte se synchronisent avec un serveur.
+  bool get _syncsAccountState =>
+      _currentUser != null &&
+      ((usesAuthService && _sessionToken != null) ||
+          (usesSupabaseAccounts && _supabaseAccount!.userId != null));
+
+  /// Document des données du compte sur le serveur ; `null` si illisible.
+  Future<Map<String, dynamic>?> _readServerState() async {
+    if (usesSupabaseAccounts) return _supabaseAccount!.readState();
+    final (status, body) = await _authCall('/me/state');
+    final state = body['state'];
+    if (status != 200 || state is! Map) return null;
+    return Map<String, dynamic>.from(state);
+  }
+
+  /// Envoie le document des données du compte. Vrai si le serveur l'a pris.
+  Future<bool> _writeServerState(Map<String, dynamic> doc) async {
+    if (usesSupabaseAccounts) {
+      await _supabaseAccount!.writeState(doc);
+      return true;
+    }
+    final (status, body) =
+        await _authCall('/me/state', body: {'state': doc}, put: true);
+    if (status != 200) {
+      _logIgnored('_pushServerState', 'HTTP $status ${body['error'] ?? ''}',
+          StackTrace.current);
+    }
+    return status == 200;
+  }
+
   /// Récupère les données du compte depuis le serveur (connexion, reprise de
   /// session). Compte encore vide côté serveur : l'appareil y envoie ce
   /// qu'il a déjà.
   Future<void> _pullServerState() async {
-    if (!usesAuthService || _sessionToken == null || _currentUser == null) {
-      return;
-    }
+    if (!_syncsAccountState) return;
     try {
-      final (status, body) = await _authCall('/me/state');
-      final state = body['state'];
-      if (status != 200 || state is! Map) return;
+      final state = await _readServerState();
+      if (state == null) return;
       if (state.isEmpty) {
         _lastSyncedState = jsonEncode(<String, dynamic>{});
         if ((await _localStateDocument()).isNotEmpty) await _pushServerState();
@@ -388,20 +482,12 @@ class EcoDietApi {
 
   /// Envoie les données du compte au serveur après une modification.
   Future<void> _pushServerState() async {
-    if (!usesAuthService || _sessionToken == null || _currentUser == null) {
-      return;
-    }
+    if (!_syncsAccountState) return;
     try {
       final doc = await _localStateDocument();
       final encoded = jsonEncode(doc);
       if (encoded == _lastSyncedState) return;
-      final (status, body) =
-          await _authCall('/me/state', body: {'state': doc}, put: true);
-      if (status == 200) _lastSyncedState = encoded;
-      if (status != 200) {
-        _logIgnored('_pushServerState', 'HTTP $status ${body['error'] ?? ''}',
-            StackTrace.current);
-      }
+      if (await _writeServerState(doc)) _lastSyncedState = encoded;
     } catch (error, stack) {
       _logIgnored('_pushServerState', error, stack);
     }
@@ -411,6 +497,17 @@ class EcoDietApi {
   /// est partie (le service répond pareil que le compte existe ou non),
   /// sinon le message d'erreur.
   Future<String?> requestPasswordReset(String email) async {
+    if (usesSupabaseAccounts) {
+      try {
+        await _supabaseAccount!.requestPasswordReset(email.trim().toLowerCase(),
+            redirectTo: _appRedirectUrl);
+        return null;
+      } on AccountException catch (e) {
+        return e.message;
+      } catch (e) {
+        return 'Service injoignable : $e';
+      }
+    }
     if (!usesAuthService) return 'Réinitialisation indisponible pour le moment.';
     try {
       final (status, body) = await _authCall('/auth/password-reset/request',
@@ -425,6 +522,16 @@ class EcoDietApi {
   /// Enregistre le nouveau mot de passe choisi depuis le lien reçu par e-mail.
   /// `null` si c'est fait, sinon le message d'erreur.
   Future<String?> confirmPasswordReset(String token, String password) async {
+    if (usesSupabaseAccounts) {
+      try {
+        await _supabaseAccount!.confirmPasswordReset(token, password);
+        return null;
+      } on AccountException catch (e) {
+        return e.message;
+      } catch (e) {
+        return 'Service injoignable : $e';
+      }
+    }
     if (!usesAuthService) return 'Réinitialisation indisponible pour le moment.';
     try {
       final (status, body) = await _authCall('/auth/password-reset/confirm',
@@ -443,6 +550,28 @@ class EcoDietApi {
     final prefs = body['preferences'];
     if (status != 200 || prefs is! Map) return null;
     return Map<String, dynamic>.from(prefs);
+  }
+
+  /// Profil Supabase au format de getUserPreferences (allergies séparées par
+  /// des virgules).
+  Future<Map<String, dynamic>?> _supabasePreferencesRow() async {
+    final row = await _supabaseAccount!.profile();
+    if (row == null) return null;
+    final allergies = row['allergies'];
+    return {
+      ...row,
+      'allergies': allergies is List ? allergies.join(',') : allergies ?? '',
+    };
+  }
+
+  /// Recopie une modification du profil dans la table `utilisateurs`.
+  Future<void> _updateSupabaseProfile(Map<String, dynamic> values) async {
+    if (!usesSupabaseAccounts) return;
+    try {
+      await _supabaseAccount!.updateProfile(values);
+    } catch (error, stack) {
+      _logIgnored('_updateSupabaseProfile', error, stack);
+    }
   }
 
   Future<dynamic> _bridgeGet(String path, {Map<String, String>? query}) async {
@@ -972,6 +1101,18 @@ class EcoDietApi {
         'Nom, prénom, pseudo, e-mail et mot de passe sont requis.',
       );
     }
+    if (usesSupabaseAccounts) {
+      return _registerWithSupabase(
+        email: normalizedEmail,
+        password: safePassword,
+        metadata: {
+          if (profile != null) ...profile,
+          'nom': safeNom,
+          'prenom': safePrenom,
+          'pseudo': safePseudo,
+        },
+      );
+    }
     if (usesAuthService) {
       try {
         final (status, body) = await _authCall('/auth/register', body: {
@@ -1052,6 +1193,9 @@ class EcoDietApi {
   }) async {
     final normalizedEmail = email.toLowerCase().trim();
     final rawPassword = password.trim();
+    if (usesSupabaseAccounts) {
+      return _loginWithSupabase(normalizedEmail, rawPassword);
+    }
     if (usesAuthService) {
       return _loginWithAuthService(normalizedEmail, rawPassword);
     }
@@ -1105,6 +1249,69 @@ class EcoDietApi {
     }
   }
 
+  Future<ApiResult<app_models.User>> _registerWithSupabase({
+    required String email,
+    required String password,
+    required Map<String, dynamic> metadata,
+  }) async {
+    _lastSignupNeedsEmailConfirmation = false;
+    try {
+      final outcome = await _supabaseAccount!.signUp(
+        email: email,
+        password: password,
+        metadata: metadata,
+        redirectTo: _appRedirectUrl,
+      );
+      _lastSignupNeedsEmailConfirmation = outcome.needsConfirmation;
+      _currentUser = null;
+      _resetLocalBridgeStateCache();
+      return ApiResult.success(app_models.User(
+        userId: outcome.userId,
+        email: email,
+        nom: metadata['nom']?.toString(),
+        prenom: metadata['prenom']?.toString(),
+      ));
+    } on AccountException catch (e) {
+      return ApiResult.error(e.message);
+    } catch (e) {
+      return ApiResult.error('Service d\'inscription injoignable : $e');
+    }
+  }
+
+  Future<ApiResult<app_models.User>> _loginWithSupabase(
+      String email, String password) async {
+    final account = _supabaseAccount!;
+    try {
+      final id = await account.signIn(email: email, password: password);
+      Map<String, dynamic>? profile;
+      try {
+        profile = await account.profile();
+      } catch (error, stack) {
+        _logIgnored('_loginWithSupabase', error, stack);
+      }
+      String? text(String key) {
+        final value = profile?[key]?.toString().trim() ?? '';
+        return value.isEmpty ? null : value;
+      }
+
+      _currentUser = app_models.User(
+        userId: id,
+        email: account.email ?? email,
+        nom: text('nom'),
+        prenom: text('prenom'),
+      );
+      await _pullServerState();
+      await _applyLocalIdentity();
+      await _saveBridgeSession(_currentUser!);
+      _resetLocalBridgeStateCache();
+      return ApiResult.success(_currentUser!);
+    } on AccountException catch (e) {
+      return ApiResult.error(e.message);
+    } catch (e) {
+      return ApiResult.error('Service de connexion injoignable : $e');
+    }
+  }
+
   /// Déconnexion
   Future<void> logout() async {
     _currentUser = null;
@@ -1141,6 +1348,8 @@ class EcoDietApi {
             {'nom': _currentUser!.nom, 'prenom': _currentUser!.prenom}),
       );
       await _pushServerState();
+      await _updateSupabaseProfile(
+          {'nom': _currentUser!.nom, 'prenom': _currentUser!.prenom});
     } catch (error, stack) {
       _logIgnored('updateProfile', error, stack);
     }
@@ -1207,7 +1416,7 @@ class EcoDietApi {
   /// Vignettes jointes côté serveur (/catalog/previews) : une requête
   /// compressée au lieu des 13 tables brutes. `null` si indisponible.
   Future<List<RecettePreview>?> _catalogPreviews() async {
-    if (!usesAuthService) return null;
+    if (!usesAuthService && !usesSupabaseCatalog) return null;
     if (_catalogCache != null && _isCacheValid(_catalogCacheAt)) {
       return _catalogCache;
     }
@@ -1218,36 +1427,11 @@ class EcoDietApi {
 
   Future<List<RecettePreview>?> _fetchCatalog() async {
     try {
-      final response = await _authHttp.get(
-        Uri.parse('$_authBaseUrl/catalog/previews'),
-        headers: {'Accept': 'application/json'},
-      );
-      if (response.statusCode != 200) return null;
-      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      if (decoded is! List || decoded.isEmpty) return null;
-      List<String> strings(dynamic v) =>
-          v is List ? v.map((e) => '$e').where((e) => e.isNotEmpty).toList() : [];
-      String? optional(dynamic v) {
-        final s = v?.toString().trim() ?? '';
-        return s.isEmpty ? null : s;
-      }
-
-      final previews = [
-        for (final raw in decoded.whereType<Map>())
-          RecettePreview(
-            recetteId: '${raw['recette_id'] ?? ''}',
-            titre: '${raw['titre'] ?? ''}',
-            photo: '${raw['photo'] ?? ''}',
-            dureeMinute: _toInt(raw['duree_minute']),
-            tempsBinId: _toInt(raw['temps_bin_id']),
-            typePlatLibelle: optional(raw['type_plat']),
-            regimeLibelle: optional(raw['regime']),
-            ingredients: strings(raw['ingredients']),
-            equipements: strings(raw['equipements']),
-            allergenes: strings(raw['allergenes']),
-            occasions: strings(raw['occasions']),
-          ),
-      ];
+      final rows = usesSupabaseCatalog
+          ? await _supabaseCatalog!.previewRows()
+          : await _fetchAuthCatalogRows();
+      if (rows == null || rows.isEmpty) return null;
+      final previews = rows.map(_recettePreviewFromCatalogRow).toList();
       _catalogCache = previews;
       _catalogCacheAt = DateTime.now();
       return previews;
@@ -1257,9 +1441,56 @@ class EcoDietApi {
     }
   }
 
+  /// Vignettes jointes par server/auth (/catalog/previews).
+  Future<List<Map<String, dynamic>>?> _fetchAuthCatalogRows() async {
+    final response = await _authHttp.get(
+      Uri.parse('$_authBaseUrl/catalog/previews'),
+      headers: {'Accept': 'application/json'},
+    );
+    if (response.statusCode != 200) return null;
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! List) return null;
+    return [
+      for (final raw in decoded.whereType<Map>()) Map<String, dynamic>.from(raw),
+    ];
+  }
+
+  /// Une vignette du catalogue : même format pour server/auth et Supabase.
+  RecettePreview _recettePreviewFromCatalogRow(Map<String, dynamic> raw) {
+    List<String> strings(dynamic v) =>
+        v is List ? v.map((e) => '$e').where((e) => e.isNotEmpty).toList() : [];
+    String? optional(dynamic v) {
+      final s = v?.toString().trim() ?? '';
+      return s.isEmpty ? null : s;
+    }
+
+    return RecettePreview(
+      recetteId: '${raw['recette_id'] ?? ''}',
+      titre: '${raw['titre'] ?? ''}',
+      photo: '${raw['photo'] ?? ''}',
+      dureeMinute: _toInt(raw['duree_minute']),
+      tempsBinId: _toInt(raw['temps_bin_id']),
+      typePlatLibelle: optional(raw['type_plat']),
+      regimeLibelle: optional(raw['regime']),
+      ingredients: strings(raw['ingredients']),
+      equipements: strings(raw['equipements']),
+      allergenes: strings(raw['allergenes']),
+      occasions: strings(raw['occasions']),
+    );
+  }
+
   /// Fiche complète jointe côté serveur (/catalog/recettes/:id) : une petite
   /// requête au lieu de 13 tables brutes. `null` si indisponible.
   Future<RecetteComplete?> _catalogRecette(String recetteId) async {
+    if (usesSupabaseCatalog) {
+      try {
+        final row = await _supabaseCatalog!.recetteRow(recetteId);
+        return row == null ? null : _recetteCompleteFromBridgeMap(row);
+      } catch (error, stack) {
+        _logIgnored('_catalogRecette', error, stack);
+        return null;
+      }
+    }
     if (!usesAuthService) return null;
     try {
       final response = await _authHttp.get(
@@ -1630,6 +1861,8 @@ class EcoDietApi {
     await _ensureLocalBridgeStateLoaded();
     _localFavoriteIds.add(recetteId);
     await _saveLocalBridgeState();
+    // Comptes Supabase : favoris enregistrés dans user_state, rien au bridge.
+    if (usesSupabaseAccounts) return true;
     try {
       await _bridgePost('/favorites', _stripNulls({
         'action': 'add',
@@ -1658,6 +1891,7 @@ class EcoDietApi {
     await _ensureLocalBridgeStateLoaded();
     _localFavoriteIds.remove(recetteId);
     await _saveLocalBridgeState();
+    if (usesSupabaseAccounts) return true;
     try {
       await _bridgePost('/favorites', _stripNulls({
         'action': 'remove',
@@ -1885,6 +2119,8 @@ class EcoDietApi {
       Map<String, dynamic>? row;
       if (usesAuthService) {
         row = await _authPreferencesRow();
+      } else if (usesSupabaseAccounts) {
+        row = await _supabasePreferencesRow();
       } else if (email != null && email.isNotEmpty) {
         final rows = await _bridgeGetTableAny(['dim_utilisateur']);
         row = rows.cast<Map<String, dynamic>?>().firstWhere(
@@ -1946,6 +2182,8 @@ class EcoDietApi {
         }),
       );
       await _pushServerState();
+      await _updateSupabaseProfile(
+          {'regime': regime, 'allergies': allergies.toList()..sort()});
       return true;
     } catch (error, stack) {
       _logIgnored('saveUserPreferences', error, stack);
@@ -2010,6 +2248,11 @@ class EcoDietApi {
   //                  poids, voted_at}]}  → 2xx
   //   GET  /v1/users/{user_id}/swipes    → [{recette_id, verdict, voted_at}]
   //   (repli : GET /?table=fact_user_swipe, filtré ici par utilisateur)
+  //
+  // Avec les comptes Supabase : table `user_swipe` (envoi) et vue
+  // `v_user_swipe_courant` (lecture), seulement pour la personne connectée.
+  // Les votes faits à l'inscription, avant la confirmation de l'adresse,
+  // restent sur l'appareil et partent à la première connexion.
 
   static const String _swipeTable = 'fact_user_swipe';
 
@@ -2047,6 +2290,16 @@ class EcoDietApi {
   /// Swipes de l'utilisateur côté serveur ; `null` si le serveur est
   /// injoignable (on garde alors la copie locale).
   Future<List<SwipeVote>?> _fetchRemoteSwipes(app_models.User user) async {
+    if (usesSupabaseAccounts) {
+      if (_supabaseAccount!.userId != user.userId) return null;
+      try {
+        final rows = await _supabaseAccount!.readSwipes();
+        return rows.map(SwipeVote.fromJson).whereType<SwipeVote>().toList();
+      } catch (error, stack) {
+        _logIgnored('_fetchRemoteSwipes', error, stack);
+        return null;
+      }
+    }
     if (!_useGcpBridge) return null;
     List rows;
     try {
@@ -2080,7 +2333,23 @@ class EcoDietApi {
     required String email,
     String source = 'swipe',
   }) async {
-    if (!_useGcpBridge || votes.isEmpty) return false;
+    if (votes.isEmpty) return false;
+    if (usesSupabaseAccounts) {
+      // Seule la personne connectée peut enregistrer ses votes (RLS).
+      if (_supabaseAccount!.userId != userId) return false;
+      // Un vote sans date ne pourrait pas être reconnu au renvoi.
+      final dated = votes.where((v) => v.votedAt != null).toList();
+      try {
+        await _supabaseAccount!.writeSwipes(
+            dated.map((v) => v.toJson()).toList(),
+            source: source);
+        return dated.length == votes.length;
+      } catch (error, stack) {
+        _logIgnored('_pushSwipes', error, stack);
+        return false;
+      }
+    }
+    if (!_useGcpBridge) return false;
     try {
       await _bridgePost('/swipes', _stripNulls({
         'user_id': userId,
@@ -2156,20 +2425,66 @@ class EcoDietApi {
   // QUIZ
   // ============================================================================
 
+  // Quiz : contenu public lu dans Supabase (tables quiz, quiz_question,
+  // quiz_option) ; scores enregistrés dans user_quiz_score pour la personne
+  // connectée. Sans Supabase, pas de quiz (comme avant).
+
   Future<List<Quiz>> getAllQuizzes() async {
-    return [];
+    if (!usesSupabaseCatalog) return [];
+    try {
+      final rows = await _supabaseCatalog!.quizRows();
+      return (rows ?? const []).map(Quiz.fromMap).toList();
+    } catch (error, stack) {
+      _logIgnored('getAllQuizzes', error, stack);
+      return [];
+    }
   }
 
   Future<Quiz?> getQuizById(int quizId) async {
-    return null;
+    if (!usesSupabaseCatalog) return null;
+    try {
+      final row = await _supabaseCatalog!.quizRow(quizId);
+      return row == null ? null : Quiz.fromMap(row);
+    } catch (error, stack) {
+      _logIgnored('getQuizById', error, stack);
+      return null;
+    }
   }
 
   Future<List<QuizQuestion>> getQuizQuestions(int quizId) async {
-    return [];
+    if (!usesSupabaseCatalog) return [];
+    try {
+      final rows = await _supabaseCatalog!.quizQuestionRows(quizId) ?? const [];
+      return [
+        for (final row in rows)
+          QuizQuestion.fromMap(row)..options = _quizOptions(row['quiz_option']),
+      ];
+    } catch (error, stack) {
+      _logIgnored('getQuizQuestions', error, stack);
+      return [];
+    }
   }
 
+  /// Réponses d'une question, dans leur ordre d'affichage.
+  List<QuizOption> _quizOptions(dynamic raw) {
+    final options = [
+      for (final option in (raw is List ? raw : const []).whereType<Map>())
+        QuizOption.fromMap(Map<String, dynamic>.from(option)),
+    ];
+    options.sort((a, b) => a.orderIndex.compareTo(b.orderIndex));
+    return options;
+  }
+
+  /// Enregistre le score d'un quiz terminé. Faux sans connexion Supabase.
   Future<bool> saveQuizScore(int quizId, int score, int totalQuestions) async {
-    return false;
+    if (!usesSupabaseAccounts || _currentUser == null) return false;
+    try {
+      await _supabaseAccount!.saveQuizScore(quizId, score, totalQuestions);
+      return true;
+    } catch (error, stack) {
+      _logIgnored('saveQuizScore', error, stack);
+      return false;
+    }
   }
 
   Future<List<QuizScore>> getUserQuizScores() async {
@@ -2217,6 +2532,14 @@ class EcoDietApi {
     final normalized = pseudo.trim().toLowerCase();
     if (normalized.isEmpty) return false;
 
+    if (usesSupabaseAccounts) {
+      try {
+        return await _supabaseAccount!.isPseudoAvailable(normalized);
+      } catch (error, stack) {
+        _logIgnored('isPseudoAvailable', error, stack);
+        return true;
+      }
+    }
     if (usesAuthService) {
       return _authAvailable('/auth/pseudo-available', 'pseudo', normalized);
     }
@@ -2239,6 +2562,9 @@ class EcoDietApi {
     final normalized = email.trim().toLowerCase();
     if (normalized.isEmpty) return false;
 
+    // Supabase ne dit pas qui a un compte (sinon n'importe qui pourrait le
+    // vérifier) : l'inscription tranchera.
+    if (usesSupabaseAccounts) return true;
     if (usesAuthService) {
       return _authAvailable('/auth/email-available', 'email', normalized);
     }

@@ -266,6 +266,14 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
     if (!mounted) return;
     setState(() => _isLoading = false);
     if (result.isSuccess) {
+      if (_api.lastSignupNeedsEmailConfirmation) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Compte créé ! Confirme ton adresse avec le lien '
+              'reçu par e-mail, puis connecte-toi.'),
+          duration: Duration(seconds: 8),
+          behavior: SnackBarBehavior.floating,
+        ));
+      }
       Navigator.pushReplacementNamed(context, '/login');
     } else {
       _showError(result.error ?? 'Erreur lors de la création du compte');

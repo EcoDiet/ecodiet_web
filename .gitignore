@@ -46,3 +46,7 @@ app.*.map.json
 
 /BDD
 .env
+
+# Aperçu Vercel : Flutter téléchargé pendant la compilation (scripts/vercel_build.sh).
+/.vercel-flutter/
+.vercel
