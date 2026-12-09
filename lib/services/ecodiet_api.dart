@@ -2248,6 +2248,11 @@ class EcoDietApi {
   //                  poids, voted_at}]}  → 2xx
   //   GET  /v1/users/{user_id}/swipes    → [{recette_id, verdict, voted_at}]
   //   (repli : GET /?table=fact_user_swipe, filtré ici par utilisateur)
+  //
+  // Avec les comptes Supabase : table `user_swipe` (envoi) et vue
+  // `v_user_swipe_courant` (lecture), seulement pour la personne connectée.
+  // Les votes faits à l'inscription, avant la confirmation de l'adresse,
+  // restent sur l'appareil et partent à la première connexion.
 
   static const String _swipeTable = 'fact_user_swipe';
 
@@ -2285,9 +2290,17 @@ class EcoDietApi {
   /// Swipes de l'utilisateur côté serveur ; `null` si le serveur est
   /// injoignable (on garde alors la copie locale).
   Future<List<SwipeVote>?> _fetchRemoteSwipes(app_models.User user) async {
-    // Comptes Supabase : les swipes restent sur l'appareil jusqu'à la
-    // migration des goûts (user_swipe) ; rien n'est lu ni écrit au bridge.
-    if (!_useGcpBridge || usesSupabaseAccounts) return null;
+    if (usesSupabaseAccounts) {
+      if (_supabaseAccount!.userId != user.userId) return null;
+      try {
+        final rows = await _supabaseAccount!.readSwipes();
+        return rows.map(SwipeVote.fromJson).whereType<SwipeVote>().toList();
+      } catch (error, stack) {
+        _logIgnored('_fetchRemoteSwipes', error, stack);
+        return null;
+      }
+    }
+    if (!_useGcpBridge) return null;
     List rows;
     try {
       final res = await _bridgeGet('/v1/users/${user.userId}/swipes');
@@ -2320,7 +2333,23 @@ class EcoDietApi {
     required String email,
     String source = 'swipe',
   }) async {
-    if (!_useGcpBridge || usesSupabaseAccounts || votes.isEmpty) return false;
+    if (votes.isEmpty) return false;
+    if (usesSupabaseAccounts) {
+      // Seule la personne connectée peut enregistrer ses votes (RLS).
+      if (_supabaseAccount!.userId != userId) return false;
+      // Un vote sans date ne pourrait pas être reconnu au renvoi.
+      final dated = votes.where((v) => v.votedAt != null).toList();
+      try {
+        await _supabaseAccount!.writeSwipes(
+            dated.map((v) => v.toJson()).toList(),
+            source: source);
+        return dated.length == votes.length;
+      } catch (error, stack) {
+        _logIgnored('_pushSwipes', error, stack);
+        return false;
+      }
+    }
+    if (!_useGcpBridge) return false;
     try {
       await _bridgePost('/swipes', _stripNulls({
         'user_id': userId,

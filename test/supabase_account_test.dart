@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:eco_diet_v0/models/taste_profile.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -265,6 +266,97 @@ void main() {
       await signIn();
       expect(await api.restoreSession(), isTrue);
       expect(api.currentUser!.userId, _uid);
+    });
+  });
+
+  group('goûts', () {
+    final at = DateTime.utc(2026, 12, 9, 10, 30);
+    final onboarding = TasteProfile(votes: [
+      SwipeVote('r1', SwipeVerdict.like, votedAt: at),
+      SwipeVote('r2', SwipeVerdict.dislike, votedAt: at),
+    ]);
+
+    test('votes de l\'inscription : gardés sur l\'appareil, envoyés à la '
+        'première connexion', () async {
+      // Inscription : pas encore de session, rien ne part.
+      final saved = await api.saveTasteProfile(onboarding,
+          email: 'ana@exemple.fr', userId: _uid, source: 'onboarding');
+      expect(saved.needsSync, isTrue);
+      expect(requests.where((r) => r.url.path == '/rest/v1/user_swipe'),
+          isEmpty);
+
+      await signIn();
+      routes['GET /rest/v1/v_user_swipe_courant'] = (_) => _json(200, <Object>[]);
+      routes['POST /rest/v1/user_swipe'] = (_) => http.Response('', 201);
+
+      final profile = await api.getTasteProfile();
+
+      expect(profile!.needsSync, isFalse);
+      final upsert = only('POST', '/rest/v1/user_swipe');
+      expect(upsert.url.queryParameters['on_conflict'],
+          'user_id,recette_id,voted_at');
+      expect(upsert.headers['Prefer'], contains('ignore-duplicates'));
+      expect(jsonDecode(upsert.body), [
+        {
+          'recette_id': 'r1',
+          'verdict': 'like',
+          'poids': 1,
+          'voted_at': '2026-12-09T10:30:00.000Z',
+          'user_id': _uid,
+          'source': 'swipe',
+        },
+        {
+          'recette_id': 'r2',
+          'verdict': 'dislike',
+          'poids': -1,
+          'voted_at': '2026-12-09T10:30:00.000Z',
+          'user_id': _uid,
+          'source': 'swipe',
+        },
+      ]);
+    });
+
+    test('votes du serveur retrouvés sur un nouvel appareil', () async {
+      await signIn();
+      routes['GET /rest/v1/v_user_swipe_courant'] = (_) => _json(200, [
+            {
+              'recette_id': 'r3',
+              'verdict': 'super_like',
+              'poids': 2,
+              'voted_at': '2026-12-08T18:00:00+00:00',
+            }
+          ]);
+
+      final profile = await api.getTasteProfile();
+
+      expect(profile!.votes.single.recipeId, 'r3');
+      expect(profile.votes.single.verdict, SwipeVerdict.superLike);
+      expect(profile.needsSync, isFalse);
+      final read = only('GET', '/rest/v1/v_user_swipe_courant');
+      expect(read.url.queryParameters['user_id'], 'eq.$_uid');
+      expect(requests.where((r) => r.url.path == '/rest/v1/user_swipe'),
+          isEmpty);
+    });
+
+    test('nouveaux votes enregistrés tout de suite une fois connecté',
+        () async {
+      await signIn();
+      routes['POST /rest/v1/user_swipe'] = (_) => http.Response('', 201);
+
+      final saved =
+          await api.saveTasteProfile(onboarding, source: 'swipe');
+
+      expect(saved.needsSync, isFalse);
+      final rows = jsonDecode(only('POST', '/rest/v1/user_swipe').body) as List;
+      expect(rows.map((r) => r['source']), everyElement('swipe'));
+    });
+
+    test('envoi refusé : les votes restent à envoyer', () async {
+      await signIn();
+      routes['POST /rest/v1/user_swipe'] =
+          (_) => _json(409, {'message': 'refusé'});
+      final saved = await api.saveTasteProfile(onboarding);
+      expect(saved.needsSync, isTrue);
     });
   });
 

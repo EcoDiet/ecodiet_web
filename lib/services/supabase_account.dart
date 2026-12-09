@@ -160,6 +160,37 @@ class SupabaseAccount {
     await _client.from('user_state').upsert({'user_id': id, 'state': state});
   }
 
+  /// Dernier vote de la personne connectée pour chaque recette swipée
+  /// (vue `v_user_swipe_courant`).
+  Future<List<Map<String, dynamic>>> readSwipes() async {
+    final id = userId;
+    if (id == null) throw const AccountException('Non connecté');
+    final rows = await _client
+        .from('v_user_swipe_courant')
+        .select('recette_id, verdict, poids, voted_at')
+        .eq('user_id', id);
+    return [for (final row in rows) Map<String, dynamic>.from(row)];
+  }
+
+  /// Enregistre des votes (`recette_id`, `verdict`, `poids`, `voted_at`).
+  /// Un vote déjà reçu (même recette, même instant) est ignoré : l'app peut
+  /// renvoyer tout son historique sans créer de doublon.
+  Future<void> writeSwipes(
+    List<Map<String, dynamic>> votes, {
+    required String source,
+  }) async {
+    final id = userId;
+    if (id == null) throw const AccountException('Non connecté');
+    if (votes.isEmpty) return;
+    await _client.from('user_swipe').upsert(
+      [
+        for (final vote in votes) {...vote, 'user_id': id, 'source': source},
+      ],
+      onConflict: 'user_id,recette_id,voted_at',
+      ignoreDuplicates: true,
+    );
+  }
+
   /// Message en français pour les erreurs connues de Supabase Auth.
   static String _message(AuthException e, String fallback) {
     switch (e.code) {
