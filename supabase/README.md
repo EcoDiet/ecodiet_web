@@ -11,6 +11,7 @@ Ce dossier décrit **toute** la base d'EcoDiet : tables, règles de sécurité (
 | `migrations/20261209120400_stockage_photos.sql` | Bucket public `recettes` pour les photos |
 | `migrations/20261209130000_droits_fonctions.sql` | Retire le droit d'appeler `handle_new_user()` par l'API (conseiller de sécurité) |
 | `migrations/20261209140000_vue_recette_complete.sql` | Vue `v_recette_complete` : la fiche complète d'une recette, au format que l'app sait lire |
+| `migrations/20261209150000_donnees_compte.sql` | Table `user_state` : favoris, dossiers, préférences et nom de chaque compte, en un document JSON |
 | `seed.sql` | Quelques recettes et un quiz de démonstration, **pour une base locale uniquement** |
 
 ## Appliquer les migrations sur un projet hébergé
