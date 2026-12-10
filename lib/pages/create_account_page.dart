@@ -602,7 +602,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
           ),
           const SizedBox(height: 12),
 
-          const OnboardingLabel(text: 'Email'),
+          const OnboardingLabel(text: 'E-mail'),
           TextField(
             controller: _emailController,
             decoration: onboardingFieldDecoration(
@@ -707,9 +707,9 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
             controller: _confirmController,
             obscureText: _obscureConfirm,
             decoration: onboardingFieldDecoration(
-              'Répétez le mot de passe',
-              prefixIcon: Icon(Icons.lock_outline,
-                  size: 18, color: Colors.grey[400]),
+              'Répète le mot de passe',
+              prefixIcon:
+                  Icon(Icons.lock_outline, size: 18, color: Colors.grey[400]),
               suffixIcon: IconButton(
                 onPressed: () =>
                     setState(() => _obscureConfirm = !_obscureConfirm),
@@ -774,7 +774,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Ces informations nous permettent de personnaliser vos recettes.',
+            'Ces informations nous permettent de personnaliser tes recettes.',
             style: TextStyle(fontSize: 13, color: Colors.grey[600]),
           ),
           const SizedBox(height: 20),
@@ -914,7 +914,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Quel est votre objectif principal ?',
+            'Quel est ton objectif principal\u00a0?',
             style: TextStyle(fontSize: 13, color: Colors.grey[600]),
           ),
           const SizedBox(height: 16),
@@ -944,7 +944,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Quel est votre type de régime alimentaire ?',
+            'Quel est ton régime alimentaire\u00a0?',
             style: TextStyle(fontSize: 13, color: Colors.grey[600]),
           ),
           const SizedBox(height: 24),
@@ -981,12 +981,12 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Avez-vous des allergies ou intolérances ?',
+            'As-tu des allergies ou intolérances\u00a0?',
             style: TextStyle(fontSize: 13, color: Colors.grey[600]),
           ),
           const SizedBox(height: 4),
           Text(
-            'Sélectionnez tout ce qui s\'applique.',
+            'Sélectionne tout ce qui s\'applique.',
             style: TextStyle(fontSize: 12, color: Colors.grey[400]),
           ),
           const SizedBox(height: 24),
@@ -1075,10 +1075,10 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
         children: [
           Text(
             votes == null
-                ? 'Glissez à droite si ça vous tente, à gauche sinon. '
-                    'Le cœur met la recette de côté dans vos favoris. '
-                    'Touchez une carte pour voir la recette en détail.'
-                : 'Merci ! Vos suggestions tiendront compte de vos goûts.',
+                ? 'Glisse à droite si ça te tente, à gauche sinon. '
+                    'Le cœur met la recette de côté dans tes favoris. '
+                    'Touche une carte pour voir la recette en détail.'
+                : 'Merci ! Tes suggestions tiendront compte de tes goûts.',
             style: TextStyle(fontSize: 13, color: Colors.grey[700]),
           ),
           const SizedBox(height: 12),

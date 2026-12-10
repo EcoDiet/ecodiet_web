@@ -76,7 +76,7 @@ class TasteSummary extends StatelessWidget {
               Semantics(
                 header: true,
                 child: Text(
-                  'Votre profil gourmand',
+                  'Ton profil gourmand',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: SwipeColors.text,
@@ -86,8 +86,8 @@ class TasteSummary extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 labels.isEmpty
-                    ? 'Rien ne vous a vraiment tenté : on garde une sélection variée.'
-                    : 'On s\'en sert pour trier « Juste pour vous ».',
+                    ? 'Rien ne t\'a vraiment tenté : on garde une sélection variée.'
+                    : 'On s\'en sert pour trier « Juste pour toi ».',
                 style: const TextStyle(fontSize: 13, color: SwipeColors.muted),
               ),
               if (labels.isNotEmpty) ...[
@@ -120,7 +120,7 @@ class TasteSummary extends StatelessWidget {
               if (ingredients.isNotEmpty) ...[
                 const SizedBox(height: 20),
                 Text(
-                  'Vos ingrédients préférés',
+                  'Tes ingrédients préférés',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -257,6 +257,6 @@ String? superLikeNote(int count, {required bool pending}) {
   final plural = count == 1 ? '' : 's';
   return pending
       ? '$recettes coup de cœur ${count == 1 ? 'rejoindra' : 'rejoindront'} '
-          'vos favoris à votre première connexion.'
-      : '$recettes coup de cœur ajoutée$plural à vos favoris.';
+          'tes favoris à ta première connexion.'
+      : '$recettes coup de cœur ajoutée$plural à tes favoris.';
 }

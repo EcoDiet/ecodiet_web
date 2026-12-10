@@ -27,8 +27,8 @@ FavoriteRecipe favoriteRecipeFrom(Recette r) {
   );
 }
 
-/// « 3 recette(s) » (en-têtes compacts).
-String recipeCountShort(int count) => '$count recette(s)';
+/// « 1 recette », « 3 recettes » (en-têtes compacts).
+String recipeCountShort(int count) => '$count recette${count > 1 ? 's' : ''}';
 
 /// « Aucune recette », « 1 recette », « 2 recettes » (hero mobile).
 String recipeCountLong(int count) {

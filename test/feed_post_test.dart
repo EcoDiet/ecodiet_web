@@ -41,7 +41,7 @@ void main() {
     expect(find.text('@lea'), findsOneWidget);
     expect(find.text('il y a 3 h'), findsOneWidget);
     expect(find.text('Dahl de lentilles corail'), findsOneWidget);
-    expect(find.text('★ 4,5 (2) · plat principal · 35 min'), findsOneWidget);
+    expect(find.text('★ 4,5 (2) · Plat principal · 35 min'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Ajouter aux favoris'));
     expect(favoriteTaps, 1);

@@ -52,7 +52,7 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Supprimer cette recette ?'),
+        title: const Text('Supprimer cette recette\u00a0?'),
         content: Text(
             '« ${recipe.titre} » et sa photo seront supprimées pour tout le monde. '
             'C\'est définitif.'),

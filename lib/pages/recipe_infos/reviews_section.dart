@@ -184,7 +184,7 @@ class _RecipeReviewsSectionState extends State<RecipeReviewsSection> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Supprimer le commentaire ?'),
+        title: const Text('Supprimer le commentaire\u00a0?'),
         content: Text(mine
             ? 'Ton commentaire sera supprimé définitivement.'
             : 'Le commentaire de @${comment.authorPseudo} sera supprimé '

@@ -174,6 +174,7 @@ class _ProfilePageState extends State<ProfilePage> {
               MobilePreferencesSection(
                 preferences: _c.displayPreferences,
                 onEdit: _editProfile,
+                onLogout: _logout,
                 extra: _buildPreferenceTiles(),
               ),
             ],

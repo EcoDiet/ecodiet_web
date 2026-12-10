@@ -225,7 +225,7 @@ class _HomePageState extends State<HomePage> {
                           // Section "Juste pour vous"
                           if (_c.recommendedRecipes.isNotEmpty) ...[
                             _buildSectionTitle(
-                              'Juste pour vous',
+                              'Juste pour toi',
                               icon: Icons.star_rounded,
                               extraAction: _c.hasTasteProfile
                                   ? TextButton.icon(
@@ -249,9 +249,10 @@ class _HomePageState extends State<HomePage> {
                                 context,
                                 MaterialPageRoute(
                                   builder: (_) => AllRecipesPage(
-                                    title: 'Juste pour vous',
+                                    title: 'Juste pour toi',
                                     recipes: _c.recommendedRecipes,
                                     onToggleFavorite: _toggleFavorite,
+                                    reasonFor: _c.recommendationReasonFor,
                                   ),
                                 ),
                               ),
@@ -319,11 +320,11 @@ class _HomePageState extends State<HomePage> {
                             const SizedBox(height: 24),
                           ],
 
-                          // Section "Testez vos connaissances"
+                          // Section "Teste tes connaissances"
                           if (_c.quizzes.isNotEmpty &&
                               _c.searchQuery.isEmpty &&
                               !_c.hasActiveFilters) ...[
-                            _buildSectionTitle('Testez vos connaissances',
+                            _buildSectionTitle('Teste tes connaissances',
                                 showViewAll: false,
                                 icon: Icons.psychology_rounded),
                             const SizedBox(height: 12),
@@ -676,7 +677,7 @@ class _HomePageState extends State<HomePage> {
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Text(
-        'Selon vos goûts : $top',
+        'Selon tes goûts : $top',
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontSize: 13, color: Color(0xFF5C6B5C)),

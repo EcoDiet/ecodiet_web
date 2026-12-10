@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/favorites_service.dart' show FavoriteRecipe;
 import 'folder_controller.dart' show recipeCountLong, recipeCountShort;
+import '../../utils/text_labels.dart';
 
 void openRecipe(BuildContext context, FavoriteRecipe recipe) {
   Navigator.pushNamed(context, '/recipe', arguments: {
@@ -119,7 +120,7 @@ class DesktopFolderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Recette : ${recipe.title}, ${recipe.category}',
+      label: 'Recette : ${recipe.title}, ${typeDisplayLabel(recipe.category)}',
       button: true,
       child: Material(
         color: Colors.white,
@@ -184,7 +185,7 @@ class DesktopFolderCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          recipe.category,
+                          typeDisplayLabel(recipe.category),
                           style: const TextStyle(
                               fontSize: 12, color: Color(0xFF2F6B3F)),
                         ),
@@ -487,24 +488,25 @@ class MobileFolderCard extends StatelessWidget {
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          // Pill catégorie
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF2F6B3F)
-                                  .withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              recipe.category,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: Color(0xFF2F6B3F),
-                                fontWeight: FontWeight.w500,
+                          // Pill catégorie (rien si le type est inconnu)
+                          if (typeDisplayLabel(recipe.category).isNotEmpty)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF2F6B3F)
+                                    .withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                typeDisplayLabel(recipe.category),
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: Color(0xFF2F6B3F),
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
-                          ),
                           const SizedBox(width: 10),
                           Icon(Icons.access_time_rounded,
                               size: 13, color: Colors.grey[400]),
@@ -575,8 +577,8 @@ class FolderEmptyState extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             isFavorites
-                ? 'Appuyez sur ♡ dans une recette pour l\'ajouter ici'
-                : 'Ajoutez des recettes depuis la page d\'une recette',
+                ? 'Appuie sur ♡ dans une recette pour l\'ajouter ici'
+                : 'Ajoute des recettes depuis la page d\'une recette',
             style: TextStyle(
               fontSize: 14,
               color: Colors.grey[700],

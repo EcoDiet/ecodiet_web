@@ -15,6 +15,7 @@ import 'recipe_infos/reviews_section.dart';
 import 'taste/taste_logic.dart' show ingredientLine;
 import '../widgets/profile_avatar.dart';
 import '../widgets/cover_network_image.dart';
+import '../utils/text_labels.dart';
 
 class RecipeInfosPage extends StatefulWidget {
   final String? id;
@@ -296,13 +297,14 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   String get _recipeTitle =>
       recette?.recette.titre ?? widget.title ?? 'Titre de la recette';
 
+  /// Type de plat en français (« Plat principal »), sinon le régime
+  /// (« Végétarien »), sinon `null`.
   String? get _recipeCategory {
-    final raw = (recette?.typePlat?.libelle ??
-            recette?.regime?.libelle ??
-            widget.description)
-        ?.trim();
-    if (raw == null || raw.isEmpty) return raw;
-    return formatTypeLabel(raw);
+    final type = typeDisplayLabel(
+        displayLabel(recette?.typePlat?.libelle ?? widget.description ?? ''));
+    if (type.isNotEmpty) return type;
+    final regime = dietDisplayLabel(recette?.regime?.libelle ?? '');
+    return regime.isEmpty ? null : regime;
   }
 
   /// Lignes avec quantités, apostrophes rétablies, fragments et doublons
@@ -572,7 +574,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
 
         if (equipments.isNotEmpty) ...[
           const SizedBox(height: 24),
-          MobileSection('Equipements', equipments),
+          MobileSection('Équipements', equipments),
         ],
 
         if (instructions.isNotEmpty) ...[
@@ -666,21 +668,28 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     if (recette != null && recette!.allergenes.isNotEmpty) {
       chips.add(MetaChip(
         'Allergène',
-        recette!.allergenes.first.libelle,
+        allergenDisplayLabel(recette!.allergenes.first.libelle),
         const Color(0xFFD94F3D),
       ));
     }
     final typeRaw = recette?.typePlat?.libelle.trim() ?? '';
-    final type = typeRaw.isEmpty ? '' : formatTypeLabel(typeRaw);
+    final type = typeDisplayLabel(displayLabel(typeRaw));
     if (type.isNotEmpty) {
       chips.add(MetaChip('Type', type, const Color(0xFF3F6FC6)));
     }
-    final regime = recette?.regime?.libelle.trim() ?? '';
+    final regime = dietDisplayLabel(recette?.regime?.libelle ?? '');
     if (regime.isNotEmpty) {
       chips.add(MetaChip('Régime', regime, const Color(0xFF4F8D4F)));
     }
     if (occasions.isNotEmpty) {
-      chips.add(MetaChip('Occasion', occasions.first, const Color(0xFFCF8748)));
+      final occasion = occasions.first;
+      chips.add(MetaChip(
+        'Occasion',
+        occasion.isEmpty
+            ? occasion
+            : occasion[0].toUpperCase() + occasion.substring(1),
+        const Color(0xFFCF8748),
+      ));
     }
 
     return SingleChildScrollView(
@@ -806,7 +815,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
         const SizedBox(width: 12),
         InfoCard(
           icon: Icons.trending_up,
-          label: 'Difficultés',
+          label: 'Difficulté',
           value: difficulty,
           color: const Color(0xFF2F6B3F),
         ),

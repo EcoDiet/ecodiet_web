@@ -59,7 +59,7 @@ class TastePromptCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Qu\'est-ce qui vous fait envie ?',
+                  'Qu\'est-ce qui te fait envie\u00a0?',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: SwipeColors.beige,
                         fontWeight: FontWeight.bold,
@@ -67,7 +67,7 @@ class TastePromptCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 const Text(
-                  'Swipez 12 recettes : vos suggestions s\'adaptent à vos goûts.',
+                  'Swipe 12 recettes : tes suggestions s\'adaptent à tes goûts.',
                   style: TextStyle(fontSize: 13, color: Color(0xFFCFE3D2)),
                 ),
                 const SizedBox(height: 10),
@@ -163,8 +163,8 @@ class TasteEntryTile extends StatelessWidget {
                       ),
                       Text(
                         hasProfile
-                            ? 'Refaire le swipe pour affiner vos suggestions'
-                            : 'Swipez 12 recettes pour des suggestions à votre goût',
+                            ? 'Refaire le swipe pour affiner tes suggestions'
+                            : 'Swipe 12 recettes pour des suggestions à ton goût',
                         style: TextStyle(fontSize: 12, color: Colors.grey[700]),
                       ),
                     ],

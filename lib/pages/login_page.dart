@@ -23,7 +23,7 @@ class _LoginPageState extends State<LoginPage> {
     final password = _passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
-      setState(() => _errorMessage = 'Veuillez remplir tous les champs');
+      setState(() => _errorMessage = 'Remplis tous les champs');
       return;
     }
 
@@ -140,7 +140,7 @@ class _LoginPageState extends State<LoginPage> {
         ],
 
         Text(
-          desktop ? 'Connexion' : 'Login to your account',
+          desktop ? 'Connexion' : 'Connecte-toi à ton compte',
           style: TextStyle(
             fontSize: desktop ? 28 : 16,
             fontWeight: desktop ? FontWeight.bold : FontWeight.normal,
@@ -174,8 +174,8 @@ class _LoginPageState extends State<LoginPage> {
         TextFormField(
           controller: _emailController,
           decoration: InputDecoration(
-            labelText: 'Email',
-            hintText: 'votre@email.com',
+            labelText: 'E-mail',
+            hintText: 'ton@email.com',
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(
@@ -197,7 +197,7 @@ class _LoginPageState extends State<LoginPage> {
           obscureText: _obscurePassword,
           decoration: InputDecoration(
             labelText: 'Mot de passe',
-            hintText: 'Votre mot de passe',
+            hintText: 'Ton mot de passe',
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(
@@ -233,7 +233,7 @@ class _LoginPageState extends State<LoginPage> {
                 initialEmail: _emailController.text.trim(),
               ),
               child: const Text(
-                'Mot de passe oublié ?',
+                'Mot de passe oublié\u00a0?',
                 style: TextStyle(color: Color(0xFF2F6B3F)),
               ),
             ),

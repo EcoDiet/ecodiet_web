@@ -11,6 +11,7 @@ import '../recipe_infos/reviews_section.dart' show formatRating;
 import '../taste/taste_logic.dart' show recipeIngredientSummary;
 import 'home_models.dart';
 import '../../widgets/cover_network_image.dart';
+import '../../utils/text_labels.dart';
 
 /// Carte recette de l'accueil (image, durée, titre, bouton favori).
 class RecipeCard extends StatelessWidget {
@@ -21,19 +22,34 @@ class RecipeCard extends StatelessWidget {
   /// ligne d'ingrédients dans « Juste pour vous ».
   final String? reason;
 
+  /// Prend toute la largeur de sa case (grilles) au lieu de 200 px sur
+  /// téléphone (listes horizontales).
+  final bool fillWidth;
+
   const RecipeCard({
     super.key,
     required this.recipe,
     required this.onToggleFavorite,
     this.reason,
+    this.fillWidth = false,
   });
+
+  /// « Plat principal · @lea », précédé de « · » quand la note est affichée.
+  String _subtitle() {
+    final parts = [
+      typeDisplayLabel(recipe.category),
+      if (recipe.authorPseudo != null) '@${recipe.authorPseudo}',
+    ].where((part) => part.isNotEmpty).join(' · ');
+    if (parts.isEmpty) return '';
+    return recipe.rating != null ? ' · $parts' : parts;
+  }
 
   @override
   Widget build(BuildContext context) {
     final desktop = isDesktop(context);
     return Semantics(
       label:
-          'Recette : ${recipe.title}, ${recipe.category}, ${recipe.duration}'
+          'Recette : ${recipe.title}, ${typeDisplayLabel(recipe.category)}, ${recipe.duration}'
           '${recipe.inSeason ? ', de saison' : ''}'
           '${recipe.carbon != null ? ', impact carbone ${recipe.carbon!.grade.label.toLowerCase()}' : ''}'
           '${recipe.health != null ? ', score santé ${recipe.health!.grade.letter}' : ''}'
@@ -52,7 +68,7 @@ class RecipeCard extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(12),
         child: Container(
-          width: desktop ? null : 200,
+          width: desktop || fillWidth ? null : 200,
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
@@ -185,7 +201,7 @@ class RecipeCard extends StatelessWidget {
                                 const SizedBox(width: 2),
                                 Text(
                                   '${formatRating(recipe.rating!)} '
-                                  '(${recipe.ratingCount}) · ',
+                                  '(${recipe.ratingCount})',
                                   style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -195,9 +211,7 @@ class RecipeCard extends StatelessWidget {
                               ],
                               Expanded(
                                 child: Text(
-                                  recipe.authorPseudo == null
-                                      ? recipe.category
-                                      : '${recipe.category} · @${recipe.authorPseudo}',
+                                  _subtitle(),
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: Color(0xFF2F6B3F),

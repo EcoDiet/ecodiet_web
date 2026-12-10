@@ -175,7 +175,7 @@ void main() {
     final c = HomeController(api: _FakeApi([_preview(1)]));
     await c.load();
 
-    expect(c.dietOptions, containsAll(['vegetarian', 'plat principal']));
+    expect(c.dietOptions, containsAll(['Végétarien', 'Plat principal']));
   });
 
   test('un échec de chargement produit un avertissement', () async {
@@ -225,7 +225,7 @@ void main() {
     expect(await c.toggleFavorite(c.visibleRecipes.single), isFalse);
   });
 
-  test('le profil de goûts trie « Juste pour vous »', () async {
+  test('le profil de goûts trie « Juste pour toi »', () async {
     final api = _FakeApi([
       _preview(1, type: 'Plat principal'),
       _preview(2, type: 'Dessert'),
@@ -342,7 +342,7 @@ void main() {
 
     await tester.tap(find.text('Voir tout'));
     await tester.pumpAndSettle();
-    expect(find.text('Juste pour vous'), findsOneWidget);
+    expect(find.text('Juste pour toi'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Ajouter aux favoris'));
     await tester.pumpAndSettle();

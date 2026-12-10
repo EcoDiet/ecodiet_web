@@ -221,7 +221,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
       HomeController.invalidateCache();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Recette publiée !')),
+        const SnackBar(content: Text('Recette publiée\u00a0!')),
       );
       Navigator.pushReplacementNamed(context, '/recipe',
           arguments: {'id': id, 'title': titre});

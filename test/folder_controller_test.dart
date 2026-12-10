@@ -70,7 +70,8 @@ void main() {
   });
 
   test('libellés de compte', () {
-    expect(recipeCountShort(2), '2 recette(s)');
+    expect(recipeCountShort(2), '2 recettes');
+    expect(recipeCountShort(1), '1 recette');
     expect(recipeCountLong(0), 'Aucune recette');
     expect(recipeCountLong(1), '1 recette');
     expect(recipeCountLong(3), '3 recettes');
@@ -164,14 +165,14 @@ void main() {
     testWidgets('desktop : grille et retrait par le bouton', (tester) async {
       final api = await pump(tester, const Size(1400, 900));
 
-      expect(find.text('2 recette(s)'), findsOneWidget);
+      expect(find.text('2 recettes'), findsOneWidget);
       expect(find.text('Recette f1'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Retirer de la liste').first);
       await tester.pumpAndSettle();
 
       expect(find.text('Recette f1'), findsNothing);
-      expect(find.text('1 recette(s)'), findsOneWidget);
+      expect(find.text('1 recette'), findsOneWidget);
       expect(api.calls.last, 'unfav f1');
     });
 

@@ -345,7 +345,7 @@ class TasteSwipeDeckState extends State<TasteSwipeDeck>
       child: Semantics(
         liveRegion: true,
         label: 'Carte $shown sur $total : ${recipe.title}. '
-            'Utilisez les boutons Pas pour moi, Coup de cœur ou Ça me tente, '
+            'Utilise les boutons Pas pour moi, Coup de cœur ou Ça me tente, '
             'ou Voir la recette pour le détail.',
         child: GestureDetector(
           onTap: () => _setExpanded(true),

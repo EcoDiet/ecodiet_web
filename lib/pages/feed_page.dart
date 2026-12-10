@@ -14,6 +14,7 @@ import '../widgets/season_badge.dart';
 import 'home/home_models.dart';
 import 'home/recipe_card.dart' show GoalFitPill;
 import 'recipe_infos/reviews_section.dart' show formatRating;
+import '../utils/text_labels.dart';
 
 const _green = Color(0xFF2F6B3F);
 const _ink = Color(0xFF1F2E1F);
@@ -309,9 +310,9 @@ class FeedPost extends StatelessWidget {
     final details = [
       if (recipe.rating != null)
         '★ ${formatRating(recipe.rating!)} (${recipe.ratingCount})',
-      recipe.category,
+      typeDisplayLabel(recipe.category),
       if (recipe.duration.isNotEmpty) recipe.duration,
-    ].join(' · ');
+    ].where((part) => part.isNotEmpty).join(' · ');
 
     return Container(
       clipBehavior: Clip.antiAlias,
