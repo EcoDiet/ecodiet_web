@@ -85,7 +85,7 @@ class ProfileMobileHero extends StatelessWidget {
                     Icon(Icons.edit_outlined, color: Colors.white, size: 14),
                     SizedBox(width: 6),
                     Text(
-                      'Modifier le profil',
+                      'Modifier mes infos',
                       style: TextStyle(
                         fontSize: 13,
                         color: Colors.white,
@@ -264,7 +264,7 @@ class ProfileDesktopBanner extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: onEdit,
                   icon: const Icon(Icons.edit_outlined, size: 16),
-                  label: const Text('Modifier'),
+                  label: const Text('Modifier mes infos'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFF2F6B3F),
                     side:
@@ -369,26 +369,31 @@ class DesktopFoldersSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 1.1,
-          ),
-          itemCount: folders.length,
-          itemBuilder: (_, i) => KeyedSubtree(
-            key: ValueKey(folders[i].folderId),
-            child: DesktopFolderTile(
-              folder: folders[i],
-              count: countOf(folders[i]),
-              onEdit: () => onEdit(folders[i]),
-              onOpen: () => onOpen(folders[i]),
+        if (folders.isEmpty)
+          const EmptyFoldersHint(
+              'Aucun dossier pour l\'instant. Crée-en un avec « Nouveau '
+              'dossier » pour ranger tes recettes (apéros, batch cooking…).')
+        else
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1.1,
+            ),
+            itemCount: folders.length,
+            itemBuilder: (_, i) => KeyedSubtree(
+              key: ValueKey(folders[i].folderId),
+              child: DesktopFolderTile(
+                folder: folders[i],
+                count: countOf(folders[i]),
+                onEdit: () => onEdit(folders[i]),
+                onOpen: () => onOpen(folders[i]),
+              ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -659,6 +664,10 @@ class MobileFoldersSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
+        if (folders.isEmpty)
+          const EmptyFoldersHint(
+              'Aucun dossier pour l\'instant. Touche + pour en créer un et '
+              'ranger tes recettes (apéros, batch cooking…).'),
         ...folders.map((folder) => Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: FolderItem(
@@ -967,6 +976,38 @@ class LogoutTile extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Message affiché à la place de la liste quand il n'y a aucun dossier.
+class EmptyFoldersHint extends StatelessWidget {
+  const EmptyFoldersHint(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.folder,
+              color: const Color(0xFFF4A259).withValues(alpha: 0.6)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+            ),
+          ),
+        ],
       ),
     );
   }

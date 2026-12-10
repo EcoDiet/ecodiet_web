@@ -178,9 +178,10 @@ class _FilterPanelState extends State<_FilterPanel> {
     );
   }
 
+  /// Rangée des filtres choisis, de hauteur fixe (défilement horizontal) :
+  /// choisir un filtre ne fait pas descendre le reste du panneau sous le
+  /// pointeur.
   Widget _buildActiveFilters() {
-    if (_draft.activeCount == 0) return const SizedBox.shrink();
-
     final chips = <Widget>[
       ..._draft.ingredients.map(
         (value) => _activeFilterChip(value, () {
@@ -237,9 +238,26 @@ class _FilterPanelState extends State<_FilterPanel> {
       chips.add(_activeFilterChip('Recettes des membres',
           () => setState(() => _draft.membersOnly = false)));
     }
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      child: Wrap(spacing: 8, runSpacing: 8, children: chips),
+    return SizedBox(
+      height: 44,
+      child: chips.isEmpty
+          ? Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 16, 12),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Aucun filtre choisi pour l\'instant',
+                  style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                ),
+              ),
+            )
+          : ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              itemCount: chips.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (_, i) => Center(child: chips[i]),
+            ),
     );
   }
 
@@ -651,12 +669,17 @@ class _FilterMultiSelectCardState extends State<_FilterMultiSelectCard> {
   @override
   Widget build(BuildContext context) {
     final q = _query.trim().toLowerCase();
-    final visible = widget.options
-        .where((o) =>
-            !widget.selected.contains(o) &&
-            (q.isEmpty || o.toLowerCase().contains(q)))
+    // Les suggestions restent à leur place, choisies ou non : en choisir une
+    // ne fait pas bouger les autres sous le pointeur.
+    final suggested = widget.options
+        .where((o) => q.isEmpty || o.toLowerCase().contains(q))
         .take(10)
         .toList();
+    // Choix faits par la recherche, hors des suggestions : en tête.
+    final chips = [
+      ...widget.selected.where((s) => !suggested.contains(s)),
+      ...suggested,
+    ];
 
     return _FilterCard(
       title: widget.title,
@@ -697,43 +720,32 @@ class _FilterMultiSelectCardState extends State<_FilterMultiSelectCard> {
               );
             },
           ),
-          if (widget.selected.isNotEmpty) ...[
+          if (chips.isNotEmpty) ...[
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: widget.selected
-                  .map((s) => InputChip(
-                        label: Text(s),
-                        onDeleted: () {
-                          final next = {...widget.selected}..remove(s);
-                          widget.onChanged(next);
-                        },
-                      ))
-                  .toList(),
-            ),
-          ],
-          if (visible.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: visible
-                  .map(
-                    (option) => ActionChip(
-                      label: Text(option),
-                      avatar: const Icon(Icons.add_rounded, size: 16),
-                      onPressed: () {
-                        final next = {...widget.selected, option};
-                        widget.onChanged(next);
-                      },
-                    ),
-                  )
-                  .toList(),
+              children: chips.map(_optionChip).toList(),
             ),
           ],
         ],
       ),
+    );
+  }
+
+  /// Option cochable : l'icône passe de + à ✓, à largeur égale.
+  Widget _optionChip(String option) {
+    final selected = widget.selected.contains(option);
+    return FilterChip(
+      label: Text(option),
+      selected: selected,
+      showCheckmark: false,
+      avatar: Icon(selected ? Icons.check_rounded : Icons.add_rounded,
+          size: 16, color: const Color(0xFF2F6B3F)),
+      selectedColor: const Color(0xFFE9F2E6),
+      onSelected: (on) => widget.onChanged(on
+          ? {...widget.selected, option}
+          : ({...widget.selected}..remove(option))),
     );
   }
 }

@@ -313,7 +313,8 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     final seen = <String>{};
     return [
       for (final i in recette?.ingredients ?? const <Ingredient>[])
-        if (ingredientLine(fixMojibake(i.nomIngredient)) case final line
+        if (frenchRecipeText(ingredientLine(fixMojibake(i.nomIngredient)))
+            case final line
             when line.isNotEmpty && seen.add(line.toLowerCase()))
           line,
     ];
@@ -340,7 +341,9 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
       recette?.occasions.map((o) => displayLabel(o.libelle)).toList() ?? [];
 
   List<String> _instructionLabels() =>
-      parseInstructions(recette?.recette.etapes ?? '');
+      parseInstructions(recette?.recette.etapes ?? '')
+          .map(frenchRecipeText)
+          .toList();
 
   Widget _actionButtons(bool desktop) => RecipeActionButtons(
         desktop: desktop,
@@ -569,17 +572,17 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
         ],
         if (ingredients.isNotEmpty) ...[
           const SizedBox(height: 28),
-          MobileSection('Ingr\u00e9dients', ingredients),
+          RecipeListSection('Ingr\u00e9dients', ingredients),
         ],
 
         if (equipments.isNotEmpty) ...[
           const SizedBox(height: 24),
-          MobileSection('Équipements', equipments),
+          RecipeListSection('Équipements', equipments),
         ],
 
         if (instructions.isNotEmpty) ...[
           const SizedBox(height: 24),
-          MobileSection('Etapes', instructions, numbered: true),
+          RecipeListSection('Étapes', instructions, numbered: true),
         ],
 
         const SizedBox(height: 32),
@@ -778,22 +781,56 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
           const SizedBox(height: 24),
           _buildMetaInlineBar(occasions),
         ],
-        if (ingredients.isNotEmpty) ...[
+        // Ingrédients et équipements à gauche, étapes à droite.
+        if (ingredients.isNotEmpty ||
+            equipments.isNotEmpty ||
+            instructions.isNotEmpty) ...[
           const SizedBox(height: 32),
-          RecipeSection('Ingr\u00e9dients', 'liste des Ingr\u00e9dients', ingredients),
-        ],
-        if (equipments.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          RecipeSection('\u00c9quipements', 'mat\u00e9riel conseill\u00e9', equipments),
-        ],
-        if (instructions.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          RecipeSection('\u00c9tapes', 'pr\u00e9paration', instructions,
-              numbered: true),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 2,
+                child: _desktopPanel([
+                  if (ingredients.isNotEmpty)
+                    RecipeListSection('Ingrédients', ingredients),
+                  if (ingredients.isNotEmpty && equipments.isNotEmpty)
+                    const SizedBox(height: 24),
+                  if (equipments.isNotEmpty)
+                    RecipeListSection('Équipements', equipments),
+                ]),
+              ),
+              const SizedBox(width: 24),
+              Expanded(
+                flex: 3,
+                child: _desktopPanel([
+                  if (instructions.isNotEmpty)
+                    RecipeListSection('Étapes', instructions, numbered: true),
+                ]),
+              ),
+            ],
+          ),
         ],
         const SizedBox(height: 24),
         ..._reviews(desktop: true),
       ],
+    );
+  }
+
+  /// Carte blanche des listes de la fiche sur ordinateur (rien si vide).
+  Widget _desktopPanel(List<Widget> children) {
+    if (children.isEmpty) return const SizedBox.shrink();
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      ),
     );
   }
 

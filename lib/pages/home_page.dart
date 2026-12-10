@@ -31,6 +31,9 @@ class _HomePageState extends State<HomePage> {
   late final HomeController _c = widget.controller ?? HomeController();
   late final bool _ownsController = widget.controller == null;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  /// Titre « Nos recettes » : on y remonte en changeant de page.
+  final GlobalKey _recipesTitleKey = GlobalKey();
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounceTimer;
 
@@ -288,33 +291,17 @@ class _HomePageState extends State<HomePage> {
 
                           // Section "Nos recettes"
                           if (_c.visibleRecipes.isNotEmpty) ...[
-                            _buildSectionTitle(
-                              'Nos recettes (${_c.filteredRecipeCount})',
-                              icon: Icons.restaurant_rounded,
-                              showViewAll: false,
+                            KeyedSubtree(
+                              key: _recipesTitleKey,
+                              child: _buildSectionTitle(
+                                'Nos recettes (${_c.filteredRecipeCount})',
+                                icon: Icons.restaurant_rounded,
+                                showViewAll: false,
+                              ),
                             ),
                             const SizedBox(height: 12),
-                            if (desktop)
-                              _buildRecipeGrid(context, _c.visibleRecipes)
-                            else
-                              SizedBox(
-                                height: 220,
-                                child: ListView.builder(
-                                  scrollDirection: Axis.horizontal,
-                                  itemCount: _c.visibleRecipes.length,
-                                  itemBuilder: (context, index) {
-                                    final recipe = _c.visibleRecipes[index];
-                                    return Padding(
-                                      key: ValueKey(recipe.id),
-                                      padding: const EdgeInsets.only(right: 12),
-                                      child: RecipeCard(
-          recipe: recipe,
-          onToggleFavorite: () => _toggleFavorite(recipe),
-        ),
-                                    );
-                                  },
-                                ),
-                              ),
+                            // Grille verticale, une colonne sur téléphone.
+                            _buildRecipeGrid(context, _c.visibleRecipes),
                             const SizedBox(height: 12),
                             _buildRecipePagination(),
                             const SizedBox(height: 24),
@@ -689,11 +676,15 @@ class _HomePageState extends State<HomePage> {
       BuildContext context, List<RecipeDisplayModel> recipes,
       {bool withReasons = false}) {
     final width = MediaQuery.of(context).size.width;
+    // Une colonne sur téléphone : à deux, les badges des cartes se
+    // chevauchent et les titres sont coupés.
     final crossAxisCount = width >= 1100
         ? 4
         : width >= 850
             ? 3
-            : 2;
+            : width >= 560
+                ? 2
+                : 1;
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -709,44 +700,61 @@ class _HomePageState extends State<HomePage> {
         return KeyedSubtree(
           key: ValueKey(recipe.id),
           child: RecipeCard(
-          recipe: recipe,
-          reason: withReasons ? _c.recommendationReasonFor(recipe.id) : null,
-          onToggleFavorite: () => _toggleFavorite(recipe),
-        ),
+            recipe: recipe,
+            reason: withReasons ? _c.recommendationReasonFor(recipe.id) : null,
+            onToggleFavorite: () => _toggleFavorite(recipe),
+            fillWidth: true,
+          ),
         );
       },
     );
+  }
+
+  /// Change de page puis remonte au titre « Nos recettes » : sinon, en bas
+  /// de la grille, on arriverait à la fin de la page suivante.
+  void _goToPage(int page) {
+    _c.goToPage(page);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final titleContext = _recipesTitleKey.currentContext;
+      if (titleContext == null || !titleContext.mounted) return;
+      Scrollable.ensureVisible(titleContext,
+          duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+    });
   }
 
   Widget _buildRecipePagination() {
     final canGoPrevious = _c.canGoPrevious;
     final canGoNext = _c.canGoNext;
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        OutlinedButton.icon(
-          onPressed:
-              canGoPrevious ? () => _c.goToPage(_c.recipePage - 1) : null,
-          icon: const Icon(Icons.chevron_left_rounded),
-          label: const Text('Précédent'),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Text(
-            'Page ${_c.recipePage + 1} / ${_c.totalRecipePages}',
-            style: const TextStyle(
-              color: Color(0xFF1F2E1F),
-              fontWeight: FontWeight.w600,
+    // Réduite au besoin pour tenir sur les écrans étroits.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          OutlinedButton.icon(
+            onPressed:
+                canGoPrevious ? () => _goToPage(_c.recipePage - 1) : null,
+            icon: const Icon(Icons.chevron_left_rounded),
+            label: const Text('Précédent'),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Text(
+              'Page ${_c.recipePage + 1} / ${_c.totalRecipePages}',
+              style: const TextStyle(
+                color: Color(0xFF1F2E1F),
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
-        ),
-        OutlinedButton.icon(
-          onPressed: canGoNext ? () => _c.goToPage(_c.recipePage + 1) : null,
-          icon: const Icon(Icons.chevron_right_rounded),
-          label: const Text('Suivant'),
-        ),
-      ],
+          OutlinedButton.icon(
+            onPressed: canGoNext ? () => _goToPage(_c.recipePage + 1) : null,
+            icon: const Icon(Icons.chevron_right_rounded),
+            label: const Text('Suivant'),
+          ),
+        ],
+      ),
     );
   }
 

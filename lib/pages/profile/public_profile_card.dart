@@ -153,7 +153,7 @@ class _PublicProfileCardState extends State<PublicProfileCard> {
                   OutlinedButton.icon(
                     onPressed: _edit,
                     icon: const Icon(Icons.edit_outlined, size: 16),
-                    label: const Text('Modifier'),
+                    label: const Text('Modifier mon profil'),
                   ),
                   TextButton(
                     onPressed: () => Navigator.pushNamed(context, '/user',

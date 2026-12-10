@@ -292,20 +292,24 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   }
 
   Future<void> _validateStep1() async {
-    if (_firstNameController.text.trim().isEmpty) {
-      _showError('Le prénom est requis');
+    // Tous les champs mal remplis d'un coup, plutôt qu'un seul à la fois.
+    final problems = [
+      if (_firstNameController.text.trim().isEmpty) 'Le prénom est requis.',
+      if (_lastNameController.text.trim().isEmpty) 'Le nom est requis.',
+      if (!EmailValidator.validate(_emailController.text.trim()))
+        'Adresse e-mail invalide.',
+      if (_pseudoController.text.trim().isEmpty) 'Le pseudo est requis.',
+      if (_passwordController.text.length < 8)
+        'Le mot de passe doit contenir au moins 8 caractères.',
+      if (_passwordController.text != _confirmController.text)
+        'Les mots de passe ne correspondent pas.',
+    ];
+    if (problems.isNotEmpty) {
+      _showError(problems.join('\n'));
       return;
     }
-    if (_lastNameController.text.trim().isEmpty) {
-      _showError('Le nom est requis');
-      return;
-    }
-    if (!EmailValidator.validate(_emailController.text.trim())) {
-      _showError('Adresse email invalide');
-      return;
-    }
-    if (_isCheckingEmail) {
-      _showError('Verification de l email en cours...');
+    if (_isCheckingEmail || _isCheckingPseudo) {
+      _showError('Vérification en cours, réessaie dans un instant.');
       return;
     }
     if (_isEmailAvailable == null) {
@@ -315,18 +319,6 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
         _isEmailAvailable = available;
         _emailCheckMessage = available ? 'E-mail disponible' : 'E-mail déjà utilisé';
       });
-    }
-    if (_isEmailAvailable == false) {
-      _showError('Cet e-mail est déjà inscrit');
-      return;
-    }
-    if (_pseudoController.text.trim().isEmpty) {
-      _showError('Le pseudo est requis');
-      return;
-    }
-    if (_isCheckingPseudo) {
-      _showError('Verification du pseudo en cours...');
-      return;
     }
     if (_isPseudoAvailable == null) {
       final available =
@@ -338,16 +330,12 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
             available ? 'Pseudo disponible' : 'Pseudo déjà utilisé';
       });
     }
-    if (_isPseudoAvailable == false) {
-      _showError('Ce pseudo est déjà pris');
-      return;
-    }
-    if (_passwordController.text.length < 8) {
-      _showError('Le mot de passe doit contenir au moins 8 caractères');
-      return;
-    }
-    if (_passwordController.text != _confirmController.text) {
-      _showError('Les mots de passe ne correspondent pas');
+    final taken = [
+      if (_isEmailAvailable == false) 'Cet e-mail est déjà inscrit.',
+      if (_isPseudoAvailable == false) 'Ce pseudo est déjà pris.',
+    ];
+    if (taken.isNotEmpty) {
+      _showError(taken.join('\n'));
       return;
     }
     _goToStep(1);

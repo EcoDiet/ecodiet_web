@@ -159,39 +159,49 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
     }
   }
 
-  String? _validate() {
-    if (_photo == null) return 'Ajoute une photo de ta recette.';
-    if (_titre.text.trim().length < 3) return 'Donne un titre à ta recette.';
+  /// Tout ce qui manque encore, dans l'ordre du formulaire (vide si la
+  /// recette est prête à être publiée).
+  List<String> _validate() {
+    final problems = <String>[];
+    if (_photo == null) problems.add('Ajoute une photo de ta recette.');
+    if (_titre.text.trim().length < 3) {
+      problems.add('Donne un titre à ta recette.');
+    }
     final duree = int.tryParse(_duree.text.trim());
     if (duree == null || duree < 1 || duree > 1440) {
-      return 'Indique la durée totale, en minutes.';
+      problems.add('Indique la durée totale, en minutes.');
     }
     final portions = int.tryParse(_portions.text.trim());
     if (portions == null || portions < 1 || portions > 50) {
-      return 'Indique le nombre de portions (de 1 à 50).';
+      problems.add('Indique le nombre de portions (de 1 à 50).');
     }
-    if (_typePlatId == null) return 'Choisis le type de plat.';
-    if (_regimeId == null) return 'Choisis le régime de la recette.';
-    if (_lines.isEmpty) return 'Ajoute au moins un ingrédient.';
+    if (_typePlatId == null) problems.add('Choisis le type de plat.');
+    if (_regimeId == null) problems.add('Choisis le régime de la recette.');
+    if (_lines.isEmpty) problems.add('Ajoute au moins un ingrédient.');
     // Sans quantité, le score se fonde sur un poids par défaut : on la demande,
     // sauf pour le sel, l'eau et les autres ingrédients sans effet sur le score.
-    for (final row in _ingredients) {
-      final name = row.name.text.trim();
-      if (name.isEmpty || parseQuantity(row.quantity.text) != null) continue;
-      if (lineStatus(row.line) != LineStatus.negligible) {
-        return 'Indique la quantité de « $name ».';
-      }
+    final sansQuantite = [
+      for (final row in _ingredients)
+        if (row.name.text.trim().isNotEmpty &&
+            parseQuantity(row.quantity.text) == null &&
+            lineStatus(row.line) != LineStatus.negligible)
+          '« ${row.name.text.trim()} »',
+    ];
+    if (sansQuantite.isNotEmpty) {
+      problems.add('Indique la quantité de ${sansQuantite.join(', ')}.');
     }
     if (_etapes.every((c) => c.text.trim().isEmpty)) {
-      return 'Ajoute au moins une étape.';
+      problems.add('Ajoute au moins une étape.');
     }
-    return null;
+    return problems;
   }
 
   Future<void> _publish() async {
-    final problem = _validate();
-    if (problem != null) {
-      setState(() => _error = problem);
+    final problems = _validate();
+    if (problems.isNotEmpty) {
+      setState(() => _error = problems.length == 1
+          ? problems.single
+          : 'Il manque encore :\n• ${problems.join('\n• ')}');
       return;
     }
     final publisher = _api.recipePublisher;
