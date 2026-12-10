@@ -117,7 +117,7 @@ class _FeedPageState extends State<FeedPage> {
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(
-                desktop ? 32 : 16, desktop ? 32 : 20, desktop ? 32 : 16, 110),
+                desktop ? 32 : 16, desktop ? 32 : 20, desktop ? 32 : 16, 32),
             children: [
               Center(
                 child: ConstrainedBox(

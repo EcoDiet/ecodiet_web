@@ -154,16 +154,28 @@ void main() {
     expect(find.text('Faible · estimation Agribalyse'), findsOneWidget);
     expect(find.text('Détail par étape'), findsNothing);
 
+    expect(find.byIcon(Icons.expand_more), findsNothing);
+
     await pump(const RecipeCarbon(
       intensity: 2,
       coverage: 1,
       stages: [1.5, 0.1, 0.1, 0.2, 0.004, 0.096],
     ));
+    // Replié au départ, comme le score santé : un appui déplie le détail.
+    expect(find.text('Détail par étape'), findsNothing);
+    await tester.tap(find.text('Impact carbone'));
+    await tester.pump();
+    expect(find.byIcon(Icons.expand_less), findsOneWidget);
     expect(find.text('Détail par étape'), findsOneWidget);
     expect(find.text('Transport'), findsOneWidget);
     expect(find.text('0,20 kg'), findsOneWidget);
     expect(find.text('10 %'), findsOneWidget);
     expect(find.text('75 %'), findsOneWidget);
     expect(find.text('< 1 %'), findsOneWidget);
+
+    // Un second appui le replie.
+    await tester.tap(find.text('Impact carbone'));
+    await tester.pump();
+    expect(find.text('Détail par étape'), findsNothing);
   });
 }

@@ -286,17 +286,26 @@ class InfoCard extends StatelessWidget {
 }
 
 /// Encart impact carbone : estimation Agribalyse en kg CO2e par kg de plat,
-/// avec sa classe A à E et son détail par étape (agriculture, transport…),
-/// ou « - » quand trop d'ingrédients sont inconnus.
-class CarbonFootprintCard extends StatelessWidget {
+/// avec sa classe A à E, ou « - » quand trop d'ingrédients sont inconnus.
+/// Comme le score santé, un appui sur l'en-tête déplie le détail par étape
+/// (agriculture, transport…).
+class CarbonFootprintCard extends StatefulWidget {
   final RecipeCarbon? carbon;
 
   const CarbonFootprintCard({super.key, this.carbon});
 
   @override
+  State<CarbonFootprintCard> createState() => _CarbonFootprintCardState();
+}
+
+class _CarbonFootprintCardState extends State<CarbonFootprintCard> {
+  bool _open = false;
+
+  @override
   Widget build(BuildContext context) {
-    final carbon = this.carbon;
+    final carbon = widget.carbon;
     final grade = carbon?.grade;
+    final hasDetail = carbon != null && carbon.stages.isNotEmpty;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -313,8 +322,12 @@ class CarbonFootprintCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _summary(carbon, grade),
-          if (carbon != null && carbon.stages.isNotEmpty) ...[
+          InkWell(
+            onTap: hasDetail ? () => setState(() => _open = !_open) : null,
+            borderRadius: BorderRadius.circular(8),
+            child: _summary(carbon, grade, hasDetail: hasDetail),
+          ),
+          if (hasDetail && _open) ...[
             const SizedBox(height: 14),
             CarbonStagesBreakdown(carbon: carbon),
           ],
@@ -323,7 +336,8 @@ class CarbonFootprintCard extends StatelessWidget {
     );
   }
 
-  Widget _summary(RecipeCarbon? carbon, CarbonGrade? grade) {
+  Widget _summary(RecipeCarbon? carbon, CarbonGrade? grade,
+      {required bool hasDetail}) {
     return Row(
       children: [
         Container(
@@ -395,6 +409,9 @@ class CarbonFootprintCard extends StatelessWidget {
             ),
           ),
         ],
+        if (hasDetail)
+          Icon(_open ? Icons.expand_less : Icons.expand_more,
+              color: Colors.grey[600]),
       ],
     );
   }

@@ -21,7 +21,6 @@ import 'services/carbon_calculator.dart';
 import 'services/nutrition_calculator.dart';
 import 'services/ecodiet_api.dart';
 import 'services/season_calendar.dart';
-import 'utils/responsive.dart';
 import 'widgets/app_navigation.dart';
 
 final logger = Logger(
@@ -234,6 +233,12 @@ class MyApp extends StatelessWidget {
 
     return MaterialApp(
       title: 'EcoDiet',
+      navigatorKey: appNavigatorKey,
+      navigatorObservers: [appPageTracker],
+      // Sur ordinateur, barre de navigation fixe à gauche de toutes les
+      // pages (lib/widgets/app_navigation.dart).
+      builder: (context, child) =>
+          AppFrame(child: child ?? const SizedBox.shrink()),
       theme: ThemeData(
         textTheme: mainTextTheme,
         scaffoldBackgroundColor: const Color(0xFFF5ECD9),
@@ -292,53 +297,40 @@ class MyApp extends StatelessWidget {
         '/login': (context) => const LoginPage(),
         '/create_account': (context) => const CreateAccountPage(),
         '/home': (context) => const MyHomePage(),
-        // Pages ouvertes par-dessus l'écran principal : sur ordinateur, la
-        // barre de navigation compacte reste à gauche (WithAppNavigation).
-        '/profile': (context) =>
-            const WithAppNavigation(child: ProfilePage()),
-        '/taste': (context) =>
-            const WithAppNavigation(child: TasteSwipePage()),
-        '/publish': (context) =>
-            const WithAppNavigation(child: PublishRecipePage()),
+        '/profile': (context) => const ProfilePage(),
+        '/taste': (context) => const TasteSwipePage(),
+        '/publish': (context) => const PublishRecipePage(),
         '/user': (context) {
           final args = ModalRoute.of(context)!.settings.arguments
               as Map<String, dynamic>?;
-          return WithAppNavigation(
-            child: UserProfilePage(userId: args?['id'] as String?),
-          );
+          return UserProfilePage(userId: args?['id'] as String?);
         },
         '/recipe': (context) {
           final args = ModalRoute.of(context)!.settings.arguments
               as Map<String, dynamic>?;
-          return WithAppNavigation(
-            child: RecipeInfosPage(
-              id: args?['id'] as String?,
-              title: args?['title'] as String?,
-              description: args?['description'] as String?,
-              duration: args?['duration'] as String?,
-            ),
+          return RecipeInfosPage(
+            id: args?['id'] as String?,
+            title: args?['title'] as String?,
+            description: args?['description'] as String?,
+            duration: args?['duration'] as String?,
           );
         },
         '/quiz': (context) {
           final args = ModalRoute.of(context)!.settings.arguments
               as Map<String, dynamic>?;
-          return WithAppNavigation(
-            child: QuizPage(
-              id: args?['id'] as String?,
-              title: args?['title'] as String?,
-              description: args?['description'] as String?,
-            ),
+          return QuizPage(
+            id: args?['id'] as String?,
+            title: args?['title'] as String?,
+            description: args?['description'] as String?,
           );
         },
         '/folder': (context) {
           final args = ModalRoute.of(context)!.settings.arguments
               as Map<String, dynamic>?;
-          return WithAppNavigation(
-            child: FolderPage(
-              id: args?['id'] as String?,
-              label: args?['label'] as String?,
-              color: args?['color'] as Color?,
-            ),
+          return FolderPage(
+            id: args?['id'] as String?,
+            label: args?['label'] as String?,
+            color: args?['color'] as Color?,
           );
         },
       },
@@ -352,8 +344,8 @@ final Map<String, WidgetBuilder> _initialRoutes = {
   '/login': (_) => const LoginPage(),
   '/create_account': (_) => const CreateAccountPage(),
   '/home': (_) => const MyHomePage(),
-  '/profile': (_) => const WithAppNavigation(child: ProfilePage()),
-  '/taste': (_) => const WithAppNavigation(child: TasteSwipePage()),
+  '/profile': (_) => const ProfilePage(),
+  '/taste': (_) => const TasteSwipePage(),
 };
 
 class MyHomePage extends StatefulWidget {
@@ -381,88 +373,6 @@ class _MyHomePageState extends State<MyHomePage> {
 
   void _onTabChanged() => setState(() {});
 
-  Widget _buildNavItem({
-    required IconData icon,
-    required IconData selectedIcon,
-    required String label,
-    required int index,
-  }) {
-    final isSelected = selectedIndex == index;
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      label: label,
-      child: InkWell(
-        onTap: () => currentTab.value = index,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? Colors.white.withValues(alpha: 0.10)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                isSelected ? selectedIcon : icon,
-                color: isSelected ? Colors.white : const Color(0xFFF5ECD9),
-                size: 22,
-              ),
-              const SizedBox(width: 14),
-              Text(
-                label,
-                style: TextStyle(
-                  color: isSelected ? Colors.white : const Color(0xFFF5ECD9),
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                  fontSize: 14,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLogoutButton(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Déconnexion',
-      child: InkWell(
-        onTap: () async {
-          await api.logout();
-          currentTab.value = 0;
-          if (!context.mounted) return;
-          Navigator.pushReplacementNamed(context, '/login');
-        },
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: const Row(
-            children: [
-              Icon(Icons.logout, color: Color(0xFFF5ECD9), size: 20),
-              SizedBox(width: 14),
-              Text(
-                'Déconnexion',
-                style: TextStyle(
-                  color: Color(0xFFF5ECD9),
-                  fontSize: 14,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final Widget page = switch (selectedIndex) {
@@ -477,209 +387,8 @@ class _MyHomePageState extends State<MyHomePage> {
       _ => const ProfilePage(),
     };
 
-    if (isDesktop(context)) {
-      return Scaffold(
-        body: Row(
-          children: [
-            Container(
-              width: 220,
-              color: const Color(0xFF1F3A24),
-              child: Column(
-                children: [
-                  // Logo + titre
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 32, 20, 24),
-                    child: Column(
-                      children: [
-                        Image.asset(
-                          'lib/assets/logo/EcoDiet-Logo-beige.png',
-                          height: 52,
-                          semanticLabel: 'Logo EcoDiet',
-                        ),
-                        const SizedBox(height: 10),
-                        const Text(
-                          'Mangez naturellement',
-                          style: TextStyle(
-                            color: Color(0xFFF5ECD9),
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Divider(color: Color(0xFF2F5435), height: 1),
-                  const SizedBox(height: 16),
-
-                  // Navigation items
-                  _buildNavItem(
-                    icon: Icons.home_outlined,
-                    selectedIcon: Icons.home,
-                    label: 'Accueil',
-                    index: 0,
-                  ),
-                  _buildNavItem(
-                    icon: Icons.dynamic_feed_outlined,
-                    selectedIcon: Icons.dynamic_feed,
-                    label: 'Fil',
-                    index: 1,
-                  ),
-                  _buildNavItem(
-                    icon: Icons.favorite_border,
-                    selectedIcon: Icons.favorite,
-                    label: 'Favoris',
-                    index: 2,
-                  ),
-                  _buildNavItem(
-                    icon: Icons.person_outline,
-                    selectedIcon: Icons.person,
-                    label: 'Profil',
-                    index: 3,
-                  ),
-
-                  const Spacer(),
-
-                  // Déconnexion
-                  const Divider(color: Color(0xFF2F5435), height: 1),
-                  _buildLogoutButton(context),
-                  const SizedBox(height: 16),
-                ],
-              ),
-            ),
-            Container(width: 1, color: const Color(0xFFD8D0C0)),
-            Expanded(child: page),
-          ],
-        ),
-      );
-    }
-
-    return Scaffold(
-      extendBody: true,
-      body: page,
-      bottomNavigationBar: _buildFloatingNavBar(),
-    );
-  }
-
-  Widget _buildFloatingNavBar() {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-        child: Container(
-          height: 64,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(32),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.10),
-                blurRadius: 30,
-                offset: const Offset(0, 8),
-              ),
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _buildNavPillItem(
-                icon: Icons.home_outlined,
-                selectedIcon: Icons.home_rounded,
-                label: 'Accueil',
-                index: 0,
-              ),
-              _buildNavPillItem(
-                icon: Icons.dynamic_feed_outlined,
-                selectedIcon: Icons.dynamic_feed_rounded,
-                label: 'Fil',
-                index: 1,
-              ),
-              _buildNavPillItem(
-                icon: Icons.favorite_border_rounded,
-                selectedIcon: Icons.favorite_rounded,
-                label: 'Favoris',
-                index: 2,
-              ),
-              _buildNavPillItem(
-                icon: Icons.person_outline_rounded,
-                selectedIcon: Icons.person_rounded,
-                label: 'Profil',
-                index: 3,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavPillItem({
-    required IconData icon,
-    required IconData selectedIcon,
-    required String label,
-    required int index,
-  }) {
-    final isSelected = selectedIndex == index;
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      label: label,
-      child: InkWell(
-        onTap: () => currentTab.value = index,
-        borderRadius: BorderRadius.circular(24),
-        child: AnimatedContainer(
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeInOut,
-        padding: EdgeInsets.symmetric(
-          horizontal: isSelected ? 18 : 14,
-          vertical: 10,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFFEA853D).withValues(alpha: 0.12)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: Icon(
-                isSelected ? selectedIcon : icon,
-                key: ValueKey(isSelected),
-                color: isSelected
-                    ? const Color(0xFFEA853D)
-                    : const Color(0xFFB0B0B0),
-                size: 24,
-              ),
-            ),
-            AnimatedSize(
-                duration: const Duration(milliseconds: 280),
-                curve: Curves.easeInOut,
-                child: isSelected
-                    ? Row(
-                        children: [
-                          const SizedBox(width: 7),
-                          Text(
-                            label,
-                            style: const TextStyle(
-                              color: Color(0xFFEA853D),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.1,
-                            ),
-                          ),
-                        ],
-                      )
-                    : const SizedBox.shrink(),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+    // La barre de navigation (à gauche sur ordinateur, en bas sur téléphone)
+    // est dans le cadre de l'app (AppFrame) : fixe d'une page à l'autre.
+    return Scaffold(body: page);
   }
 }

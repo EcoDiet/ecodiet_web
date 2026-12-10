@@ -77,7 +77,7 @@ class _AllRecipesPageState extends State<AllRecipesPage> {
                 ? 2
                 : 1;
     return GridView.builder(
-      padding: EdgeInsets.fromLTRB(desktop ? 32 : 16, 16, desktop ? 32 : 16, 100),
+      padding: EdgeInsets.fromLTRB(desktop ? 32 : 16, 16, desktop ? 32 : 16, 32),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: crossAxisCount,
         crossAxisSpacing: 12,
