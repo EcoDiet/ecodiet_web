@@ -1,8 +1,10 @@
 """Impact carbone des ingrédients, d'après Agribalyse 4 (ADEME).
 
 Source : ADEME, AGRIBALYSE 4 - Synthèse (licence ouverte), portail data.ademe.fr,
-indicateur « Changement climatique » en kg CO2e par kg de produit. L'extrait utilisé
-est figé dans scripts/agribalyse4_climat.json.
+indicateur « Changement climatique » en kg CO2e par kg de produit, et AGRIBALYSE 4 -
+Détail par étape pour sa répartition (agriculture, transformation, emballage, transport,
+supermarché et distribution, consommation). L'extrait utilisé est figé dans
+scripts/agribalyse4_climat.json (« co2 » : total, « etapes » : les six étapes).
 
 Chaque ligne d'ingrédient (texte libre : « 1.5 kg de boeuf macreuse », « 2 oignons »)
 reçoit :
@@ -327,6 +329,26 @@ PREFIXE_EPICE = '11'
 # Masse maximale par produit : une boîte de concentré de tomates fait 70 à 140 g.
 PLAFONDS = {'20268': 140}
 
+# Le détail par étape de quelques produits ne correspond pas à leur total (agriculture
+# nulle, transformation des centaines de fois trop forte) : on reprend la répartition
+# d'un produit proche, ramenée à leur total.
+ETAPES_SUBSTITUT = {
+    '20059': '20031',  # Épinard, cru → Laitue, crue
+    '20064': '20009',  # Navet, pelé, cru → Carotte, crue
+    '20072': '20173',  # Petits pois, crus → Pois mange-tout, cru
+}
+# Écart toléré entre la somme des étapes et le total de la synthèse.
+ECART_ETAPES = 0.2
+
+
+def etapes(agb: dict, code: str) -> list:
+    """Les six étapes en kg CO2e/kg, ramenées au total de la synthèse."""
+    source = agb[ETAPES_SUBSTITUT.get(code, code)]
+    somme = sum(source['etapes'])
+    assert abs(somme - source['co2']) <= ECART_ETAPES * source['co2'], \
+        f'détail par étape incohérent pour {code} ({agb[code]["nom"]}) : ajouter un substitut'
+    return [round(v * agb[code]['co2'] / somme, 4) for v in source['etapes']]
+
 
 def produit(texte: str):
     """(code, grammes par pièce) de la règle trouvée le plus tôt, puis la plus longue."""
@@ -394,7 +416,9 @@ def main() -> None:
     sortie = ROOT / 'assets' / 'data' / 'carbone.json'
     sortie.write_text(json.dumps({
         'source': 'ADEME, AGRIBALYSE 4 - Synthèse, changement climatique en kg CO2e/kg (licence ouverte)',
-        'produits': {c: {'nom': agb[c]['nom'], 'co2': agb[c]['co2']}
+        'etapes': ['Agriculture', 'Transformation', 'Emballage', 'Transport',
+                   'Supermarché et distribution', 'Consommation'],
+        'produits': {c: {'nom': agb[c]['nom'], 'co2': agb[c]['co2'], 'etapes': etapes(agb, c)}
                      for c in sorted({code for _, code, _ in REGLES})},
         'negligeable': NEGLIGEABLE.pattern,
         'regles': [[motif, code, piece] for motif, code, piece in REGLES],

@@ -286,7 +286,8 @@ class InfoCard extends StatelessWidget {
 }
 
 /// Encart impact carbone : estimation Agribalyse en kg CO2e par kg de plat,
-/// avec sa classe A à E, ou « - » quand trop d'ingrédients sont inconnus.
+/// avec sa classe A à E et son détail par étape (agriculture, transport…),
+/// ou « - » quand trop d'ingrédients sont inconnus.
 class CarbonFootprintCard extends StatelessWidget {
   final RecipeCarbon? carbon;
 
@@ -309,79 +310,179 @@ class CarbonFootprintCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: const Color(0xFF2F6B3F).withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(Icons.eco, color: Color(0xFF2F6B3F), size: 24),
+          _summary(carbon, grade),
+          if (carbon != null && carbon.stages.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            CarbonStagesBreakdown(carbon: carbon),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _summary(RecipeCarbon? carbon, CarbonGrade? grade) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: const Color(0xFF2F6B3F).withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(8),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Impact carbone',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF1F2E1F),
-                  ),
-                ),
-                Text(
-                  grade == null
-                      ? 'Estimation indisponible'
-                      : '${grade.label} · estimation Agribalyse',
-                  style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          child: const Icon(Icons.eco, color: Color(0xFF2F6B3F), size: 24),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                carbon == null
-                    ? '-'
-                    : carbon.intensityLabel.replaceAll('/kg', ''),
-                style: const TextStyle(
+              const Text(
+                'Impact carbone',
+                style: TextStyle(
                   fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2F6B3F),
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF1F2E1F),
                 ),
               ),
               Text(
-                'par kg de plat',
+                grade == null
+                    ? 'Estimation indisponible'
+                    : '${grade.label} · estimation Agribalyse',
                 style: TextStyle(fontSize: 12, color: Colors.grey[700]),
               ),
             ],
           ),
-          if (grade != null) ...[
-            const SizedBox(width: 10),
-            Container(
-              width: 32,
-              height: 32,
-              alignment: Alignment.center,
-              decoration:
-                  BoxDecoration(color: grade.color, shape: BoxShape.circle),
-              child: Text(
-                grade.letter,
-                semanticsLabel: 'Classe ${grade.letter}',
-                style: const TextStyle(
-                  fontSize: 15,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                ),
+        ),
+        const SizedBox(width: 8),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              carbon == null
+                  ? '-'
+                  : carbon.intensityLabel.replaceAll('/kg', ''),
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF2F6B3F),
               ),
             ),
+            Text(
+              'par kg de plat',
+              style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+            ),
           ],
+        ),
+        if (grade != null) ...[
+          const SizedBox(width: 10),
+          Container(
+            width: 32,
+            height: 32,
+            alignment: Alignment.center,
+            decoration:
+                BoxDecoration(color: grade.color, shape: BoxShape.circle),
+            child: Text(
+              grade.letter,
+              semanticsLabel: 'Classe ${grade.letter}',
+              style: const TextStyle(
+                fontSize: 15,
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
         ],
-      ),
+      ],
+    );
+  }
+}
+
+/// Détail de l'impact carbone par étape : barre empilée puis une ligne par
+/// étape (kg CO2e par kg de plat et part du total).
+class CarbonStagesBreakdown extends StatelessWidget {
+  final RecipeCarbon carbon;
+
+  const CarbonStagesBreakdown({super.key, required this.carbon});
+
+  static String _kg(double v) => v.toStringAsFixed(2).replaceAll('.', ',');
+
+  static String _percent(double share) {
+    final p = share * 100;
+    return p > 0 && p < 1 ? '< 1 %' : '${p.round()} %';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final stages = CarbonStage.values;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Détail par étape',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Colors.grey[800],
+          ),
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: SizedBox(
+            height: 8,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final stage in stages)
+                  if ((carbon.share(stage) * 1000).round() > 0)
+                    Expanded(
+                      flex: (carbon.share(stage) * 1000).round(),
+                      child: ColoredBox(color: stage.color),
+                    ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        for (final stage in stages)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(
+              children: [
+                Icon(stage.icon, size: 16, color: stage.color),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    stage.label,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF1F2E1F),
+                    ),
+                  ),
+                ),
+                Text(
+                  '${_kg(carbon.stages[stage.index])} kg',
+                  style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+                ),
+                SizedBox(
+                  width: 44,
+                  child: Text(
+                    _percent(carbon.share(stage)),
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF1F2E1F),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
