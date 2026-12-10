@@ -39,16 +39,20 @@ ROOT = SCRIPTS.parent
 
 # Ingrédients sans impact notable : ignorés (ni masse ni carbone).
 NEGLIGEABLE = re.compile(
-    r'\b(eau|sel|gros sel|fleur de sel|bouillon|fond (de|blanc|brun)|fumet|glacons?|'
-    r'court[- ]bouillon|kub|tabasco|wasabi|glutamate|bicarbonate|nori|the)\b'
+    r'\b(eau|sel|gros sel|fleur de sel|bouillons?|fond (de|blanc|brun)|fumet|glacons?|'
+    r'court[- ]bouillon|kub|tabasco|wasabi|glutamate|bicarbonate|nori|the|'
+    # Écorce d'orange séchée (daube), bouquet garni : parfument, ne se mangent pas.
+    r'oranges?\b.*\bsech\w*|bouquets? garnis?)\b'
 )
 
 # (motif, code AGB, grammes par pièce). Le motif s'applique au texte normalisé.
 REGLES = [
     # Viandes
     (r'\b(boeuf|bœuf|bourguignon|macreuse|gite|jarret de boeuf|joue de boeuf|bavette|'
-     r'rumsteck|entrecote|faux[- ]filet|onglet|basse[- ]cote|aiguillette|plat de cote)\b', '6202', 200),
+     r'rumsteck|entrecote|faux[- ]filet|onglet|basse[- ]cote|aiguillette|plat de cote|hampe)\b', '6202', 200),
     (r'\bpaleron\b', '6270', 200),
+    (r'\b(rosbif|rosbeef|roti de boeuf)\b', '6202', 1000),
+    (r'\blangues?( de boeuf)?\b', '40202', 1200),
     (r'\b(viande hachee|boeuf hache|steak hache|steaks haches|hache de boeuf)\b', '6252', 125),
     (r'\b(veau|blanquette|tendron|osso[- ]?buco)\b', '6560', 200),
     (r'\bescalopes? de veau\b', '6521', 150),
@@ -86,12 +90,14 @@ REGLES = [
     (r'\bsaumon fume\b', '26037', 30),
     (r'\bthon\b', '26076', 150),
     (r'\bthon (en boite|au naturel|a l huile)\b', '26039', 140),
-    (r'\b(cabillaud|dos de cabillaud|merlu|colin|poisson blanc|lotte|dorade|bar|sole|'
+    (r'\b(cabillaud|dos de cabillaud|merlu|colin|poisson blanc|lotte|dorade|bar|soles?|'
      r'saint[- ]pierre|eglefin|haddock)\b', '26043', 150),
     (r'\blieu\b', '26134', 150),
     (r'\b(poissons?|raies?|filets? de poisson)\b', '26043', 150),
     (r'\b(saint[- ]jacques|noix de saint[- ]jacques|petoncles?|noix de petoncle)\b', '10045', 25),
-    (r'\b(crevettes?|gambas|langoustines?)\b', '10021', 20),
+    (r'\b(crevettes?|gambas|langoustines?|scampis?)\b', '10021', 20),
+    # Mélange surgelé (moules, calamars, crevettes…) : compté comme des moules.
+    (r'\bfruits de mer\b', '10014', 0),
     (r'\bmoules?\b', '10014', 0),
     (r'\b(calamars?|encornets?|seiches?)\b', '10001', 100),
     (r'\banchois\b', '26187', 4),
@@ -110,10 +116,11 @@ REGLES = [
     (r'\bcomte\b', '12110', 0),
     (r'\bmozzarella\b', '19590', 125),
     (r'\bcheddar\b', '12726', 20),
+    (r'\bgouda\b', '12736', 30),
     (r'\b(chevre|buche de chevre|crottin)\b', '12812', 60),
     (r'\bfeta\b', '12061', 200),
     (r'\b(camembert|brie|coulommiers)\b', '12001', 250),
-    (r'\b(reblochon)\b', '12045', 450),
+    (r'\b(reblochons?)\b', '12045', 450),
     (r'\braclette\b', '12749', 40),
     (r'\b(tomme|tome|beaufort|cantal|abondance)\b', '12758', 0),
     (r'\b(fromage blanc|faisselle|ricotta|mascarpone|boursin|fromage frais|'
@@ -135,16 +142,18 @@ REGLES = [
     (r'\b(pains?|baguettes?)\b', '7001', 250),
     (r'\b(chapelure|croutons?|panure)\b', '7001', 0),
     (r'\bpain de mie\b', '7200', 25),
-    (r'\b(toastinettes?|fromage fondu|tranchettes?)\b', '12300', 20),
+    # La cancoillotte, absente d'Agribalyse, est comptée comme un fromage fondu.
+    (r'\b(toastinettes?|fromage fondu|tranchettes?|cancoillotte)\b', '12300', 20),
     (r'\b(pains? (pour|a) (hamburgers?|burgers?|hot ?dogs?)|pains? au lait|buns?)\b', '7259', 60),
     (r'\bpate brisee|pate sablee\b', '23412', 230),
     (r'\bpate feuilletee\b', '23421', 230),
+    (r'\b(bouchees? feuilletees?|vol[- ]au[- ]vent)\b', '23421', 25),
     (r'\bpate a pizza\b', '37001', 260),
-    (r'\b(tortillas?|wraps?|galettes? de ble)\b', '7815_1', 40),
+    (r'\b(tortillas?|wraps?|galettes? de ble|fajitas?)\b', '7815_1', 40),
     (r'\b(lentilles?)\b', '20504', 0),
     (r'\bpois chiches?\b', '20516', 0),
     (r'\bpois chiches? (en boite|egouttes?|cuits?)\b', '20532', 0),
-    (r'\bharicots? blancs?|lingots|mojettes?|haricots? coco|soissons\b', '20501', 0),
+    (r'\bharicots? (blancs?|tarbais)|lingots|mojettes?|haricots? coco|soissons\b', '20501', 0),
     (r'\bharicots? rouges?\b', '20524', 0),
     # Légumes
     (r'\boignons?\b', '20034', 100),
@@ -160,7 +169,7 @@ REGLES = [
     (r'\btomates?\b', '20047_1', 120),
     (r'\btomates? cerises?\b', '20172', 15),
     (r'\b(concentre de tomates?|double concentre)\b', '20268', 0),
-    (r'\b(coulis|puree de tomates?|sauce tomate|passata)\b', '20260', 0),
+    (r'\b(coulis|puree de tomates?|sauce tomate|passata|sauce salsa|salsa)\b', '20260', 0),
     (r'\b(tomates? pelees|tomates? concassees|pulpe de tomates?|tomates? en (boite|des|morceaux))\b', '20169', 0),
     (r'\bchampignons?|girolles?|cepes?|pleurotes?\b', '20079', 20),
     (r'\bmorilles?\b', '20105', 5),
@@ -185,7 +194,7 @@ REGLES = [
     (r'\b(courge|butternut|potiron|potimarron|citrouille)\b', '20128', 1000),
     (r'\bpiments?( oiseau| frais| rouge| vert)?\b', '20151', 5),
     (r'\bolives?\b', '13147', 4),
-    (r'\b(cornichons?|capres)\b', '13147', 10),
+    (r'\b(cornichons?|capres|relish)\b', '13147', 10),
     (r'\bchoucroute\b', '25220', 0),
     (r'\bgingembre\b', '11074', 0),
     (r'\bgingembre (en poudre|moulu)\b', '11006', 0),
@@ -198,6 +207,9 @@ REGLES = [
     (r'\bbananes?\b', '13005', 120),
     (r'\bmangues?\b', '13025_1', 300),
     (r'\bananas\b', '13002', 1000),
+    (r'\boranges?\b', '13034', 200),
+    (r'\bkiwis?\b', '13021', 80),
+    (r'\bpruneaux?\b', '13042', 8),
     (r'\braisins? secs?\b', '13046', 0),
     (r'\braisins?\b', '13112', 0),
     (r'\b(noix de coco rapee|lait de coco|creme de coco)\b', '18041', 0),
@@ -205,6 +217,8 @@ REGLES = [
     (r'\bnoisettes?\b(?! de beurre)', '15004', 1),
     (r'\b(amandes?|poudre d amande)\b', '15000', 1),
     (r'\bpignons?\b', '15025', 0),
+    (r'\b(cacahuetes?|arachides?)\b', '15001', 1),
+    (r'\b(beurre de cacahuetes?|pate d ?arachides?)\b', '15202', 0),
     # Herbes et épices
     (r'\bpersil(lade)?\b', '11014', 0),
     (r'\bthym\b', '11070', 0),
@@ -216,7 +230,6 @@ REGLES = [
     (r'\baneth\b', '11093', 0),
     (r'\bestragon\b', '11092', 0),
     (r'\bromarin\b', '11068', 0),
-    (r'\bbouquet garni\b', '11070', 10),
     (r'\bherbes (de provence|aromatiques|fraiches|fines)|fines herbes\b', '11060', 0),
     (r'\bpoivre|baies roses\b', '11015', 0),
     (r'\b(muscade|noix de muscade)\b', '11048', 0),
@@ -241,7 +254,7 @@ REGLES = [
     (r'\bmoutarde\b', '11013', 0),
     (r'\bketchup\b', '11008', 0),
     (r'\bmayonnaise\b', '11054', 0),
-    (r'\bsauce soja|soja sale\b', '11104', 0),
+    (r'\bsauce soja|soja sale|cuilleres?( a (soupe|cafe))? de soja\b', '11104', 0),
     (r'\bnuoc[- ]?mam|sauce (au |de )?poisson\b', '11194', 0),
     (r'\bharissa\b', '11112', 0),
     (r'\bvinaigre\b', '11018', 0),
@@ -250,7 +263,11 @@ REGLES = [
     (r'\bbieres?\b', '5000', 0),
     (r'\bcidre\b', '5006', 0),
     # Compléments repérés dans le rapport des inconnus (approximations signalées).
-    (r'\bartichauts?\b', '20052', 250),
+    # « coeur dartichaut » : l'apostrophe a disparu dans une partie du catalogue.
+    (r'\bd?artichauts?\b', '20052', 250),
+    (r'\bfeves?\b', '20517', 0),
+    (r'\bnems?\b', '25583', 50),
+    (r'\b(chips (nachos|de mais|tortilla)|nachos|tortilla chips)\b', '38105', 0),
     (r'\basperges?\b', '20073', 25),
     (r'\b(mais)\b(?! (a|selon|pas|si|plus|bon|non))', '20066', 0),
     (r'\bgesiers?\b', '40700', 0),
@@ -260,7 +277,7 @@ REGLES = [
     (r'\b(chataignes?|marrons?)\b', '15024', 10),
     (r'\bnoix de cajou\b', '15019', 0),
     (r'\b(roquefort|bleu|fourme)\b', '12500', 0),
-    (r'\bmont d or\b', '12001', 500),
+    (r'\bmont d ?or\b', '12001', 500),
     (r'\bsauce bolognaise|bolognaise\b', '11114', 0),
     (r'\bhomard\b', '10009', 0),
     (r'\btruites?\b', '27008', 150),

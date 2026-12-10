@@ -71,12 +71,12 @@ REMPLACEMENTS = [
 # bouillon ») : on compte l'équivalent en bouillon déshydraté, 1 cube de 10 g
 # pour 50 cl, soit 2 g pour 100 ml. Sans quantité, « sel » compte 2 g.
 EXTRAS = [
-    (r'\b(bouillon|kub)\b.*\b(volaille|poule|poulet|dinde)\b|\bfond (blanc )?de volaille\b',
+    (r'\b(bouillons?|kub)\b.*\b(volaille|poule|poulet|dinde)\b|\bfond (blanc )?de volaille\b',
      '11174', 10, 0.02),
-    (r'\b(bouillon|kub)\b.*\blegumes?\b|\bfond de legumes\b', '11041', 10, 0.02),
+    (r'\b(bouillons?|kub)\b.*\blegumes?\b|\bfond de legumes\b', '11041', 10, 0.02),
     (r'\b(fumet|court[- ]bouillon)\b|\bfond de poisson\b', '11172', 10, 0.02),
     # « fond de tarte » n'est pas un bouillon : seuls les fonds de sauce comptent.
-    (r'\b(bouillon|kub)\b|\bfond (de veau|de boeuf|brun|blanc|de gibier)\b', '11001', 10, 0.02),
+    (r'\b(bouillons?|kub)\b|\bfond (de veau|de boeuf|brun|blanc|de gibier)\b', '11001', 10, 0.02),
     (r'\b(sel|gros sel|fleur de sel|sel fin)\b', '11058', 2, 1),
 ]
 
@@ -184,6 +184,7 @@ COMPLEMENTS = {
     '12045': ['12743', '12720'],  # Reblochon -> morbier (pâte pressée non cuite)
     '12110': ['12115'],           # Comté -> emmental (pâte pressée cuite)
     '12300': ['12303'],           # Fromage fondu en tranches -> en portions, non enrichi
+    '4008': ['4002'],             # Pomme de terre crue -> cuite au four (sélénium écarté)
     '20385': ['20172'],           # Tomate crue -> tomate cerise crue
     '20260': ['20169'],           # Coulis de tomate -> tomate, chair, appertisée
     '20268': ['20068'],           # Double concentré de tomate -> concentré de tomate
@@ -194,7 +195,11 @@ COMPLEMENTS = {
     '9435': ['9436'],             # Farine T65 -> farine T55
     '9810': ['9811'],             # Pâtes sèches crues -> pâtes cuites (pour la vitamine A, nulle)
     '37001': ['96778'],           # Pâte à pizza crue -> pâte à pizza cuite
-    '23420': ['23399'],           # Pâte feuilletée crue -> pâte brisée cuite
+    '23420': ['23399', '23416'],  # Pâte feuilletée crue -> pâte brisée cuite
+    '7815': ['9436'],             # Tortilla de blé -> farine T55
+    '7001': ['9436'],             # Pain blanc -> farine T55 (vitamine B12, nulle)
+    '38105': ['38417'],           # Chips de maïs aromatisées -> nature
+    '20517': ['20500'],           # Fève fraîche crue -> fève cuite à l'eau
     '5000': ['5001'],             # Bière brune -> bière « cœur de marché »
 }
 
@@ -203,6 +208,20 @@ COMPLEMENTS = {
 # légumes, légumineuses, fruits, fruits à coque et graines.
 SOUS_GROUPES_VEGETAUX = {'0201', '0203', '0204', '0205'}
 ABSENTES_DES_VEGETAUX = ('vitamineB12', 'vitamineD')
+
+
+# Colonnes de vitamines et minéraux : une valeur « < 20 » (non détectée sous un
+# seuil de 20) y compte 0, pas 10. Sinon, avec un seuil de 20 µg pour le
+# sélénium (VNR 55 µg), tout aliment non dosé deviendrait « source de sélénium ».
+COLONNES_MICRO = set(MICRO.values()) | {'folates_dfe_ug'}
+
+# Valeurs de Ciqual écartées comme aberrantes, remplacées via COMPLEMENTS.
+ABERRANTES = {
+    # 22,9 µg pour 100 g, contre 1,0 à 1,1 pour la pomme de terre cuite au four
+    # ou à l'eau, et moins de 1 µg dans les autres tables : la pomme de terre,
+    # présente dans des dizaines de recettes, les rendait « riches en sélénium ».
+    '4008': ['selenium'],
+}
 
 
 def micronutriments(a):
@@ -219,6 +238,8 @@ def micronutriments_completes(ciqual, extrait):
     """Valeurs mesurées, complétées par COMPLEMENTS et les zéros des végétaux."""
     a = extrait[ciqual]
     valeurs = micronutriments(a)
+    for cle in ABERRANTES.get(ciqual, []):
+        valeurs.pop(cle, None)
     for proche in COMPLEMENTS.get(ciqual, []):
         for cle, v in micronutriments(extrait[proche]).items():
             valeurs.setdefault(cle, v)
@@ -258,8 +279,13 @@ def lire_xlsx(chemin):
     return lignes
 
 
-def nombre(texte):
-    """« 12,5 » -> 12.5 ; « traces » -> 0 ; « < 0,5 » -> 0.25 ; « - » ou vide -> None."""
+def nombre(texte, inferieur=0.5):
+    """« 12,5 » -> 12.5 ; « traces » -> 0 ; « < 0,5 » -> 0.25 ; « - » ou vide -> None.
+
+    « < x » (sous le seuil de détection) vaut x × inferieur : la moitié du seuil
+    pour l'énergie et les macronutriments, 0 pour les vitamines et minéraux
+    (voir COLONNES_MICRO).
+    """
     if texte is None:
         return None
     t = texte.strip().replace(',', '.')
@@ -268,7 +294,7 @@ def nombre(texte):
     if t == 'traces':
         return 0.0
     if t.startswith('<'):
-        return round(float(t[1:].strip()) / 2, 4)
+        return round(float(t[1:].strip()) * inferieur, 4)
     return float(t)
 
 
@@ -292,7 +318,9 @@ def extraire(chemin_xlsx):
         code = ligne[i_code] if i_code < len(ligne) else None
         if code not in codes:
             continue
-        valeurs = {cle: nombre(ligne[i] if i < len(ligne) else None) for cle, i in index.items()}
+        valeurs = {cle: nombre(ligne[i] if i < len(ligne) else None,
+                               0 if cle in COLONNES_MICRO else 0.5)
+                   for cle, i in index.items()}
         aliments[code] = {
             'nom': ' '.join((ligne[i_nom] or '').split()),
             'sous_groupe': ligne[i_ssgrp],
@@ -304,7 +332,7 @@ def extraire(chemin_xlsx):
     EXTRAIT.write_text(json.dumps({
         'source': 'ANSES, Table de composition nutritionnelle des aliments Ciqual 2025 '
                   '(doi:10.57745/RDMHWY, licence ouverte Etalab 2.0), valeurs pour 100 g. '
-                  '« traces » = 0, « < x » = x/2, « - » = null.',
+                  '« traces » = 0, « < x » = x/2 (vitamines et minéraux : 0), « - » = null.',
         'aliments': dict(sorted(aliments.items(), key=lambda kv: int(re.sub(r'\D', '', kv[0])))),
     }, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print(f'{len(aliments)} aliments extraits dans {EXTRAIT.relative_to(ROOT)}')

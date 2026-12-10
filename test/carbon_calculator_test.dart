@@ -52,6 +52,32 @@ void main() {
     expect(calculator.analyse('un ingrédient mystère'), isNull);
   });
 
+  test('aliments ajoutés au catalogue des règles', () {
+    // Avant, ces lignes étaient inconnues : « Poutine typiquement québécoise »
+    // (3 ingrédients dont le gouda) n'avait aucune estimation.
+    expect(calculator.analyse('30 g de gouda')!.code, '12736');
+    expect(calculator.analyse('2 reblochons')!.code, '12045');
+    expect(calculator.analyse('4 soles')!.code, '26043');
+    expect(calculator.analyse('500 g de pruneau')!.code, '13042');
+    expect(calculator.analyse('50 g de cacahuètes')!.code, '15001');
+    expect(calculator.analyse('1 pot de pâte darachide')!.code, '15202');
+    // L'huile d'arachide reste une huile.
+    expect(calculator.analyse("2 cuillères à soupe d'huile d'arachide")!.code,
+        '17040');
+    // Apostrophe perdue dans une partie du catalogue.
+    expect(calculator.analyse('"1 mont dor"')!.code, '12001');
+    expect(calculator.analyse('coeur dartichaut')!.code, '20052');
+    expect(calculator.analyse('1 langue de bœuf de 1.5 kg')!.code, '40202');
+  });
+
+  test('ni le bouquet garni ni l\'écorce d\'orange séchée ne se mangent', () {
+    expect(calculator.analyse('1 bouquet garni')!.isNegligible, isTrue);
+    expect(calculator.analyse('2 bouquets garnis')!.isNegligible, isTrue);
+    expect(calculator.analyse('0.25 orange séchée')!.isNegligible, isTrue);
+    expect(calculator.analyse('2 bouillons')!.isNegligible, isTrue);
+    expect(calculator.analyse('1 orange')!.code, '13034');
+  });
+
   test('trop d\'ingrédients inconnus : pas d\'estimation', () {
     expect(
       calculator.evaluate(['relish', '1 sachet de mloukhia', '2 carottes']),

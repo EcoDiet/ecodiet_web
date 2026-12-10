@@ -128,7 +128,10 @@ void main() {
     });
 
     test('ingrédient principal inconnu mais pesé : pas de note', () {
-      expect(evaluate(['1 rosbif d\'1 kg', '40 g de beurre', 'sel', 'poivre']),
+      // (Le rosbif, exemple d'origine, est désormais reconnu.)
+      expect(
+          evaluate(
+              ['1 rôti d\'autruche d\'1 kg', '40 g de beurre', 'sel', 'poivre']),
           isNull);
     });
   });
