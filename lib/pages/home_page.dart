@@ -184,7 +184,8 @@ class _HomePageState extends State<HomePage> {
                           // Invitation au swipe de goûts (tant qu'aucun profil)
                           if (!_c.hasTasteProfile &&
                               _c.searchQuery.isEmpty &&
-                              !_c.hasActiveFilters) ...[
+                              !_c.hasActiveFilters &&
+                              !_c.isSorted) ...[
                             TastePromptCard(onStart: _openTasteSwipe),
                             const SizedBox(height: 24),
                           ],
@@ -278,6 +279,8 @@ class _HomePageState extends State<HomePage> {
                                 'Nos recettes (${_c.filteredRecipeCount})',
                                 icon: Icons.restaurant_rounded,
                                 showViewAll: false,
+                                extraAction:
+                                    _c.isSorted ? _buildActiveSortPill() : null,
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -361,7 +364,7 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(width: 8),
                 _buildFilterButton(),
                 const SizedBox(width: 8),
-                _buildSortButton(),
+                _buildSortButton(showLabel: true),
                 if (_canPublish) ...[
                   const SizedBox(width: 8),
                   _buildPublishButton(),
@@ -567,37 +570,153 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildSortButton() {
-    final hasSort = _c.sortMode != RecipeSortMode.pertinence;
+  /// Bouton « Trier » : icône seule sur téléphone ; sur ordinateur, le tri
+  /// choisi s'y affiche. Le menu est une carte « Trier par » avec une icône
+  /// par choix.
+  Widget _buildSortButton({bool showLabel = false}) {
+    const green = Color(0xFF2F6B3F);
+    final mode = _c.sortMode;
+    final sorted = _c.isSorted;
+    final modes = sortMenuModes
+        // Le tri par objectif demande d'en avoir choisi un.
+        .where((m) => m != RecipeSortMode.objectif || _c.goal != null);
     return PopupMenuButton<RecipeSortMode>(
       tooltip: 'Trier les recettes',
-      initialValue: _c.sortMode,
-      onSelected: _c.setSortMode,
-      itemBuilder: (context) => RecipeSortMode.values
-          // Le tri par objectif demande d'en avoir choisi un.
-          .where((mode) => mode != RecipeSortMode.objectif || _c.goal != null)
-          .map(
-            (mode) => PopupMenuItem<RecipeSortMode>(
-              value: mode,
+      initialValue: mode,
+      onSelected: _setSort,
+      position: PopupMenuPosition.under,
+      offset: const Offset(0, 6),
+      color: Colors.white,
+      surfaceTintColor: Colors.white,
+      elevation: 6,
+      shadowColor: Colors.black26,
+      menuPadding: const EdgeInsets.symmetric(vertical: 6),
+      constraints: const BoxConstraints(minWidth: 250, maxWidth: 280),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      itemBuilder: (context) => [
+        const PopupMenuItem<RecipeSortMode>(
+          enabled: false,
+          height: 30,
+          padding: EdgeInsets.fromLTRB(18, 4, 18, 2),
+          child: Text(
+            'Trier par',
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF5C6B58),
+            ),
+          ),
+        ),
+        for (final m in modes)
+          PopupMenuItem<RecipeSortMode>(
+            value: m,
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              decoration: BoxDecoration(
+                color: m == mode ? const Color(0xFFE3EEE0) : null,
+                borderRadius: BorderRadius.circular(8),
+              ),
               child: Row(
                 children: [
-                  Expanded(child: Text(mode.label)),
-                  if (mode == _c.sortMode)
-                    const Icon(Icons.check_rounded, size: 16),
+                  Icon(m.icon,
+                      size: 18,
+                      color: m == mode ? green : const Color(0xFF5C6B58)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      m.label,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight:
+                            m == mode ? FontWeight.w600 : FontWeight.w400,
+                        color: m == mode
+                            ? const Color(0xFF24502F)
+                            : const Color(0xFF1F2E1F),
+                      ),
+                    ),
+                  ),
+                  if (m == mode)
+                    const Icon(Icons.check_rounded, size: 18, color: green),
                 ],
               ),
             ),
-          )
-          .toList(),
+          ),
+      ],
       child: Material(
-        color: hasSort ? const Color(0xFF2F6B3F) : Colors.white,
+        color: sorted ? green : Colors.white,
         borderRadius: BorderRadius.circular(10),
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Icon(
-            Icons.sort_rounded,
-            color: hasSort ? Colors.white : const Color(0xFF2F6B3F),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 44, maxWidth: 160),
+          child: SizedBox(
+            height: 44,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                  horizontal: sorted && showLabel ? 12 : 10),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.sort_rounded,
+                      size: 22, color: sorted ? Colors.white : green),
+                  if (sorted && showLabel) ...[
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        mode.shortLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// « Plus rapides × » à côté de « Nos recettes » : rappelle le tri en
+  /// cours et revient à « Pertinence » d'un clic.
+  Widget _buildActiveSortPill() {
+    final label = _c.sortMode.shortLabel;
+    return Semantics(
+      container: true,
+      button: true,
+      label: 'Trié par $label. Revenir au tri par pertinence',
+      excludeSemantics: true,
+      child: Material(
+        color: const Color(0xFFE3EEE0),
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: () => _setSort(RecipeSortMode.pertinence),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF24502F),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(Icons.close_rounded,
+                    size: 15, color: Color(0xFF24502F)),
+              ],
+            ),
           ),
         ),
       ),
@@ -688,6 +807,18 @@ class _HomePageState extends State<HomePage> {
         );
       },
     );
+  }
+
+  /// Change le tri puis remonte en haut de la page : la liste triée y
+  /// commence (ou, revenu à « Pertinence », les suggestions).
+  void _setSort(RecipeSortMode mode) {
+    _c.setSortMode(mode);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final titleContext = _recipesTitleKey.currentContext;
+      if (titleContext == null || !titleContext.mounted) return;
+      Scrollable.of(titleContext).position.animateTo(0,
+          duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+    });
   }
 
   /// Change de page puis remonte au titre « Nos recettes » : sinon, en bas

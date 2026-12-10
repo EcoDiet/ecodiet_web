@@ -361,6 +361,65 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test('un tri cache « Juste pour toi » : la liste triée passe en haut',
+      () async {
+    final c = HomeController(
+      api: _FakeApi([_preview(1, duree: 40), _preview(2, duree: 10)]),
+    );
+    await c.load();
+    expect(c.recommendedRecipes, isNotEmpty);
+    expect(c.isSorted, isFalse);
+
+    c.setSortMode(RecipeSortMode.tempsAsc);
+    expect(c.isSorted, isTrue);
+    expect(c.recommendedRecipes, isEmpty);
+    expect(c.visibleRecipes.map((r) => r.id), ['r2', 'r1']);
+
+    c.setSortMode(RecipeSortMode.pertinence);
+    expect(c.recommendedRecipes, isNotEmpty);
+  });
+
+  test('menu de tri : libellés clairs, sans Z-A ni « plus longues »', () {
+    expect(sortMenuModes.first, RecipeSortMode.pertinence);
+    expect(sortMenuModes, isNot(contains(RecipeSortMode.titreDesc)));
+    expect(sortMenuModes, isNot(contains(RecipeSortMode.tempsDesc)));
+    expect(RecipeSortMode.tempsAsc.label, 'Plus rapides');
+    expect(RecipeSortMode.carboneAsc.shortLabel, 'Carbone');
+  });
+
+  testWidgets('trier depuis le menu affiche la pastille, qui annule le tri',
+      (tester) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final c = HomeController(
+      api: _FakeApi([_preview(1, duree: 40), _preview(2, duree: 10)]),
+    );
+    await tester.pumpWidget(MaterialApp(home: HomePage(controller: c)));
+    await tester.pumpAndSettle();
+    expect(find.text('Juste pour toi'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Trier les recettes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Trier par'), findsOneWidget);
+    expect(find.text('De Z à A'), findsNothing);
+    await tester.tap(find.text('Plus rapides'));
+    await tester.pumpAndSettle();
+
+    expect(c.sortMode, RecipeSortMode.tempsAsc);
+    expect(find.text('Juste pour toi'), findsNothing);
+    final pill = find.bySemanticsLabel(
+        'Trié par Plus rapides. Revenir au tri par pertinence');
+    expect(pill, findsOneWidget);
+
+    await tester.tap(pill);
+    await tester.pumpAndSettle();
+    expect(c.sortMode, RecipeSortMode.pertinence);
+    expect(find.text('Juste pour toi'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   test('salutation avec le prénom une fois connecté', () {
     final api = _FakeApi([]);
     expect(HomeController(api: api).greeting, 'Bonjour 👋');

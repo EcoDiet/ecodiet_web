@@ -136,8 +136,15 @@ class HomeController extends ChangeNotifier {
           : recommendationReason(_reasons[recipeId]);
 
   /// Recommandations, masquées dès qu'une recherche ou un filtre est actif.
+  /// Cachées pendant une recherche, un filtre ou un tri : la liste qui en
+  /// résulte passe alors en haut de la page, là où on la voit.
   List<RecipeDisplayModel> get recommendedRecipes =>
-      (_searchQuery.isEmpty && !hasActiveFilters) ? _recommendedRecipes : [];
+      (_searchQuery.isEmpty && !hasActiveFilters && !isSorted)
+          ? _recommendedRecipes
+          : [];
+
+  /// Un tri autre que « Pertinence » est choisi.
+  bool get isSorted => _sortMode != RecipeSortMode.pertinence;
 
   /// Recettes de la page courante, après recherche, filtres et tri.
   List<RecipeDisplayModel> get visibleRecipes => _visibleRecipes;

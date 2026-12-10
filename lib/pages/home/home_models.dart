@@ -165,31 +165,62 @@ enum RecipeSortMode {
 }
 
 extension RecipeSortModeLabel on RecipeSortMode {
-  String get label {
-    switch (this) {
-      case RecipeSortMode.pertinence:
-        return 'Pertinence';
-      case RecipeSortMode.titreAsc:
-        return 'Titre A-Z';
-      case RecipeSortMode.titreDesc:
-        return 'Titre Z-A';
-      case RecipeSortMode.tempsAsc:
-        return 'Temps croissant';
-      case RecipeSortMode.tempsDesc:
-        return 'Temps décroissant';
-      case RecipeSortMode.carboneAsc:
-        return 'Impact carbone croissant';
-      case RecipeSortMode.santeAsc:
-        return 'Meilleur score santé';
-      case RecipeSortMode.noteDesc:
-        return 'Mieux notées';
-      case RecipeSortMode.objectif:
-        return 'Adaptées à mon objectif';
-      case RecipeSortMode.recentDesc:
-        return 'Plus récentes';
-    }
-  }
+  /// Libellé du menu « Trier par ».
+  String get label => switch (this) {
+        RecipeSortMode.pertinence => 'Pertinence',
+        RecipeSortMode.titreAsc => 'De A à Z',
+        RecipeSortMode.titreDesc => 'De Z à A',
+        RecipeSortMode.tempsAsc => 'Plus rapides',
+        RecipeSortMode.tempsDesc => 'Plus longues',
+        RecipeSortMode.carboneAsc => 'Plus faible impact carbone',
+        RecipeSortMode.santeAsc => 'Meilleur score santé',
+        RecipeSortMode.noteDesc => 'Mieux notées',
+        RecipeSortMode.objectif => 'Adaptées à mon objectif',
+        RecipeSortMode.recentDesc => 'Plus récentes',
+      };
+
+  /// Libellé court, sur le bouton de tri et la pastille du tri en cours.
+  String get shortLabel => switch (this) {
+        RecipeSortMode.pertinence => 'Pertinence',
+        RecipeSortMode.titreAsc => 'A → Z',
+        RecipeSortMode.titreDesc => 'Z → A',
+        RecipeSortMode.tempsAsc => 'Plus rapides',
+        RecipeSortMode.tempsDesc => 'Plus longues',
+        RecipeSortMode.carboneAsc => 'Carbone',
+        RecipeSortMode.santeAsc => 'Santé',
+        RecipeSortMode.noteDesc => 'Mieux notées',
+        RecipeSortMode.objectif => 'Mon objectif',
+        RecipeSortMode.recentDesc => 'Récentes',
+      };
+
+  IconData get icon => switch (this) {
+        RecipeSortMode.pertinence => Icons.auto_awesome_outlined,
+        RecipeSortMode.titreAsc ||
+        RecipeSortMode.titreDesc =>
+          Icons.sort_by_alpha_rounded,
+        RecipeSortMode.tempsAsc ||
+        RecipeSortMode.tempsDesc =>
+          Icons.schedule_rounded,
+        RecipeSortMode.carboneAsc => Icons.eco_outlined,
+        RecipeSortMode.santeAsc => Icons.favorite_border_rounded,
+        RecipeSortMode.noteDesc => Icons.star_border_rounded,
+        RecipeSortMode.objectif => Icons.flag_outlined,
+        RecipeSortMode.recentDesc => Icons.calendar_today_outlined,
+      };
 }
+
+/// Choix du menu « Trier par », dans l'ordre affiché. « De Z à A » et
+/// « Plus longues » servent peu : ils n'y figurent plus.
+const sortMenuModes = [
+  RecipeSortMode.pertinence,
+  RecipeSortMode.tempsAsc,
+  RecipeSortMode.carboneAsc,
+  RecipeSortMode.santeAsc,
+  RecipeSortMode.noteDesc,
+  RecipeSortMode.objectif,
+  RecipeSortMode.recentDesc,
+  RecipeSortMode.titreAsc,
+];
 
 class RecipeFilters {
   Set<String> ingredients;
