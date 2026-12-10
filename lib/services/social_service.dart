@@ -40,6 +40,7 @@ class PublicProfile {
     this.followerCount = 0,
     this.followingCount = 0,
     this.recipeCount = 0,
+    this.official = false,
   });
 
   factory PublicProfile.fromRow(Map<String, dynamic> row) {
@@ -53,6 +54,7 @@ class PublicProfile {
       followerCount: count('nb_abonnes'),
       followingCount: count('nb_abonnements'),
       recipeCount: count('nb_recettes'),
+      official: row['officiel'] == true,
     );
   }
 
@@ -65,6 +67,9 @@ class PublicProfile {
   final int followerCount;
   final int followingCount;
   final int recipeCount;
+
+  /// Compte officiel d'EcoDiet (il publie le catalogue d'origine).
+  final bool official;
 }
 
 /// Profils publics et abonnements (tables `profils` et `abonnements`).

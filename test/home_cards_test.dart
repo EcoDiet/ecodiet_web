@@ -42,4 +42,28 @@ void main() {
     await tester.tap(find.byTooltip('Ajouter aux favoris'));
     expect(toggled, 1);
   });
+
+  testWidgets('carte : pseudo d\'un membre affiché, pas celui du compte officiel',
+      (tester) async {
+    RecipeDisplayModel recipe({required bool official}) => RecipeDisplayModel(
+          id: 'r1',
+          title: 'Curry',
+          category: 'plat principal',
+          ingredients: 'lentilles',
+          duration: '30 min',
+          authorId: 'u1',
+          authorPseudo: official ? 'ecodiet' : 'lea',
+          authorOfficial: official,
+        );
+    for (final official in [false, true]) {
+      await tester.pumpWidget(_wrap(SizedBox(
+        width: 220,
+        height: 220,
+        child: RecipeCard(
+            recipe: recipe(official: official), onToggleFavorite: () {}),
+      )));
+      expect(find.textContaining('@lea'), official ? findsNothing : findsOneWidget);
+      expect(find.textContaining('@ecodiet'), findsNothing);
+    }
+  });
 }

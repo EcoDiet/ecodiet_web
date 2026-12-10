@@ -45,6 +45,7 @@ RecipeDisplayModel _recipe(
   double? rating,
   int ratingCount = 0,
   String? authorId,
+  bool authorOfficial = false,
   DateTime? createdAt,
 }) =>
     RecipeDisplayModel(
@@ -60,6 +61,7 @@ RecipeDisplayModel _recipe(
       rating: rating,
       ratingCount: ratingCount,
       authorId: authorId,
+      authorOfficial: authorOfficial,
       createdAt: createdAt,
     );
 
@@ -127,7 +129,12 @@ void main() {
     });
 
     test('recettes des membres uniquement', () {
-      final recipes = [_recipe('membre', authorId: 'u1'), _recipe('catalogue')];
+      final recipes = [
+        _recipe('membre', authorId: 'u1'),
+        _recipe('bridge'),
+        // Le catalogue d'origine appartient au compte officiel « ecodiet ».
+        _recipe('catalogue', authorId: 'eco', authorOfficial: true),
+      ];
       final f = RecipeFilters.empty()..membersOnly = true;
       expect(_matching(recipes, f), ['membre']);
     });

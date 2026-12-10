@@ -462,7 +462,7 @@ bool matchesFilters(RecipeDisplayModel recipe, RecipeFilters filters,
       recipeGoalFit(recipe, goal)?.level != GoalFitLevel.good) {
     return false;
   }
-  if (filters.membersOnly && recipe.authorId == null) return false;
+  if (filters.membersOnly && !recipe.byMember) return false;
 
   if (filters.diets.isNotEmpty &&
       !filters.diets.any((v) => matchesDiet(recipe,

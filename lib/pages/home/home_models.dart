@@ -40,10 +40,15 @@ class RecipeDisplayModel {
   /// Nombre de portions, pour les recettes des membres.
   final int? portions;
 
-  /// Compte qui a publié la recette et date de publication ; `null` pour le
-  /// catalogue d'origine.
+  /// Compte qui a publié la recette et date de publication.
   final String? authorId;
   final DateTime? createdAt;
+
+  /// Recette du catalogue d'origine, publiée par le compte officiel.
+  final bool authorOfficial;
+
+  /// Publiée par un membre (ni le catalogue officiel, ni le bridge).
+  bool get byMember => authorId != null && !authorOfficial;
 
   /// Photo de profil de l'auteur (chemin dans le bucket), ou `null`.
   final String? authorPhoto;
@@ -69,6 +74,7 @@ class RecipeDisplayModel {
     this.ratingCount = 0,
     this.portions,
     this.authorId,
+    this.authorOfficial = false,
     this.createdAt,
     this.authorPhoto,
     this.isFavorite = false,
@@ -106,6 +112,7 @@ class RecipeDisplayModel {
       ratingCount: recette.nbNotes,
       portions: recette.portions,
       authorId: recette.auteurId,
+      authorOfficial: recette.auteurOfficiel,
       createdAt: recette.creeLe,
       authorPhoto: recette.auteurPhoto,
       isFavorite: favoriteIds.contains(recette.recetteId),

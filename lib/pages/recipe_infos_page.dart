@@ -535,6 +535,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
             userId: auteurId,
             pseudo: recette?.auteurPseudo,
             photo: recette?.auteurPhoto,
+            official: recette?.auteurOfficiel ?? false,
           ),
         ],
         // Catégorie pill
@@ -758,6 +759,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                       userId: auteurId,
                       pseudo: recette?.auteurPseudo,
                       photo: recette?.auteurPhoto,
+                      official: recette?.auteurOfficiel ?? false,
                     ),
                   ],
                   const SizedBox(height: 8),

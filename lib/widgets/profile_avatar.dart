@@ -47,11 +47,15 @@ class AuthorLink extends StatelessWidget {
     required this.userId,
     this.pseudo,
     this.photo,
+    this.official = false,
   });
 
   final String userId;
   final String? pseudo;
   final String? photo;
+
+  /// Compte officiel d'EcoDiet : badge après le pseudo.
+  final bool official;
 
   @override
   Widget build(BuildContext context) {
@@ -83,12 +87,38 @@ class AuthorLink extends StatelessWidget {
                     style: const TextStyle(
                         fontWeight: FontWeight.w600, color: _green),
                   ),
+                  if (official) ...[
+                    const TextSpan(text: ' '),
+                    const WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: OfficialBadge(),
+                    ),
+                  ],
                 ]),
                 style: const TextStyle(fontSize: 14),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Coche du compte officiel d'EcoDiet, avec son explication au survol et
+/// pour les lecteurs d'écran.
+class OfficialBadge extends StatelessWidget {
+  const OfficialBadge({super.key, this.size = 16});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: "Compte officiel d'EcoDiet",
+      child: Semantics(
+        label: "Compte officiel d'EcoDiet",
+        child: Icon(Icons.verified, size: size, color: _green),
       ),
     );
   }

@@ -146,8 +146,20 @@ class _UserProfilePageState extends State<UserProfilePage> {
       appBar: AppBar(
         backgroundColor: _background,
         elevation: 0,
-        title: Text(profile == null ? 'Profil' : '@${profile.pseudo}',
-            style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(profile == null ? 'Profil' : '@${profile.pseudo}',
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
+            ),
+            if (profile?.official ?? false) ...[
+              const SizedBox(width: 6),
+              const OfficialBadge(size: 20),
+            ],
+          ],
+        ),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

@@ -35,10 +35,13 @@ class RecipeCard extends StatelessWidget {
   });
 
   /// « Plat principal · @lea », précédé de « · » quand la note est affichée.
+  /// Le pseudo du compte officiel n'est pas répété sur chaque carte du
+  /// catalogue : il figure sur la fiche.
   String _subtitle() {
     final parts = [
       typeDisplayLabel(recipe.category),
-      if (recipe.authorPseudo != null) '@${recipe.authorPseudo}',
+      if (recipe.authorPseudo != null && recipe.byMember)
+        '@${recipe.authorPseudo}',
     ].where((part) => part.isNotEmpty).join(' · ');
     if (parts.isEmpty) return '';
     return recipe.rating != null ? ' · $parts' : parts;

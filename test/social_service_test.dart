@@ -32,6 +32,33 @@ void main() {
     expect(p.photo, isNull);
     expect(p.followerCount, 3);
     expect(p.recipeCount, 2);
+    expect(p.official, isFalse);
+    expect(
+        PublicProfile.fromRow({
+          'user_id': 'eco',
+          'pseudo': 'ecodiet',
+          'nb_recettes': 300,
+          'officiel': true,
+        }).official,
+        isTrue);
+  });
+
+  test('recette du compte officiel : pas une recette de membre', () {
+    RecettePreview preview({required bool officiel}) => RecettePreview(
+          recetteId: 'r1',
+          titre: 'Poutine',
+          photo: '',
+          dureeMinute: 25,
+          tempsBinId: 1,
+          auteurId: 'eco',
+          auteurOfficiel: officiel,
+          auteurPseudo: 'ecodiet',
+        );
+    expect(preview(officiel: true).isUserRecipe, isFalse);
+    expect(preview(officiel: false).isUserRecipe, isTrue);
+    final card = RecipeDisplayModel.fromPreview(preview(officiel: true), {});
+    expect(card.authorOfficial, isTrue);
+    expect(card.byMember, isFalse);
   });
 
   test('carte de recette : le pseudo de l\'auteur suit la vignette', () {

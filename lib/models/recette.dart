@@ -53,8 +53,12 @@ class RecettePreview {
   final List<String> occasions;
   final String? regimeLibelle;
 
-  /// Compte qui a publié la recette ; `null` pour le catalogue d'origine.
+  /// Compte qui a publié la recette : un membre, ou le compte officiel pour
+  /// le catalogue d'origine (`null` si les données viennent du bridge).
   final String? auteurId;
+
+  /// Publiée par le compte officiel « ecodiet » (catalogue d'origine).
+  final bool auteurOfficiel;
 
   /// Date de publication (recettes des utilisateurs).
   final DateTime? creeLe;
@@ -85,6 +89,7 @@ class RecettePreview {
     this.occasions = const [],
     this.regimeLibelle,
     this.auteurId,
+    this.auteurOfficiel = false,
     this.creeLe,
     this.auteurPseudo,
     this.auteurPhoto,
@@ -93,8 +98,8 @@ class RecettePreview {
     this.portions,
   });
 
-  /// Recette publiée par un utilisateur.
-  bool get isUserRecipe => auteurId != null;
+  /// Recette publiée par un membre (pas par le compte officiel).
+  bool get isUserRecipe => auteurId != null && !auteurOfficiel;
 
   factory RecettePreview.fromMap(Map<String, dynamic> map) {
     final typePlat = _firstNestedString(
@@ -348,8 +353,12 @@ class RecetteComplete {
   final Regime? regime;
   final TypePlat? typePlat;
 
-  /// Compte qui a publié la recette ; `null` pour le catalogue d'origine.
+  /// Compte qui a publié la recette : un membre, ou le compte officiel pour
+  /// le catalogue d'origine.
   final String? auteurId;
+
+  /// Publiée par le compte officiel « ecodiet » (catalogue d'origine).
+  final bool auteurOfficiel;
 
   /// Pseudo et photo de l'auteur, s'il a un profil public.
   final String? auteurPseudo;
@@ -373,6 +382,7 @@ class RecetteComplete {
     this.regime,
     this.typePlat,
     this.auteurId,
+    this.auteurOfficiel = false,
     this.auteurPseudo,
     this.auteurPhoto,
     this.portions,

@@ -249,11 +249,12 @@ class EcoDietApi {
   }
 
   /// Dernières recettes des autres membres, pour trouver des comptes à suivre.
+  /// Le catalogue du compte officiel n'en fait pas partie.
   Future<List<RecettePreview>> getRecentMemberRecipes({int limit = 12}) async {
     final me = supabaseUserId;
     final all = await _catalogPreviews() ?? const <RecettePreview>[];
     final members = all
-        .where((r) => r.auteurId != null && r.auteurId != me)
+        .where((r) => r.isUserRecipe && r.auteurId != me)
         .toList()
       ..sort((a, b) =>
           (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
@@ -1195,6 +1196,7 @@ class EcoDietApi {
       regime: regime,
       typePlat: typePlat,
       auteurId: text('auteur_id'),
+      auteurOfficiel: text('auteur_officiel') == 'true',
       auteurPseudo: text('auteur_pseudo'),
       auteurPhoto: text('auteur_photo'),
       portions: int.tryParse(text('portions') ?? ''),
@@ -1621,6 +1623,7 @@ class EcoDietApi {
       allergenes: strings(raw['allergenes']),
       occasions: strings(raw['occasions']),
       auteurId: optional(raw['auteur_id']),
+      auteurOfficiel: raw['auteur_officiel'] == true,
       creeLe: DateTime.tryParse('${raw['cree_le'] ?? ''}'),
       auteurPseudo: optional(raw['auteur_pseudo']),
       auteurPhoto: optional(raw['auteur_photo']),

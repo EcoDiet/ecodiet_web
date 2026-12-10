@@ -72,6 +72,15 @@ order by c.cree_le desc;
 - **Le garder masqué** : rien à faire. Le supprimer : `delete from commentaires where commentaire_id = …;`
 - **Le rétablir** (signalements injustifiés) : `delete from signalements where commentaire_id = …;` puis `update commentaires set masque = false where commentaire_id = …;`
 
+## Compte officiel « ecodiet »
+
+Les 300 recettes du catalogue d'origine sont publiées par le compte des développeurs, au pseudo **ecodiet**, marqué officiel (`profils.officiel`). Elles ne comptent pas comme des recettes de membres : le filtre « Recettes des membres uniquement » et l'encart « dernières recettes des membres » du fil les ignorent, et leurs cartes n'affichent pas de pseudo. La fiche affiche « par @ecodiet » avec une coche verte, et le profil @ecodiet liste tout le catalogue.
+
+- **Mise en place**, sur chaque projet Supabase : créer le compte depuis le site, choisir le pseudo `ecodiet` dans Profil, puis appliquer la migration `20261210170000_compte_officiel_ecodiet.sql`. Sans le compte, elle s'arrête sans rien changer.
+- **Seule une migration** peut rendre un compte officiel : aucun membre ne peut se donner ce statut depuis l'app.
+- **Protection** : supprimer ce compte supprimerait en cascade tout le catalogue ; c'est refusé. Pour le supprimer un jour, passer d'abord `profils.officiel` à `false` par une migration.
+- **Nouvelles recettes du catalogue** (import) : leur donner `auteur_id` = l'identifiant du compte officiel, sinon elles n'ont pas d'auteur.
+
 ## Réglages faits dans les tableaux de bord
 
 Ils ne sont pas dans le code : à refaire à la main si le projet est recréé.
