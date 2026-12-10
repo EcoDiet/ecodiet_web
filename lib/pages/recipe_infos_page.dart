@@ -669,7 +669,9 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     return hasAllergenes || hasType || hasRegime || occasions.isNotEmpty;
   }
 
-  Widget _buildMetaInlineBar(List<String> occasions) {
+  /// [wrap] : les pastilles passent à la ligne (colonne de l'ordinateur) au
+  /// lieu de défiler à l'horizontale (téléphone).
+  Widget _buildMetaInlineBar(List<String> occasions, {bool wrap = false}) {
     final chips = <Widget>[];
 
     if (recette != null && recette!.allergenes.isNotEmpty) {
@@ -699,6 +701,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
       ));
     }
 
+    if (wrap) return Wrap(runSpacing: 8, children: chips);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(children: chips),
@@ -735,10 +738,43 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Photo puis la recette elle-même (ingrédients, étapes) à gauche ;
+        // titre, scores et actions à droite. Avant, ingrédients et étapes
+        // ne commençaient qu'après la colonne de droite, plus haute : un
+        // grand vide restait sous la photo.
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(flex: 5, child: RecipeImage(photo: recette?.recette.photo, height: 260)),
+            Expanded(
+              flex: 5,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  RecipeImage(photo: recette?.recette.photo, height: 260),
+                  if (_hasMetaInlineData(occasions)) ...[
+                    const SizedBox(height: 16),
+                    _buildMetaInlineBar(occasions, wrap: true),
+                  ],
+                  if (ingredients.isNotEmpty || equipments.isNotEmpty) ...[
+                    const SizedBox(height: 24),
+                    _desktopPanel([
+                      if (ingredients.isNotEmpty)
+                        RecipeListSection('Ingrédients', ingredients),
+                      if (ingredients.isNotEmpty && equipments.isNotEmpty)
+                        const SizedBox(height: 24),
+                      if (equipments.isNotEmpty)
+                        RecipeListSection('Équipements', equipments),
+                    ]),
+                  ],
+                  if (instructions.isNotEmpty) ...[
+                    const SizedBox(height: 24),
+                    _desktopPanel([
+                      RecipeListSection('Étapes', instructions, numbered: true),
+                    ]),
+                  ],
+                ],
+              ),
+            ),
             const SizedBox(width: 24),
             Expanded(
               flex: 4,
@@ -785,40 +821,6 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
             ),
           ],
         ),
-        if (_hasMetaInlineData(occasions)) ...[
-          const SizedBox(height: 24),
-          _buildMetaInlineBar(occasions),
-        ],
-        // Ingrédients et équipements à gauche, étapes à droite.
-        if (ingredients.isNotEmpty ||
-            equipments.isNotEmpty ||
-            instructions.isNotEmpty) ...[
-          const SizedBox(height: 32),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                flex: 2,
-                child: _desktopPanel([
-                  if (ingredients.isNotEmpty)
-                    RecipeListSection('Ingrédients', ingredients),
-                  if (ingredients.isNotEmpty && equipments.isNotEmpty)
-                    const SizedBox(height: 24),
-                  if (equipments.isNotEmpty)
-                    RecipeListSection('Équipements', equipments),
-                ]),
-              ),
-              const SizedBox(width: 24),
-              Expanded(
-                flex: 3,
-                child: _desktopPanel([
-                  if (instructions.isNotEmpty)
-                    RecipeListSection('Étapes', instructions, numbered: true),
-                ]),
-              ),
-            ],
-          ),
-        ],
         const SizedBox(height: 24),
         ..._reviews(desktop: true),
       ],
