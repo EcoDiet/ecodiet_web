@@ -22,6 +22,7 @@ import 'services/nutrition_calculator.dart';
 import 'services/ecodiet_api.dart';
 import 'services/season_calendar.dart';
 import 'utils/responsive.dart';
+import 'widgets/app_navigation.dart';
 
 final logger = Logger(
   level: Level.debug,
@@ -291,40 +292,53 @@ class MyApp extends StatelessWidget {
         '/login': (context) => const LoginPage(),
         '/create_account': (context) => const CreateAccountPage(),
         '/home': (context) => const MyHomePage(),
-        '/profile': (context) => const ProfilePage(),
-        '/taste': (context) => const TasteSwipePage(),
-        '/publish': (context) => const PublishRecipePage(),
+        // Pages ouvertes par-dessus l'écran principal : sur ordinateur, la
+        // barre de navigation compacte reste à gauche (WithAppNavigation).
+        '/profile': (context) =>
+            const WithAppNavigation(child: ProfilePage()),
+        '/taste': (context) =>
+            const WithAppNavigation(child: TasteSwipePage()),
+        '/publish': (context) =>
+            const WithAppNavigation(child: PublishRecipePage()),
         '/user': (context) {
           final args = ModalRoute.of(context)!.settings.arguments
               as Map<String, dynamic>?;
-          return UserProfilePage(userId: args?['id'] as String?);
+          return WithAppNavigation(
+            child: UserProfilePage(userId: args?['id'] as String?),
+          );
         },
         '/recipe': (context) {
           final args = ModalRoute.of(context)!.settings.arguments
               as Map<String, dynamic>?;
-          return RecipeInfosPage(
-            id: args?['id'] as String?,
-            title: args?['title'] as String?,
-            description: args?['description'] as String?,
-            duration: args?['duration'] as String?,
+          return WithAppNavigation(
+            child: RecipeInfosPage(
+              id: args?['id'] as String?,
+              title: args?['title'] as String?,
+              description: args?['description'] as String?,
+              duration: args?['duration'] as String?,
+            ),
           );
         },
         '/quiz': (context) {
           final args = ModalRoute.of(context)!.settings.arguments
               as Map<String, dynamic>?;
-          return QuizPage(
-            id: args?['id'] as String?,
-            title: args?['title'] as String?,
-            description: args?['description'] as String?,
+          return WithAppNavigation(
+            child: QuizPage(
+              id: args?['id'] as String?,
+              title: args?['title'] as String?,
+              description: args?['description'] as String?,
+            ),
           );
         },
         '/folder': (context) {
           final args = ModalRoute.of(context)!.settings.arguments
               as Map<String, dynamic>?;
-          return FolderPage(
-            id: args?['id'] as String?,
-            label: args?['label'] as String?,
-            color: args?['color'] as Color?,
+          return WithAppNavigation(
+            child: FolderPage(
+              id: args?['id'] as String?,
+              label: args?['label'] as String?,
+              color: args?['color'] as Color?,
+            ),
           );
         },
       },
@@ -338,8 +352,8 @@ final Map<String, WidgetBuilder> _initialRoutes = {
   '/login': (_) => const LoginPage(),
   '/create_account': (_) => const CreateAccountPage(),
   '/home': (_) => const MyHomePage(),
-  '/profile': (_) => const ProfilePage(),
-  '/taste': (_) => const TasteSwipePage(),
+  '/profile': (_) => const WithAppNavigation(child: ProfilePage()),
+  '/taste': (_) => const WithAppNavigation(child: TasteSwipePage()),
 };
 
 class MyHomePage extends StatefulWidget {
@@ -350,7 +364,22 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  int selectedIndex = 0;
+  /// Onglet affiché, partagé avec la barre compacte des autres pages.
+  int get selectedIndex => currentTab.value;
+
+  @override
+  void initState() {
+    super.initState();
+    currentTab.addListener(_onTabChanged);
+  }
+
+  @override
+  void dispose() {
+    currentTab.removeListener(_onTabChanged);
+    super.dispose();
+  }
+
+  void _onTabChanged() => setState(() {});
 
   Widget _buildNavItem({
     required IconData icon,
@@ -364,7 +393,7 @@ class _MyHomePageState extends State<MyHomePage> {
       selected: isSelected,
       label: label,
       child: InkWell(
-        onTap: () => setState(() => selectedIndex = index),
+        onTap: () => currentTab.value = index,
         borderRadius: BorderRadius.circular(10),
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -405,6 +434,7 @@ class _MyHomePageState extends State<MyHomePage> {
       child: InkWell(
         onTap: () async {
           await api.logout();
+          currentTab.value = 0;
           if (!context.mounted) return;
           Navigator.pushReplacementNamed(context, '/login');
         },
@@ -597,7 +627,7 @@ class _MyHomePageState extends State<MyHomePage> {
       selected: isSelected,
       label: label,
       child: InkWell(
-        onTap: () => setState(() => selectedIndex = index),
+        onTap: () => currentTab.value = index,
         borderRadius: BorderRadius.circular(24),
         child: AnimatedContainer(
         duration: const Duration(milliseconds: 280),

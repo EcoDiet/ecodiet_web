@@ -10,6 +10,7 @@ import 'profile/profile_edit_dialog.dart';
 import 'profile/profile_controller.dart';
 import 'profile/profile_widgets.dart';
 import 'taste/taste_entry.dart';
+import '../widgets/app_navigation.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key, this.controller});
@@ -109,6 +110,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Future<void> _logout() async {
     await _c.logout();
+    currentTab.value = 0;
     if (!mounted) return;
     Navigator.pushReplacementNamed(context, '/login');
   }

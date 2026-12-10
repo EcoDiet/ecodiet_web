@@ -12,6 +12,7 @@ import 'taste/taste_entry.dart';
 import 'taste/taste_recommendation.dart' show topIngredients;
 import '../services/ecodiet_api.dart';
 import '../services/review_service.dart';
+import '../widgets/app_navigation.dart';
 
 export 'home/home_models.dart';
 export '../widgets/favorite_button.dart';
@@ -251,11 +252,13 @@ class _HomePageState extends State<HomePage> {
                               onViewAll: () => Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => AllRecipesPage(
-                                    title: 'Juste pour toi',
-                                    recipes: _c.recommendedRecipes,
-                                    onToggleFavorite: _toggleFavorite,
-                                    reasonFor: _c.recommendationReasonFor,
+                                  builder: (_) => WithAppNavigation(
+                                    child: AllRecipesPage(
+                                      title: 'Juste pour toi',
+                                      recipes: _c.recommendedRecipes,
+                                      onToggleFavorite: _toggleFavorite,
+                                      reasonFor: _c.recommendationReasonFor,
+                                    ),
                                   ),
                                 ),
                               ),
