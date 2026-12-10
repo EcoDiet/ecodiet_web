@@ -105,9 +105,9 @@ Future<bool> confirmDeleteFolder(
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Supprimer le dossier ?'),
+      title: const Text('Supprimer le dossier\u00a0?'),
       content: Text(
-          'Voulez-vous supprimer le dossier "${folder.label}" ? Cette action est irréversible.'),
+          'Veux-tu supprimer le dossier "${folder.label}" ? Cette action est irréversible.'),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),

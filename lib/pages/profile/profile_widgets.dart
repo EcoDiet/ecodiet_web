@@ -85,7 +85,7 @@ class ProfileMobileHero extends StatelessWidget {
                     Icon(Icons.edit_outlined, color: Colors.white, size: 14),
                     SizedBox(width: 6),
                     Text(
-                      'Modifier le profil',
+                      'Modifier mes infos',
                       style: TextStyle(
                         fontSize: 13,
                         color: Colors.white,
@@ -264,7 +264,7 @@ class ProfileDesktopBanner extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: onEdit,
                   icon: const Icon(Icons.edit_outlined, size: 16),
-                  label: const Text('Modifier'),
+                  label: const Text('Modifier mes infos'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFF2F6B3F),
                     side:
@@ -369,26 +369,31 @@ class DesktopFoldersSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 1.1,
-          ),
-          itemCount: folders.length,
-          itemBuilder: (_, i) => KeyedSubtree(
-            key: ValueKey(folders[i].folderId),
-            child: DesktopFolderTile(
-              folder: folders[i],
-              count: countOf(folders[i]),
-              onEdit: () => onEdit(folders[i]),
-              onOpen: () => onOpen(folders[i]),
+        if (folders.isEmpty)
+          const EmptyFoldersHint(
+              'Aucun dossier pour l\'instant. Crée-en un avec « Nouveau '
+              'dossier » pour ranger tes recettes (apéros, batch cooking…).')
+        else
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1.1,
+            ),
+            itemCount: folders.length,
+            itemBuilder: (_, i) => KeyedSubtree(
+              key: ValueKey(folders[i].folderId),
+              child: DesktopFolderTile(
+                folder: folders[i],
+                count: countOf(folders[i]),
+                onEdit: () => onEdit(folders[i]),
+                onOpen: () => onOpen(folders[i]),
+              ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -545,46 +550,7 @@ class DesktopPreferencesSection extends StatelessWidget {
           extra!,
           const SizedBox(height: 16),
         ],
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.grey[100]!),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onLogout,
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                          color: Colors.red[50],
-                          borderRadius: BorderRadius.circular(10)),
-                      child: Icon(Icons.logout_rounded,
-                          color: Colors.red[400], size: 18),
-                    ),
-                    const SizedBox(width: 14),
-                    Text('Déconnexion',
-                        style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.red[400])),
-                    const Spacer(),
-                    Icon(Icons.chevron_right,
-                        color: Colors.grey[300], size: 22),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
+        LogoutTile(onLogout: onLogout),
       ],
     );
   }
@@ -698,6 +664,10 @@ class MobileFoldersSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
+        if (folders.isEmpty)
+          const EmptyFoldersHint(
+              'Aucun dossier pour l\'instant. Touche + pour en créer un et '
+              'ranger tes recettes (apéros, batch cooking…).'),
         ...folders.map((folder) => Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: FolderItem(
@@ -715,10 +685,17 @@ class MobileFoldersSection extends StatelessWidget {
 
 class MobilePreferencesSection extends StatelessWidget {
   const MobilePreferencesSection(
-      {super.key, required this.preferences, required this.onEdit, this.extra});
+      {super.key,
+      required this.preferences,
+      required this.onEdit,
+      required this.onLogout,
+      this.extra});
 
   final List<UserPreference> preferences;
   final VoidCallback onEdit;
+
+  /// Sur téléphone, pas de menu latéral : la déconnexion est ici.
+  final VoidCallback onLogout;
 
   /// Bloc affiché sous les préférences (« Mes goûts »).
   final Widget? extra;
@@ -735,6 +712,8 @@ class MobilePreferencesSection extends StatelessWidget {
               child: PreferenceItem(pref: pref, onTap: onEdit),
             )),
         if (extra != null) extra!,
+        const SizedBox(height: 16),
+        LogoutTile(onLogout: onLogout),
       ],
     );
   }
@@ -948,6 +927,87 @@ class PreferenceItem extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Ligne « Déconnexion » du profil (ordinateur et téléphone).
+class LogoutTile extends StatelessWidget {
+  const LogoutTile({super.key, required this.onLogout});
+
+  final VoidCallback onLogout;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey[100]!),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onLogout,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                      color: Colors.red[50],
+                      borderRadius: BorderRadius.circular(10)),
+                  child: Icon(Icons.logout_rounded,
+                      color: Colors.red[400], size: 18),
+                ),
+                const SizedBox(width: 14),
+                Text('Déconnexion',
+                    style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.red[400])),
+                const Spacer(),
+                Icon(Icons.chevron_right, color: Colors.grey[300], size: 22),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Message affiché à la place de la liste quand il n'y a aucun dossier.
+class EmptyFoldersHint extends StatelessWidget {
+  const EmptyFoldersHint(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.folder,
+              color: const Color(0xFFF4A259).withValues(alpha: 0.6)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+            ),
+          ),
+        ],
       ),
     );
   }

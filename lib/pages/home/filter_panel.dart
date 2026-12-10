@@ -1,6 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../../services/carbon_calculator.dart';
+import '../../services/goal_fit.dart';
+import '../../services/nutrition_calculator.dart';
 import 'home_models.dart';
+
+/// « A », « A ou B », « A à C » : notes au plus égales à la lettre d'indice
+/// [index] (0 pour A).
+String gradeRangeLabel(int index) =>
+    const ['A', 'A ou B', 'A à C', 'A à D', 'A à E'][index];
+
+/// « ★ 4 et plus ».
+String minRatingLabel(double rating) =>
+    '★ ${rating.toStringAsFixed(rating == rating.roundToDouble() ? 0 : 1).replaceAll('.', ',')} et plus';
 
 class DesktopFilterDrawerContent extends StatelessWidget {
   final RecipeFilters initialFilters;
@@ -166,9 +178,10 @@ class _FilterPanelState extends State<_FilterPanel> {
     );
   }
 
+  /// Rangée des filtres choisis, de hauteur fixe (défilement horizontal) :
+  /// choisir un filtre ne fait pas descendre le reste du panneau sous le
+  /// pointeur.
   Widget _buildActiveFilters() {
-    if (_draft.activeCount == 0) return const SizedBox.shrink();
-
     final chips = <Widget>[
       ..._draft.ingredients.map(
         (value) => _activeFilterChip(value, () {
@@ -202,9 +215,49 @@ class _FilterPanelState extends State<_FilterPanel> {
         setState(() => _draft.inSeasonOnly = false);
       }));
     }
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      child: Wrap(spacing: 8, runSpacing: 8, children: chips),
+    final carbon = _draft.maxCarbonGrade;
+    if (carbon != null) {
+      chips.add(_activeFilterChip('Carbone ${gradeRangeLabel(carbon.index)}',
+          () => setState(() => _draft.maxCarbonGrade = null)));
+    }
+    final health = _draft.maxHealthGrade;
+    if (health != null) {
+      chips.add(_activeFilterChip('Santé ${gradeRangeLabel(health.index)}',
+          () => setState(() => _draft.maxHealthGrade = null)));
+    }
+    if (_draft.goalFitOnly) {
+      chips.add(_activeFilterChip('Pour mon objectif',
+          () => setState(() => _draft.goalFitOnly = false)));
+    }
+    final rating = _draft.minRating;
+    if (rating != null) {
+      chips.add(_activeFilterChip(minRatingLabel(rating),
+          () => setState(() => _draft.minRating = null)));
+    }
+    if (_draft.membersOnly) {
+      chips.add(_activeFilterChip('Recettes des membres',
+          () => setState(() => _draft.membersOnly = false)));
+    }
+    return SizedBox(
+      height: 44,
+      child: chips.isEmpty
+          ? Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 16, 12),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Aucun filtre choisi pour l\'instant',
+                  style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                ),
+              ),
+            )
+          : ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              itemCount: chips.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (_, i) => Center(child: chips[i]),
+            ),
     );
   }
 
@@ -253,6 +306,109 @@ class _FilterPanelState extends State<_FilterPanel> {
         selected: _draft.inSeasonOnly,
         onSelected: () =>
             setState(() => _draft.inSeasonOnly = !_draft.inSeasonOnly),
+      ),
+    );
+  }
+
+  Widget _subLabel(String text) => Padding(
+        padding: const EdgeInsets.only(top: 4, bottom: 6),
+        child: Text(text,
+            style: TextStyle(fontSize: 12.5, color: Colors.grey[700])),
+      );
+
+  /// Choix « Toutes / A / A ou B / A à C » pour une note de A à E.
+  Widget _gradeChips<T extends Enum>(
+      List<T> values, T? selected, ValueChanged<T?> onChanged) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        _TimeFilterChip(
+          label: 'Toutes',
+          selected: selected == null,
+          onSelected: () => setState(() => onChanged(null)),
+        ),
+        for (final value in values.take(3))
+          _TimeFilterChip(
+            label: gradeRangeLabel(value.index),
+            selected: selected == value,
+            onSelected: () => setState(() => onChanged(value)),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildScoresFilterCard() {
+    final goal = currentGoal.value;
+    return _FilterCard(
+      title: 'Scores',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _subLabel('Impact carbone'),
+          _gradeChips<CarbonGrade>(CarbonGrade.values, _draft.maxCarbonGrade,
+              (v) => _draft.maxCarbonGrade = v),
+          const SizedBox(height: 8),
+          _subLabel('Score santé'),
+          _gradeChips<HealthGrade>(HealthGrade.values, _draft.maxHealthGrade,
+              (v) => _draft.maxHealthGrade = v),
+          const SizedBox(height: 8),
+          _subLabel('Mon objectif'),
+          if (goal == null)
+            Text(
+              'Choisis ton objectif dans ton profil pour garder les recettes '
+              'qui lui conviennent.',
+              style: TextStyle(fontSize: 12.5, color: Colors.grey[600]),
+            )
+          else
+            _TimeFilterChip(
+              label: 'Très adaptées : ${goal.label.toLowerCase()}',
+              selected: _draft.goalFitOnly,
+              onSelected: () =>
+                  setState(() => _draft.goalFitOnly = !_draft.goalFitOnly),
+            ),
+          const SizedBox(height: 6),
+          Text(
+            'Les recettes sans estimation sont écartées par ces filtres.',
+            style: TextStyle(fontSize: 11.5, color: Colors.grey[600]),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCommunityFilterCard() {
+    return _FilterCard(
+      title: 'Communauté',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _subLabel('Note des membres'),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _TimeFilterChip(
+                label: 'Toutes',
+                selected: _draft.minRating == null,
+                onSelected: () => setState(() => _draft.minRating = null),
+              ),
+              for (final rating in const [3.0, 4.0, 4.5])
+                _TimeFilterChip(
+                  label: minRatingLabel(rating),
+                  selected: _draft.minRating == rating,
+                  onSelected: () => setState(() => _draft.minRating = rating),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          _TimeFilterChip(
+            label: 'Recettes des membres uniquement',
+            selected: _draft.membersOnly,
+            onSelected: () =>
+                setState(() => _draft.membersOnly = !_draft.membersOnly),
+          ),
+        ],
       ),
     );
   }
@@ -333,6 +489,10 @@ class _FilterPanelState extends State<_FilterPanel> {
               _buildTimeFilterCard(),
               const SizedBox(height: 12),
               _buildSeasonFilterCard(),
+              const SizedBox(height: 12),
+              _buildScoresFilterCard(),
+              const SizedBox(height: 12),
+              _buildCommunityFilterCard(),
               const SizedBox(height: 12),
               _FilterMultiSelectCard(
                 title: 'Type de plat / régime',
@@ -509,12 +669,17 @@ class _FilterMultiSelectCardState extends State<_FilterMultiSelectCard> {
   @override
   Widget build(BuildContext context) {
     final q = _query.trim().toLowerCase();
-    final visible = widget.options
-        .where((o) =>
-            !widget.selected.contains(o) &&
-            (q.isEmpty || o.toLowerCase().contains(q)))
+    // Les suggestions restent à leur place, choisies ou non : en choisir une
+    // ne fait pas bouger les autres sous le pointeur.
+    final suggested = widget.options
+        .where((o) => q.isEmpty || o.toLowerCase().contains(q))
         .take(10)
         .toList();
+    // Choix faits par la recherche, hors des suggestions : en tête.
+    final chips = [
+      ...widget.selected.where((s) => !suggested.contains(s)),
+      ...suggested,
+    ];
 
     return _FilterCard(
       title: widget.title,
@@ -555,43 +720,32 @@ class _FilterMultiSelectCardState extends State<_FilterMultiSelectCard> {
               );
             },
           ),
-          if (widget.selected.isNotEmpty) ...[
+          if (chips.isNotEmpty) ...[
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: widget.selected
-                  .map((s) => InputChip(
-                        label: Text(s),
-                        onDeleted: () {
-                          final next = {...widget.selected}..remove(s);
-                          widget.onChanged(next);
-                        },
-                      ))
-                  .toList(),
-            ),
-          ],
-          if (visible.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: visible
-                  .map(
-                    (option) => ActionChip(
-                      label: Text(option),
-                      avatar: const Icon(Icons.add_rounded, size: 16),
-                      onPressed: () {
-                        final next = {...widget.selected, option};
-                        widget.onChanged(next);
-                      },
-                    ),
-                  )
-                  .toList(),
+              children: chips.map(_optionChip).toList(),
             ),
           ],
         ],
       ),
+    );
+  }
+
+  /// Option cochable : l'icône passe de + à ✓, à largeur égale.
+  Widget _optionChip(String option) {
+    final selected = widget.selected.contains(option);
+    return FilterChip(
+      label: Text(option),
+      selected: selected,
+      showCheckmark: false,
+      avatar: Icon(selected ? Icons.check_rounded : Icons.add_rounded,
+          size: 16, color: const Color(0xFF2F6B3F)),
+      selectedColor: const Color(0xFFE9F2E6),
+      onSelected: (on) => widget.onChanged(on
+          ? {...widget.selected, option}
+          : ({...widget.selected}..remove(option))),
     );
   }
 }

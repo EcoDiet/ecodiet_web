@@ -7,6 +7,10 @@ import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 import 'favorites_service.dart';
+import 'goal_fit.dart';
+import 'recipe_publisher.dart';
+import 'review_service.dart';
+import 'social_service.dart';
 import 'supabase_account.dart';
 import 'supabase_catalog.dart';
 import '../models/recette.dart';
@@ -142,12 +146,134 @@ class EcoDietApi {
     _supabaseAccount = enabled && accountClient != null
         ? SupabaseAccount(accountClient)
         : null;
+    _recipePublisher = enabled && accountClient != null
+        ? RecipePublisher(accountClient)
+        : null;
+    _social = enabled && accountClient != null
+        ? SocialService(accountClient)
+        : null;
+    _reviews = enabled && accountClient != null
+        ? ReviewService(accountClient)
+        : null;
     recetteImageBaseUrl = _supabaseCatalog?.imageBaseUrl ?? kGcpImageBaseUrl;
     _clearBridgeDataCaches();
   }
 
   /// Vrai si le catalogue est lu dans Supabase.
   bool get usesSupabaseCatalog => _supabaseCatalog != null;
+
+  RecipePublisher? _recipePublisher;
+
+  /// Publication de recettes, si les comptes sont dans Supabase et qu'une
+  /// personne est connectée ; `null` sinon.
+  RecipePublisher? get recipePublisher =>
+      _supabaseAccount?.userId == null ? null : _recipePublisher;
+
+  SocialService? _social;
+
+  /// Profils publics et abonnements, si les comptes sont dans Supabase et
+  /// qu'une personne est connectée ; `null` sinon.
+  SocialService? get social =>
+      _supabaseAccount?.userId == null ? null : _social;
+
+  ReviewService? _reviews;
+
+  /// Notes et commentaires, si le catalogue est dans Supabase (lecture sans
+  /// compte ; écrire demande une personne connectée) ; `null` sinon.
+  ReviewService? get reviews => _reviews;
+
+  /// Identifiant Supabase de la personne connectée, ou `null`.
+  String? get supabaseUserId => _supabaseAccount?.userId;
+
+  /// Compte dont l'objectif est déjà dans [currentGoal].
+  String? _goalLoadedFor;
+
+  /// Vrai si l'on peut choisir son objectif (compte Supabase connecté).
+  bool get canSetGoal => supabaseUserId != null;
+
+  /// Lit l'objectif de la personne connectée dans `utilisateurs` et le met
+  /// dans [currentGoal] (une fois par compte, sauf avec [force]).
+  Future<UserGoal?> loadGoal({bool force = false}) async {
+    final id = supabaseUserId;
+    if (id == null) {
+      _goalLoadedFor = null;
+      currentGoal.value = null;
+      return null;
+    }
+    if (!force && _goalLoadedFor == id) return currentGoal.value;
+    try {
+      final row = await _supabaseAccount!.profile();
+      currentGoal.value = UserGoal.fromCode(row?['objectif']?.toString());
+      _goalLoadedFor = id;
+    } catch (error, stack) {
+      _logIgnored('loadGoal', error, stack);
+    }
+    return currentGoal.value;
+  }
+
+  /// Enregistre l'objectif de la personne connectée ; faux en cas d'échec.
+  Future<bool> saveGoal(UserGoal goal) async {
+    final id = supabaseUserId;
+    if (id == null) return false;
+    try {
+      await _supabaseAccount!.updateProfile({'objectif': goal.code});
+      currentGoal.value = goal;
+      _goalLoadedFor = id;
+      return true;
+    } catch (error, stack) {
+      _logIgnored('saveGoal', error, stack);
+      return false;
+    }
+  }
+
+  /// Recettes publiées par [userId], de la plus récente à la plus ancienne.
+  Future<List<RecettePreview>> getRecipesByAuthor(String userId) async {
+    final all = await _catalogPreviews() ?? const <RecettePreview>[];
+    return all.where((r) => r.auteurId == userId).toList()
+      ..sort((a, b) =>
+          (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
+  }
+
+  /// Fil : recettes des comptes que la personne connectée suit, de la plus
+  /// récente à la plus ancienne. Vide si elle ne suit personne.
+  Future<List<RecettePreview>> getFollowingFeed() async {
+    final service = social;
+    final me = supabaseUserId;
+    if (service == null || me == null) return const [];
+    final ids = await service.followingIds(me);
+    if (ids.isEmpty) return const [];
+    final all = await _catalogPreviews() ?? const <RecettePreview>[];
+    return all.where((r) => ids.contains(r.auteurId)).toList()
+      ..sort((a, b) =>
+          (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
+  }
+
+  /// Dernières recettes des autres membres, pour trouver des comptes à suivre.
+  Future<List<RecettePreview>> getRecentMemberRecipes({int limit = 12}) async {
+    final me = supabaseUserId;
+    final all = await _catalogPreviews() ?? const <RecettePreview>[];
+    final members = all
+        .where((r) => r.auteurId != null && r.auteurId != me)
+        .toList()
+      ..sort((a, b) =>
+          (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
+    return members.take(limit).toList();
+  }
+
+  /// Oublie le catalogue en mémoire : la prochaine lecture le recharge, avec
+  /// une recette tout juste publiée ou supprimée.
+  void invalidateCatalogCache() {
+    _catalogCache = null;
+    _catalogCacheAt = null;
+  }
+
+  /// Recettes publiées par la personne connectée, de la plus récente à la
+  /// plus ancienne.
+  Future<List<RecettePreview>> getMyPublishedRecipes() async {
+    final userId = supabaseUserId;
+    if (userId == null) return const [];
+    return getRecipesByAuthor(userId);
+  }
 
   /// Vrai si les comptes sont gérés par Supabase Auth.
   bool get usesSupabaseAccounts => _supabaseAccount != null;
@@ -1054,6 +1180,11 @@ class EcoDietApi {
       typePlat = TypePlat.fromMap(map['type_plat'] as Map<String, dynamic>);
     }
 
+    String? text(String key) {
+      final value = map[key]?.toString().trim() ?? '';
+      return value.isEmpty ? null : value;
+    }
+
     return RecetteComplete(
       recette: recette,
       tempsBin: tempsBin,
@@ -1063,6 +1194,13 @@ class EcoDietApi {
       occasions: occasions,
       regime: regime,
       typePlat: typePlat,
+      auteurId: text('auteur_id'),
+      auteurPseudo: text('auteur_pseudo'),
+      auteurPhoto: text('auteur_photo'),
+      portions: int.tryParse(text('portions') ?? ''),
+      noteMoyenne: double.tryParse(text('note_moyenne') ?? ''),
+      nbNotes: int.tryParse(text('nb_notes') ?? '') ?? 0,
+      nbCommentaires: int.tryParse(text('nb_commentaires') ?? '') ?? 0,
     );
   }
 
@@ -1300,6 +1438,10 @@ class EcoDietApi {
         nom: text('nom'),
         prenom: text('prenom'),
       );
+      if (profile != null) {
+        currentGoal.value = UserGoal.fromCode(text('objectif'));
+        _goalLoadedFor = id;
+      }
       await _pullServerState();
       await _applyLocalIdentity();
       await _saveBridgeSession(_currentUser!);
@@ -1315,6 +1457,8 @@ class EcoDietApi {
   /// Déconnexion
   Future<void> logout() async {
     _currentUser = null;
+    _goalLoadedFor = null;
+    currentGoal.value = null;
     await _clearBridgeSession();
     FavoritesService().clear();
     _resetLocalBridgeStateCache();
@@ -1476,6 +1620,13 @@ class EcoDietApi {
       equipements: strings(raw['equipements']),
       allergenes: strings(raw['allergenes']),
       occasions: strings(raw['occasions']),
+      auteurId: optional(raw['auteur_id']),
+      creeLe: DateTime.tryParse('${raw['cree_le'] ?? ''}'),
+      auteurPseudo: optional(raw['auteur_pseudo']),
+      auteurPhoto: optional(raw['auteur_photo']),
+      noteMoyenne: double.tryParse(optional(raw['note_moyenne']) ?? ''),
+      nbNotes: _toInt(raw['nb_notes']),
+      portions: int.tryParse(optional(raw['portions']) ?? ''),
     );
   }
 

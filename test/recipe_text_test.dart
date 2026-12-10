@@ -52,4 +52,17 @@ void main() {
       ['Couper', 'Cuire'],
     );
   });
+
+  test('frenchRecipeText : apostrophes perdues et virgule décimale', () {
+    expect(frenchRecipeText('0.5 verre deau'), "0,5 verre d'eau");
+    expect(frenchRecipeText('moutarde à lancienne'), "moutarde à l'ancienne");
+    expect(frenchRecipeText('2 cuillères d huile dolive'),
+        "2 cuillères d'huile d'olive");
+    expect(frenchRecipeText('12.5 cl de vin blanc'), '12,5 cl de vin blanc');
+    // « l » suivi d'une espace est un litre : on n'y touche pas.
+    expect(frenchRecipeText('1 l huile'), '1 l huile');
+    // Mots qui commencent normalement par d ou l : inchangés.
+    expect(frenchRecipeText('du lait, des dattes, la louche'),
+        'du lait, des dattes, la louche');
+  });
 }

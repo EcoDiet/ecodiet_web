@@ -50,7 +50,7 @@ class _ProfileEditDialogState extends State<_ProfileEditDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Modifier le profil'),
+      title: const Text('Mes informations'),
       content: SizedBox(
         width: 480,
         child: SingleChildScrollView(

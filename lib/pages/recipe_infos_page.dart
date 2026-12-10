@@ -1,14 +1,22 @@
 import 'package:flutter/material.dart';
 import '../services/carbon_calculator.dart';
+import '../services/nutrition_calculator.dart';
+import '../services/season_calendar.dart';
 import '../services/ecodiet_api.dart';
 import '../services/favorites_service.dart';
 import '../models/recette.dart';
 import '../models/user.dart';
 import '../utils/responsive.dart';
+import 'recipe_infos/goal_fit_card.dart';
+import 'recipe_infos/health_score_card.dart';
+import 'recipe_infos/micronutrient_card.dart';
 import 'recipe_infos/recipe_info_widgets.dart';
 import 'recipe_infos/recipe_text.dart';
+import 'recipe_infos/reviews_section.dart';
 import 'taste/taste_logic.dart' show ingredientLine;
+import '../widgets/profile_avatar.dart';
 import '../widgets/cover_network_image.dart';
+import '../utils/text_labels.dart';
 
 class RecipeInfosPage extends StatefulWidget {
   final String? id;
@@ -290,13 +298,14 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   String get _recipeTitle =>
       recette?.recette.titre ?? widget.title ?? 'Titre de la recette';
 
+  /// Type de plat en français (« Plat principal »), sinon le régime
+  /// (« Végétarien »), sinon `null`.
   String? get _recipeCategory {
-    final raw = (recette?.typePlat?.libelle ??
-            recette?.regime?.libelle ??
-            widget.description)
-        ?.trim();
-    if (raw == null || raw.isEmpty) return raw;
-    return formatTypeLabel(raw);
+    final type = typeDisplayLabel(
+        displayLabel(recette?.typePlat?.libelle ?? widget.description ?? ''));
+    if (type.isNotEmpty) return type;
+    final regime = dietDisplayLabel(recette?.regime?.libelle ?? '');
+    return regime.isEmpty ? null : regime;
   }
 
   /// Lignes avec quantités, apostrophes rétablies, fragments et doublons
@@ -305,11 +314,19 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     final seen = <String>{};
     return [
       for (final i in recette?.ingredients ?? const <Ingredient>[])
-        if (ingredientLine(fixMojibake(i.nomIngredient)) case final line
+        if (frenchRecipeText(ingredientLine(fixMojibake(i.nomIngredient)))
+            case final line
             when line.isNotEmpty && seen.add(line.toLowerCase()))
           line,
     ];
   }
+
+  /// Valeurs nutritionnelles et score santé (Ciqual), ou `null` sans
+  /// estimation fiable.
+  RecipeNutrition? _nutrition() => recette == null
+      ? null
+      : NutritionCalculator.instance
+          .evaluate(recette!.ingredients.map((i) => i.nomIngredient));
 
   /// Impact carbone estimé (Agribalyse), ou `null` sans estimation fiable.
   RecipeCarbon? _carbon() => recette == null
@@ -325,7 +342,9 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
       recette?.occasions.map((o) => displayLabel(o.libelle)).toList() ?? [];
 
   List<String> _instructionLabels() =>
-      parseInstructions(recette?.recette.etapes ?? '');
+      parseInstructions(recette?.recette.etapes ?? '')
+          .map(frenchRecipeText)
+          .toList();
 
   Widget _actionButtons(bool desktop) => RecipeActionButtons(
         desktop: desktop,
@@ -510,6 +529,14 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
             height: 1.2,
           ),
         ),
+        if (recette?.auteurId case final auteurId?) ...[
+          const SizedBox(height: 8),
+          AuthorLink(
+            userId: auteurId,
+            pseudo: recette?.auteurPseudo,
+            photo: recette?.auteurPhoto,
+          ),
+        ],
         // Catégorie pill
         if (category != null && category.isNotEmpty) ...[
           const SizedBox(height: 8),
@@ -536,6 +563,11 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
         const SizedBox(height: 16),
         // Empreinte carbone
         CarbonFootprintCard(carbon: _carbon()),
+        const SizedBox(height: 12),
+        HealthScoreCard(nutrition: _nutrition(), portions: recette?.portions),
+        const SizedBox(height: 12),
+        MicronutrientCard(nutrition: _nutrition(), portions: recette?.portions),
+        ..._goalFit(),
 
         if (_hasMetaInlineData(occasions)) ...[
           const SizedBox(height: 20),
@@ -543,24 +575,60 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
         ],
         if (ingredients.isNotEmpty) ...[
           const SizedBox(height: 28),
-          MobileSection('Ingr\u00e9dients', ingredients),
+          RecipeListSection('Ingr\u00e9dients', ingredients),
         ],
 
         if (equipments.isNotEmpty) ...[
           const SizedBox(height: 24),
-          MobileSection('Equipements', equipments),
+          RecipeListSection('Équipements', equipments),
         ],
 
         if (instructions.isNotEmpty) ...[
           const SizedBox(height: 24),
-          MobileSection('Etapes', instructions, numbered: true),
+          RecipeListSection('Étapes', instructions, numbered: true),
         ],
 
         const SizedBox(height: 32),
         // Boutons
         _actionButtons(false),
+        ..._reviews(desktop: false),
       ],
     );
+  }
+
+  /// « Pour ton objectif », une fois la recette chargée.
+  List<Widget> _goalFit() {
+    final r = recette;
+    if (r == null) return const [];
+    final lines = r.ingredients.map((i) => i.nomIngredient).toList();
+    return [
+      const SizedBox(height: 12),
+      GoalFitCard(
+        nutrition: _nutrition(),
+        portions: r.portions,
+        carbon: _carbon(),
+        inSeason: SeasonCalendar.instance
+                .evaluate(lines, DateTime.now().month)
+                ?.inSeason ??
+            false,
+      ),
+    ];
+  }
+
+  /// Notes et commentaires, une fois la recette chargée.
+  List<Widget> _reviews({required bool desktop}) {
+    final r = recette;
+    if (r == null) return const [];
+    return [
+      SizedBox(height: desktop ? 8 : 32),
+      RecipeReviewsSection(
+        key: ValueKey(r.recette.recetteId),
+        recetteId: r.recette.recetteId,
+        authorId: r.auteurId,
+        desktop: desktop,
+      ),
+      const SizedBox(height: 24),
+    ];
   }
 
   Widget _buildMobileInfoRow() {
@@ -606,21 +674,28 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     if (recette != null && recette!.allergenes.isNotEmpty) {
       chips.add(MetaChip(
         'Allergène',
-        recette!.allergenes.first.libelle,
+        allergenDisplayLabel(recette!.allergenes.first.libelle),
         const Color(0xFFD94F3D),
       ));
     }
     final typeRaw = recette?.typePlat?.libelle.trim() ?? '';
-    final type = typeRaw.isEmpty ? '' : formatTypeLabel(typeRaw);
+    final type = typeDisplayLabel(displayLabel(typeRaw));
     if (type.isNotEmpty) {
       chips.add(MetaChip('Type', type, const Color(0xFF3F6FC6)));
     }
-    final regime = recette?.regime?.libelle.trim() ?? '';
+    final regime = dietDisplayLabel(recette?.regime?.libelle ?? '');
     if (regime.isNotEmpty) {
       chips.add(MetaChip('Régime', regime, const Color(0xFF4F8D4F)));
     }
     if (occasions.isNotEmpty) {
-      chips.add(MetaChip('Occasion', occasions.first, const Color(0xFFCF8748)));
+      final occasion = occasions.first;
+      chips.add(MetaChip(
+        'Occasion',
+        occasion.isEmpty
+            ? occasion
+            : occasion[0].toUpperCase() + occasion.substring(1),
+        const Color(0xFFCF8748),
+      ));
     }
 
     return SingleChildScrollView(
@@ -677,6 +752,14 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                       color: Color(0xFF1F2E1F),
                     ),
                   ),
+                  if (recette?.auteurId case final auteurId?) ...[
+                    const SizedBox(height: 8),
+                    AuthorLink(
+                      userId: auteurId,
+                      pseudo: recette?.auteurPseudo,
+                      photo: recette?.auteurPhoto,
+                    ),
+                  ],
                   const SizedBox(height: 8),
                   Text(
                     category ?? 'D\u00e9tail de la recette',
@@ -686,6 +769,13 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                   _buildInfoCards(),
                   const SizedBox(height: 16),
                   CarbonFootprintCard(carbon: _carbon()),
+                  const SizedBox(height: 12),
+                  HealthScoreCard(
+                      nutrition: _nutrition(), portions: recette?.portions),
+                  const SizedBox(height: 12),
+                  MicronutrientCard(
+                      nutrition: _nutrition(), portions: recette?.portions),
+                  ..._goalFit(),
                   const SizedBox(height: 20),
                   _actionButtons(true),
                 ],
@@ -697,21 +787,56 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
           const SizedBox(height: 24),
           _buildMetaInlineBar(occasions),
         ],
-        if (ingredients.isNotEmpty) ...[
+        // Ingrédients et équipements à gauche, étapes à droite.
+        if (ingredients.isNotEmpty ||
+            equipments.isNotEmpty ||
+            instructions.isNotEmpty) ...[
           const SizedBox(height: 32),
-          RecipeSection('Ingr\u00e9dients', 'liste des Ingr\u00e9dients', ingredients),
-        ],
-        if (equipments.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          RecipeSection('\u00c9quipements', 'mat\u00e9riel conseill\u00e9', equipments),
-        ],
-        if (instructions.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          RecipeSection('\u00c9tapes', 'pr\u00e9paration', instructions,
-              numbered: true),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 2,
+                child: _desktopPanel([
+                  if (ingredients.isNotEmpty)
+                    RecipeListSection('Ingrédients', ingredients),
+                  if (ingredients.isNotEmpty && equipments.isNotEmpty)
+                    const SizedBox(height: 24),
+                  if (equipments.isNotEmpty)
+                    RecipeListSection('Équipements', equipments),
+                ]),
+              ),
+              const SizedBox(width: 24),
+              Expanded(
+                flex: 3,
+                child: _desktopPanel([
+                  if (instructions.isNotEmpty)
+                    RecipeListSection('Étapes', instructions, numbered: true),
+                ]),
+              ),
+            ],
+          ),
         ],
         const SizedBox(height: 24),
+        ..._reviews(desktop: true),
       ],
+    );
+  }
+
+  /// Carte blanche des listes de la fiche sur ordinateur (rien si vide).
+  Widget _desktopPanel(List<Widget> children) {
+    if (children.isEmpty) return const SizedBox.shrink();
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      ),
     );
   }
 
@@ -733,7 +858,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
         const SizedBox(width: 12),
         InfoCard(
           icon: Icons.trending_up,
-          label: 'Difficultés',
+          label: 'Difficulté',
           value: difficulty,
           color: const Color(0xFF2F6B3F),
         ),

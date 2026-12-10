@@ -12,6 +12,26 @@ String formatDuration(int minutes) {
   return '${hours}h${remainingMinutes > 0 ? " ${remainingMinutes}min" : ""}';
 }
 
+/// Mots dont l'apostrophe s'est perdue dans les données importées
+/// (« deau », « lancienne », « d huile ») : seuls ceux-là sont corrigés, pour
+/// ne pas toucher aux mots qui commencent normalement par d ou l.
+const _elidedWords = 'eau|huile|ail|oignons?|olives?|ancienne|agneau|oeufs?|'
+    'œufs?|abricots?|amandes?|oranges?|origan|estragon|emmental|échalotes?|'
+    'echalotes?|épices|epices|avocats?|ananas|aneth|asperges?|aubergines?|'
+    'artichauts?|érable|erable|environ';
+
+/// « deau » → « d'eau », « lancienne » → « l'ancienne ». Avec une espace, seul
+/// « d » est corrigé : « 1 l huile » est un litre, pas « l'huile ».
+final _lostApostrophe =
+    RegExp('\\b(?:([dDlL])|([dD]) )($_elidedWords)\\b');
+
+/// Texte d'une recette à la française : apostrophes perdues remises et
+/// virgule décimale (« 1.5 kg » → « 1,5 kg »).
+String frenchRecipeText(String text) => text
+    .replaceAllMapped(
+        _lostApostrophe, (m) => "${m[1] ?? m[2]}'${m[3]}")
+    .replaceAllMapped(RegExp(r'(\d)\.(\d)'), (m) => '${m[1]},${m[2]}');
+
 String formatTypeLabel(String rawType) =>
     normalizeTypeLabel(displayLabel(rawType));
 

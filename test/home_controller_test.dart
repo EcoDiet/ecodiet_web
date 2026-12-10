@@ -6,6 +6,7 @@ import 'package:eco_diet_v0/pages/home/home_models.dart';
 import 'package:eco_diet_v0/pages/home_page.dart' show HomePage;
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/services/favorites_service.dart';
+import 'package:eco_diet_v0/services/goal_fit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -79,6 +80,9 @@ class _FakeApi implements EcoDietApi {
     toggled.add(recetteId);
     return syncSucceeds;
   }
+
+  @override
+  Future<UserGoal?> loadGoal({bool force = false}) async => null;
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -171,7 +175,7 @@ void main() {
     final c = HomeController(api: _FakeApi([_preview(1)]));
     await c.load();
 
-    expect(c.dietOptions, containsAll(['vegetarian', 'plat principal']));
+    expect(c.dietOptions, containsAll(['Végétarien', 'Plat principal']));
   });
 
   test('un échec de chargement produit un avertissement', () async {
@@ -221,7 +225,7 @@ void main() {
     expect(await c.toggleFavorite(c.visibleRecipes.single), isFalse);
   });
 
-  test('le profil de goûts trie « Juste pour vous »', () async {
+  test('le profil de goûts trie « Juste pour toi »', () async {
     final api = _FakeApi([
       _preview(1, type: 'Plat principal'),
       _preview(2, type: 'Dessert'),
@@ -338,7 +342,7 @@ void main() {
 
     await tester.tap(find.text('Voir tout'));
     await tester.pumpAndSettle();
-    expect(find.text('Juste pour vous'), findsOneWidget);
+    expect(find.text('Juste pour toi'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Ajouter aux favoris'));
     await tester.pumpAndSettle();

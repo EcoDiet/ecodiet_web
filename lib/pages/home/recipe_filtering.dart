@@ -1,4 +1,5 @@
 import '../../models/user.dart' show UserPreference;
+import '../../services/goal_fit.dart';
 import '../../utils/text_labels.dart';
 import 'home_models.dart';
 
@@ -83,6 +84,23 @@ String normalizeAscii(String input) {
     'ÿ': 'y',
     'œ': 'oe',
     'æ': 'ae',
+    'À': 'A',
+    'Â': 'A',
+    'Ä': 'A',
+    'Ç': 'C',
+    'É': 'E',
+    'È': 'E',
+    'Ê': 'E',
+    'Ë': 'E',
+    'Î': 'I',
+    'Ï': 'I',
+    'Ô': 'O',
+    'Ö': 'O',
+    'Ù': 'U',
+    'Û': 'U',
+    'Ü': 'U',
+    'Œ': 'OE',
+    'Æ': 'AE',
     'Ã©': 'e',
     'Ã¨': 'e',
     'Ãª': 'e',
@@ -243,18 +261,39 @@ String ingredientFilterLabel(String raw) {
     'environ',
     'denviron',
     'selon',
+    // Le texte est déjà sans accents : les formes accentuées ne servaient à
+    // rien, gardées pour mémoire.
     'goût',
+    'gout',
     'facultatif',
+    'option',
+    'optionnel',
+    'optionnelle',
     'frais',
     'fraîche',
+    'fraiche',
     'haché',
+    'hache',
     'hachée',
+    'hachee',
     'émincé',
+    'emince',
     'émincée',
+    'emincee',
     'fermier',
     'fermière',
+    'fermiere',
     'coupé',
+    'coupe',
     'coupée',
+    'coupee',
+    'cuillere',
+    'cuilleres',
+    'cafe',
+    'boite',
+    'boites',
+    'pincee',
+    'pincees',
   };
 
   final words = cleaned
@@ -268,7 +307,50 @@ String ingredientFilterLabel(String raw) {
   return label[0].toUpperCase() + label.substring(1);
 }
 
-/// `query` doit déjà être en minuscules et sans espaces de bord.
+/// Libellés entiers que les noms des recettes ne permettent pas de corriger.
+const Map<String, String> _labelFixes = {'Oeuf': 'Œuf'};
+
+/// Remet les accents de libellés de filtre écrits sans (« Amandes emondees »
+/// → « Amandes émondées »), mot à mot, d'après les noms accentués de
+/// [names] : la graphie la plus fréquente l'emporte. « d olive » redevient
+/// « d'olive ». Le filtrage compare des formes sans accents ni apostrophes :
+/// il donne le même résultat avec l'un ou l'autre libellé.
+List<String> withAccents(Iterable<String> labels, Iterable<String> names) {
+  final spellings = <String, Map<String, int>>{};
+  final word = RegExp(r'[a-zà-öø-ÿœæ]+');
+  for (final name in names) {
+    for (final match in word.allMatches(name.toLowerCase())) {
+      final spelled = match[0]!;
+      final ascii = normalizeAscii(spelled);
+      if (ascii == spelled) continue;
+      final counts = spellings.putIfAbsent(ascii, () => {});
+      counts[spelled] = (counts[spelled] ?? 0) + 1;
+    }
+  }
+  String restore(String w) {
+    if (normalizeAscii(w) != w) return w;
+    final counts = spellings[w.toLowerCase()];
+    if (counts == null) return w;
+    final best = counts.entries.reduce((a, b) => b.value > a.value ? b : a).key;
+    final upper = w[0] != w[0].toLowerCase();
+    return upper ? best[0].toUpperCase() + best.substring(1) : best;
+  }
+
+  return {
+    for (final label in labels)
+      _labelFixes[label] ??
+          label
+              .replaceAllMapped(
+                  RegExp(r'[A-Za-zÀ-ÖØ-öø-ÿŒœÆæ]+'), (m) => restore(m[0]!))
+              .replaceAllMapped(
+                  RegExp(r"\b([dl]) (?=[aeiouyhéèêâîôû])",
+                      caseSensitive: false),
+                  (m) => "${m[1]}'"),
+  }.toList()
+    ..sort((a, b) => normalizeAscii(a.toLowerCase())
+        .compareTo(normalizeAscii(b.toLowerCase())));
+}
+
 /// Textes normalisés d'une recette, calculés une fois (les champs de
 /// [RecipeDisplayModel] sont immuables) au lieu d'à chaque frappe ou filtre.
 class _RecipeIndex {
@@ -281,7 +363,8 @@ class _RecipeIndex {
           r.diets,
           r.allergens,
           r.occasions,
-        ].map((v) => v.toLowerCase()).toList(growable: false),
+          // Sans accents : « epinard » trouve « Épinards crémeux ».
+        ].map((v) => normalizeAscii(v.toLowerCase())).toList(growable: false),
         ingredientTags = r.ingredients
             .split(',')
             .map(ingredientFilterLabel)
@@ -290,7 +373,8 @@ class _RecipeIndex {
             .toSet(),
         utensilText = normalizeAscii(r.utensils).toLowerCase(),
         dietText = normalizeAscii('${r.category} ${r.diets}').toLowerCase(),
-        allergenText = normalizeAscii(r.allergens).toLowerCase(),
+        allergenText =
+            normalizeAscii(r.allergens).toLowerCase().replaceAll('_', ' '),
         durationMinutes = parseDurationMinutes(r.duration);
 
   final List<String> searchFields;
@@ -306,12 +390,27 @@ final _recipeIndex = Expando<_RecipeIndex>('recipeIndex');
 _RecipeIndex _indexOf(RecipeDisplayModel recipe) =>
     _recipeIndex[recipe] ??= _RecipeIndex(recipe);
 
+/// Recherche sans tenir compte des majuscules ni des accents.
 bool matchesSearch(RecipeDisplayModel recipe, String query) {
   if (query.isEmpty) return true;
-  return _indexOf(recipe).searchFields.any((field) => field.contains(query));
+  final q = normalizeAscii(query.toLowerCase());
+  return _indexOf(recipe).searchFields.any((field) => field.contains(q));
 }
 
-bool matchesFilters(RecipeDisplayModel recipe, RecipeFilters filters) {
+/// Verdict de [recipe] pour [goal], ou `null`.
+GoalFit? recipeGoalFit(RecipeDisplayModel recipe, UserGoal? goal) =>
+    goal == null
+        ? null
+        : evaluateGoalFit(goal,
+            nutrition: recipe.health,
+            portions: recipe.portions,
+            carbon: recipe.carbon,
+            inSeason: recipe.inSeason);
+
+/// [goal] : objectif de la personne connectée, pour [RecipeFilters.goalFitOnly]
+/// (filtre ignoré sans objectif).
+bool matchesFilters(RecipeDisplayModel recipe, RecipeFilters filters,
+    {UserGoal? goal}) {
   final index = _indexOf(recipe);
   final ingredientTags = index.ingredientTags;
   final utensilText = index.utensilText;
@@ -344,15 +443,37 @@ bool matchesFilters(RecipeDisplayModel recipe, RecipeFilters filters) {
 
   if (filters.inSeasonOnly && !recipe.inSeason) return false;
 
+  final maxCarbon = filters.maxCarbonGrade;
+  if (maxCarbon != null &&
+      (recipe.carbon == null || recipe.carbon!.grade.index > maxCarbon.index)) {
+    return false;
+  }
+  final maxHealth = filters.maxHealthGrade;
+  if (maxHealth != null &&
+      (recipe.health == null || recipe.health!.grade.index > maxHealth.index)) {
+    return false;
+  }
+  if (filters.minRating != null &&
+      (recipe.rating == null || recipe.rating! < filters.minRating!)) {
+    return false;
+  }
+  if (filters.goalFitOnly &&
+      goal != null &&
+      recipeGoalFit(recipe, goal)?.level != GoalFitLevel.good) {
+    return false;
+  }
+  if (filters.membersOnly && recipe.authorId == null) return false;
+
   if (filters.diets.isNotEmpty &&
-      !filters.diets.any((v) =>
-          matchesDiet(recipe, normalizeAscii(v).toLowerCase(), dietText))) {
+      !filters.diets.any((v) => matchesDiet(recipe,
+          normalizeAscii(v).toLowerCase().replaceAll('-', ' '), dietText))) {
     return false;
   }
 
   if (filters.allergens.isNotEmpty &&
       filters.allergens
-          .any((v) => allergenText.contains(normalizeAscii(v).toLowerCase()))) {
+          .any((v) => allergenText.contains(
+              normalizeAscii(v).toLowerCase().replaceAll('_', ' ')))) {
     return false;
   }
 
@@ -443,7 +564,9 @@ int? parseDurationMinutes(String duration) {
   return int.tryParse(match.group(1)!);
 }
 
-List<Recipe> sortRecipes(List<Recipe> recipes, RecipeSortMode mode) {
+/// [goal] sert au tri [RecipeSortMode.objectif] (ordre gardé sans objectif).
+List<Recipe> sortRecipes(List<Recipe> recipes, RecipeSortMode mode,
+    {UserGoal? goal}) {
   final sorted = [...recipes];
   switch (mode) {
     case RecipeSortMode.pertinence:
@@ -473,6 +596,36 @@ List<Recipe> sortRecipes(List<Recipe> recipes, RecipeSortMode mode) {
     case RecipeSortMode.carboneAsc:
       sorted.sort((a, b) => (a.carbon?.intensity ?? double.infinity)
           .compareTo(b.carbon?.intensity ?? double.infinity));
+      return sorted;
+    case RecipeSortMode.santeAsc:
+      // Valeur Nutri-Score : plus elle est basse, meilleure est la recette.
+      sorted.sort((a, b) => (a.health?.score.value ?? 1 << 20)
+          .compareTo(b.health?.score.value ?? 1 << 20));
+      return sorted;
+    case RecipeSortMode.noteDesc:
+      sorted.sort((a, b) {
+        final byRating = (b.rating ?? -1).compareTo(a.rating ?? -1);
+        return byRating != 0
+            ? byRating
+            : b.ratingCount.compareTo(a.ratingCount);
+      });
+      return sorted;
+    case RecipeSortMode.objectif:
+      if (goal == null) return sorted;
+      final points = {
+        for (final r in sorted)
+          r.id: recipeGoalFit(r, goal)?.points ?? -1 << 20,
+      };
+      // À points égaux, l'ordre de départ (pertinence) est gardé.
+      final rank = {for (var i = 0; i < sorted.length; i++) sorted[i].id: i};
+      sorted.sort((a, b) {
+        final byPoints = points[b.id]!.compareTo(points[a.id]!);
+        return byPoints != 0 ? byPoints : rank[a.id]!.compareTo(rank[b.id]!);
+      });
+      return sorted;
+    case RecipeSortMode.recentDesc:
+      final old = DateTime.fromMillisecondsSinceEpoch(0);
+      sorted.sort((a, b) => (b.createdAt ?? old).compareTo(a.createdAt ?? old));
       return sorted;
   }
 }

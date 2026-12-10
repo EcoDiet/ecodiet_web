@@ -292,20 +292,24 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   }
 
   Future<void> _validateStep1() async {
-    if (_firstNameController.text.trim().isEmpty) {
-      _showError('Le prénom est requis');
+    // Tous les champs mal remplis d'un coup, plutôt qu'un seul à la fois.
+    final problems = [
+      if (_firstNameController.text.trim().isEmpty) 'Le prénom est requis.',
+      if (_lastNameController.text.trim().isEmpty) 'Le nom est requis.',
+      if (!EmailValidator.validate(_emailController.text.trim()))
+        'Adresse e-mail invalide.',
+      if (_pseudoController.text.trim().isEmpty) 'Le pseudo est requis.',
+      if (_passwordController.text.length < 8)
+        'Le mot de passe doit contenir au moins 8 caractères.',
+      if (_passwordController.text != _confirmController.text)
+        'Les mots de passe ne correspondent pas.',
+    ];
+    if (problems.isNotEmpty) {
+      _showError(problems.join('\n'));
       return;
     }
-    if (_lastNameController.text.trim().isEmpty) {
-      _showError('Le nom est requis');
-      return;
-    }
-    if (!EmailValidator.validate(_emailController.text.trim())) {
-      _showError('Adresse email invalide');
-      return;
-    }
-    if (_isCheckingEmail) {
-      _showError('Verification de l email en cours...');
+    if (_isCheckingEmail || _isCheckingPseudo) {
+      _showError('Vérification en cours, réessaie dans un instant.');
       return;
     }
     if (_isEmailAvailable == null) {
@@ -315,18 +319,6 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
         _isEmailAvailable = available;
         _emailCheckMessage = available ? 'E-mail disponible' : 'E-mail déjà utilisé';
       });
-    }
-    if (_isEmailAvailable == false) {
-      _showError('Cet e-mail est déjà inscrit');
-      return;
-    }
-    if (_pseudoController.text.trim().isEmpty) {
-      _showError('Le pseudo est requis');
-      return;
-    }
-    if (_isCheckingPseudo) {
-      _showError('Verification du pseudo en cours...');
-      return;
     }
     if (_isPseudoAvailable == null) {
       final available =
@@ -338,16 +330,12 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
             available ? 'Pseudo disponible' : 'Pseudo déjà utilisé';
       });
     }
-    if (_isPseudoAvailable == false) {
-      _showError('Ce pseudo est déjà pris');
-      return;
-    }
-    if (_passwordController.text.length < 8) {
-      _showError('Le mot de passe doit contenir au moins 8 caractères');
-      return;
-    }
-    if (_passwordController.text != _confirmController.text) {
-      _showError('Les mots de passe ne correspondent pas');
+    final taken = [
+      if (_isEmailAvailable == false) 'Cet e-mail est déjà inscrit.',
+      if (_isPseudoAvailable == false) 'Ce pseudo est déjà pris.',
+    ];
+    if (taken.isNotEmpty) {
+      _showError(taken.join('\n'));
       return;
     }
     _goToStep(1);
@@ -602,7 +590,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
           ),
           const SizedBox(height: 12),
 
-          const OnboardingLabel(text: 'Email'),
+          const OnboardingLabel(text: 'E-mail'),
           TextField(
             controller: _emailController,
             decoration: onboardingFieldDecoration(
@@ -707,9 +695,9 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
             controller: _confirmController,
             obscureText: _obscureConfirm,
             decoration: onboardingFieldDecoration(
-              'Répétez le mot de passe',
-              prefixIcon: Icon(Icons.lock_outline,
-                  size: 18, color: Colors.grey[400]),
+              'Répète le mot de passe',
+              prefixIcon:
+                  Icon(Icons.lock_outline, size: 18, color: Colors.grey[400]),
               suffixIcon: IconButton(
                 onPressed: () =>
                     setState(() => _obscureConfirm = !_obscureConfirm),
@@ -774,7 +762,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Ces informations nous permettent de personnaliser vos recettes.',
+            'Ces informations nous permettent de personnaliser tes recettes.',
             style: TextStyle(fontSize: 13, color: Colors.grey[600]),
           ),
           const SizedBox(height: 20),
@@ -914,7 +902,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Quel est votre objectif principal ?',
+            'Quel est ton objectif principal\u00a0?',
             style: TextStyle(fontSize: 13, color: Colors.grey[600]),
           ),
           const SizedBox(height: 16),
@@ -944,7 +932,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Quel est votre type de régime alimentaire ?',
+            'Quel est ton régime alimentaire\u00a0?',
             style: TextStyle(fontSize: 13, color: Colors.grey[600]),
           ),
           const SizedBox(height: 24),
@@ -981,12 +969,12 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Avez-vous des allergies ou intolérances ?',
+            'As-tu des allergies ou intolérances\u00a0?',
             style: TextStyle(fontSize: 13, color: Colors.grey[600]),
           ),
           const SizedBox(height: 4),
           Text(
-            'Sélectionnez tout ce qui s\'applique.',
+            'Sélectionne tout ce qui s\'applique.',
             style: TextStyle(fontSize: 12, color: Colors.grey[400]),
           ),
           const SizedBox(height: 24),
@@ -1075,10 +1063,10 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
         children: [
           Text(
             votes == null
-                ? 'Glissez à droite si ça vous tente, à gauche sinon. '
-                    'Le cœur met la recette de côté dans vos favoris. '
-                    'Touchez une carte pour voir la recette en détail.'
-                : 'Merci ! Vos suggestions tiendront compte de vos goûts.',
+                ? 'Glisse à droite si ça te tente, à gauche sinon. '
+                    'Le cœur met la recette de côté dans tes favoris. '
+                    'Touche une carte pour voir la recette en détail.'
+                : 'Merci ! Tes suggestions tiendront compte de tes goûts.',
             style: TextStyle(fontSize: 13, color: Colors.grey[700]),
           ),
           const SizedBox(height: 12),

@@ -49,12 +49,14 @@ class InfoDivider extends StatelessWidget {
 }
 
 /// Section liste (ingrédients, étapes…) version mobile.
-class MobileSection extends StatelessWidget {
+/// Liste titrée d'une recette (ingrédients, équipements, étapes) : puces
+/// vertes ou étapes numérotées, avec le nombre d'éléments à côté du titre.
+class RecipeListSection extends StatelessWidget {
   final String title;
   final List<String> items;
   final bool numbered;
 
-  const MobileSection(this.title, this.items,
+  const RecipeListSection(this.title, this.items,
       {super.key, this.numbered = false});
 
   @override
@@ -480,68 +482,6 @@ class CarbonStagesBreakdown extends StatelessWidget {
               ],
             ),
           ),
-      ],
-    );
-  }
-}
-
-/// Section liste version desktop.
-class RecipeSection extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final List<String> items;
-  final bool numbered;
-
-  const RecipeSection(this.title, this.subtitle, this.items,
-      {super.key, this.numbered = false});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF2F6B3F),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(subtitle, style: TextStyle(fontSize: 12, color: Colors.grey[700])),
-        const SizedBox(height: 12),
-        ...items.asMap().entries.map((entry) {
-          final index = entry.key;
-          final item = entry.value;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (numbered)
-                  Text(
-                    '${index + 1}. ',
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold, color: Color(0xFF1F2E1F)),
-                  )
-                else
-                  const Text(
-                    '- ',
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold, color: Color(0xFF2F6B3F)),
-                  ),
-                Expanded(
-                  child: Text(
-                    item,
-                    style:
-                        const TextStyle(fontSize: 14, color: Color(0xFF1F2E1F)),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }),
       ],
     );
   }

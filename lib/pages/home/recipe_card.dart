@@ -3,10 +3,15 @@ import 'package:flutter/material.dart';
 import '../../utils/responsive.dart';
 import '../../widgets/favorite_button.dart';
 import '../../widgets/carbon_badge.dart';
+import '../../widgets/health_badge.dart';
+import '../../services/goal_fit.dart';
+import 'recipe_filtering.dart' show recipeGoalFit;
 import '../../widgets/season_badge.dart';
+import '../recipe_infos/reviews_section.dart' show formatRating;
 import '../taste/taste_logic.dart' show recipeIngredientSummary;
 import 'home_models.dart';
 import '../../widgets/cover_network_image.dart';
+import '../../utils/text_labels.dart';
 
 /// Carte recette de l'accueil (image, durée, titre, bouton favori).
 class RecipeCard extends StatelessWidget {
@@ -17,21 +22,38 @@ class RecipeCard extends StatelessWidget {
   /// ligne d'ingrédients dans « Juste pour vous ».
   final String? reason;
 
+  /// Prend toute la largeur de sa case (grilles) au lieu de 200 px sur
+  /// téléphone (listes horizontales).
+  final bool fillWidth;
+
   const RecipeCard({
     super.key,
     required this.recipe,
     required this.onToggleFavorite,
     this.reason,
+    this.fillWidth = false,
   });
+
+  /// « Plat principal · @lea », précédé de « · » quand la note est affichée.
+  String _subtitle() {
+    final parts = [
+      typeDisplayLabel(recipe.category),
+      if (recipe.authorPseudo != null) '@${recipe.authorPseudo}',
+    ].where((part) => part.isNotEmpty).join(' · ');
+    if (parts.isEmpty) return '';
+    return recipe.rating != null ? ' · $parts' : parts;
+  }
 
   @override
   Widget build(BuildContext context) {
     final desktop = isDesktop(context);
     return Semantics(
       label:
-          'Recette : ${recipe.title}, ${recipe.category}, ${recipe.duration}'
+          'Recette : ${recipe.title}, ${typeDisplayLabel(recipe.category)}, ${recipe.duration}'
           '${recipe.inSeason ? ', de saison' : ''}'
-          '${recipe.carbon != null ? ', impact carbone ${recipe.carbon!.grade.label.toLowerCase()}' : ''}',
+          '${recipe.carbon != null ? ', impact carbone ${recipe.carbon!.grade.label.toLowerCase()}' : ''}'
+          '${recipe.health != null ? ', score santé ${recipe.health!.grade.letter}' : ''}'
+          '${recipe.rating != null ? ', notée ${formatRating(recipe.rating!)} sur 5 par ${recipe.ratingCount} membre${recipe.ratingCount > 1 ? 's' : ''}' : ''}',
       button: true,
       child: InkWell(
         onTap: () => Navigator.pushNamed(
@@ -46,7 +68,7 @@ class RecipeCard extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(12),
         child: Container(
-          width: desktop ? null : 200,
+          width: desktop || fillWidth ? null : 200,
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
@@ -94,12 +116,29 @@ class RecipeCard extends StatelessWidget {
                           left: 8,
                           child: SeasonBadge(),
                         ),
-                      if (recipe.carbon != null)
+                      if (recipe.carbon != null || recipe.health != null)
                         Positioned(
                           bottom: 8,
                           left: 8,
-                          child: CarbonBadge(carbon: recipe.carbon!),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (recipe.carbon != null)
+                                CarbonBadge(carbon: recipe.carbon!),
+                              if (recipe.carbon != null &&
+                                  recipe.health != null)
+                                const SizedBox(width: 4),
+                              if (recipe.health != null)
+                                HealthBadge(nutrition: recipe.health!),
+                            ],
+                          ),
                         ),
+                      // « Pour toi » : recette très adaptée à son objectif.
+                      Positioned(
+                        bottom: 8,
+                        right: 8,
+                        child: GoalFitPill(recipe: recipe),
+                      ),
                       // Badge durée
                       Positioned(
                         top: 8,
@@ -154,14 +193,34 @@ class RecipeCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 4),
-                          Text(
-                            recipe.category,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF2F6B3F),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          Row(
+                            children: [
+                              if (recipe.rating != null) ...[
+                                const Icon(Icons.star_rounded,
+                                    size: 14, color: Color(0xFFE0A526)),
+                                const SizedBox(width: 2),
+                                Text(
+                                  '${formatRating(recipe.rating!)} '
+                                  '(${recipe.ratingCount})',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF1F2E1F),
+                                  ),
+                                ),
+                              ],
+                              Expanded(
+                                child: Text(
+                                  _subtitle(),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF2F6B3F),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 2),
                           if (reason != null)
@@ -210,6 +269,48 @@ class RecipeCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// « Pour toi » : la recette est très adaptée à l'objectif de la personne
+/// connectée. Rien sinon.
+class GoalFitPill extends StatelessWidget {
+  const GoalFitPill({super.key, required this.recipe});
+
+  final RecipeDisplayModel recipe;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<UserGoal?>(
+      valueListenable: currentGoal,
+      builder: (context, goal, _) {
+        if (recipeGoalFit(recipe, goal)?.level != GoalFitLevel.good) {
+          return const SizedBox.shrink();
+        }
+        return Tooltip(
+          message: 'Très adaptée à ton objectif : ${goal!.label.toLowerCase()}',
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+            decoration: BoxDecoration(
+              color: const Color(0xFF2F6B3F),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.flag_rounded, size: 11, color: Colors.white),
+                SizedBox(width: 3),
+                Text('Pour toi',
+                    style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white)),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

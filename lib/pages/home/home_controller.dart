@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../models/recette.dart';
@@ -5,6 +6,8 @@ import '../../models/taste_profile.dart';
 import '../../models/user.dart' show UserPreference;
 import '../../services/ecodiet_api.dart';
 import '../../services/favorites_service.dart';
+import '../../services/goal_fit.dart';
+import '../../utils/text_labels.dart';
 import '../taste/taste_logic.dart'
     show constraintsFromPreferences, isRecipeAllowed;
 import '../taste/taste_recommendation.dart';
@@ -55,7 +58,9 @@ class _HomeDataCache {
 /// Sans dépendance aux widgets : l'API est injectée, ce qui permet de tester
 /// le comportement avec une fausse implémentation.
 class HomeController extends ChangeNotifier {
-  HomeController({EcoDietApi? api}) : _api = api ?? EcoDietApi();
+  HomeController({EcoDietApi? api}) : _api = api ?? EcoDietApi() {
+    currentGoal.addListener(_onGoalChanged);
+  }
 
   static const int recipesPerPage = 25;
   static const Duration _memoryCacheTtl = Duration(minutes: 3);
@@ -103,6 +108,9 @@ class HomeController extends ChangeNotifier {
   String get searchQuery => _searchQuery;
   RecipeFilters get filters => _filters;
   RecipeSortMode get sortMode => _sortMode;
+
+  /// Objectif de la personne connectée : filtre et tri « mon objectif ».
+  UserGoal? get goal => currentGoal.value;
   bool get hasActiveFilters => _filters.hasAny;
   int get activeFiltersCount => _filters.activeCount;
   bool get isLoggedIn => _api.isLoggedIn;
@@ -142,16 +150,21 @@ class HomeController extends ChangeNotifier {
   bool get canGoPrevious => _recipePage > 0 && !_isLoading;
   bool get canGoNext => _hasNextRecipePage && !_isLoading;
 
+  /// Noms tels qu'écrits dans les recettes, accents compris : ils servent à
+  /// remettre les accents des libellés de filtre ([withAccents]).
+  Iterable<String> _namesOf(String Function(RecipeDisplayModel) field) =>
+      _recipeSource.expand((r) => field(r).split(','));
+
   List<String> get ingredientOptions {
     if (_ingredientOptionsFromRef.isNotEmpty) return _ingredientOptionsFromRef;
     final fromData = _recipeSource
         .expand((r) => r.ingredients.split(','))
         .map(ingredientFilterLabel)
         .where((e) => e.isNotEmpty)
-        .toSet()
-        .toList();
-    fromData.sort();
-    return fromData.isNotEmpty ? fromData : fallbackIngredients;
+        .toSet();
+    return fromData.isNotEmpty
+        ? withAccents(fromData, _namesOf((r) => r.ingredients))
+        : fallbackIngredients;
   }
 
   List<String> get utensilOptions {
@@ -166,28 +179,26 @@ class HomeController extends ChangeNotifier {
     return fromData.isNotEmpty ? fromData : fallbackUtensils;
   }
 
+  /// Types de plat et régimes, en français (« Entrée », « Végétarien »).
   List<String> get dietOptions {
     if (_dietOptionsFromRef.isNotEmpty) return _dietOptionsFromRef;
-    final categoryText = _recipeSource
-        .expand((r) => [r.category, r.diets])
-        .map((e) => e.trim())
-        .where((e) => e.isNotEmpty)
-        .toSet()
-        .toList();
-    categoryText.sort();
-    return {...fallbackDiets, ...categoryText}.toList()..sort();
+    final labels = _recipeSource
+        .expand(
+            (r) => [typeDisplayLabel(r.category), dietDisplayLabel(r.diets)])
+        .where((e) => e.isNotEmpty);
+    return withAccents({...fallbackDiets, ...labels}, const []);
   }
 
   List<String> get allergenOptions {
     if (_allergenOptionsFromRef.isNotEmpty) return _allergenOptionsFromRef;
     final fromData = _recipeSource
         .expand((r) => r.allergens.split(','))
-        .map((e) => e.trim())
+        .map(allergenDisplayLabel)
         .where((e) => e.isNotEmpty)
-        .toSet()
-        .toList();
-    fromData.sort();
-    return fromData.isNotEmpty ? fromData : fallbackAllergens;
+        .toSet();
+    return fromData.isNotEmpty
+        ? withAccents(fromData, const [])
+        : fallbackAllergens;
   }
 
   // ── Actions ────────────────────────────────────────────────────────────────
@@ -205,6 +216,15 @@ class HomeController extends ChangeNotifier {
   void setSortMode(RecipeSortMode mode) {
     _sortMode = mode;
     _recompute(resetPage: true);
+  }
+
+  /// Le filtre et le tri « mon objectif » dépendent de l'objectif choisi.
+  void _onGoalChanged() {
+    if (_filters.goalFitOnly || _sortMode == RecipeSortMode.objectif) {
+      _recompute(resetPage: true);
+    } else {
+      _notify();
+    }
   }
 
   void goToPage(int page) {
@@ -236,6 +256,9 @@ class HomeController extends ChangeNotifier {
     // Lancée en parallèle du reste : elle synchronise aussi les swipes avec
     // le serveur et ne doit pas retarder le chargement des recettes.
     final tasteFuture = _loadTasteProfile();
+    // Objectif de la personne connectée, pour la pastille « Pour toi » des
+    // cartes : lu une fois par compte, sans retarder l'accueil.
+    unawaited(_api.loadGoal());
 
     final cache = _memoryCache;
     if (!forceRefresh &&
@@ -339,33 +362,45 @@ class HomeController extends ChangeNotifier {
         ? 'Aucune recette reçue depuis l\'API Cloud Run. Vérifie le service et son JSON.'
         : null;
     _recipeSource = models;
-    _ingredientOptionsFromRef = data.ingredientRefs
-        .map((i) => ingredientFilterLabel(i.nomIngredient))
-        .where((v) => v.isNotEmpty)
-        .toSet()
-        .toList()
-      ..sort();
-    _utensilOptionsFromRef = data.equipementRefs
-        .map((e) => asciiFilterLabel(e.nomEquipement)
-            .replaceFirst(RegExp(r'^\d+\s+'), ''))
-        .where((v) => v.isNotEmpty)
-        .toSet()
-        .toList()
-      ..sort();
-    _dietOptionsFromRef = [
-      ...data.regimeRefs.map((r) => asciiFilterLabel(r.libelle)),
-      ...models.map((m) => asciiFilterLabel(m.category)),
-      // Régimes présents dans les recettes : en mode bridge, la table de
-      // référence des régimes n'est pas chargée.
-      ...models.map((m) => asciiFilterLabel(m.diets)),
-    ].where((v) => v.isNotEmpty).toSet().toList()
-      ..sort();
-    _allergenOptionsFromRef = data.allergeneRefs
-        .map((a) => asciiFilterLabel(a.libelle))
-        .where((v) => v.isNotEmpty)
-        .toSet()
-        .toList()
-      ..sort();
+    // Libellés de filtre : calculés sans accents pour regrouper les
+    // variantes, puis réaccentués d'après les noms des recettes.
+    _ingredientOptionsFromRef = withAccents(
+      data.ingredientRefs
+          .map((i) => ingredientFilterLabel(i.nomIngredient))
+          .where((v) => v.isNotEmpty),
+      [
+        ...data.ingredientRefs.map((i) => i.nomIngredient),
+        ..._namesOf((r) => r.ingredients),
+      ],
+    );
+    _utensilOptionsFromRef = withAccents(
+      data.equipementRefs
+          .map((e) => asciiFilterLabel(e.nomEquipement)
+              .replaceFirst(RegExp(r'^\d+\s+'), ''))
+          .where((v) => v.isNotEmpty),
+      [
+        ...data.equipementRefs.map((e) => e.nomEquipement),
+        ..._namesOf((r) => r.utensils),
+      ],
+    );
+    _dietOptionsFromRef = withAccents(
+        [
+          ...data.regimeRefs.map((r) => dietDisplayLabel(r.libelle)),
+          ...models.map((m) => typeDisplayLabel(m.category)),
+          // Régimes présents dans les recettes : en mode bridge, la table de
+          // référence des régimes n'est pas chargée.
+          ...models.map((m) => dietDisplayLabel(m.diets)),
+        ].where((v) => v.isNotEmpty),
+        const []);
+    _allergenOptionsFromRef = withAccents(
+      data.allergeneRefs
+          .map((a) => allergenDisplayLabel(a.libelle))
+          .where((v) => v.isNotEmpty),
+      [
+        ...data.allergeneRefs.map((a) => a.libelle),
+        ..._namesOf((r) => r.allergens),
+      ],
+    );
     // Filtres stricts (allergies, régime) d'abord, puis classement selon les
     // swipes : pourcentages par ingrédient + type, régime, durée.
     // `buildRecommendedRecipes` se fie aux étiquettes d'allergènes, souvent
@@ -399,12 +434,14 @@ class HomeController extends ChangeNotifier {
   void _recompute({bool resetPage = false}) {
     if (resetPage) _recipePage = 0;
 
+    final goal = currentGoal.value;
     final matching = sortRecipes(
       _recipeSource
           .where((r) => matchesSearch(r, _searchQuery))
-          .where((r) => matchesFilters(r, _filters))
+          .where((r) => matchesFilters(r, _filters, goal: goal))
           .toList(),
       _sortMode,
+      goal: goal,
     );
 
     final maxPage =
@@ -433,6 +470,7 @@ class HomeController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    currentGoal.removeListener(_onGoalChanged);
     super.dispose();
   }
 }

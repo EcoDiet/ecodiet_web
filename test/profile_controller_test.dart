@@ -332,7 +332,7 @@ void main() {
       c.dispose();
     });
 
-    testWidgets('« Modifier » ouvre la boîte et enregistre les choix',
+    testWidgets('« Modifier mes infos » ouvre la boîte et enregistre les choix',
         (tester) async {
       tester.view.physicalSize = const Size(1400, 900);
       tester.view.devicePixelRatio = 1;
@@ -343,9 +343,9 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Modifier'));
+      await tester.tap(find.text('Modifier mes infos'));
       await tester.pumpAndSettle();
-      expect(find.text('Modifier le profil'), findsOneWidget);
+      expect(find.text('Mes informations'), findsOneWidget);
 
       await tester.tap(find.text('Pescétarien'));
       await tester.tap(find.text('Gluten'));

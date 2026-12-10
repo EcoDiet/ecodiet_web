@@ -633,6 +633,18 @@
     0.0068
    ]
   },
+  "12736": {
+   "nom": "Gouda",
+   "co2": 5.2554,
+   "etapes": [
+    3.8472,
+    0.3694,
+    0.6538,
+    0.3413,
+    0.0369,
+    0.0068
+   ]
+  },
   "12749": {
    "nom": "Raclette (fromage)",
    "co2": 5.2265,
@@ -717,6 +729,18 @@
     0.1383
    ]
   },
+  "13021": {
+   "nom": "Kiwi, pulpe et graines, cru",
+   "co2": 0.88,
+   "etapes": [
+    0.4782,
+    0.0264,
+    0.0,
+    0.2809,
+    0.0137,
+    0.0808
+   ]
+  },
   "13025_1": {
    "nom": "Mangue importée par bateau, pulpe, crue",
    "co2": 0.5441,
@@ -726,6 +750,18 @@
     0.0001,
     0.2715,
     0.025,
+    0.0808
+   ]
+  },
+  "13034": {
+   "nom": "Orange, pulpe, crue",
+   "co2": 0.5532,
+   "etapes": [
+    0.165,
+    0.0,
+    0.0001,
+    0.2862,
+    0.0211,
     0.0808
    ]
   },
@@ -739,6 +775,18 @@
     0.2711,
     0.022,
     0.0323
+   ]
+  },
+  "13042": {
+   "nom": "Pruneau, sec",
+   "co2": 0.9817,
+   "etapes": [
+    0.2513,
+    0.0,
+    0.4491,
+    0.2528,
+    0.0284,
+    0.0
    ]
   },
   "13046": {
@@ -813,6 +861,18 @@
     0.0
    ]
   },
+  "15001": {
+   "nom": "Cacahuète ou Arachide",
+   "co2": 3.2516,
+   "etapes": [
+    2.5456,
+    0.1657,
+    0.203,
+    0.3127,
+    0.0246,
+    0.0
+   ]
+  },
   "15004": {
    "nom": "Noisette",
    "co2": 0.4555,
@@ -883,6 +943,18 @@
     0.1932,
     0.0245,
     0.0
+   ]
+  },
+  "15202": {
+   "nom": "Beurre de cacahuète ou Pâte d'arachide",
+   "co2": 7.9444,
+   "etapes": [
+    5.1581,
+    0.6885,
+    0.9949,
+    0.7438,
+    0.0356,
+    0.3236
    ]
   },
   "16400": {
@@ -1533,6 +1605,18 @@
     0.0
    ]
   },
+  "20517": {
+   "nom": "Fève à écosser, fraîche",
+   "co2": 0.9975,
+   "etapes": [
+    0.6476,
+    0.0,
+    0.1263,
+    0.1561,
+    0.0676,
+    0.0
+   ]
+  },
   "20524": {
    "nom": "Haricot rouge, appertisé, égoutté",
    "co2": 2.2832,
@@ -1663,6 +1747,18 @@
     0.281,
     0.0418,
     0.0181
+   ]
+  },
+  "25583": {
+   "nom": "Nem ou Pâté impérial, au porc, cuit",
+   "co2": 2.5943,
+   "etapes": [
+    1.3505,
+    0.4098,
+    0.3797,
+    0.3176,
+    0.0418,
+    0.0948
    ]
   },
   "25604": {
@@ -2121,6 +2217,18 @@
     0.0948
    ]
   },
+  "38105": {
+   "nom": "Chips de maïs ou tortilla chips",
+   "co2": 2.3698,
+   "etapes": [
+    0.6964,
+    0.2214,
+    1.1764,
+    0.2486,
+    0.0271,
+    0.0
+   ]
+  },
   "4008": {
    "nom": "Pomme de terre, sans peau, crue",
    "co2": 0.8123,
@@ -2131,6 +2239,18 @@
     0.1852,
     0.019,
     0.01
+   ]
+  },
+  "40202": {
+   "nom": "Langue, boeuf, crue",
+   "co2": 21.6863,
+   "etapes": [
+    21.1013,
+    0.0523,
+    0.2043,
+    0.2809,
+    0.0407,
+    0.0068
    ]
   },
   "40700": {
@@ -2434,10 +2554,10 @@
    ]
   }
  },
- "negligeable": "\\b(eau|sel|gros sel|fleur de sel|bouillon|fond (de|blanc|brun)|fumet|glacons?|court[- ]bouillon|kub|tabasco|wasabi|glutamate|bicarbonate|nori|the)\\b",
+ "negligeable": "\\b(eau|sel|gros sel|fleur de sel|bouillons?|fond (de|blanc|brun)|fumet|glacons?|court[- ]bouillon|kub|tabasco|wasabi|glutamate|bicarbonate|nori|the|oranges?\\b.*\\bsech\\w*|bouquets? garnis?)\\b",
  "regles": [
   [
-   "\\b(boeuf|bœuf|bourguignon|macreuse|gite|jarret de boeuf|joue de boeuf|bavette|rumsteck|entrecote|faux[- ]filet|onglet|basse[- ]cote|aiguillette|plat de cote)\\b",
+   "\\b(boeuf|bœuf|bourguignon|macreuse|gite|jarret de boeuf|joue de boeuf|bavette|rumsteck|entrecote|faux[- ]filet|onglet|basse[- ]cote|aiguillette|plat de cote|hampe)\\b",
    "6202",
    200
   ],
@@ -2445,6 +2565,16 @@
    "\\bpaleron\\b",
    "6270",
    200
+  ],
+  [
+   "\\b(rosbif|rosbeef|roti de boeuf)\\b",
+   "6202",
+   1000
+  ],
+  [
+   "\\blangues?( de boeuf)?\\b",
+   "40202",
+   1200
   ],
   [
    "\\b(viande hachee|boeuf hache|steak hache|steaks haches|hache de boeuf)\\b",
@@ -2622,7 +2752,7 @@
    140
   ],
   [
-   "\\b(cabillaud|dos de cabillaud|merlu|colin|poisson blanc|lotte|dorade|bar|sole|saint[- ]pierre|eglefin|haddock)\\b",
+   "\\b(cabillaud|dos de cabillaud|merlu|colin|poisson blanc|lotte|dorade|bar|soles?|saint[- ]pierre|eglefin|haddock)\\b",
    "26043",
    150
   ],
@@ -2642,9 +2772,14 @@
    25
   ],
   [
-   "\\b(crevettes?|gambas|langoustines?)\\b",
+   "\\b(crevettes?|gambas|langoustines?|scampis?)\\b",
    "10021",
    20
+  ],
+  [
+   "\\bfruits de mer\\b",
+   "10014",
+   0
   ],
   [
    "\\bmoules?\\b",
@@ -2732,6 +2867,11 @@
    20
   ],
   [
+   "\\bgouda\\b",
+   "12736",
+   30
+  ],
+  [
    "\\b(chevre|buche de chevre|crottin)\\b",
    "12812",
    60
@@ -2747,7 +2887,7 @@
    250
   ],
   [
-   "\\b(reblochon)\\b",
+   "\\b(reblochons?)\\b",
    "12045",
    450
   ],
@@ -2842,7 +2982,7 @@
    25
   ],
   [
-   "\\b(toastinettes?|fromage fondu|tranchettes?)\\b",
+   "\\b(toastinettes?|fromage fondu|tranchettes?|cancoillotte)\\b",
    "12300",
    20
   ],
@@ -2862,12 +3002,17 @@
    230
   ],
   [
+   "\\b(bouchees? feuilletees?|vol[- ]au[- ]vent)\\b",
+   "23421",
+   25
+  ],
+  [
    "\\bpate a pizza\\b",
    "37001",
    260
   ],
   [
-   "\\b(tortillas?|wraps?|galettes? de ble)\\b",
+   "\\b(tortillas?|wraps?|galettes? de ble|fajitas?)\\b",
    "7815_1",
    40
   ],
@@ -2887,7 +3032,7 @@
    0
   ],
   [
-   "\\bharicots? blancs?|lingots|mojettes?|haricots? coco|soissons\\b",
+   "\\bharicots? (blancs?|tarbais)|lingots|mojettes?|haricots? coco|soissons\\b",
    "20501",
    0
   ],
@@ -2962,7 +3107,7 @@
    0
   ],
   [
-   "\\b(coulis|puree de tomates?|sauce tomate|passata)\\b",
+   "\\b(coulis|puree de tomates?|sauce tomate|passata|sauce salsa|salsa)\\b",
    "20260",
    0
   ],
@@ -3087,7 +3232,7 @@
    4
   ],
   [
-   "\\b(cornichons?|capres)\\b",
+   "\\b(cornichons?|capres|relish)\\b",
    "13147",
    10
   ],
@@ -3147,6 +3292,21 @@
    1000
   ],
   [
+   "\\boranges?\\b",
+   "13034",
+   200
+  ],
+  [
+   "\\bkiwis?\\b",
+   "13021",
+   80
+  ],
+  [
+   "\\bpruneaux?\\b",
+   "13042",
+   8
+  ],
+  [
    "\\braisins? secs?\\b",
    "13046",
    0
@@ -3179,6 +3339,16 @@
   [
    "\\bpignons?\\b",
    "15025",
+   0
+  ],
+  [
+   "\\b(cacahuetes?|arachides?)\\b",
+   "15001",
+   1
+  ],
+  [
+   "\\b(beurre de cacahuetes?|pate d ?arachides?)\\b",
+   "15202",
    0
   ],
   [
@@ -3230,11 +3400,6 @@
    "\\bromarin\\b",
    "11068",
    0
-  ],
-  [
-   "\\bbouquet garni\\b",
-   "11070",
-   10
   ],
   [
    "\\bherbes (de provence|aromatiques|fraiches|fines)|fines herbes\\b",
@@ -3352,7 +3517,7 @@
    0
   ],
   [
-   "\\bsauce soja|soja sale\\b",
+   "\\bsauce soja|soja sale|cuilleres?( a (soupe|cafe))? de soja\\b",
    "11104",
    0
   ],
@@ -3392,9 +3557,24 @@
    0
   ],
   [
-   "\\bartichauts?\\b",
+   "\\bd?artichauts?\\b",
    "20052",
    250
+  ],
+  [
+   "\\bfeves?\\b",
+   "20517",
+   0
+  ],
+  [
+   "\\bnems?\\b",
+   "25583",
+   50
+  ],
+  [
+   "\\b(chips (nachos|de mais|tortilla)|nachos|tortilla chips)\\b",
+   "38105",
+   0
   ],
   [
    "\\basperges?\\b",
@@ -3442,7 +3622,7 @@
    0
   ],
   [
-   "\\bmont d or\\b",
+   "\\bmont d ?or\\b",
    "12001",
    500
   ],

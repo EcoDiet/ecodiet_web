@@ -134,7 +134,7 @@ class _TasteSwipePageState extends State<TasteSwipePage> {
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = 'Impossible de charger les recettes. Réessayez.');
+      setState(() => _error = 'Impossible de charger les recettes. Réessaie.');
     }
   }
 
@@ -239,7 +239,7 @@ class TasteSwipeIntro extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Qu\'est-ce qui vous fait envie ?',
+          'Qu\'est-ce qui te fait envie\u00a0?',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: SwipeColors.text,
@@ -247,9 +247,9 @@ class TasteSwipeIntro extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         const Text(
-          'Glissez à droite si ça vous tente, à gauche sinon. '
-          'Le cœur ajoute la recette à vos favoris. '
-          'Touchez une carte pour voir la recette en détail.',
+          'Glisse à droite si ça te tente, à gauche sinon. '
+          'Le cœur ajoute la recette à tes favoris. '
+          'Touche une carte pour voir la recette en détail.',
           style: TextStyle(fontSize: 13, color: SwipeColors.muted),
         ),
       ],

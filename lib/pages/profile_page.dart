@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../models/user.dart' show UserFolder;
 import '../utils/responsive.dart';
 import 'profile/folder_dialogs.dart';
+import 'profile/goal_picker.dart';
+import 'profile/my_recipes_section.dart';
+import 'profile/public_profile_card.dart';
 import 'profile/profile_edit_dialog.dart';
 import 'profile/profile_controller.dart';
 import 'profile/profile_widgets.dart';
@@ -75,6 +78,11 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _openFolder(UserFolder folder) async {
     await openFolder(context, folder);
     if (mounted) await _c.load();
+  }
+
+  /// « Mon objectif » puis « Mes goûts », sous les préférences.
+  Widget _buildPreferenceTiles() {
+    return Column(children: [const GoalTile(), _buildTasteTile()]);
   }
 
   Widget _buildTasteTile() {
@@ -150,6 +158,10 @@ class _ProfilePageState extends State<ProfilePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const PublicProfileCard(),
+              const SizedBox(height: 24),
+              const MyRecipesSection(),
+              const SizedBox(height: 24),
               MobileFoldersSection(
                 folders: _c.folders,
                 countOf: _c.recipeCountOf,
@@ -162,7 +174,8 @@ class _ProfilePageState extends State<ProfilePage> {
               MobilePreferencesSection(
                 preferences: _c.displayPreferences,
                 onEdit: _editProfile,
-                extra: _buildTasteTile(),
+                onLogout: _logout,
+                extra: _buildPreferenceTiles(),
               ),
             ],
           ),
@@ -184,6 +197,10 @@ class _ProfilePageState extends State<ProfilePage> {
           profileTag: _c.profileTag,
           onEdit: _editProfile,
         ),
+        const SizedBox(height: 24),
+        const PublicProfileCard(),
+        const SizedBox(height: 24),
+        const MyRecipesSection(),
         const SizedBox(height: 24),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,7 +224,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 preferences: _c.displayPreferences,
                 onLogout: _logout,
                 onEdit: _editProfile,
-                extra: _buildTasteTile(),
+                extra: _buildPreferenceTiles(),
               ),
             ),
           ],
