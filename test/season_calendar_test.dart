@@ -77,7 +77,7 @@ void main() {
                 child: SizedBox(
                   width: 220,
                   height: 220,
-                  child: RecipeCard(recipe: recipe, onToggleFavorite: () {}),
+                  child: RecipeCard(recipe: recipe),
                 ),
               ),
             ),

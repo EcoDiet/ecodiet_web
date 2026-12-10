@@ -329,7 +329,7 @@ void main() {
     expect(find.text('Curry 1'), findsNothing);
   });
 
-  testWidgets('Voir tout : le cœur enregistre le favori via l API',
+  testWidgets('Voir tout : mêmes cartes épurées, sans cœur',
       (tester) async {
     tester.view.physicalSize = const Size(1400, 900);
     tester.view.devicePixelRatio = 1;
@@ -343,15 +343,10 @@ void main() {
     await tester.tap(find.text('Voir tout'));
     await tester.pumpAndSettle();
     expect(find.text('Juste pour toi'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('Ajouter aux favoris'));
-    await tester.pumpAndSettle();
-
-    expect(api.toggled, ['r1']);
-    expect(FavoritesService().isFavorite('r1'), isTrue);
-    expect(find.byTooltip('Retirer des favoris'), findsOneWidget);
-    // Hors session : invitation à se connecter, comme depuis l'accueil.
-    expect(find.textContaining('Connecte-toi'), findsOneWidget);
+    expect(find.text('Curry 1'), findsOneWidget);
+    // Les favoris s'ajoutent depuis la fiche recette.
+    expect(find.byTooltip('Ajouter aux favoris'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   test('salutation avec le prénom une fois connecté', () {

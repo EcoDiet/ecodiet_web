@@ -87,19 +87,6 @@ class _HomePageState extends State<HomePage> {
     if (saved && mounted) await _c.load();
   }
 
-  Future<void> _toggleFavorite(RecipeDisplayModel recipe) async {
-    final savedOnlyLocally = await _c.toggleFavorite(recipe);
-    if (!mounted || !savedOnlyLocally) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Favori enregistré sur cet appareil. Connecte-toi pour le synchroniser.',
-        ),
-        duration: Duration(seconds: 3),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     if (_c.isLoading) {
@@ -254,8 +241,6 @@ class _HomePageState extends State<HomePage> {
                                   builder: (_) => AllRecipesPage(
                                     title: 'Juste pour toi',
                                     recipes: _c.recommendedRecipes,
-                                    onToggleFavorite: _toggleFavorite,
-                                    reasonFor: _c.recommendationReasonFor,
                                   ),
                                 ),
                               ),
@@ -264,8 +249,7 @@ class _HomePageState extends State<HomePage> {
                               _buildTasteLine(),
                             const SizedBox(height: 12),
                             if (desktop)
-                              _buildRecipeGrid(context, _c.recommendedRecipes,
-                                  withReasons: true)
+                              _buildRecipeGrid(context, _c.recommendedRecipes)
                             else
                               SizedBox(
                                 height: 220,
@@ -277,11 +261,7 @@ class _HomePageState extends State<HomePage> {
                                     return Padding(
                                       key: ValueKey(recipe.id),
                                       padding: const EdgeInsets.only(right: 12),
-                                      child: RecipeCard(
-          recipe: recipe,
-          reason: _c.recommendationReasonFor(recipe.id),
-          onToggleFavorite: () => _toggleFavorite(recipe),
-        ),
+                                      child: RecipeCard(recipe: recipe),
                                     );
                                   },
                                 ),
@@ -673,8 +653,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildRecipeGrid(
-      BuildContext context, List<RecipeDisplayModel> recipes,
-      {bool withReasons = false}) {
+      BuildContext context, List<RecipeDisplayModel> recipes) {
     final width = MediaQuery.of(context).size.width;
     // Une colonne sur téléphone : à deux, les badges des cartes se
     // chevauchent et les titres sont coupés.
@@ -692,7 +671,7 @@ class _HomePageState extends State<HomePage> {
         crossAxisCount: crossAxisCount,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        mainAxisExtent: 210,
+        mainAxisExtent: 240,
       ),
       itemCount: recipes.length,
       itemBuilder: (_, i) {
@@ -701,8 +680,6 @@ class _HomePageState extends State<HomePage> {
           key: ValueKey(recipe.id),
           child: RecipeCard(
             recipe: recipe,
-            reason: withReasons ? _c.recommendationReasonFor(recipe.id) : null,
-            onToggleFavorite: () => _toggleFavorite(recipe),
             fillWidth: true,
           ),
         );

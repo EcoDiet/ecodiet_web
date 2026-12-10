@@ -22,28 +22,28 @@ void main() {
     });
   }
 
-  testWidgets('RecipeCard affiche la recette et déclenche le favori',
+  testWidgets('RecipeCard épurée : titre et durée, ni cœur ni ingrédients',
       (tester) async {
-    var toggled = 0;
     final recipe = RecipeDisplayModel(
       id: 'r1',
       title: 'Curry',
       category: 'plat principal',
-      ingredients: 'lentilles',
+      ingredients: 'Lentilles, Lait de coco',
       duration: '30 min',
     );
     await tester.pumpWidget(_wrap(SizedBox(
       width: 220,
       height: 220,
-      child: RecipeCard(recipe: recipe, onToggleFavorite: () => toggled++),
+      child: RecipeCard(recipe: recipe),
     )));
     expect(find.text('Curry'), findsOneWidget);
     expect(find.text('30 min'), findsOneWidget);
-    await tester.tap(find.byTooltip('Ajouter aux favoris'));
-    expect(toggled, 1);
+    expect(find.byTooltip('Ajouter aux favoris'), findsNothing);
+    expect(find.textContaining('Lentilles'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('carte : pseudo d\'un membre affiché, pas celui du compte officiel',
+  testWidgets("carte : « par @pseudo » d'un membre comme du compte officiel",
       (tester) async {
     RecipeDisplayModel recipe({required bool official}) => RecipeDisplayModel(
           id: 'r1',
@@ -52,19 +52,57 @@ void main() {
           ingredients: 'lentilles',
           duration: '30 min',
           authorId: 'u1',
-          authorPseudo: official ? 'ecodiet' : 'lea',
+          authorPseudo: official ? 'Ecodiet' : 'lea',
           authorOfficial: official,
+          rating: 4.5,
+          ratingCount: 12,
         );
     for (final official in [false, true]) {
       await tester.pumpWidget(_wrap(SizedBox(
-        width: 220,
+        width: 260,
         height: 220,
-        child: RecipeCard(
-            recipe: recipe(official: official), onToggleFavorite: () {}),
+        child: RecipeCard(recipe: recipe(official: official)),
       )));
-      expect(find.textContaining('@lea'), official ? findsNothing : findsOneWidget);
-      expect(find.textContaining('@ecodiet'), findsNothing);
+      expect(find.text(official ? '@Ecodiet' : '@lea'), findsOneWidget);
+      expect(find.text('4,5 (12)'), findsOneWidget);
+      // La coche verte seulement pour le compte officiel.
+      expect(find.byIcon(Icons.verified),
+          official ? findsOneWidget : findsNothing);
+      // Photo, auteur et note tiennent dans la carte.
+      expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('titre sur deux lignes réservées : photos alignées, rien ne déborde',
+      (tester) async {
+    RecipeDisplayModel recipe(String title) => RecipeDisplayModel(
+          id: title,
+          title: title,
+          category: 'plat principal',
+          ingredients: 'porc',
+          duration: '40 min',
+          authorId: 'u1',
+          authorPseudo: 'Ecodiet',
+          authorOfficial: true,
+          rating: 4.5,
+          ratingCount: 12,
+        );
+    Future<double> photoHeight(String title) async {
+      await tester.pumpWidget(_wrap(SizedBox(
+        width: 200,
+        height: 220,
+        child: RecipeCard(recipe: recipe(title)),
+      )));
+      expect(tester.takeException(), isNull);
+      return tester.getSize(find.byType(Stack).first).height;
+    }
+
+    final short = await photoHeight('Curry');
+    final long = await photoHeight(
+        "Sauté de porc au curry et à l'ananas, riz basmati et coriandre fraîche");
+    // Même photo pour un titre court ou long : les cartes restent alignées.
+    expect(short, long);
+    expect(find.textContaining('riz basmati'), findsOneWidget);
   });
 
   testWidgets("carte sur le profil de l'auteur : pseudo pas répété",
@@ -81,8 +119,7 @@ void main() {
     await tester.pumpWidget(_wrap(SizedBox(
       width: 220,
       height: 220,
-      child: RecipeCard(
-          recipe: recipe, onToggleFavorite: () {}, showAuthor: false),
+      child: RecipeCard(recipe: recipe, showAuthor: false),
     )));
     expect(find.textContaining('@lea'), findsNothing);
     expect(find.text('Curry'), findsOneWidget);

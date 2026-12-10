@@ -11,7 +11,7 @@ String _fr(double value, {int decimals = 1}) =>
     value.toStringAsFixed(decimals).replaceAll('.', ',');
 
 /// Score santé sur la fiche recette : la note, puis, en dépliant, les valeurs
-/// nutritionnelles pour 100 g et par portion, et le détail du calcul.
+/// nutritionnelles pour 100 g et par portion.
 class HealthScoreCard extends StatefulWidget {
   const HealthScoreCard({super.key, this.nutrition, this.portions});
 
@@ -115,14 +115,6 @@ class _HealthScoreCardState extends State<HealthScoreCard> {
             _table(n.per100g, portion),
             const SizedBox(height: 10),
             Text(
-              'Fruits, légumes et légumineuses : '
-              '${n.fruitVegPercent.round()} % de la recette.',
-              style: const TextStyle(fontSize: 13),
-            ),
-            const SizedBox(height: 6),
-            _explanation(n.score),
-            const SizedBox(height: 8),
-            Text(
               'Estimation à partir des ingrédients crus (table Ciqual de '
               "l'ANSES), avec la méthode de calcul du Nutri-Score 2023. "
               "Ce n'est pas le logo officiel, et pas un conseil médical.",
@@ -174,24 +166,6 @@ class _HealthScoreCardState extends State<HealthScoreCard> {
         row('Fibres', (f) => f.fiber),
         row('Sel', (f) => f.salt, decimals: 2),
       ],
-    );
-  }
-
-  Widget _explanation(HealthScore s) {
-    final favorable = [
-      'fibres ${s.fiberPoints}',
-      'fruits et légumes ${s.fruitVegPoints}',
-      s.proteinsCounted
-          ? 'protéines ${s.proteinPoints}'
-          : 'protéines non comptées (plat trop riche)',
-    ].join(', ');
-    return Text(
-      'Calcul : ${s.negativePoints} points à limiter (énergie ${s.energyPoints}, '
-      'sucres ${s.sugarPoints}, graisses saturées ${s.saturatedFatPoints}, '
-      'sel ${s.saltPoints}) moins ${s.positivePoints} points favorables '
-      '($favorable) = ${s.value}. '
-      'A jusqu\'à 0, B de 1 à 2, C de 3 à 10, D de 11 à 18, E à partir de 19.',
-      style: const TextStyle(fontSize: 13, height: 1.35),
     );
   }
 }

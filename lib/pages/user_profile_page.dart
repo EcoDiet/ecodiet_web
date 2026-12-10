@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../services/ecodiet_api.dart';
-import '../services/favorites_service.dart';
 import '../services/social_service.dart';
 import '../widgets/profile_avatar.dart';
 import 'home/home_models.dart';
@@ -130,22 +129,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
     }
   }
 
-  Future<void> _toggleFavorite(RecipeDisplayModel recipe) async {
-    final nowFavorite = !FavoritesService().isFavorite(recipe.id);
-    if (nowFavorite) {
-      FavoritesService().addFavorite(FavoriteRecipe(
-        id: recipe.id,
-        title: recipe.title,
-        category: recipe.category,
-        duration: recipe.duration,
-        imageUrl: recipe.imageUrl,
-      ));
-    } else {
-      FavoritesService().removeFavorite(recipe.id);
-    }
-    await _api.toggleFavorite(recipe.id, favorite: nowFavorite);
-  }
-
   Future<void> _showList({required bool followers}) async {
     final social = _api.social;
     final profile = _profile;
@@ -239,7 +222,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                     crossAxisCount: columns,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
-                    mainAxisExtent: 210,
+                    mainAxisExtent: 240,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, i) {
@@ -247,7 +230,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
                       return RecipeCard(
                         key: ValueKey(recipe.id),
                         recipe: recipe,
-                        onToggleFavorite: () => _toggleFavorite(recipe),
                         fillWidth: true,
                         // Toutes les cartes sont de ce membre.
                         showAuthor: false,

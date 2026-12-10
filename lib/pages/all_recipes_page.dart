@@ -7,20 +7,10 @@ class AllRecipesPage extends StatefulWidget {
   final String title;
   final List<Recipe> recipes;
 
-  /// Bascule le favori (état local, synchronisation et message éventuel) :
-  /// fourni par l'accueil pour que le favori soit enregistré comme ailleurs.
-  final ValueChanged<Recipe> onToggleFavorite;
-
-  /// Raison de la recommandation d'une recette (« Lentilles, Lait de
-  /// coco »), comme dans « Juste pour vous » à l'accueil.
-  final String? Function(String recipeId)? reasonFor;
-
   const AllRecipesPage({
     super.key,
     required this.title,
     required this.recipes,
-    required this.onToggleFavorite,
-    this.reasonFor,
   });
 
   @override
@@ -82,7 +72,7 @@ class _AllRecipesPageState extends State<AllRecipesPage> {
         crossAxisCount: crossAxisCount,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        mainAxisExtent: 210,
+        mainAxisExtent: 240,
       ),
       itemCount: widget.recipes.length,
       itemBuilder: (_, i) {
@@ -91,8 +81,6 @@ class _AllRecipesPageState extends State<AllRecipesPage> {
         return RecipeCard(
           key: ValueKey(recipe.id),
           recipe: recipe,
-          reason: widget.reasonFor?.call(recipe.id),
-          onToggleFavorite: () => widget.onToggleFavorite(recipe),
           fillWidth: true,
         );
       },
