@@ -171,6 +171,18 @@ void main() {
     expect(c.visibleRecipes.map((r) => r.id), ['r1']);
   });
 
+  test('le compte avant validation ne change pas la liste affichée', () async {
+    final c = HomeController(
+      api: _FakeApi([_preview(1, duree: 10), _preview(2, duree: 90)]),
+    );
+    await c.load();
+
+    expect(c.countMatching(RecipeFilters.empty()..maxTimeMinutes = 30), 1);
+    expect(c.countMatching(RecipeFilters.empty()), 2);
+    expect(c.filteredRecipeCount, 2);
+    expect(c.activeFiltersCount, 0);
+  });
+
   test('les régimes des recettes sont proposés dans les filtres', () async {
     final c = HomeController(api: _FakeApi([_preview(1)]));
     await c.load();
@@ -275,7 +287,8 @@ void main() {
     expect(c.recommendedRecipes.map((r) => r.id), ['r1', 'r2']);
   });
 
-  test('les coups de cœur de l inscription rejoignent les favoris une fois connecté',
+  test(
+      'les coups de cœur de l inscription rejoignent les favoris une fois connecté',
       () async {
     final api = _FakeApi([_preview(1), _preview(2)])
       ..loggedIn = true
@@ -329,8 +342,7 @@ void main() {
     expect(find.text('Curry 1'), findsNothing);
   });
 
-  testWidgets('Voir tout : mêmes cartes épurées, sans cœur',
-      (tester) async {
+  testWidgets('Voir tout : mêmes cartes épurées, sans cœur', (tester) async {
     tester.view.physicalSize = const Size(1400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

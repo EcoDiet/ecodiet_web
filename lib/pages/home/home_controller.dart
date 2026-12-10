@@ -213,6 +213,16 @@ class HomeController extends ChangeNotifier {
     _recompute(resetPage: true);
   }
 
+  /// Nombre de recettes que donneraient ces filtres avec la recherche en
+  /// cours : affiché sur le bouton du panneau avant de valider.
+  int countMatching(RecipeFilters filters) {
+    final goal = currentGoal.value;
+    return _recipeSource
+        .where((r) => matchesSearch(r, _searchQuery))
+        .where((r) => matchesFilters(r, filters, goal: goal))
+        .length;
+  }
+
   void setSortMode(RecipeSortMode mode) {
     _sortMode = mode;
     _recompute(resetPage: true);

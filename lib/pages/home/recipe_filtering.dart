@@ -464,16 +464,21 @@ bool matchesFilters(RecipeDisplayModel recipe, RecipeFilters filters,
   }
   if (filters.membersOnly && !recipe.byMember) return false;
 
-  if (filters.diets.isNotEmpty &&
-      !filters.diets.any((v) => matchesDiet(recipe,
-          normalizeAscii(v).toLowerCase().replaceAll('-', ' '), dietText))) {
-    return false;
+  // Régimes d'un côté, types de plat de l'autre : « Plat principal » et
+  // « Végétarien » donnent les plats principaux végétariens. Dans un même
+  // groupe, un seul choix suffit (« Entrée » ou « Dessert »).
+  if (filters.diets.isNotEmpty) {
+    bool matches(String v) => matchesDiet(
+        recipe, normalizeAscii(v).toLowerCase().replaceAll('-', ' '), dietText);
+    final regimes = filters.diets.where(isDietRegime);
+    final types = filters.diets.where((v) => !isDietRegime(v));
+    if (regimes.isNotEmpty && !regimes.any(matches)) return false;
+    if (types.isNotEmpty && !types.any(matches)) return false;
   }
 
   if (filters.allergens.isNotEmpty &&
-      filters.allergens
-          .any((v) => allergenText.contains(
-              normalizeAscii(v).toLowerCase().replaceAll('_', ' ')))) {
+      filters.allergens.any((v) => allergenText
+          .contains(normalizeAscii(v).toLowerCase().replaceAll('_', ' ')))) {
     return false;
   }
 
@@ -484,6 +489,13 @@ bool matchesFilters(RecipeDisplayModel recipe, RecipeFilters filters,
 /// convient à tous les régimes de niveau inférieur (une recette végane est
 /// aussi végétarienne et pescétarienne).
 enum DietLevel { carnivore, pescetarian, vegetarian, vegan }
+
+/// Vrai pour un régime (« Végétarien », « Vegan », « Sans gluten »…), faux
+/// pour un type de plat (« Entrée », « Dessert »…) : le panneau de filtres
+/// les sépare.
+bool isDietRegime(String label) =>
+    dietLevelFromLabel(label) != null ||
+    normalizeAscii(label).toLowerCase().startsWith('sans ');
 
 /// Lit un libellé de régime (« vegetarian », « Végétarien », « vegan »…).
 /// Retourne `null` si le libellé n'est pas un régime reconnu.

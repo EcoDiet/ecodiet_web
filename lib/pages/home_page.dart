@@ -126,7 +126,7 @@ class _HomePageState extends State<HomePage> {
       endDrawer: desktop
           ? Drawer(
               width: 430,
-              backgroundColor: const Color(0xFFF8F2E5),
+              backgroundColor: Colors.white,
               shape: const RoundedRectangleBorder(
                 borderRadius:
                     BorderRadius.horizontal(left: Radius.circular(24)),
@@ -138,6 +138,7 @@ class _HomePageState extends State<HomePage> {
                   utensilOptions: _c.utensilOptions,
                   dietOptions: _c.dietOptions,
                   allergenOptions: _c.allergenOptions,
+                  countFor: _c.countMatching,
                   onApply: (filters) {
                     _c.applyFilters(filters);
                     Navigator.of(context).maybePop();
@@ -176,8 +177,7 @@ class _HomePageState extends State<HomePage> {
                     onRefresh: () => _c.load(forceRefresh: true),
                     child: SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.fromLTRB(
-                          hPad, 0, hPad, 32),
+                      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 32),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -190,7 +190,8 @@ class _HomePageState extends State<HomePage> {
                           ],
 
                           // Message "aucun résultat" si recherche active
-                          if ((_c.searchQuery.isNotEmpty || _c.hasActiveFilters) &&
+                          if ((_c.searchQuery.isNotEmpty ||
+                                  _c.hasActiveFilters) &&
                               _c.recommendedRecipes.isEmpty &&
                               _c.visibleRecipes.isEmpty) ...[
                             const SizedBox(height: 48),
@@ -303,7 +304,8 @@ class _HomePageState extends State<HomePage> {
                                     .map((quiz) => SizedBox(
                                           key: ValueKey(quiz.id),
                                           width: 340,
-                                          child: QuizCard(quiz: quiz, desktop: true),
+                                          child: QuizCard(
+                                              quiz: quiz, desktop: true),
                                         ))
                                     .toList(),
                               )
@@ -612,7 +614,7 @@ class _HomePageState extends State<HomePage> {
           heightFactor: 0.9,
           child: Container(
             decoration: const BoxDecoration(
-              color: Color(0xFFF8F2E5),
+              color: Colors.white,
               borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
             child: SafeArea(
@@ -623,6 +625,7 @@ class _HomePageState extends State<HomePage> {
                 utensilOptions: _c.utensilOptions,
                 dietOptions: _c.dietOptions,
                 allergenOptions: _c.allergenOptions,
+                countFor: _c.countMatching,
                 onApply: (filters) {
                   _c.applyFilters(filters);
                   Navigator.of(context).maybePop();
@@ -780,5 +783,4 @@ class _HomePageState extends State<HomePage> {
       ],
     );
   }
-
 }

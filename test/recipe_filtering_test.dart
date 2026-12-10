@@ -86,6 +86,28 @@ void main() {
       expect(matchesFilters(poulet, filters), isFalse);
     });
 
+    test('type de plat ET régime ; dans un groupe, l\'un ou l\'autre', () {
+      final lentilles = _recipe(
+          id: 'l', category: 'Plat principal', ingredients: 'lentilles, riz');
+      final pouletPlat =
+          _recipe(id: 'p', category: 'Plat principal', ingredients: 'poulet');
+      final dessert =
+          _recipe(id: 'd', category: 'Dessert', ingredients: 'pomme, sucre');
+
+      final both = RecipeFilters.empty()
+        ..diets.addAll(['Plat principal', 'Végétarien']);
+      expect(matchesFilters(lentilles, both), isTrue);
+      expect(matchesFilters(pouletPlat, both), isFalse);
+      expect(matchesFilters(dessert, both), isFalse);
+
+      final types = RecipeFilters.empty()..diets.addAll(['Entrée', 'Dessert']);
+      expect(matchesFilters(dessert, types), isTrue);
+      expect(matchesFilters(lentilles, types), isFalse);
+
+      expect(isDietRegime('Végétarien'), isTrue);
+      expect(isDietRegime('Plat principal'), isFalse);
+    });
+
     test('sortRecipes trie par temps croissant', () {
       final sorted = sortRecipes([poulet, curry], RecipeSortMode.tempsAsc);
       expect(sorted.map((r) => r.id), ['1', '2']);
@@ -116,7 +138,8 @@ void main() {
         ],
         RecipeSortMode.carboneAsc,
       );
-      expect(sorted.map((r) => r.id), ['legumes', 'poulet', 'boeuf', 'inconnu']);
+      expect(
+          sorted.map((r) => r.id), ['legumes', 'poulet', 'boeuf', 'inconnu']);
     });
 
     test('filtre « De saison » : garde seulement les recettes de saison', () {
