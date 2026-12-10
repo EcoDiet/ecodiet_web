@@ -174,8 +174,10 @@ class _MicronutrientCardState extends State<MicronutrientCard> {
           'règlement européen n° 1169/2011. « Riche en » : au moins 30 % de la '
           'VNR pour 100 g ; « source de » : au moins 15 % (règlement '
           'n° 1924/2006). Estimation à partir des ingrédients crus (table '
-          'Ciqual de l\'ANSES) : la cuisson en détruit une partie, surtout la '
-          'vitamine C et les vitamines B. Pas un conseil médical.',
+          'Ciqual de l\'ANSES) ; une valeur que Ciqual n\'a pas mesurée vient '
+          'd\'un aliment proche (tomme de Savoie pour une tomme de vache, par '
+          'exemple). La cuisson en détruit une partie, surtout la vitamine C '
+          'et les vitamines B. Pas un conseil médical.',
           style: note,
         ),
       ],

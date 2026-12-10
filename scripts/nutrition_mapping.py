@@ -153,6 +153,58 @@ MICRO = {
 }
 
 
+# Vitamines et minéraux que Ciqual n'a pas mesurés pour un aliment : pris, un à
+# un, chez un aliment proche qui les a (le premier de la liste qui les donne).
+# Les valeurs mesurées de l'aliment lui-même ne changent jamais. On préfère un
+# aliment cru ; à défaut (merguez, pâte à pizza, crevette), sa version cuite.
+COMPLEMENTS = {
+    '30110': ['30105', '30051', '30746'],  # Saucisse de Toulouse crue -> saucisse de Montbéliard à cuire, chair à saucisse pur porc, saucisse cocktail
+    '30050': ['30051', '30105', '30746'],  # Chair à saucisse crue -> chair à saucisse pur porc crue
+    '30315': ['30300', '30350'],  # Chorizo -> saucisson sec, salami
+    '30134': ['30742'],           # Saucisse de Francfort -> saucisse de Strasbourg à cuire
+    '30150': ['30155'],           # Merguez crue -> merguez bœuf et mouton cuite
+    '36203': ['36204'],           # Canard, cuisse avec peau -> canard, viande et peau crues
+    '36206': ['36204'],           # Canard, magret -> canard, viande et peau crues
+    '28910': ['28900'],           # Jambon cuit, choix -> jambon cuit, supérieur
+    '28811': ['28800', '28801'],  # Jambon de Bayonne -> jambon cru
+    '28300': ['28001'],           # Porc, rôti cru -> porc, épaule crue
+    '21502': ['21504'],           # Agneau, gigot cru -> agneau, épaule crue
+    '6202': ['6254'],             # Bœuf, macreuse crue -> steak haché 15 % MG cru
+    '6560': ['6522'],             # Veau, épaule crue -> veau, noix crue
+    '6521': ['6522'],             # Veau, escalope crue -> veau, noix crue
+    '36019': ['36023'],           # Poulet, haut de cuisse cru -> poulet, aile crue
+    '36304': ['36301'],           # Dinde, escalope crue -> dinde, viande crue
+    '10045': ['10003'],           # Saint-Jacques, noix crue -> noix et corail crus
+    '10021': ['10007'],           # Crevette crue -> crevette cuite
+    '26076': ['26064'],           # Thon germon cru -> thon albacore cru
+    '26043': ['26125'],           # Cabillaud cru -> cabillaud du Pacifique cru
+    '26134': ['26006'],           # Lieu noir cru -> lieu d'Alaska cru
+    '27008': ['27009'],           # Truite fario crue -> truite arc-en-ciel crue
+    '12758': ['12771'],           # Tomme de vache -> tomme de Savoie
+    '12045': ['12743', '12720'],  # Reblochon -> morbier (pâte pressée non cuite)
+    '12110': ['12115'],           # Comté -> emmental (pâte pressée cuite)
+    '12300': ['12303'],           # Fromage fondu en tranches -> en portions, non enrichi
+    '20385': ['20172'],           # Tomate crue -> tomate cerise crue
+    '20260': ['20169'],           # Coulis de tomate -> tomate, chair, appertisée
+    '20268': ['20068'],           # Double concentré de tomate -> concentré de tomate
+    '20128': ['20139'],           # Courge musquée crue -> courge crue
+    '20041': ['20085'],           # Poivron cru -> poivron vert cru
+    '20524': ['20503'],           # Haricot rouge en conserve -> haricot rouge cuit à l'eau
+    '13147': ['13184'],           # Olives farcies -> olive (aliment moyen)
+    '9435': ['9436'],             # Farine T65 -> farine T55
+    '9810': ['9811'],             # Pâtes sèches crues -> pâtes cuites (pour la vitamine A, nulle)
+    '37001': ['96778'],           # Pâte à pizza crue -> pâte à pizza cuite
+    '23420': ['23399'],           # Pâte feuilletée crue -> pâte brisée cuite
+    '5000': ['5001'],             # Bière brune -> bière « cœur de marché »
+}
+
+# Les végétaux ne contiennent pas de vitamine B12, et presque pas de vitamine D
+# (sauf quelques champignons et algues) : non mesurées, elles comptent 0 pour les
+# légumes, légumineuses, fruits, fruits à coque et graines.
+SOUS_GROUPES_VEGETAUX = {'0201', '0203', '0204', '0205'}
+ABSENTES_DES_VEGETAUX = ('vitamineB12', 'vitamineD')
+
+
 def micronutriments(a):
     """Vitamines et minéraux connus d'un aliment de l'extrait."""
     valeurs = {cle: a.get(colonne) for cle, colonne in MICRO.items()}
@@ -161,6 +213,19 @@ def micronutriments(a):
     if valeurs['vitamineB9'] is None:
         valeurs['vitamineB9'] = a.get('folates_dfe_ug')
     return {cle: v for cle, v in valeurs.items() if v is not None}
+
+
+def micronutriments_completes(ciqual, extrait):
+    """Valeurs mesurées, complétées par COMPLEMENTS et les zéros des végétaux."""
+    a = extrait[ciqual]
+    valeurs = micronutriments(a)
+    for proche in COMPLEMENTS.get(ciqual, []):
+        for cle, v in micronutriments(extrait[proche]).items():
+            valeurs.setdefault(cle, v)
+    if a['sous_groupe'] in SOUS_GROUPES_VEGETAUX:
+        for cle in ABSENTES_DES_VEGETAUX:
+            valeurs.setdefault(cle, 0.0)
+    return {cle: valeurs[cle] for cle in MICRO if cle in valeurs}
 
 NS = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
 
@@ -212,6 +277,7 @@ def codes_utiles():
     codes = {SUBSTITUTS.get(c, c) for c in carbone['produits']}
     codes |= {code for _, code, _, _ in EXTRAS}
     codes |= {code for _, _, code in REMPLACEMENTS}
+    codes |= {code for proches in COMPLEMENTS.values() for code in proches}
     return carbone, codes
 
 
@@ -276,7 +342,7 @@ def construire():
             **{cle: a[cle] or 0 for cle in (
                 'proteines', 'glucides', 'lipides', 'sucres', 'fibres', 'ags', 'sel')},
             # Unités : mg, sauf iode, sélénium et vitamines A, B9, B12, D, K en µg.
-            'micro': micronutriments(a),
+            'micro': micronutriments_completes(ciqual, extrait),
         }
     SORTIE.write_text(json.dumps({
         'source': 'ANSES, Table Ciqual 2025 (licence ouverte Etalab 2.0), valeurs pour 100 g ; '

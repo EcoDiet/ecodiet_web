@@ -105,6 +105,22 @@ void main() {
       expect(n.micro100g.containsKey(Micronutrient.calcium), isTrue);
     });
 
+    test('aliments peu mesurés par Ciqual : complétés par un aliment proche',
+        () {
+      // Ciqual n'a mesuré aucune vitamine pour le coulis de tomate, le jambon
+      // cuit « choix » ni la cuisse de canard : sans complément, ces
+      // recettes n'avaient presque aucune estimation.
+      for (final lines in [
+        ['500 g de coulis de tomate', '200 g de pâtes'],
+        ['4 tranches de jambon cuit', '200 g de pâtes'],
+        ['4 cuisses de canard'],
+      ]) {
+        final n = nutrition.evaluate(lines, carbon: carbon)!;
+        expect(n.micro100g.length, Micronutrient.values.length,
+            reason: lines.join(', '));
+      }
+    });
+
     test('vraies données Ciqual : des lentilles sont riches en fer', () {
       final n = nutrition.evaluate(['200 g de lentilles'], carbon: carbon)!;
       final fer = n.microHighlights
