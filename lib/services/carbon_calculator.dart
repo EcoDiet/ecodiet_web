@@ -28,6 +28,22 @@ enum CarbonGrade {
   }
 }
 
+/// Étape du cycle de vie d'un aliment, dans l'ordre d'Agribalyse.
+enum CarbonStage {
+  agriculture('Agriculture', Icons.agriculture, Color(0xFF2F6B3F)),
+  transformation('Transformation', Icons.factory_outlined, Color(0xFF63A96E)),
+  packaging('Emballage', Icons.inventory_2_outlined, Color(0xFF8FBF97)),
+  transport('Transport', Icons.local_shipping_outlined, Color(0xFFF4A259)),
+  retail('Supermarché et distribution', Icons.storefront_outlined,
+      Color(0xFFEA853D)),
+  consumption('Consommation', Icons.soup_kitchen_outlined, Color(0xFF8D6E63));
+
+  const CarbonStage(this.label, this.icon, this.color);
+  final String label;
+  final IconData icon;
+  final Color color;
+}
+
 /// Impact carbone estimé d'une recette.
 class RecipeCarbon {
   /// kg CO2e par kg de plat (moyenne des ingrédients pondérée par leur masse).
@@ -36,7 +52,21 @@ class RecipeCarbon {
   /// Part des ingrédients non négligeables reconnus (0 à 1).
   final double coverage;
 
-  const RecipeCarbon({required this.intensity, required this.coverage});
+  /// kg CO2e par kg de plat pour chaque [CarbonStage], dans leur ordre ; leur
+  /// somme vaut [intensity]. Vide si le détail n'est pas connu.
+  final List<double> stages;
+
+  const RecipeCarbon({
+    required this.intensity,
+    required this.coverage,
+    this.stages = const [],
+  });
+
+  /// Part de [stage] dans l'impact (0 à 1), ou 0 sans détail.
+  double share(CarbonStage stage) =>
+      stages.length == CarbonStage.values.length && intensity > 0
+          ? stages[stage.index] / intensity
+          : 0;
 
   CarbonGrade get grade => CarbonGrade.of(intensity);
 
@@ -71,7 +101,8 @@ class _Rule {
 final _number = RegExp(r'^(\d+(?:[.,]\d+)?)(?:\s*/\s*(\d+))?\s*');
 final _one = RegExp(r'^(un|une) ');
 final _half = RegExp(r'^(demi|une demie?) ');
-final _adjective = RegExp(r'^(petite?s?|grosse?s?|belles?|bonnes?|bon|beau|gros) ');
+final _adjective =
+    RegExp(r'^(petite?s?|grosse?s?|belles?|bonnes?|bon|beau|gros) ');
 
 /// Règles d'impact carbone générées par `scripts/carbone_mapping.py` d'après
 /// Agribalyse 4 (ADEME) dans `assets/data/carbone.json`. Chaque ligne
@@ -81,6 +112,7 @@ final _adjective = RegExp(r'^(petite?s?|grosse?s?|belles?|bonnes?|bon|beau|gros)
 /// d'étiquette.
 class CarbonCalculator {
   final Map<String, double> _co2;
+  final Map<String, List<double>> _stages;
   final RegExp? _negligible;
   final List<_Rule> _rules;
   final List<(RegExp, double)> _units;
@@ -91,6 +123,7 @@ class CarbonCalculator {
 
   CarbonCalculator._(
     this._co2,
+    this._stages,
     this._negligible,
     this._rules,
     this._units,
@@ -102,7 +135,7 @@ class CarbonCalculator {
   );
 
   CarbonCalculator.empty()
-      : this._({}, null, const [], const [], 100, 2, 50, '11', const {});
+      : this._({}, {}, null, const [], const [], 100, 2, 50, '11', const {});
 
   static CarbonCalculator instance = CarbonCalculator.empty();
 
@@ -121,6 +154,12 @@ class CarbonCalculator {
       {
         for (final e in (json['produits'] as Map<String, dynamic>).entries)
           e.key: number(e.value['co2']),
+      },
+      {
+        for (final e in (json['produits'] as Map<String, dynamic>).entries)
+          if (e.value['etapes'] case final List stages
+              when stages.length == CarbonStage.values.length)
+            e.key: [for (final v in stages) number(v)],
       },
       RegExp(json['negligeable'] as String),
       [
@@ -226,6 +265,8 @@ class CarbonCalculator {
   /// Impact de la recette, ou `null` si trop d'ingrédients sont inconnus.
   RecipeCarbon? evaluate(Iterable<String> ingredientNames) {
     var mass = 0.0, co2 = 0.0;
+    final stages = List.filled(CarbonStage.values.length, 0.0);
+    var detailed = true;
     var known = 0, counted = 0;
     for (final name in ingredientNames) {
       final impact = analyse(name);
@@ -238,10 +279,22 @@ class CarbonCalculator {
       known++;
       mass += impact.grams;
       co2 += impact.grams * impact.co2PerKg;
+      final detail = _stages[impact.code];
+      if (detail == null) {
+        detailed = false;
+      } else {
+        for (var i = 0; i < stages.length; i++) {
+          stages[i] += impact.grams * detail[i];
+        }
+      }
     }
     if (mass <= 0 || counted == 0) return null;
     final coverage = known / counted;
     if (coverage < minCoverage) return null;
-    return RecipeCarbon(intensity: co2 / mass, coverage: coverage);
+    return RecipeCarbon(
+      intensity: co2 / mass,
+      coverage: coverage,
+      stages: detailed ? [for (final s in stages) s / mass] : const [],
+    );
   }
 }

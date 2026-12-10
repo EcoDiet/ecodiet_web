@@ -40,6 +40,25 @@ void main() {
     expect(carbon.intensityLabel, endsWith('kg CO2e/kg'));
   });
 
+  test(
+      'détail par étape : la somme vaut le total, l\'agriculture domine le bœuf',
+      () {
+    final carbon =
+        calculator.evaluate(['1.5 kg de boeuf macreuse', '2 carottes'])!;
+    expect(carbon.stages, hasLength(CarbonStage.values.length));
+    expect(
+        carbon.stages.reduce((a, b) => a + b), closeTo(carbon.intensity, 0.01));
+    expect(carbon.share(CarbonStage.agriculture), greaterThan(0.9));
+    expect(carbon.share(CarbonStage.transport), greaterThan(0));
+  });
+
+  test('produits au détail ADEME incohérent : répartition d\'un substitut', () {
+    final carbon = calculator.evaluate(['2 navets'])!;
+    expect(
+        carbon.stages.reduce((a, b) => a + b), closeTo(carbon.intensity, 0.01));
+    expect(carbon.share(CarbonStage.transformation), lessThan(0.5));
+  });
+
   test('une ligne absente de la base est classée par les règles', () {
     final beef = calculator.analyse('3,5 kg de joue de bœuf bien persillée')!;
     expect(beef.code, '6202');
@@ -47,7 +66,10 @@ void main() {
     final spoon = calculator.analyse('2 cuillères à café de curcuma bio')!;
     expect(spoon.code, '11089');
     expect(spoon.grams, 10);
-    expect(calculator.analyse('1 litre de bouillon de légumes maison')!.isNegligible,
+    expect(
+        calculator
+            .analyse('1 litre de bouillon de légumes maison')!
+            .isNegligible,
         isTrue);
     expect(calculator.analyse('un ingrédient mystère'), isNull);
   });
@@ -104,5 +126,18 @@ void main() {
     expect(find.text('2,4 kg CO2e'), findsOneWidget);
     expect(find.text('B'), findsOneWidget);
     expect(find.text('Faible · estimation Agribalyse'), findsOneWidget);
+    expect(find.text('Détail par étape'), findsNothing);
+
+    await pump(const RecipeCarbon(
+      intensity: 2,
+      coverage: 1,
+      stages: [1.5, 0.1, 0.1, 0.2, 0.004, 0.096],
+    ));
+    expect(find.text('Détail par étape'), findsOneWidget);
+    expect(find.text('Transport'), findsOneWidget);
+    expect(find.text('0,20 kg'), findsOneWidget);
+    expect(find.text('10 %'), findsOneWidget);
+    expect(find.text('75 %'), findsOneWidget);
+    expect(find.text('< 1 %'), findsOneWidget);
   });
 }
