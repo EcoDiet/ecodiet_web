@@ -66,4 +66,25 @@ void main() {
       expect(find.textContaining('@ecodiet'), findsNothing);
     }
   });
+
+  testWidgets("carte sur le profil de l'auteur : pseudo pas répété",
+      (tester) async {
+    final recipe = RecipeDisplayModel(
+      id: 'r1',
+      title: 'Curry',
+      category: 'plat principal',
+      ingredients: 'lentilles',
+      duration: '30 min',
+      authorId: 'u1',
+      authorPseudo: 'lea',
+    );
+    await tester.pumpWidget(_wrap(SizedBox(
+      width: 220,
+      height: 220,
+      child: RecipeCard(
+          recipe: recipe, onToggleFavorite: () {}, showAuthor: false),
+    )));
+    expect(find.textContaining('@lea'), findsNothing);
+    expect(find.text('Curry'), findsOneWidget);
+  });
 }

@@ -26,12 +26,17 @@ class RecipeCard extends StatelessWidget {
   /// téléphone (listes horizontales).
   final bool fillWidth;
 
+  /// « @pseudo » de l'auteur dans le sous-titre ; faux sur la page de cet
+  /// auteur, où toutes les cartes sont de lui.
+  final bool showAuthor;
+
   const RecipeCard({
     super.key,
     required this.recipe,
     required this.onToggleFavorite,
     this.reason,
     this.fillWidth = false,
+    this.showAuthor = true,
   });
 
   /// « Plat principal · @lea », précédé de « · » quand la note est affichée.
@@ -40,7 +45,7 @@ class RecipeCard extends StatelessWidget {
   String _subtitle() {
     final parts = [
       typeDisplayLabel(recipe.category),
-      if (recipe.authorPseudo != null && recipe.byMember)
+      if (showAuthor && recipe.authorPseudo != null && recipe.byMember)
         '@${recipe.authorPseudo}',
     ].where((part) => part.isNotEmpty).join(' · ');
     if (parts.isEmpty) return '';
