@@ -13,6 +13,9 @@ l'aliment Ciqual retenu.
 Le sel et les bouillons, ignorés par le score carbone (ils ne pèsent rien en CO2),
 comptent beaucoup pour la santé : EXTRAS ajoute des règles pour eux.
 
+Les vitamines et minéraux (MICRO) servent à la carte « Vitamines et minéraux » de
+la fiche recette ; ils ne comptent pas dans le score santé.
+
 Deux étapes :
   1. Avec --ciqual <fichier.xlsx> : extrait de la table les aliments utiles et les
      fige dans scripts/ciqual2025_extrait.json (versionné, comme l'extrait Agribalyse).
@@ -108,7 +111,56 @@ COLONNES = {
     'vitamine_c_mg': 'Vitamine C (mg 100 g)',
     'vitamine_d_ug': 'Vitamine D (µg 100 g)',
     'folates_ug': 'Vitamine B9 ou Folates totaux (µg 100 g)',
+    'folates_dfe_ug': 'Vitamine B9 ou Folates totaux, équivalents folates alimentaires, DFE (µg 100 g)',
+    'phosphore_mg': 'Phosphore (mg 100 g)',
+    'zinc_mg': 'Zinc (mg 100 g)',
+    'cuivre_mg': 'Cuivre (mg 100 g)',
+    'iode_ug': 'Iode (µg 100 g)',
+    'selenium_ug': 'Sélénium (µg 100 g)',
+    'vitamine_a_ug': 'Activité vitaminique A, équivalents rétinol (µg 100 g)',
+    'vitamine_b1_mg': 'Vitamine B1 ou Thiamine (mg 100 g)',
+    'vitamine_b2_mg': 'Vitamine B2 ou Riboflavine (mg 100 g)',
+    'vitamine_b3_mg': 'Vitamine B3 ou PP ou Niacine (mg 100 g)',
+    'vitamine_b6_mg': 'Vitamine B6 (mg 100 g)',
+    'vitamine_b12_ug': 'Vitamine B12 (µg 100 g)',
+    'vitamine_k1_ug': 'Vitamine K1 (µg 100 g)',
 }
+
+# Vitamines et minéraux écrits dans nutrition.json (clé de l'appli -> colonne
+# de l'extrait, unité comprise). Une valeur que Ciqual ne donne pas (« - ») est
+# omise : l'appli ne la compte pas comme 0 mais comme inconnue. La vitamine E
+# (connue pour moins d'un aliment sur six) et la vitamine K2 sont laissées de côté.
+MICRO = {
+    'calcium': 'calcium_mg',
+    'fer': 'fer_mg',
+    'magnesium': 'magnesium_mg',
+    'phosphore': 'phosphore_mg',
+    'potassium': 'potassium_mg',
+    'zinc': 'zinc_mg',
+    'cuivre': 'cuivre_mg',
+    'iode': 'iode_ug',
+    'selenium': 'selenium_ug',
+    'vitamineA': 'vitamine_a_ug',
+    'vitamineB1': 'vitamine_b1_mg',
+    'vitamineB2': 'vitamine_b2_mg',
+    'vitamineB3': 'vitamine_b3_mg',
+    'vitamineB6': 'vitamine_b6_mg',
+    'vitamineB9': 'folates_ug',
+    'vitamineB12': 'vitamine_b12_ug',
+    'vitamineC': 'vitamine_c_mg',
+    'vitamineD': 'vitamine_d_ug',
+    'vitamineK': 'vitamine_k1_ug',
+}
+
+
+def micronutriments(a):
+    """Vitamines et minéraux connus d'un aliment de l'extrait."""
+    valeurs = {cle: a.get(colonne) for cle, colonne in MICRO.items()}
+    # Ciqual donne les folates soit en total, soit en équivalents (DFE), qui
+    # coïncident pour les aliments sans acide folique ajouté.
+    if valeurs['vitamineB9'] is None:
+        valeurs['vitamineB9'] = a.get('folates_dfe_ug')
+    return {cle: v for cle, v in valeurs.items() if v is not None}
 
 NS = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
 
@@ -222,9 +274,9 @@ def construire():
             'kcal': a['kcal'] if a['kcal'] is not None else round(kilojoules(a) / 4.184, 1),
             # Valeur non mesurée : comptée 0 (liste affichée ci-dessous).
             **{cle: a[cle] or 0 for cle in (
-                'proteines', 'glucides', 'lipides', 'sucres', 'fibres', 'ags', 'sel',
-                'calcium_mg', 'fer_mg', 'magnesium_mg', 'potassium_mg', 'vitamine_c_mg',
-                'vitamine_d_ug', 'folates_ug')},
+                'proteines', 'glucides', 'lipides', 'sucres', 'fibres', 'ags', 'sel')},
+            # Unités : mg, sauf iode, sélénium et vitamines A, B9, B12, D, K en µg.
+            'micro': micronutriments(a),
         }
     SORTIE.write_text(json.dumps({
         'source': 'ANSES, Table Ciqual 2025 (licence ouverte Etalab 2.0), valeurs pour 100 g ; '

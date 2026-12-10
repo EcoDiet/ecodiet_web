@@ -9,6 +9,7 @@ import '../models/user.dart';
 import '../utils/responsive.dart';
 import 'recipe_infos/goal_fit_card.dart';
 import 'recipe_infos/health_score_card.dart';
+import 'recipe_infos/micronutrient_card.dart';
 import 'recipe_infos/recipe_info_widgets.dart';
 import 'recipe_infos/recipe_text.dart';
 import 'recipe_infos/reviews_section.dart';
@@ -564,6 +565,8 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
         CarbonFootprintCard(carbon: _carbon()),
         const SizedBox(height: 12),
         HealthScoreCard(nutrition: _nutrition(), portions: recette?.portions),
+        const SizedBox(height: 12),
+        MicronutrientCard(nutrition: _nutrition(), portions: recette?.portions),
         ..._goalFit(),
 
         if (_hasMetaInlineData(occasions)) ...[
@@ -768,6 +771,9 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                   CarbonFootprintCard(carbon: _carbon()),
                   const SizedBox(height: 12),
                   HealthScoreCard(
+                      nutrition: _nutrition(), portions: recette?.portions),
+                  const SizedBox(height: 12),
+                  MicronutrientCard(
                       nutrition: _nutrition(), portions: recette?.portions),
                   ..._goalFit(),
                   const SizedBox(height: 20),

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import 'carbon_calculator.dart';
 import 'ingredient_text.dart';
+import 'micronutrients.dart';
 
 /// Note santé d'une recette, de A (meilleure) à E, d'après la méthode de
 /// calcul du Nutri-Score 2023 pour les aliments en général.
@@ -149,9 +150,19 @@ class RecipeNutrition {
     required this.totalGrams,
     required this.fruitVegPercent,
     required this.coverage,
+    this.micro100g = const {},
   });
 
   final NutritionFacts per100g;
+
+  /// Vitamines et minéraux pour 100 g (mg ou µg, voir [Micronutrient.unit]),
+  /// seulement ceux que Ciqual donne pour presque tous les ingrédients
+  /// ([NutritionCalculator.microMinCoverage]).
+  final Map<Micronutrient, double> micro100g;
+
+  /// « Riche en fer », « source de calcium »… pour 100 g.
+  List<MicronutrientHighlight> get microHighlights =>
+      micronutrientHighlights(micro100g);
 
   /// Masse des ingrédients comptés (crus, sans l'eau).
   final double totalGrams;
@@ -170,6 +181,12 @@ class RecipeNutrition {
   /// Valeurs pour une portion, si la recette en donne le nombre.
   NutritionFacts perPortion(int portions) =>
       per100g.scaled(totalGrams / 100 / portions);
+
+  /// Vitamines et minéraux pour une portion.
+  Map<Micronutrient, double> microPerPortion(int portions) => {
+        for (final e in micro100g.entries)
+          e.key: e.value * totalGrams / 100 / portions,
+      };
 }
 
 /// Produit retenu pour une ligne d'ingrédient, et sa masse en grammes.
@@ -184,9 +201,12 @@ class IngredientNutrition {
 }
 
 class _Food {
-  const _Food(this.facts, this.fruitVeg);
+  const _Food(this.facts, this.fruitVeg, [this.micro = const {}]);
   final NutritionFacts facts;
   final bool fruitVeg;
+
+  /// Valeurs connues pour 100 g ; une absente est inconnue, pas nulle.
+  final Map<Micronutrient, double> micro;
 }
 
 class _Extra {
@@ -248,6 +268,11 @@ class NutritionCalculator {
   /// Même exigence que le score carbone.
   static const minCoverage = CarbonCalculator.minCoverage;
 
+  /// Part minimale de la masse des ingrédients dont Ciqual donne une vitamine
+  /// ou un minéral pour l'afficher. Le reste compte pour 0 : l'estimation
+  /// est un minimum, jamais gonflée.
+  static const microMinCoverage = 0.9;
+
   static Future<void> load() async {
     final raw = await rootBundle.loadString('assets/data/nutrition.json');
     instance =
@@ -272,6 +297,13 @@ class NutritionCalculator {
               salt: number(e.value['sel']),
             ),
             e.value['fll'] == true,
+            {
+              for (final m in (e.value['micro'] as Map<String, dynamic>? ??
+                      const {})
+                  .entries)
+                if (Micronutrient.fromKey(m.key) case final n?)
+                  n: number(m.value),
+            },
           ),
       },
       [
@@ -339,6 +371,8 @@ class NutritionCalculator {
       {CarbonCalculator? carbon}) {
     var mass = 0.0, fruitVegMass = 0.0, unknownMass = 0.0;
     var sum = const NutritionFacts();
+    final microSum = <Micronutrient, double>{};
+    final microMass = <Micronutrient, double>{};
     var known = 0, counted = 0;
     for (final name in ingredientNames) {
       final item = analyse(name, carbon: carbon);
@@ -355,6 +389,10 @@ class NutritionCalculator {
       mass += item.grams;
       if (food.fruitVeg) fruitVegMass += item.grams;
       sum = sum + food.facts.scaled(item.grams / 100);
+      for (final m in food.micro.entries) {
+        microSum[m.key] = (microSum[m.key] ?? 0) + m.value * item.grams / 100;
+        microMass[m.key] = (microMass[m.key] ?? 0) + item.grams;
+      }
     }
     if (mass <= 0 || counted == 0) return null;
     final coverage = known / counted;
@@ -366,6 +404,11 @@ class NutritionCalculator {
       totalGrams: mass,
       fruitVegPercent: fruitVegMass / mass * 100,
       coverage: coverage,
+      micro100g: {
+        for (final n in Micronutrient.values)
+          if ((microMass[n] ?? 0) >= microMinCoverage * mass)
+            n: microSum[n]! / mass * 100,
+      },
     );
   }
 }
