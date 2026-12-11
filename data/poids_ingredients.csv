@@ -1,0 +1,88 @@
+﻿ingredient;piece;expressions;poids_brut_g;poids_net_g;source;statut
+lapin;cuisse;cuisse de lapin;225;195;https://cdn.api.groupe-pomona.fr/public/products/0182193/branch/pf/medias/cuisse-de-lapin-lf-220-260-g-le-gaulois-professionnel_0182193_pf_technical.pdf et https://cdn.api.groupe-pomona.fr/public/products/0001099/branch/pf/medias/cuisse-de-lapin-175-225-g_0001099_pf_technical.pdf;source
+lapin;râble;râble de lapin;350;300;https://cdn.api.groupe-pomona.fr/public/products/0147067/branch/pf/medias/rable-de-lapin-lf-320-380-g-le-gaulois-professionnel_0147067_pf_technical.pdf;source
+lapin;entier;lapin;1450;1250;https://cdn.api.groupe-pomona.fr/public/products/0147054/branch/pf/medias/lapin-entier-lf-1-4-1-5-kg-le-gaulois-professionnel_0147054_pf_technical.pdf;source
+dinde;cuisse;cuisse de dinde;1000;700;https://cdn.api.groupe-pomona.fr/public/products/0178475/branch/pf/medias/cuisse-de-dinde-vf-1-1-5-kg_0178475_pf_technical.pdf et https://world.openfoodfacts.org/product/3560070343423/cuisse-de-dinde-carrefour (853 g);source
+dinde;entier;dinde;3500;2450;estimation sans source (3 kg dans une recette);a_verifier
+poulet;cuisse;cuisse de poulet;220;155;https://cdn.api.groupe-pomona.fr/public/products/0238630/branch/pf/medias/cuisse-de-poulet-dejointee-vf-200-240-g_0238630_pf_technical.pdf;source
+poulet;haut de cuisse;haut de cuisse de poulet|haut de cuisse;145;101,5;https://cdn.api.groupe-pomona.fr/public/products/0147091/branch/pf/medias/haut-de-cuisse-de-poulet-dejointe-vf-130-160-g-le-gaulois-professionnel_0147091_pf_technical.pdf;source
+poulet;pilon;pilon de poulet|pilon;100;70;https://cdn.api.groupe-pomona.fr/public/products/0147080/branch/pf/medias/pilon-de-poulet-vf-80-120-g-le-gaulois-professionnel_0147080_pf_technical.pdf;source
+poulet;aile;aile de poulet|aileron de poulet;105;75;branche kcal-pipeline-handoff;a_verifier
+poulet;aiguillette;aiguillette de poulet;30;30;https://cdn.api.groupe-pomona.fr/public/products/0163402/branch/pf/medias/aiguillette-de-poulet-vf-30-g-le-gaulois-professionnel_0163402_pf_technical.pdf;source
+poulet;entier;poulet;1500;1050;estimation sans source (1,35 à 2 kg dans les recettes);a_verifier
+coquelet;entier;coquelet;600;420;estimation sans source;a_verifier
+chapon;entier;chapon;3500;2450;estimation sans source;a_verifier
+pintade;cuisse;cuisse de pintade;180;126;branche kcal-pipeline-handoff;a_verifier
+pintade;entier;pintade;1500;1050;valeur actuelle de l'app;estime
+caille;entier;caille;200;140;valeur actuelle de l'app;estime
+pigeon;entier;pigeon|pigeonneau|pigeonneaux;450;315;estimation sans source (300 à 600 g);a_verifier
+canard;cuisse;cuisse de canard;325;227,5;https://cdn.api.groupe-pomona.fr/public/products/0230121/branch/pf/medias/cuisse-de-canard-de-barbarie-dejointee-vf-270-380-g_0230121_pf_technical.pdf;source
+canard;manchon;manchon de canard;150;105;https://cdn.api.groupe-pomona.fr/public/products/0001040/branch/pf/medias/manchon-de-canard-de-barbarie-vf-120-180-g_0001040_pf_technical.pdf;source
+canard;aiguillette;aiguillette de canard;40;40;branche kcal-pipeline-handoff;a_verifier
+canard;cœur;cœur de canard;25;25;branche kcal-pipeline-handoff;a_verifier
+canard;entier;canard;2500;1750;estimation sans source (2 à 3 kg);a_verifier
+canette;entier;canette;1700;1190;estimation sans source;a_verifier
+oie;entier;oie;4000;2800;estimation sans source (4 kg dans une recette);a_verifier
+agneau;souris;souris d'agneau;450;315;https://cdn.api.groupe-pomona.fr/public/products/0285091/branch/pf/medias/souris-d-agneau-irlande-400-500-g_0285091_pf_technical.pdf;source
+agneau;gigot;gigot d'agneau|gigot;2500;1750;estimation sans source (1,9 à 3 kg dans les recettes);a_verifier
+agneau;épaule;épaule d'agneau;1500;1050;valeur actuelle de l'app;estime
+agneau;côtelette;côtelette d'agneau|côte d'agneau;80;56;valeur actuelle de l'app;estime
+porc;jarret;jarret de porc|jambonneau;1000;700;branche kcal-pipeline-handoff;a_verifier
+porc;pied;pied de porc|pied de cochon;350;245;branche kcal-pipeline-handoff;a_verifier
+porc;rôti;rôti de porc;1000;1000;estimation sans source (600 g à 1 kg dans les recettes);a_verifier
+porc;filet mignon;filet mignon de porc|filet mignon;500;500;branche kcal-pipeline-handoff;a_verifier
+porc;côte;côte de porc|côtelette de porc;130;91;https://cdn.api.groupe-pomona.fr/public/products/0216587/branch/pf/medias/cotes-de-porc-echine-vpf-130-g-env_0216587_pf_technical.pdf;source
+porc;joue;joue de porc;50;50;https://cdn.api.groupe-pomona.fr/public/products/0161627/branch/pf/medias/noix-de-joue-de-porc-40-60-g_0161627_pf_technical.pdf;source
+veau;rôti;rôti de veau;1000;1000;branche kcal-pipeline-handoff;a_verifier
+veau;pied;pied de veau;800;560;estimation sans source;a_verifier
+veau;langue;langue de veau;500;500;estimation sans source;a_verifier
+bœuf;langue;langue de bœuf;1600;1600;https://cdn.api.groupe-pomona.fr/public/products/0052633/branch/pf/medias/langue-de-boeuf-coupe-suisse-ue-ru-1-6-kg-env-le-boucher-du-chef_0052633_pf_technical.pdf;source
+bœuf;joue;joue de bœuf;500;500;https://cdn.api.groupe-pomona.fr/public/products/0000507/branch/pf/medias/noix-de-joue-de-boeuf-entiere-300-700-g_0000507_pf_technical.pdf;source
+bœuf;queue;queue de bœuf;1300;910;estimation sans source;a_verifier
+bœuf;rôti;rôti de bœuf|rosbif;1000;1000;valeur actuelle de l'app;estime
+œuf;entier;œuf;55;55;valeur actuelle de l'app;estime
+œuf;jaune;jaune d'œuf;17;17;branche kcal-pipeline-handoff;a_verifier
+œuf;blanc;blanc d'œuf;33;33;estimation sans source;a_verifier
+oignon;grelot;oignon grelot;15;15;branche kcal-pipeline-handoff;a_verifier
+oignon;entier;oignon;100;100;valeur actuelle de l'app;estime
+échalote;entier;échalote;30;30;valeur actuelle de l'app;estime
+carotte;entier;carotte;100;100;valeur actuelle de l'app;estime
+tomate cerise;entier;tomate cerise;15;15;valeur actuelle de l'app;estime
+tomate;entier;tomate;120;120;valeur actuelle de l'app;estime
+pomme de terre;entier;pomme de terre;150;150;valeur actuelle de l'app;estime
+courgette;entier;courgette;200;200;valeur actuelle de l'app;estime
+aubergine;entier;aubergine;250;250;valeur actuelle de l'app;estime
+poireau;entier;poireau;150;150;valeur actuelle de l'app;estime
+poivron;entier;poivron;150;150;valeur actuelle de l'app;estime
+citron;entier;citron;100;100;valeur actuelle de l'app;estime
+huile d'olive;cuillère à café;cuillère à café d'huile d'olive|cac d'huile d'olive;5;5;valeur actuelle de l'app;estime
+huile d'olive;cuillère à soupe;cuillère à soupe d'huile d'olive|cas d'huile d'olive;15;15;valeur actuelle de l'app;estime
+sucre;morceau;morceau de sucre|carré de sucre;5;5;valeur actuelle de l'app;estime
+chocolat;carré;carré de chocolat;5;5;valeur actuelle de l'app;estime
+*;cuillère à café;cuillère à café|c à café|cac|cc;5;5;valeur actuelle de l'app;estime
+*;cuillère à soupe;cuillère à soupe|c à soupe|cas|cs|cuillère;15;15;valeur actuelle de l'app;estime
+*;pincée;pincée;1;1;valeur actuelle de l'app;estime
+*;gousse;gousse;5;5;valeur actuelle de l'app;estime
+*;brin;brin|branche|feuille|tige;2;2;valeur actuelle de l'app;estime
+*;bouquet;bouquet|botte;30;30;valeur actuelle de l'app;estime
+*;tranche;tranche;30;30;valeur actuelle de l'app;estime
+*;boîte;boîte;400;400;valeur actuelle de l'app;estime
+*;petite boîte;petite boîte;140;140;valeur actuelle de l'app;estime
+*;sachet;sachet;10;10;valeur actuelle de l'app;estime
+*;verre;verre;150;150;valeur actuelle de l'app;estime
+*;tasse;tasse|bol;200;200;valeur actuelle de l'app;estime
+*;poignée;poignée;30;30;valeur actuelle de l'app;estime
+*;noix;noix;10;10;valeur actuelle de l'app;estime
+*;noisette;noisette;5;5;valeur actuelle de l'app;estime
+*;cube;cube;10;10;valeur actuelle de l'app;estime
+*;pot;pot;125;125;valeur actuelle de l'app;estime
+*;brique;brique;200;200;valeur actuelle de l'app;estime
+*;bouteille;bouteille;750;750;valeur actuelle de l'app;estime
+*;barquette;barquette;250;250;valeur actuelle de l'app;estime
+*;paquet;paquet;250;250;valeur actuelle de l'app;estime
+*;tablette;tablette;200;200;valeur actuelle de l'app;estime
+*;morceau;morceau|morceaux;150;150;valeur actuelle de l'app;estime
+*;dé;dés;3;3;valeur actuelle de l'app;estime
+*;zeste;zeste;2;2;valeur actuelle de l'app;estime
+*;trait;trait;5;5;valeur actuelle de l'app;estime
+*;doigt;doigt;5;5;valeur actuelle de l'app;estime
