@@ -101,8 +101,8 @@ class IngredientImpact {
   /// kg CO2e par kg de produit.
   final double co2PerKg;
 
-  /// Morceau de viande reconnu, mais de poids inconnu (« 1 queue de porc »
-  /// absente de la table) : la recette n'a pas d'estimation.
+  /// Viande dont le poids ou le produit est inconnu (« 1 queue de porc »,
+  /// « 1 canette ») : la recette n'a pas d'estimation.
   final bool hasUnknownWeight;
 
   const IngredientImpact(this.code, this.grams, this.co2PerKg,
@@ -236,15 +236,15 @@ class CarbonCalculator {
 
   /// Masse estimée d'une ligne, avec [piece] grammes par pièce quand elle
   /// n'a pas d'unité (sert au score santé pour le sel et les bouillons).
-  double estimateGrams(String ingredient, double piece) =>
-      _weights.measure(normalizeIngredient(ingredient), piece);
+  double estimateGrams(String ingredient, double piece) => _weights.measure(
+      simplifyQuantity(normalizeIngredient(ingredient)), piece);
 
   /// Impact d'une ligne, [IngredientImpact.negligible] pour l'eau ou le sel,
   /// [IngredientImpact.unknownWeight] pour un morceau de viande sans poids connu,
   /// ou `null` si aucun produit n'est reconnu.
   IngredientImpact? analyse(String ingredient) =>
       _cache.putIfAbsent(ingredient, () {
-        final text = normalizeIngredient(ingredient);
+        final text = simplifyQuantity(normalizeIngredient(ingredient));
         final main = mainClause(text);
         // « 1 bouillon de poule » : le mot négligeable vient avant le produit.
         final negligible = _negligible?.firstMatch(main);
@@ -254,7 +254,11 @@ class CarbonCalculator {
                 negligible.start <= _position(main, found.$1.code))) {
           return IngredientImpact.negligible;
         }
-        if (found == null) return null;
+        if (found == null) {
+          return _weights.namesMeat(main)
+              ? IngredientImpact.unknownWeight
+              : null;
+        }
         final (rule, matched) = found;
         final spice = rule.code.startsWith(_spicePrefix);
         final weight = _weights.weigh(

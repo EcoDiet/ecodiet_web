@@ -3,6 +3,7 @@
 Usage : python3 -m unittest discover -s scripts -p 'test_poids_ingredients.py'
 """
 
+import csv
 import json
 import re
 import tempfile
@@ -96,6 +97,18 @@ class ChoisirLePoids(unittest.TestCase):
     def test_negligeable_et_inconnu(self):
         self.assertEqual(carbone_mapping.analyser('1 pincée de sel'), 0)
         self.assertIsNone(carbone_mapping.analyser('un ingrédient mystère'))
+
+    def test_quantite_sur_une_ligne_negligeable(self):
+        self.assertEqual(carbone_mapping.analyser('1 ou 2 pincées de sel'), 0)
+
+    def test_toute_la_table_est_utilisable(self):
+        # Une viande sans produit associé doit au moins masquer l'estimation.
+        with open(TABLE, encoding='utf-8-sig') as f:
+            for ligne in csv.DictReader(f, delimiter=';'):
+                for expression in ligne['expressions'].split('|'):
+                    if ligne['ingredient'] != '*':
+                        with self.subTest(expression):
+                            self.assertIsNotNone(carbone_mapping.analyser(f'1 {expression}'))
 
 
 if __name__ == '__main__':

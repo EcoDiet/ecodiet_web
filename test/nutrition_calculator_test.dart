@@ -86,6 +86,7 @@ void main() {
   group('sel et bouillons', () {
     test('le sel compte, avec ou sans quantité', () {
       expect(analyse('1 pincée de sel')!.grams, 1);
+      expect(analyse('1 ou 2 pincées de sel')!.grams, 1.5);
       expect(analyse('1 cuillère à café de sel')!.grams, 5);
       expect(analyse('sel')!.grams, 2);
       expect(analyse('sel, poivre')!.code, '11058');

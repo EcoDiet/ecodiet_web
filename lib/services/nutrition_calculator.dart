@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import 'carbon_calculator.dart';
 import 'ingredient_text.dart';
+import 'ingredient_weight.dart';
 import 'micronutrients.dart';
 
 /// Note santé d'une recette, de A (meilleure) à E, d'après la méthode de
@@ -337,7 +338,7 @@ class NutritionCalculator {
         return _foods.containsKey(code) ? IngredientNutrition(code, impact.netGrams)
             : null;
       }
-      final text = mainClause(normalizeIngredient(ingredient));
+      final text = mainClause(simplifyQuantity(normalizeIngredient(ingredient)));
       for (final extra in _extras) {
         if (!extra.pattern.hasMatch(text)) continue;
         var grams = c.estimateGrams(ingredient, extra.piece);

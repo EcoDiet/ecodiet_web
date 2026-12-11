@@ -11,6 +11,7 @@ reportée (test/fixtures/poids_cas.json vérifie les deux).
 """
 
 import csv
+import math
 import re
 from collections import namedtuple
 from pathlib import Path
@@ -84,17 +85,74 @@ FILET = (r'filets? (?=d (?!agneau)|de (jus|vinaigre|citron|creme|miel|sauce|cogn
 MORCEAUX = (r'(hauts? de cuisses?|cuisses?|pilons?|ailes?|manchons?|rables?|foies?|coeurs?|gesiers?|'
             r'gigots?|epaules?|cotelettes?|cotes?|jarrets?|souris|joues?|langues?|queues?|rognons?|'
             r'pieds?|oreilles?|carres?|travers|rotis?|paves?|filets?)\b')
-ANIMAUX = (r'\b(poulets?|dindes?|canards?|canettes?|oies?|pintades?|cailles?|lapins?|agneaux?|'
-           r'moutons?|porcs?|veaux?|boeufs?|sangliers?|chevreuils?|biches?)\b')
+ANIMAUX = (r'\b(poulets?|poules?|coqs?|coquelets?|chapons?|volailles?|dindes?|canards?|canettes?|oies?|'
+           r'pintades?|cailles?|pigeons?|pigeonneaux?|lapins?|agneaux?|moutons?|porcs?|cochons?|'
+           r'veaux?|boeufs?|sangliers?|chevreuils?|biches?)\b')
+# « graisse d'oie », « épices pour poulet » : pas une viande.
+SANS_VIANDE = r'\b(graisses?|saindoux|epices?|sauces?|gelees?)\b'
 SANS_OS = r'\bdesoss\w*|\bsans (l )?os\b'
 
 NOMBRE = re.compile(r'^(\d+(?:[.,]\d+)?)(?:\s*/\s*(\d+))?\s*')
-ADJECTIF = re.compile(r'^(petite?s?|grosse?s?|belles?|bonnes?|bon|beau|gros) ')
+ADJECTIF = re.compile(r'^((petite?s?|grande?s?|grosses?|gros|jolie?s?|moyen(ne)?s?|belles?|beaux|bel|beau|'
+                      r'bonnes?|bons?) )+')
 # « 700 g », « 1,8 a 2 kg ».
 ECRIT = re.compile(r'(\d+(?:[.,]\d+)?)(?:\s*(?:a|et|-)\s*(\d+(?:[.,]\d+)?))?\s*(kg|kilos?|g|gr|grammes?)\b')
-PAR_PIECE = re.compile(r'\s*(chacune?|l une?|(la |par )?piece)\b')
+PAR_PIECE = re.compile(r'^[^,;]*\b(chacune?|chaque|pieces?|l unite|l une?)\b')
+AU_TOTAL = re.compile(r'\b(au total|en tout)\b')
+# « de 200 g » après le nom : le poids d'une pièce.
+DE = re.compile(r'\b(de|d)( environ)?$')
+# « avec 50 g de beurre », « pour 500 g de viande » : le poids d'autre chose.
+AUTRE = re.compile(r'\b(avec|pour|ou|plus|et|sinon|a defaut|(farci|garni|accompagne)e?s? (de|d))( environ)?$')
+ALTERNATIVE = re.compile(r'^(ou|sinon|a defaut)\b')
+# « pilon de dinde » n'est pas le « pilon » (de poulet) de la table.
+AUTRE_ANIMAL = re.compile(rf'^ (de |d )(\w+ )?{ANIMAUX}')
 # Au-delà, un nombre sans unité est une masse dont le « g » a été oublié.
 NOMBRE_MAX = 100
+
+MOTS = {'un': 1, 'une': 1, 'deux': 2, 'trois': 3, 'quatre': 4, 'cinq': 5, 'six': 6, 'sept': 7,
+        'huit': 8, 'neuf': 9, 'dix': 10, 'onze': 11, 'douze': 12, 'quinze': 15, 'vingt': 20}
+GROUPES = {'demi-douzaine': 6, 'demi douzaine': 6, 'dizaine': 10, 'douzaine': 12, 'quinzaine': 15,
+           'vingtaine': 20}
+_JETON = r'(?:\d+ \d/\d|\d+(?:[.,]\d+)?(?:/\d+)?|' + '|'.join(MOTS) + ')'
+_GROUPE = re.compile(r'^(?:une )?(' + '|'.join(GROUPES) + r') (?:de |d )?')
+_INTERVALLE = re.compile(rf'^({_JETON})\s*(?:a|ou|-)\s*({_JETON})(?= |$|(?:kg|g|cl|ml|l)\b)')
+_SEUL = re.compile(r'^(\d+ \d/\d|' + '|'.join(MOTS) + r') (?!epices)')
+
+
+def _valeur(jeton: str) -> float:
+    """« 3 » -> 3, « trois » -> 3, « 1/2 » -> 0.5, « 1 1/2 » -> 1.5."""
+    if jeton in MOTS:
+        return MOTS[jeton]
+    total = 0.0
+    for partie in jeton.replace(',', '.').split(' '):
+        haut, _, bas = partie.partition('/')
+        total += float(haut) / (float(bas) or 1) if bas else float(haut)
+    return total
+
+
+def quantite_simple(texte: str) -> str:
+    """Écrit en chiffres la quantité en tête : « deux cuisses » -> « 2 cuisses ».
+
+    Un intervalle donne sa moyenne : « 3 ou 4 cuisses » -> « 3.5 cuisses ».
+    """
+    t = re.sub(r'\s+', ' ', re.sub('([½¼¾])', lambda m: {'½': ' 1/2', '¼': ' 1/4', '¾': ' 3/4'}[m[1]],
+                                   texte)).strip()
+
+    def avec(nombre: float, reste: str) -> str:
+        return f'{nombre:.4f}'.rstrip('0').rstrip('.') + ' ' + reste.strip()
+
+    m = _GROUPE.match(t)
+    if m:
+        return avec(GROUPES[m[1]], t[m.end():])
+    t = re.sub(r'^((?:un |une |\d+ )?)demi-', r'\1demi ', t)
+    m = _INTERVALLE.match(t)
+    if m and _valeur(m[1]) < _valeur(m[2]):
+        return avec((_valeur(m[1]) + _valeur(m[2])) / 2, t[m.end():])
+    m = _SEUL.match(t)
+    # « un demi poulet » est lu plus loin ; « 1 4/4 » est une taille de boîte.
+    if m and not t[m.end():].startswith('demi') and not re.search(r'(\d)/\1', m[1]):
+        return avec(_valeur(m[1]), t[m.end():])
+    return t
 
 
 def _quantite(texte: str):
@@ -104,7 +162,7 @@ def _quantite(texte: str):
     if m:
         n = float(m.group(1).replace(',', '.'))
         if m.group(2):
-            n /= float(m.group(2))
+            n /= float(m.group(2)) or 1
         t = t[m.end():]
     elif re.match(r'(un|une) ', t):
         n, t = 1.0, t.split(' ', 1)[1]
@@ -121,44 +179,66 @@ def _entree(reste: str, regle: str, table: list):
         for p in table:
             m = re.match(p.motif, texte)
             # « tomates cerises » n'est pas une « tomate » : la règle en sait plus.
-            if m and (p.mesure or m.end() >= len(regle)):
+            if m and (p.mesure or (m.end() >= len(regle) and not AUTRE_ANIMAL.match(texte[m.end():]))):
                 return p
     return None
 
 
-def _poids_ecrit(reste: str, suite: str, n: float):
-    """Masse écrite après la quantité (« d'environ 700 g », « (1 kg) »), ou None."""
-    parenthese = ''
-    if suite.startswith('('):
-        parenthese = suite[1:].split(')', 1)[0].strip()
-        if parenthese.startswith('ou '):
-            parenthese = ''
-    for texte, dedans in ((reste, False), (parenthese, True)):
-        m = ECRIT.search(texte)
-        if not m:
-            continue
-        valeur = float(m.group(1).replace(',', '.'))
-        if m.group(2):
-            valeur = (valeur + float(m.group(2).replace(',', '.'))) / 2
-        if m.group(3).startswith('k'):
-            valeur *= 1000
-        par_piece = not dedans or PAR_PIECE.match(texte[m.end():])
-        return valeur * (n if par_piece else 1)
+def _apres(texte: str, principale: str):
+    """(suite, parenthèse) de la ligne après sa partie principale, sans les alternatives."""
+    suite = texte[len(principale):].strip()
+    if not suite.startswith('('):
+        return '', ''
+    parenthese, _, suite = suite[1:].partition(')')
+    parenthese = parenthese.strip()
+    return (re.split(r'\(| ou ', suite, maxsplit=1)[0].strip(),
+            '' if ALTERNATIVE.match(parenthese) else parenthese)
+
+
+def _poids_ecrit(dehors: str, parenthese: str, n: float, attendu: float):
+    """Masse écrite après la quantité (« d'environ 700 g », « (1 kg) »), ou None.
+
+    attendu : poids habituel d'une pièce, 0 si inconnu.
+    """
+    for texte in (dehors, parenthese):
+        for m in ECRIT.finditer(texte):
+            avant, apres = texte[:m.start()].rstrip(), texte[m.end():]
+            if AUTRE.search(avant) or (texte is parenthese and re.match(r' (de|d) ', apres)):
+                continue
+            valeur = float(m.group(1).replace(',', '.'))
+            if m.group(2):
+                valeur = (valeur + float(m.group(2).replace(',', '.'))) / 2
+            if m.group(3).startswith('k'):
+                valeur *= 1000
+            if valeur <= 0:
+                continue
+            if AU_TOTAL.search(texte):
+                return valeur
+            if PAR_PIECE.match(apres) or (texte is dehors and DE.search(avant)):
+                return valeur * n
+            # « 6 cuisses, environ 1 kg » : total ou pièce, selon le plus vraisemblable.
+            if attendu and n > 0:
+                ecart = lambda g: abs(math.log(g / (n * attendu)))
+                return min(valeur, valeur * n, key=ecart)
+            return valeur
     return None
 
 
 def peser(texte: str, regle: str, piece: float, defaut: float, vrac: float, table: list):
     """(poids brut, poids net) en grammes d'une ligne normalisée, ou None si inconnu.
 
-    regle : texte reconnu par la règle du produit ; piece : son poids par pièce (0 sans).
+    texte : passé par quantite_simple ; regle : texte reconnu par la règle du produit ;
+    piece : son poids par pièce (0 sans).
     """
     principale = principal(texte)
     n, reste = _quantite(principale)
-    sans_os = re.search(SANS_OS, texte)
+    suite, parenthese = _apres(texte, principale)
+    dehors = f'{reste} {suite}'.strip()
+    sans_os = re.search(SANS_OS, f'{dehors} {parenthese}')
 
-    def paire(brut, p):
-        net = brut if p is None or sans_os else brut * p.net / p.brut
-        return brut, net
+    def ecrite(brut, p):
+        """Poids écrit dans la ligne : avec les os, sauf « désossé »."""
+        return brut, brut if p is None or sans_os else brut * p.net / p.brut
 
     simple = ADJECTIF.sub('', reste)
     for motif, grammes in PHYSIQUES:
@@ -166,19 +246,22 @@ def peser(texte: str, regle: str, piece: float, defaut: float, vrac: float, tabl
         if m:
             # « 1 kg de cuisses » a des os ; « 1 kg de poulet », on ne sait pas.
             p = _entree(simple[m.end():], regle, [p for p in table if not (p.entier or p.mesure)])
-            return paire((1 if n is None else n) * grammes, p)
+            return ecrite((1 if n is None else n) * grammes, p)
     if n is not None and n >= NOMBRE_MAX:
         return n, n
     combien = 1 if n is None else n
     p = _entree(reste, regle, table)
-    ecrit = _poids_ecrit(reste, texte[len(principale):].strip(), combien)
+    ecrit = _poids_ecrit(dehors, parenthese, combien, p.brut if p else piece)
     if ecrit is not None:
-        return paire(ecrit, p)
+        return ecrite(ecrit, p)
     if p:
-        return paire(combien * p.brut, p)
+        return combien * p.brut, combien * p.net
     if re.match(FILET[0], simple):
-        return paire(combien * FILET[1], None)
+        return combien * FILET[1], combien * FILET[1]
     morceau = re.match(MORCEAUX, simple)
-    if morceau and morceau.group(1).rstrip('s') not in regle and re.search(ANIMAUX, simple):
-        return None
-    return paire(combien * (piece or (vrac if n is None else defaut)), None)
+    if morceau and re.search(ANIMAUX, simple):
+        # Le poids de la règle ne vaut que pour ce morceau de cet animal.
+        if morceau.group(1).rstrip('s') not in regle or not re.search(ANIMAUX, regle):
+            return None
+    masse = combien * (piece or (vrac if n is None else defaut))
+    return masse, masse

@@ -101,7 +101,7 @@ Les erreurs reseau recuperees (fallbacks) sont journalisees via `logger` et visi
 
 ### Poids des ingrédients
 
-Pour un ingrédient sans poids en grammes (« 4 cuisses de lapin »), l'app utilise la table [data/poids_ingredients.csv](data/poids_ingredients.csv) : poids brut (avec os) pour le CO2, poids net (sans os) pour les macros. Un poids écrit dans la recette (« 1 poulet de 2 kg ») passe avant la table. Un morceau de viande absent de la table rend l'estimation indisponible.
+Pour un ingrédient sans poids en grammes (« 4 cuisses de lapin »), l'app utilise la table [data/poids_ingredients.csv](data/poids_ingredients.csv) : poids brut (avec os) pour le CO2, poids net (sans os) pour les macros. Un poids écrit dans la recette (« 1 poulet de 2 kg ») passe avant la table. Un morceau de viande absent de la table, ou une viande sans produit Agribalyse associé (canette, oie, pigeon, coquelet), rend l'estimation indisponible.
 
 Pour corriger ou ajouter un poids :
 

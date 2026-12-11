@@ -35,7 +35,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from poids_ingredients import ANIMAUX, FILET, MORCEAUX, NOMBRE_MAX, PHYSIQUES, SANS_OS, TABLE, lire_table, peser
+from poids_ingredients import (ANIMAUX, FILET, MORCEAUX, NOMBRE_MAX, PHYSIQUES, SANS_OS, SANS_VIANDE, TABLE,
+                               lire_table, peser, quantite_simple)
 from texte_ingredient import norm, principal
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -66,15 +67,15 @@ REGLES = [
     (r'\bepaule d agneau\b', '21504', 1500),
     (r'\bcotelettes? (d agneau|de mouton)\b', '21500', 80),
     (r'\bcotelettes? de porc\b', '28100', 120),
-    (r'\b(poulet|volaille|hauts? de cuisse)\b', '36016', 250),
+    (r'\b(poulets?|volailles?|hauts? de cuisse)\b', '36016', 250),
     (r'\bpilons?\b', '36016', 120),
-    (r'\b(blancs?|filets?|escalopes?|aiguillettes?) de (poulet|volaille)\b', '36017', 150),
-    (r'\bcuisses? de poulet\b', '36019', 250),
-    (r'\bdinde\b', '36304', 150),
+    (r'\b(blancs?|filets?|escalopes?|aiguillettes?) de (poulets?|volailles?)\b', '36017', 150),
+    (r'\bcuisses? de poulets?\b', '36019', 250),
+    (r'\bdindes?\b', '36304', 150),
     (r'\bmagrets?\b', '36206', 350),
-    (r'\b(canard|cuisses? de canard)\b', '36203', 250),
+    (r'\b(canards?|cuisses? de canards?)\b', '36203', 250),
     (r'\bconfit de canard|cuisses? de canard confites?\b', '8110', 250),
-    (r'\blapin\b', '34001', 1200),
+    (r'\blapins?\b', '34001', 1200),
     (r'\blardons?\b', '28720', 0),
     (r'\b(lard|poitrine fumee|poitrine salee)\b', '28720', 0),
     (r'\bbacon\b', '28727', 15),
@@ -291,7 +292,7 @@ REGLES = [
     (r'\bsaindoux\b', '16520', 0),
     (r'\bmargarine\b', '16615', 0),
     (r'\bcrepes?\b', '23799', 60),
-    (r'\b(poule|coq|chapon|pintade)\b', '36016', 1500),
+    (r'\b(poules?|coqs?|chapons?|pintades?)\b', '36016', 1500),
     (r'\bcailles?\b', '36102', 200),
     (r'\b(pancetta|ventreche|petit sale)\b', '28720', 0),
     (r'\bandouillettes?|crepinettes?\b', '30110', 150),
@@ -356,8 +357,8 @@ def _position(texte: str, code: str) -> int:
 
 
 def analyser(nom: str):
-    """None (produit inconnu), 0 (négligeable), 'poids_inconnu' ou (code, brut, net)."""
-    t = norm(nom)
+    """None (produit inconnu), 0 (négligeable), 'poids_inconnu' (viande) ou (code, brut, net)."""
+    t = quantite_simple(norm(nom))
     p = principal(t)
     # « 1 bouillon de poule » : le mot négligeable vient avant le produit, la ligne l'est.
     neg = NEGLIGEABLE.search(p)
@@ -365,7 +366,9 @@ def analyser(nom: str):
     if neg and (trouve is None or neg.start() <= _position(p, trouve[0])):
         return 0
     if trouve is None:
-        return None
+        # « 1 canette » : sans cette viande, l'estimation du plat serait trompeuse.
+        viande = re.search(ANIMAUX, p) and not re.search(SANS_VIANDE, p)
+        return 'poids_inconnu' if viande else None
     code, piece, regle = trouve
     epice = code.startswith(PREFIXE_EPICE)
     poids = peser(t, regle, piece, PIECE_EPICE if epice else PIECE_DEFAUT,
@@ -398,6 +401,7 @@ def main() -> None:
         'poids': [[p.motif, p.brut, p.net, p.entier, p.mesure] for p in POIDS],
         'nombre_max': NOMBRE_MAX,
         'filet': list(FILET), 'morceaux': MORCEAUX, 'animaux': ANIMAUX, 'sans_os': SANS_OS,
+        'sans_viande': SANS_VIANDE,
     }, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print(f'{sortie.relative_to(ROOT)} : {len(REGLES)} règles, {len(POIDS)} poids')
 

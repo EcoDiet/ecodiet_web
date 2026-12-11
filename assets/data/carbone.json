@@ -2617,7 +2617,7 @@
    120
   ],
   [
-   "\\b(poulet|volaille|hauts? de cuisse)\\b",
+   "\\b(poulets?|volailles?|hauts? de cuisse)\\b",
    "36016",
    250
   ],
@@ -2627,17 +2627,17 @@
    120
   ],
   [
-   "\\b(blancs?|filets?|escalopes?|aiguillettes?) de (poulet|volaille)\\b",
+   "\\b(blancs?|filets?|escalopes?|aiguillettes?) de (poulets?|volailles?)\\b",
    "36017",
    150
   ],
   [
-   "\\bcuisses? de poulet\\b",
+   "\\bcuisses? de poulets?\\b",
    "36019",
    250
   ],
   [
-   "\\bdinde\\b",
+   "\\bdindes?\\b",
    "36304",
    150
   ],
@@ -2647,7 +2647,7 @@
    350
   ],
   [
-   "\\b(canard|cuisses? de canard)\\b",
+   "\\b(canards?|cuisses? de canards?)\\b",
    "36203",
    250
   ],
@@ -2657,7 +2657,7 @@
    250
   ],
   [
-   "\\blapin\\b",
+   "\\blapins?\\b",
    "34001",
    1200
   ],
@@ -3672,7 +3672,7 @@
    60
   ],
   [
-   "\\b(poule|coq|chapon|pintade)\\b",
+   "\\b(poules?|coqs?|chapons?|pintades?)\\b",
    "36016",
    1500
   ],
@@ -3807,6 +3807,13 @@
    false
   ],
   [
+   "cuisse[sx]? de canard[sx]? confite[sx]?\\b",
+   325.0,
+   227.5,
+   false,
+   false
+  ],
+  [
    "aiguillette[sx]? de poulet[sx]?\\b",
    30.0,
    30.0,
@@ -3828,6 +3835,13 @@
    false
   ],
   [
+   "filet[sx]? mignon[sx]? de veau[sx]?\\b",
+   400.0,
+   400.0,
+   false,
+   false
+  ],
+  [
    "cac[sx]? d huile[sx]? d olive[sx]?\\b",
    5.0,
    5.0,
@@ -3845,6 +3859,13 @@
    "cotelette[sx]? d agneau[sx]?\\b",
    80.0,
    56.0,
+   false,
+   false
+  ],
+  [
+   "jambonneau[sx]? de porc[sx]?\\b",
+   1000.0,
+   700.0,
    false,
    false
   ],
@@ -3894,6 +3915,13 @@
    "cuisse[sx]? de poulet[sx]?\\b",
    220.0,
    155.0,
+   false,
+   false
+  ],
+  [
+   "foie[sx]? de volaille[sx]?\\b",
+   40.0,
+   40.0,
    false,
    false
   ],
@@ -3961,6 +3989,13 @@
    false
   ],
   [
+   "gigot[sx]? de mouton[sx]?\\b",
+   2500.0,
+   1750.0,
+   false,
+   false
+  ],
+  [
    "epaule[sx]? d agneau[sx]?\\b",
    1500.0,
    1050.0,
@@ -3999,6 +4034,13 @@
    "aile[sx]? de poulet[sx]?\\b",
    105.0,
    75.0,
+   false,
+   false
+  ],
+  [
+   "foie[sx]? de poulet[sx]?\\b",
+   40.0,
+   40.0,
    false,
    false
   ],
@@ -4660,6 +4702,7 @@
   5
  ],
  "morceaux": "(hauts? de cuisses?|cuisses?|pilons?|ailes?|manchons?|rables?|foies?|coeurs?|gesiers?|gigots?|epaules?|cotelettes?|cotes?|jarrets?|souris|joues?|langues?|queues?|rognons?|pieds?|oreilles?|carres?|travers|rotis?|paves?|filets?)\\b",
- "animaux": "\\b(poulets?|dindes?|canards?|canettes?|oies?|pintades?|cailles?|lapins?|agneaux?|moutons?|porcs?|veaux?|boeufs?|sangliers?|chevreuils?|biches?)\\b",
- "sans_os": "\\bdesoss\\w*|\\bsans (l )?os\\b"
+ "animaux": "\\b(poulets?|poules?|coqs?|coquelets?|chapons?|volailles?|dindes?|canards?|canettes?|oies?|pintades?|cailles?|pigeons?|pigeonneaux?|lapins?|agneaux?|moutons?|porcs?|cochons?|veaux?|boeufs?|sangliers?|chevreuils?|biches?)\\b",
+ "sans_os": "\\bdesoss\\w*|\\bsans (l )?os\\b",
+ "sans_viande": "\\b(graisses?|saindoux|epices?|sauces?|gelees?)\\b"
 }
