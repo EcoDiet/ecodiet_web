@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'supabase_client_x.dart';
+
 /// Même limite que la base (migration 20261209200000).
 const maxCommentLength = 1000;
 
@@ -114,8 +116,7 @@ class ReviewService {
       'commentaire_id, recette_id, auteur_id, texte, cree_le, masque, '
       'profils(pseudo, photo)';
 
-  String? get userId =>
-      _client.auth.currentSession == null ? null : _client.auth.currentUser?.id;
+  String? get userId => _client.signedInUserId;
 
   Future<RatingSummary> summary(String recetteId) async {
     try {

@@ -118,3 +118,7 @@ String tagDisplayLabel(String raw) {
       _typeLabels[key] ??
       capitalizeFirst(raw.trim());
 }
+
+/// « 1 recette », « 2 recettes ».
+String countLabel(int count, String noun) =>
+    '$count $noun${count > 1 ? 's' : ''}';

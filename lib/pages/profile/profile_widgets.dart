@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../models/user.dart';
-import 'profile_controller.dart'
-    show PreferenceRow, countLabel, isFavoritesFolder;
+import 'profile_controller.dart' show PreferenceRow, isFavoritesFolder;
 import '../../utils/app_colors.dart';
+import '../../utils/text_labels.dart' show countLabel;
 
 /// Ouvre la page du dossier ; le Future se termine au retour sur le profil.
 Future<void> openFolder(BuildContext context, UserFolder folder) {

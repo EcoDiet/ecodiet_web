@@ -240,7 +240,7 @@ void main() {
       expect(p.weights['regime:carnivore'], lessThan(0));
       expect(p.weights.values.every((w) => w.abs() <= 1.0), isTrue);
       expect(p.pendingFavoriteIds, {'dhal'});
-      expect(p.voteCount, 2);
+      expect(p.votes, hasLength(2));
     });
 
     test('rankByTaste met en tête les recettes proches des goûts', () {
@@ -292,24 +292,8 @@ void main() {
       final back = TasteProfile.fromJson(p.toJson());
       expect(back.weights, p.weights);
       expect(back.pendingFavoriteIds, {'dhal'});
-      expect(back.voteCount, 1);
+      expect(back.votes, hasLength(1));
       expect(back.updatedAt, DateTime(2026, 11, 18));
     });
-  });
-
-  test('recipeIngredientSummary : noms seuls, sans doublons ni fragments', () {
-    final recipe = RecipeDisplayModel(
-      id: 'x',
-      title: 'Aïoli',
-      category: '',
-      ingredients: const [
-        '"1 gousse d ail finement hachées"',
-        '"2 cuillères à soupe d huile dolive"',
-        '8 kg',
-        '2 gousses d ail',
-        'sel',
-      ],
-    );
-    expect(recipeIngredientSummary(recipe), "Ail, Huile d'olive, Sel");
   });
 }

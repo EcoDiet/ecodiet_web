@@ -6,32 +6,13 @@ class User {
   final String email;
   final String? nom;
   final String? prenom;
-  final String? photoUrl;
-  final DateTime? createdAt;
 
   User({
     this.userId,
     required this.email,
     this.nom,
     this.prenom,
-    this.photoUrl,
-    this.createdAt,
   });
-
-  factory User.fromMap(Map<String, dynamic> map) {
-    return User(
-      userId: map['id']?.toString(),
-      email: map['email'] as String,
-      nom: map['nom'] as String?,
-      prenom: map['prenom'] as String?,
-      photoUrl: null, // Plus de colonne photo dans cette table
-      createdAt: map['date_creation'] != null 
-          ? DateTime.parse(map['date_creation'] as String) 
-          : null,
-    );
-  }
-
-  String get fullName => '${prenom ?? ''} ${nom ?? ''}'.trim();
 }
 
 /// Modèle représentant un dossier utilisateur

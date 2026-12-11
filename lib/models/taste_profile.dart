@@ -126,7 +126,6 @@ class TasteProfile {
   });
 
   bool get isEmpty => weights.isEmpty && votes.isEmpty;
-  int get voteCount => votes.length;
 
   /// Des swipes n'ont pas encore été envoyés au serveur.
   bool get needsSync => votes.isNotEmpty && syncedAt == null;

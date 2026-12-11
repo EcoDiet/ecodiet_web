@@ -59,10 +59,6 @@ class HomeController extends ChangeNotifier {
   /// affichage de l'accueil (le catalogue, lui, se vide dans l'API).
   static void invalidateCache() => _memoryCache = null;
 
-  /// Vide le cache partagé (utile en test).
-  @visibleForTesting
-  static void resetCache() => invalidateCache();
-
   final EcoDietApi _api;
   bool _disposed = false;
 

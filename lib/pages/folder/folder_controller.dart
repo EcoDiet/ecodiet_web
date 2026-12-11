@@ -5,18 +5,14 @@ import '../../models/recette.dart';
 import '../../services/ecodiet_api.dart';
 import '../../services/favorites_service.dart';
 import '../../utils/app_log.dart';
+import '../../utils/text_labels.dart' show countLabel;
 
 /// Identifiant de route du dossier virtuel « Favoris ».
 const favoritesFolderId = 'favorites';
 
-/// « 1 recette », « 3 recettes » (en-têtes compacts).
-String recipeCountShort(int count) => '$count recette${count > 1 ? 's' : ''}';
-
 /// « Aucune recette », « 1 recette », « 2 recettes » (hero mobile).
-String recipeCountLong(int count) {
-  if (count == 0) return 'Aucune recette';
-  return '$count recette${count > 1 ? 's' : ''}';
-}
+String recipeCountLong(int count) =>
+    count == 0 ? 'Aucune recette' : countLabel(count, 'recette');
 
 /// Contenu d'un dossier (ou des favoris). L'API est injectable pour les tests.
 class FolderController extends ChangeNotifier {

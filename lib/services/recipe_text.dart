@@ -32,9 +32,6 @@ String frenchRecipeText(String text) => text
         _lostApostrophe, (m) => "${m[1] ?? m[2]}'${m[3]}")
     .replaceAllMapped(RegExp(r'(\d)\.(\d)'), (m) => '${m[1]},${m[2]}');
 
-String formatTypeLabel(String rawType) =>
-    normalizeTypeLabel(displayLabel(rawType));
-
 /// Libellé affichable : accents conservés, mojibake corrigé, guillemets et
 /// espaces superflus retirés.
 String displayLabel(String value) => stripQuotesAndSpaces(fixMojibake(value));

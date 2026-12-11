@@ -71,8 +71,6 @@ class _FakeApi implements EcoDietApi {
 
 void main() {
   test('libellés de compte', () {
-    expect(recipeCountShort(2), '2 recettes');
-    expect(recipeCountShort(1), '1 recette');
     expect(recipeCountLong(0), 'Aucune recette');
     expect(recipeCountLong(1), '1 recette');
     expect(recipeCountLong(3), '3 recettes');

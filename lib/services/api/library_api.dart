@@ -123,7 +123,6 @@ mixin _LibraryApi on _ApiCore {
           email: user.email,
           nom: nom,
           prenom: prenom,
-          photoUrl: user.photoUrl,
         );
         await _saveSession(_currentUser!);
         migrated = true;

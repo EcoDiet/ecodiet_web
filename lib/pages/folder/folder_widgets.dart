@@ -2,7 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/home_models.dart';
-import 'folder_controller.dart' show recipeCountLong, recipeCountShort;
+import 'folder_controller.dart' show recipeCountLong;
 import '../../utils/text_labels.dart';
 import '../../utils/app_colors.dart';
 
@@ -72,7 +72,7 @@ class FolderDesktopHeader extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  recipeCountShort(recipeCount),
+                  countLabel(recipeCount, 'recette'),
                   style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                 ),
               ],
@@ -342,7 +342,7 @@ class FolderMobileHeaderWithBack extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    recipeCountShort(recipeCount),
+                    countLabel(recipeCount, 'recette'),
                     style: TextStyle(fontSize: 12, color: Colors.grey[700]),
                   ),
                 ],

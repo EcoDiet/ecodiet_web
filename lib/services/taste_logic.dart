@@ -160,19 +160,6 @@ List<String> recipeIngredientLines(Iterable<String> lines) {
   return out;
 }
 
-/// Aperçu des ingrédients pour une carte : noms seuls, sans quantités ni
-/// doublons (« Ail, Huile d'olive, Persil »).
-String recipeIngredientSummary(RecipeDisplayModel recipe) {
-  final seen = <String>{};
-  final names = <String>[];
-  for (final raw in recipe.ingredients) {
-    final name = ingredientDisplayName(raw);
-    if (name.isEmpty || !seen.add(name.toLowerCase())) continue;
-    names.add(name);
-  }
-  return names.join(', ');
-}
-
 /// Liste lisible d'une liste des données (ustensiles, allergènes,
 /// occasions) : `fruits_a_coque` → « Fruits à coque », « 1 hachoir » →
 /// « Hachoir ».

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'recipe_publisher.dart';
+import 'supabase_client_x.dart';
 
 /// Même règle que la base (migration 20261209180000) : 3 à 30 caractères,
 /// lettres sans accent, chiffres, point et tiret bas.
@@ -88,8 +89,7 @@ class SocialService {
 
   static const _profileColumns = 'user_id, pseudo, photo';
 
-  String? get userId =>
-      _client.auth.currentSession == null ? null : _client.auth.currentUser?.id;
+  String? get userId => _client.signedInUserId;
 
   Future<PublicProfile?> profileById(String id) async {
     try {
@@ -111,14 +111,9 @@ class SocialService {
     return id == null ? null : profileById(id);
   }
 
-  /// Vrai si personne n'utilise ce pseudo (fonction `pseudo_disponible`).
-  Future<bool> isPseudoAvailable(String pseudo) async {
-    final result =
-        await _client.rpc('pseudo_disponible', params: {'p_pseudo': pseudo});
-    // Comme à l'inscription : en cas de doute, on laisse continuer, la base
-    // refuse de toute façon un pseudo en double.
-    return result != false;
-  }
+  /// Vrai si personne n'utilise ce pseudo.
+  Future<bool> isPseudoAvailable(String pseudo) =>
+      _client.isPseudoAvailable(pseudo);
 
   /// Crée ou modifie son profil. [newPhoto] remplace la photo ; [removePhoto]
   /// la retire ; sans l'un ni l'autre, la photo actuelle est gardée.

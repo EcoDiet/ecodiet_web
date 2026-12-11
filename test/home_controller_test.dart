@@ -97,7 +97,7 @@ RecettePreview _preview(int i,
 
 void main() {
   setUp(() {
-    HomeController.resetCache();
+    HomeController.invalidateCache();
     FavoritesService().clear();
   });
 

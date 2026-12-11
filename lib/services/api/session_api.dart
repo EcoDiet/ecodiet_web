@@ -92,7 +92,8 @@ mixin _SessionApi on _ApiCore {
     }
   }
 
-  Future<bool> _restoreSession() async {
+  /// Reprend la session gardée sur l'appareil. Vrai si quelqu'un est connecté.
+  Future<bool> restoreSession() async {
     try {
       final rawUser = await _storage.read(key: _sessionUserKey);
       if (rawUser == null || rawUser.trim().isEmpty) return false;
@@ -120,7 +121,7 @@ mixin _SessionApi on _ApiCore {
       await _pullServerState();
       return true;
     } catch (error, stack) {
-      _logIgnored('_restoreSession', error, stack);
+      _logIgnored('restoreSession', error, stack);
       return false;
     }
   }
@@ -186,10 +187,6 @@ mixin _SessionApi on _ApiCore {
   /// Obtient l'utilisateur actuellement connecté
   app_models.User? get currentUser => _currentUser;
   bool get isLoggedIn => _currentUser != null;
-
-  Future<bool> restoreSession() async {
-    return _restoreSession();
-  }
 
   // ============================================================================
   // AUTHENTIFICATION
@@ -327,7 +324,6 @@ mixin _SessionApi on _ApiCore {
   Future<ApiResult<app_models.User>> updateProfile({
     String? nom,
     String? prenom,
-    String? photoUrl,
   }) async {
     if (_currentUser == null) {
       return ApiResult.error('Non connecté');
@@ -339,7 +335,6 @@ mixin _SessionApi on _ApiCore {
       email: _currentUser!.email,
       nom: nom ?? _currentUser!.nom,
       prenom: prenom ?? _currentUser!.prenom,
-      photoUrl: photoUrl ?? _currentUser!.photoUrl,
     );
     if (!await _updateSupabaseProfile(
         {'nom': updated.nom, 'prenom': updated.prenom})) {

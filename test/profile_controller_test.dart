@@ -4,6 +4,7 @@ import 'package:eco_diet_v0/models/user.dart';
 import 'package:eco_diet_v0/pages/profile/profile_controller.dart';
 import 'package:eco_diet_v0/pages/profile_page.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
+import 'package:eco_diet_v0/utils/text_labels.dart' show countLabel;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -53,7 +54,7 @@ class _FakeApi implements EcoDietApi {
 
   @override
   Future<ApiResult<User>> updateProfile(
-      {String? nom, String? prenom, String? photoUrl}) async {
+      {String? nom, String? prenom}) async {
     calls.add('name $prenom $nom');
     user = User(email: user!.email, prenom: prenom, nom: nom);
     return ApiResult.success(user!);

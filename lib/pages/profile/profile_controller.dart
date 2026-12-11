@@ -30,10 +30,6 @@ String avatarLetter(String displayName) {
 bool isFavoritesFolder(UserFolder folder) =>
     folder.label.toLowerCase() == 'favoris';
 
-/// « 1 recette », « 2 recettes ».
-String countLabel(int count, String noun) =>
-    '$count $noun${count > 1 ? 's' : ''}';
-
 /// Libellé d'un code de régime des options d'inscription (`vegetarian` →
 /// « Végétarien ») ; le texte brut sinon.
 String dietCodeLabel(String code) {

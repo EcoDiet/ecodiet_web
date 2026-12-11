@@ -1,5 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'supabase_client_x.dart';
+
 /// Échec d'une opération de compte, avec un message prêt à afficher.
 class AccountException implements Exception {
   const AccountException(this.message);
@@ -34,7 +36,7 @@ class SupabaseAccount {
   GoTrueClient get _auth => _client.auth;
 
   /// Identifiant de la personne connectée, ou `null`.
-  String? get userId => _auth.currentSession == null ? null : _auth.currentUser?.id;
+  String? get userId => _client.signedInUserId;
 
   /// E-mail de la personne connectée, ou `null`.
   String? get email => userId == null ? null : _auth.currentUser?.email;
@@ -115,12 +117,9 @@ class SupabaseAccount {
     }
   }
 
-  /// Vrai si personne n'utilise encore ce pseudo (fonction `pseudo_disponible`).
-  Future<bool> isPseudoAvailable(String pseudo) async {
-    final result =
-        await _client.rpc('pseudo_disponible', params: {'p_pseudo': pseudo});
-    return result != false;
-  }
+  /// Vrai si personne n'utilise encore ce pseudo.
+  Future<bool> isPseudoAvailable(String pseudo) =>
+      _client.isPseudoAvailable(pseudo);
 
   /// Profil de la personne connectée (ligne `utilisateurs`), ou `null`.
   Future<Map<String, dynamic>?> profile() async {

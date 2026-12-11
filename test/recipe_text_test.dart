@@ -14,11 +14,6 @@ void main() {
     expect(difficultyLabel(31), 'Difficile');
   });
 
-  test('formatTypeLabel normalise le type de plat', () {
-    expect(formatTypeLabel('Plat_Principal'), 'plat principal');
-    expect(formatTypeLabel('apperitif'), 'aperitif');
-  });
-
   test('parseInstructions découpe un tableau d étapes', () {
     const raw = "['Couper les légumes', 'Cuire 10 minutes']";
     expect(parseInstructions(raw), ['Couper les légumes', 'Cuire 10 minutes']);
