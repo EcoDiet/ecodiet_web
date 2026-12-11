@@ -69,7 +69,7 @@ flutter test
 ## Déploiement
 
 - **Site public** : chaque envoi sur `main` lance [deploy.yml](.github/workflows/deploy.yml) : analyse, tests, vérification des secrets `SUPABASE_URL` et `SUPABASE_ANON_KEY` (il refuse une clé secrète), compilation, publication sur GitHub Pages.
-- **Bêta** : chaque envoi sur `beta` recompile le site Vercel (variables définies dans le projet Vercel).
+- **Bêta** : chaque envoi sur `beta` lance l'analyse et les tests, puis recompile le site Vercel (variables définies dans le projet Vercel). Si l'un échoue, la version précédente reste en ligne.
 - Les nouvelles migrations s'appliquent d'abord à la bêta, puis au projet public quand le code qui s'en sert arrive sur `main` (voir [BETA.md](BETA.md)).
 
 ---

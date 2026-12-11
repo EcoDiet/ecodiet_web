@@ -4,7 +4,9 @@
 #
 # Vercel n'a pas Flutter :
 #   install : télécharge Flutter (même version que deploy.yml) et les paquets ;
-#   build   : compile l'app avec les variables de l'environnement Vercel.
+#   build   : contrôle le code (analyse, tests), puis compile l'app avec les
+#             variables de l'environnement Vercel. Au moindre échec, rien n'est
+#             publié : la version précédente reste en ligne.
 #
 # Réglages du projet Vercel (Settings > Build and Deployment), et non dans un
 # vercel.json : tout autre projet Vercel relié au dépôt lirait aussi un
@@ -38,6 +40,12 @@ install() {
   "$FLUTTER" --suppress-analytics pub get
 }
 
+# Mêmes contrôles que deploy.yml pour le site public.
+check() {
+  "$FLUTTER" --suppress-analytics analyze
+  "$FLUTTER" --suppress-analytics test
+}
+
 build() {
   if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_ANON_KEY:-}" ]; then
     echo "Il manque SUPABASE_URL ou SUPABASE_ANON_KEY" \
@@ -67,6 +75,7 @@ build() {
       exit 1
       ;;
   esac
+  check
   "$FLUTTER" --suppress-analytics build web --release \
     --dart-define=SUPABASE_URL="$SUPABASE_URL" \
     --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
