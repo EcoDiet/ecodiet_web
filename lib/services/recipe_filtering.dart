@@ -3,6 +3,7 @@ import '../models/user.dart' show UserPreferences;
 import '../utils/text_labels.dart';
 import 'goal_fit.dart';
 import 'ingredient_text.dart' show removeAccents;
+import 'recipe_text.dart' show fixMojibake;
 
 // Logique pure de recherche, filtrage, tri et recommandation des recettes
 // de l'accueil : sans état ni widget, donc testable unitairement.
@@ -51,31 +52,9 @@ const List<String> fallbackAllergens = [
 String asciiFilterLabel(String value) =>
     stripQuotesAndSpaces(normalizeAscii(value));
 
-/// Sans accents, casse gardée. Répare d'abord quelques accents mal encodés
-/// (« Ã© » → « e »).
-String normalizeAscii(String input) {
-  var s = input;
-  _mojibakeAccents.forEach((k, v) => s = s.replaceAll(k, v));
-  return removeAccents(s);
-}
-
-const Map<String, String> _mojibakeAccents = {
-  'Ã©': 'e',
-  'Ã¨': 'e',
-  'Ãª': 'e',
-  'Ã«': 'e',
-  'Ã ': 'a',
-  'Ã¢': 'a',
-  'Ã§': 'c',
-  'Ã®': 'i',
-  'Ã¯': 'i',
-  'Ã´': 'o',
-  'Ã¶': 'o',
-  'Ã¹': 'u',
-  'Ã»': 'u',
-  'Ã¼': 'u',
-  'Å“': 'oe',
-};
+/// Sans accents, casse gardée. L'encodage est d'abord réparé par
+/// [fixMojibake], la même règle qu'à l'affichage (« Ã© » → « é » → « e »).
+String normalizeAscii(String input) => removeAccents(fixMojibake(input));
 
 String ingredientFilterLabel(String raw) {
   final cleaned = normalizeAscii(raw)

@@ -33,6 +33,47 @@ RecipeDisplayModel _recipe({
 }
 
 void main() {
+  group('normalizeAscii : une seule réparation des accents', () {
+    test('résultats gardés', () {
+      const kept = {
+        'crÃ¨me fraÃ®che': 'creme fraiche',
+        'Ã©pinards': 'epinards',
+        'pÃªche': 'peche',
+        'NoÃ«l': 'Noel',
+        'Ã  la': 'a la',
+        'gÃ¢teau': 'gateau',
+        'franÃ§ais': 'francais',
+        'maÃ¯s': 'mais',
+        'cÃ´te': 'cote',
+        'oÃ¹': 'ou',
+        'brÃ»lÃ©e': 'brulee',
+        'Ã¼ber': 'uber',
+        'bÅ“uf': 'boeuf',
+        'Crème brûlée': 'Creme brulee',
+        'Œuf': 'OEuf',
+        'plain text': 'plain text',
+      };
+      kept.forEach((raw, ascii) => expect(normalizeAscii(raw), ascii,
+          reason: raw));
+    });
+
+    test('mojibake complet réparé, comme à l\'affichage', () {
+      const fixed = {
+        'Ã\u00a0 la': 'a la',
+        'Ã‰té': 'Ete',
+        'cafÃƒÂ©': 'cafe',
+        'cÅ\u0093ur': 'coeur',
+      };
+      fixed.forEach((raw, ascii) => expect(normalizeAscii(raw), ascii,
+          reason: raw));
+    });
+
+    test('ponctuation typographique ramenée à sa forme simple', () {
+      expect(normalizeAscii('l\u2019huile'), "l'huile");
+      expect(normalizeAscii('\u201cbio\u201d'), '"bio"');
+    });
+  });
+
   group('normalisation', () {
     test('normalizeAscii retire les accents et ligatures', () {
       expect(normalizeAscii('Bœuf crème brûlée'), 'Boeuf creme brulee');

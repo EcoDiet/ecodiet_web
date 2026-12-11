@@ -41,17 +41,21 @@ String displayLabel(String value) => stripQuotesAndSpaces(fixMojibake(value));
 /// typographiques sont ramenés à leur forme simple.
 String fixMojibake(String input) {
   // « à » mal encodé dont l'espace insécable est devenue une espace simple.
-  var s = input.replaceAll(RegExp('Ã {1,2}'), 'à ');
+  var s = input.replaceAll(_brokenAGrave, 'à ');
   for (var i = 0; i < 3; i++) {
     final repaired = s.replaceAllMapped(_mojibakeRun, _repairRun);
     if (repaired == s) break;
     s = repaired;
   }
   return s
-      .replaceAll(RegExp('[•–—]'), '-')
-      .replaceAll(RegExp('[“”]'), '"')
+      .replaceAll(_dashes, '-')
+      .replaceAll(_curlyQuotes, '"')
       .replaceAll('’', "'");
 }
+
+final _brokenAGrave = RegExp('Ã {1,2}');
+final _dashes = RegExp('[•–—]');
+final _curlyQuotes = RegExp('[“”]');
 
 /// Suites typiques : un octet de tête UTF-8 (Â–ô) suivi d'octets de
 /// continuation lus comme caractères Windows-1252.
