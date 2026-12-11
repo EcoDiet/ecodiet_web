@@ -4,9 +4,9 @@
 #
 # Vercel n'a pas Flutter :
 #   install : télécharge Flutter (même version que deploy.yml) et les paquets ;
-#   build   : contrôle le code (analyse, tests), puis compile l'app avec les
-#             variables de l'environnement Vercel. Au moindre échec, rien n'est
-#             publié : la version précédente reste en ligne.
+#   build   : contrôle le code (mise en forme, analyse, tests), puis compile
+#             l'app avec les variables de l'environnement Vercel. Au moindre
+#             échec, rien n'est publié : la version précédente reste en ligne.
 #
 # Réglages du projet Vercel (Settings > Build and Deployment), et non dans un
 # vercel.json : tout autre projet Vercel relié au dépôt lirait aussi un
@@ -27,6 +27,7 @@ set -euo pipefail
 FLUTTER_VERSION="3.44.0"
 FLUTTER_DIR="${FLUTTER_DIR:-$PWD/.vercel-flutter}"
 FLUTTER="$FLUTTER_DIR/bin/flutter"
+DART="$FLUTTER_DIR/bin/dart"
 
 install() {
   if ! command -v unzip >/dev/null 2>&1; then
@@ -40,8 +41,12 @@ install() {
   "$FLUTTER" --suppress-analytics pub get
 }
 
-# Mêmes contrôles que deploy.yml pour le site public.
+# Mêmes contrôles que deploy.yml pour le site public. La mise en forme se
+# vérifie après « pub get » (fait par install) : le style dépend de la version
+# du langage, que dart lit dans les fichiers créés par cette commande.
 check() {
+  "$DART" --suppress-analytics format --output=none --set-exit-if-changed \
+    lib test
   "$FLUTTER" --suppress-analytics analyze
   "$FLUTTER" --suppress-analytics test
 }

@@ -28,7 +28,7 @@ Pourquoi Ciqual plutôt qu'Open Food Facts : Open Food Facts décrit surtout des
 
 ## Travailler sur la bêta
 
-1. **Le code** se modifie sur la branche `beta`. Chaque envoi (`git push`) sur `beta` lance l'analyse et les tests, puis recompile le site bêta en quelques minutes. Si l'un échoue, rien n'est publié et la version précédente reste en ligne : le détail est dans le journal de compilation Vercel. Les autres branches ne déclenchent rien sur Vercel.
+1. **Le code** se modifie sur la branche `beta`. Chaque envoi (`git push`) sur `beta` contrôle la mise en forme, lance l'analyse et les tests, puis recompile le site bêta en quelques minutes. Si une étape échoue, rien n'est publié et la version précédente reste en ligne : le détail est dans le journal de compilation Vercel. Les autres branches ne déclenchent rien sur Vercel.
 2. **La base** se modifie, comme toujours, par une nouvelle migration dans [supabase/migrations](supabase/migrations) (voir [supabase/README.md](supabase/README.md)). On l'applique **d'abord et seulement** sur la bêta :
 
    ```bash

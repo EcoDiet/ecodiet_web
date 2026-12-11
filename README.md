@@ -55,6 +55,10 @@ flutter run -d chrome --web-port 8099 --dart-define=SUPABASE_URL=https://acmiomb
 ### Vérifier
 
 ```bash
+dart format lib test
+```
+
+```bash
 flutter analyze
 ```
 
@@ -68,8 +72,8 @@ flutter test
 
 ## Déploiement
 
-- **Site public** : chaque envoi sur `main` lance [deploy.yml](.github/workflows/deploy.yml) : analyse, tests, vérification des secrets `SUPABASE_URL` et `SUPABASE_ANON_KEY` (il refuse une clé secrète), compilation, publication sur GitHub Pages.
-- **Bêta** : chaque envoi sur `beta` lance l'analyse et les tests, puis recompile le site Vercel (variables définies dans le projet Vercel). Si l'un échoue, la version précédente reste en ligne.
+- **Site public** : chaque envoi sur `main` lance [deploy.yml](.github/workflows/deploy.yml) : mise en forme, analyse, tests, vérification des secrets `SUPABASE_URL` et `SUPABASE_ANON_KEY` (il refuse une clé secrète), compilation, publication sur GitHub Pages.
+- **Bêta** : chaque envoi sur `beta` contrôle la mise en forme, lance l'analyse et les tests, puis recompile le site Vercel (variables définies dans le projet Vercel). Si une étape échoue, la version précédente reste en ligne.
 - Les nouvelles migrations s'appliquent d'abord à la bêta, puis au projet public quand le code qui s'en sert arrive sur `main` (voir [BETA.md](BETA.md)).
 
 ---

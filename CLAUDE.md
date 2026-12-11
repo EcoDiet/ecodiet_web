@@ -7,9 +7,12 @@ Application web Flutter (paquet `eco_diet_v0`, Flutter 3.44.0) et Supabase. Pré
 Flutter n'est pas dans le PATH : utiliser le chemin complet.
 
 ```bash
-~/development/flutter/bin/flutter analyze   # doit répondre « No issues found! »
-~/development/flutter/bin/flutter test      # tout doit passer ; 5 tests ignorés sans le dossier BDD/
+~/development/flutter/bin/dart format lib test   # met en forme ; à lancer avant chaque commit
+~/development/flutter/bin/flutter analyze        # doit répondre « No issues found! »
+~/development/flutter/bin/flutter test           # tout doit passer ; 5 tests ignorés sans le dossier BDD/
 ```
+
+Les trois sont contrôlés avant chaque publication (`scripts/vercel_build.sh`, `.github/workflows/deploy.yml`) : un seul fichier mal mis en forme arrête tout. L'analyse est stricte sur les types (`analysis_options.yaml`) : corriger l'alerte, ne pas la masquer par un `// ignore`.
 
 Lancer l'app en local sur la bêta (`.claude/launch.json`, compilation release d'environ une minute, sans rechargement à chaud : relancer après une modification) :
 
