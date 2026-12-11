@@ -30,6 +30,67 @@ Les deux lisent l'adresse, la clé publique et le compte de test dans `.claude/b
 - **Comportement et design** : ne pas les changer sans accord. Pour fusionner deux versions d'une même règle, écrire d'abord un test qui fixe le résultat actuel.
 - **Tests** : toute correction de défaut vient avec un test. Ne retirer un test que s'il protège du code supprimé, et le dire.
 
+## Conventions de code
+
+Elles valent pour tout code nouveau ou modifié. Le code existant ne les suit pas encore partout : ne pas le mettre en conformité au passage, mais dans un commit à part, avec accord.
+
+### Vocabulaire : une idée, un mot
+
+Noms de classes, fonctions, variables et fichiers en **anglais**. Restent en français : les textes affichés, les commentaires, les colonnes et fonctions Supabase (`titre`, `publier_recette`), les clés JSON et les clés de stockage. La traduction se fait à un seul endroit, à la lecture ou à l'envoi des données (`fromMap`, `fromRow`, `params`).
+
+| Idée | Mot du code | À ne plus introduire |
+|---|---|---|
+| recette | `recipe` | `recette` |
+| dossier, favori | `folder`, `favorite` | |
+| régime | `diet` | `regime` |
+| allergène | `allergen` | `allergene` |
+| auteur | `author` | `auteur` |
+| étape | `step` | `etape` |
+| durée | `duration` (`durationMinutes`) | `duree`, `dureeMinute` |
+| titre | `title` | `titre` |
+| ustensile | `utensil` | `equipement` |
+| type de plat | `dishType` | `typePlat` |
+| objectif | `goal` | `objectif` |
+| goûts | `taste` | |
+| avis (note et commentaire) | `review` | |
+| saison | `season` | `saison` |
+| nom, prénom | `lastName`, `firstName` | `nom`, `prenom` |
+| pseudo, portions, occasion | `pseudo`, `portions`, `occasion` | `username`, `servings` |
+| photo | `photo` (fichier ou chemin), `imageUrl` (adresse prête à afficher) | |
+
+Idée absente du tableau : chercher d'abord le mot déjà employé dans `lib/`, puis l'ajouter ici.
+
+### Structure d'une page
+
+Modèle à suivre : `folder_page.dart` et `folder/`.
+
+- `lib/pages/<nom>_page.dart` : assemble la page, écoute le contrôleur, gère navigation et messages. Pas d'appel à `EcoDietApi`.
+- `lib/pages/<nom>/<nom>_controller.dart` : état et logique, dans un `ChangeNotifier` sans widget ni `BuildContext`. `EcoDietApi` est injectable (`EcoDietApi? api`) pour les tests.
+- `lib/pages/<nom>/<nom>_widgets.dart` : affichage seul ; données et actions reçues en paramètres. Un gros bloc a son propre fichier.
+- Widget utilisé par plusieurs pages : `lib/widgets/`. Règle métier : `lib/services/`.
+- Viser moins de 400 lignes par fichier. Une petite page sans logique n'a pas besoin de contrôleur.
+- Chaque contrôleur a son test : `test/<nom>_controller_test.dart`.
+
+### Erreurs
+
+- Toujours `catch (error, stack)`, jamais `catch (_)`, et garder une trace : `_logIgnored` dans `lib/services/api/`, `appLog.w(…, error: error, stackTrace: stack)` ailleurs. Aucune donnée personnelle ni clé dans le message.
+- Service : lancer l'exception de son domaine (`SocialException`, `ReviewException`, `PublishException`, `AccountException`) avec un message français prêt à afficher. Un message technique ne va jamais à l'écran ; ceux de nos fonctions Supabase (`publier_recette`, `definir_profil`…) sont écrits pour être affichés.
+- Page : dire à la personne ce qui a échoué. Une action refusée revient à l'état d'avant (`notSavedMessage`, dans `text_labels.dart`).
+- Erreur sans conséquence (suggestions absentes, vieille photo non retirée) : continuer, avec une trace et un commentaire qui dit pourquoi.
+
+## Relecture indépendante
+
+Après les tests et avant de proposer le commit, faire relire le diff par un sous-agent neuf (outil Agent, `general-purpose`) quand le changement touche :
+
+- la connexion, la session ou les données du compte (favoris, dossiers, préférences, goûts) ;
+- les allergies et les régimes ;
+- l'envoi, la publication ou la suppression de données, les migrations, les règles RLS ;
+- un découpage de page ou de service, ou plus de 300 lignes de `lib/`.
+
+Cette section vaut demande explicite de l'utilisateur. Pas de relecture pour les textes, la documentation, la mise en forme ou une petite correction isolée.
+
+Consignes au relecteur : lecture seule (ni modification, ni commit, ni opération distante), le but du changement, la commande `git diff` à lire, et chercher surtout ce que les tests ne voient pas : actions simultanées, refus du serveur, changement de compte, comportement modifié sans accord. Vérifier chaque remarque dans le code avant de corriger, corriger avec un test, puis dire à l'utilisateur ce que la relecture a trouvé.
+
 ## Où est quoi
 
 | Sujet | Référence |
