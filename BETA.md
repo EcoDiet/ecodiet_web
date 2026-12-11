@@ -98,7 +98,7 @@ Ils ne sont pas dans le code : à refaire à la main si le projet est recréé.
 |---|---|
 | Settings > Environments > Production | Branche `beta` |
 | Settings > Build and Deployment | Install Command `bash scripts/vercel_build.sh install` ; Build Command `bash scripts/vercel_build.sh build` ; Output Directory `build/web` ; Ignored Build Step « Only build production » |
-| Settings > Environment Variables (Production) | `DATA_PROVIDER=supabase` ; `SUPABASE_URL=https://acmiombeweljucnhbjts.supabase.co` ; `SUPABASE_ANON_KEY` = clé publique (`sb_publishable_…`) du projet bêta, en type Secret |
+| Settings > Environment Variables (Production) | `SUPABASE_URL=https://acmiombeweljucnhbjts.supabase.co` ; `SUPABASE_ANON_KEY` = clé publique (`sb_publishable_…`) du projet bêta, en type Secret |
 | Settings > Domains | `ecodiet-beta.vercel.app`, relié à Production |
 
 Les anciennes variables de l'environnement Preview (qui pointent vers le projet public) ne servent plus, puisque les aperçus ne sont plus compilés.

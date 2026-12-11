@@ -18,8 +18,8 @@
 # branche est donc compilée ; les autres branches ne déclenchent rien.
 #
 # Variables à définir dans Vercel, pour l'environnement Production :
-#   DATA_PROVIDER=supabase, SUPABASE_URL (projet Supabase bêta) et
-#   SUPABASE_ANON_KEY (sa clé publique). Sans elles, la compilation s'arrête.
+#   SUPABASE_URL (projet Supabase bêta) et SUPABASE_ANON_KEY (sa clé
+#   publique). Sans elles, la compilation s'arrête.
 set -euo pipefail
 
 FLUTTER_VERSION="3.44.0"
@@ -39,10 +39,9 @@ install() {
 }
 
 build() {
-  if [ "${DATA_PROVIDER:-}" != "supabase" ] ||
-    [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_ANON_KEY:-}" ]; then
-    echo "Il manque DATA_PROVIDER=supabase, SUPABASE_URL ou SUPABASE_ANON_KEY" \
-      "dans les variables Vercel (environnement Preview)." >&2
+  if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_ANON_KEY:-}" ]; then
+    echo "Il manque SUPABASE_URL ou SUPABASE_ANON_KEY" \
+      "dans les variables Vercel (environnement Production)." >&2
     exit 1
   fi
   # La valeur finit dans le JavaScript de l'app : seule la clé publique y a
@@ -69,7 +68,6 @@ build() {
       ;;
   esac
   "$FLUTTER" --suppress-analytics build web --release \
-    --dart-define=DATA_PROVIDER="$DATA_PROVIDER" \
     --dart-define=SUPABASE_URL="$SUPABASE_URL" \
     --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
 }

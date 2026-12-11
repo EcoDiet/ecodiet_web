@@ -6,7 +6,7 @@
       "runtimeExecutable": "sh",
       "runtimeArgs": [
         "-c",
-        "set -a; . ./.claude/beta.env; set +a; case \"$SUPABASE_ANON_KEY\" in sb_publishable_*) ;; *) echo 'SUPABASE_ANON_KEY manquante ou invalide dans .claude/beta.env (clé publique sb_publishable_ de la bêta).' >&2; exit 1;; esac; exec \"$HOME/development/flutter/bin/flutter\" run -d web-server --release --web-hostname localhost --web-port 8099 --dart-define=SUPABASE_URL=\"$SUPABASE_URL\" --dart-define=SUPABASE_ANON_KEY=\"$SUPABASE_ANON_KEY\" --dart-define=DATA_PROVIDER=supabase --dart-define=APP_LOG=true"
+        "set -a; . ./.claude/beta.env; set +a; case \"$SUPABASE_ANON_KEY\" in sb_publishable_*) ;; *) echo 'SUPABASE_ANON_KEY manquante ou invalide dans .claude/beta.env (clé publique sb_publishable_ de la bêta).' >&2; exit 1;; esac; exec \"$HOME/development/flutter/bin/flutter\" run -d web-server --release --web-hostname localhost --web-port 8099 --dart-define=SUPABASE_URL=\"$SUPABASE_URL\" --dart-define=SUPABASE_ANON_KEY=\"$SUPABASE_ANON_KEY\" --dart-define=APP_LOG=true"
       ],
       "port": 8099
     },
@@ -15,7 +15,7 @@
       "runtimeExecutable": "sh",
       "runtimeArgs": [
         "-c",
-        "set -a; . ./.claude/beta.env; set +a; case \"$SUPABASE_ANON_KEY\" in sb_publishable_*) ;; *) echo 'SUPABASE_ANON_KEY manquante ou invalide dans .claude/beta.env (clé publique sb_publishable_ de la bêta).' >&2; exit 1;; esac; exec \"$HOME/development/flutter/bin/flutter\" run -d web-server --release --web-hostname 127.0.0.1 --web-port 8100 --dart-define=SUPABASE_URL=\"$SUPABASE_URL\" --dart-define=SUPABASE_ANON_KEY=\"$SUPABASE_ANON_KEY\" --dart-define=DATA_PROVIDER=supabase --dart-define=APP_LOG=true"
+        "set -a; . ./.claude/beta.env; set +a; case \"$SUPABASE_ANON_KEY\" in sb_publishable_*) ;; *) echo 'SUPABASE_ANON_KEY manquante ou invalide dans .claude/beta.env (clé publique sb_publishable_ de la bêta).' >&2; exit 1;; esac; exec \"$HOME/development/flutter/bin/flutter\" run -d web-server --release --web-hostname 127.0.0.1 --web-port 8100 --dart-define=SUPABASE_URL=\"$SUPABASE_URL\" --dart-define=SUPABASE_ANON_KEY=\"$SUPABASE_ANON_KEY\" --dart-define=APP_LOG=true"
       ],
       "port": 8100,
       "url": "http://127.0.0.1:8100"

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show FlutterAuthClientOptions, Supabase;
@@ -20,43 +19,10 @@ import 'services/carbon_calculator.dart';
 import 'services/nutrition_calculator.dart';
 import 'services/ecodiet_api.dart';
 import 'services/season_calendar.dart';
+import 'services/supabase_settings.dart';
 import 'utils/app_log.dart';
 import 'widgets/app_navigation.dart';
 import 'utils/app_colors.dart';
-
-Future<void> _loadEnvironment() async {
-  if (kIsWeb) {
-    try {
-      await dotenv.load(
-        fileName:
-            kDebugMode ? 'assets/env.development' : 'assets/env.production',
-      );
-      return;
-    } catch (_) {
-      await dotenv.load(fileName: 'assets/env.production');
-      return;
-    }
-  }
-
-  try {
-    await dotenv.load(fileName: '.env');
-  } catch (_) {
-    await dotenv.load(fileName: 'assets/env.production');
-  }
-}
-
-String _environmentValue(String name) {
-  var compileTimeValue = '';
-  if (name == 'DATA_PROVIDER') {
-    compileTimeValue = const String.fromEnvironment('DATA_PROVIDER').trim();
-  } else if (name == 'SUPABASE_URL') {
-    compileTimeValue = const String.fromEnvironment('SUPABASE_URL').trim();
-  } else if (name == 'SUPABASE_ANON_KEY') {
-    compileTimeValue = const String.fromEnvironment('SUPABASE_ANON_KEY').trim();
-  }
-  if (compileTimeValue.isNotEmpty) return compileTimeValue;
-  return dotenv.env[name]?.trim() ?? '';
-}
 
 /// Adresse demandée au lancement (ex. `/reset_password?token=…`), lue avant
 /// que l'écran de chargement ne remette l'adresse du navigateur à `/`.
@@ -80,38 +46,29 @@ class _BootstrapAppState extends State<BootstrapApp> {
 
   Future<void> _initialize() async {
     final api = EcoDietApi();
-    await _loadEnvironment().timeout(const Duration(seconds: 5));
 
-    // DATA_PROVIDER=supabase : catalogue, photos, comptes et données du
-    // compte viennent de Supabase, la seule source de données de l'app.
-    final useSupabase =
-        _environmentValue('DATA_PROVIDER').toLowerCase() == 'supabase';
-    final supabaseUrl = useSupabase ? _environmentValue('SUPABASE_URL') : '';
-    final supabaseKey =
-        useSupabase ? _environmentValue('SUPABASE_ANON_KEY') : '';
-    if (supabaseUrl.isNotEmpty && supabaseKey.isNotEmpty) {
-      // La session est gardée dans le navigateur et renouvelée seule. Les
-      // liens des e-mails sont traités par l'app elle-même (route
-      // /reset_password), pas lus automatiquement dans l'adresse.
-      await Supabase.initialize(
-        url: supabaseUrl,
-        publishableKey: supabaseKey,
-        authOptions: const FlutterAuthClientOptions(detectSessionInUri: false),
-      );
-    }
-    api.configureSupabase(
-      url: supabaseUrl,
-      anonKey: supabaseKey,
-      accountClient: supabaseUrl.isNotEmpty && supabaseKey.isNotEmpty
-          ? Supabase.instance.client
-          : null,
-    );
-    if (!api.usesSupabaseCatalog) {
+    // Catalogue, photos, comptes et données du compte viennent de Supabase,
+    // la seule source de données de l'app.
+    final settings = SupabaseSettings.compiled;
+    if (settings == null) {
       throw StateError(
-        'Configuration manquante : DATA_PROVIDER=supabase, SUPABASE_URL et '
-        'SUPABASE_ANON_KEY sont nécessaires.',
+        'Configuration manquante : SUPABASE_URL et SUPABASE_ANON_KEY sont '
+        'nécessaires.',
       );
     }
+    // La session est gardée dans le navigateur et renouvelée seule. Les
+    // liens des e-mails sont traités par l'app elle-même (route
+    // /reset_password), pas lus automatiquement dans l'adresse.
+    await Supabase.initialize(
+      url: settings.url,
+      publishableKey: settings.anonKey,
+      authOptions: const FlutterAuthClientOptions(detectSessionInUri: false),
+    );
+    api.configureSupabase(
+      url: settings.url,
+      anonKey: settings.anonKey,
+      accountClient: Supabase.instance.client,
+    );
     appLog.i('Données : Supabase (debug: $kDebugMode)');
 
     // Calendrier de saison et impact carbone des ingrédients : sans eux, les

@@ -21,17 +21,16 @@ La base est décrite entièrement par les migrations de [supabase/migrations](su
 
 ### Configuration
 
-L'app a besoin de trois valeurs :
+L'app a besoin de deux valeurs, passées à la compilation :
 
 | Variable | Où | Valeur |
 |---|---|---|
-| `DATA_PROVIDER` | `assets/env.development`, `assets/env.production` | `supabase` |
 | `SUPABASE_URL` | `--dart-define` au lancement | `https://<projet>.supabase.co` |
 | `SUPABASE_ANON_KEY` | `--dart-define` au lancement | la clé **publique** du projet (`sb_publishable_…`) |
 
 Sans elles, l'app affiche « Configuration manquante ».
 
-**Jamais de clé secrète** (`sb_secret_…`, `service_role`, `SUPABASE_SERVICE_KEY`) dans Flutter, dans un fichier `env`, chez l'hébergeur ou dans Git : elle donne tous les droits sur la base. Les fichiers `assets/env.*` sont embarqués dans le site : ils ne contiennent que `DATA_PROVIDER`.
+**Jamais de clé secrète** (`sb_secret_…`, `service_role`, `SUPABASE_SERVICE_KEY`) dans Flutter, dans un fichier `env`, chez l'hébergeur ou dans Git : elle donne tous les droits sur la base. Tout ce qui est passé par `--dart-define` finit dans le JavaScript du site : seule la clé publique y a sa place.
 
 ---
 

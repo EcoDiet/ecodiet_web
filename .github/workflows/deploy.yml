@@ -34,18 +34,13 @@ jobs:
       - name: Test
         run: flutter test
 
-      # Avec DATA_PROVIDER=supabase dans assets/env.production, l'app a besoin
-      # des secrets SUPABASE_URL et SUPABASE_ANON_KEY. Sans eux, ou avec une
+      # L'app a besoin des secrets SUPABASE_URL et SUPABASE_ANON_KEY (Supabase
+      # est sa seule source de données). Sans eux, ou avec une
       # valeur qui n'est pas la clé publique, le site serait publié sans pouvoir
       # se connecter : on arrête plutôt le déploiement, et le site en ligne ne
       # change pas. Les messages n'affichent jamais les valeurs.
       - name: Check Supabase settings
         run: |
-          provider="$(sed -n 's/^DATA_PROVIDER=//p' assets/env.production | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
-          if [ "$provider" != "supabase" ]; then
-            echo "DATA_PROVIDER=$provider : pas de vérification Supabase."
-            exit 0
-          fi
           case "$SUPABASE_URL" in
             https://*.supabase.co) ;;
             *)
