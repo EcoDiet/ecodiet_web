@@ -298,7 +298,7 @@ class CarbonFootprintCard extends StatefulWidget {
 
   const CarbonFootprintCard({super.key, this.carbon, this.portions});
 
-  /// « Par portion : 850 g CO2e », ou `null` si la masse est inconnue.
+  /// « Émissions de CO2 : 850 g par portion », ou `null` si la masse est inconnue.
   String? get _amount {
     final total = carbon?.totalKg ?? 0;
     if (total <= 0) return null;
@@ -308,9 +308,9 @@ class CarbonFootprintCard extends StatefulWidget {
     final value = grams < 1000
         ? '$grams g'
         : '${kg.toStringAsFixed(1).replaceAll('.', ',')} kg';
-    return '${portion != null ? 'Par portion' : 'Recette entière'} : $value CO2e';
+    return 'Émissions de CO2 : $value '
+        '${portion != null ? 'par portion' : 'pour toute la recette'}';
   }
-
 
   @override
   State<CarbonFootprintCard> createState() => _CarbonFootprintCardState();
