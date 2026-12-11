@@ -216,7 +216,18 @@ mixin _LibraryApi on _ApiCore {
   /// défaite, sur l'appareil aussi : la lecture suivante montre ce que
   /// l'écran a montré (« Pas enregistré »), et rien ne part plus tard à
   /// l'insu de la personne. Vrai si le serveur l'a prise.
-  Future<bool> _commit(void Function() change) async {
+  ///
+  /// Une modification à la fois : défaire la première ne doit pas effacer
+  /// une seconde lancée pendant son envoi (deux cœurs touchés coup sur coup).
+  Future<bool> _commit(void Function() change) {
+    final result = _commitQueue.then((_) => _commitNow(change));
+    _commitQueue = result.then((_) {}, onError: (_) {});
+    return result;
+  }
+
+  Future<void> _commitQueue = Future.value();
+
+  Future<bool> _commitNow(void Function() change) async {
     await _ensureLocalStateLoaded();
     final favorites = {..._localFavoriteIds};
     final folders = [

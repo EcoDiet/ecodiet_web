@@ -286,6 +286,21 @@ void main() {
       expect(await api.getFavoriteIds(), {'r1'});
     });
 
+    test('deux favoris coup sur coup, le premier refusé : le second reste',
+        () async {
+      await signIn();
+      var posts = 0;
+      routes['POST /rest/v1/user_state'] = (_) =>
+          ++posts == 1 ? http.Response('panne', 503) : http.Response('', 201);
+
+      final results = await Future.wait(
+          [api.addToFavorites('r1'), api.addToFavorites('r2')]);
+
+      expect(results, [isFalse, isTrue]);
+      expect(await api.getFavoriteIds(), {'r2'});
+      expect(lastState()['favorites'], ['r2']);
+    });
+
     test('dossiers refusés : la liste reste celle du serveur', () async {
       await signIn();
       final folder = (await api.createFolder(label: 'Soirs')).data!;
