@@ -63,19 +63,19 @@ mixin _CatalogApi on _ApiCore {
     }
 
     final allergenes = (map['allergenes'] as List? ?? const [])
-        .whereType<Map>()
+        .whereType<Map<dynamic, dynamic>>()
         .map((m) => Allergene.fromMap(Map<String, dynamic>.from(m)))
         .toList();
     final equipements = (map['equipements'] as List? ?? const [])
-        .whereType<Map>()
+        .whereType<Map<dynamic, dynamic>>()
         .map((m) => Equipement.fromMap(Map<String, dynamic>.from(m)))
         .toList();
     final ingredients = (map['ingredients'] as List? ?? const [])
-        .whereType<Map>()
+        .whereType<Map<dynamic, dynamic>>()
         .map((m) => Ingredient.fromMap(Map<String, dynamic>.from(m)))
         .toList();
     final occasions = (map['occasions'] as List? ?? const [])
-        .whereType<Map>()
+        .whereType<Map<dynamic, dynamic>>()
         .map((m) => Occasion.fromMap(Map<String, dynamic>.from(m)))
         .toList();
 

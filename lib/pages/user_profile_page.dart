@@ -4,6 +4,7 @@ import '../services/ecodiet_api.dart';
 import '../services/social_service.dart';
 import '../widgets/profile_avatar.dart';
 import '../models/home_models.dart';
+import '../models/recette.dart' show RecettePreview;
 import 'home/recipe_card.dart';
 import 'profile/public_profile_editor.dart';
 import '../utils/app_colors.dart';
@@ -77,7 +78,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
       setState(() {
         _profile = results[0] as PublicProfile?;
         // Le cœur des cartes lit FavoritesService : pas besoin des favoris.
-        _recipes = (results[1] as List)
+        _recipes = (results[1] as List<RecettePreview>)
             .map((r) => RecipeDisplayModel.fromPreview(r))
             .toList();
         _following = !_isMe && results[2] as bool;

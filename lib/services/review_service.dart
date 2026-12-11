@@ -185,7 +185,7 @@ class ReviewService {
 
   /// Supprime un commentaire : le sien, ou un commentaire sur sa recette.
   Future<void> deleteComment(int commentId) async {
-    final List deleted;
+    final List<Map<String, dynamic>> deleted;
     try {
       deleted = await _client
           .from('commentaires')

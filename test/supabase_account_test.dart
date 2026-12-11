@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:eco_diet_v0/models/taste_profile.dart';
+import 'package:eco_diet_v0/models/user.dart' show User;
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -134,7 +135,7 @@ void main() {
   }
 
   group('inscription', () {
-    Future<ApiResult> register() => api.register(
+    Future<ApiResult<User>> register() => api.register(
           email: 'Ana@Exemple.fr',
           password: 'secret123',
           nom: 'Durand',
@@ -320,7 +321,8 @@ void main() {
       expect((await api.getFolders()).map((f) => f.label), ['Soirs']);
       expect(await api.addToFavorites('r9'), isTrue);
       expect(lastState()['folders'], hasLength(1));
-      expect(lastState()['folder_recipes'] ?? const {}, isEmpty);
+      expect(
+          lastState()['folder_recipes'] ?? const <String, dynamic>{}, isEmpty);
     });
 
     test('dossiers : un envoi accepté est confirmé', () async {
@@ -412,7 +414,7 @@ void main() {
       await api.addToFavorites('r2');
       expect(lastState(), {
         'favorites': ['r2'],
-        'preferences': {'regime': 'vegan', 'allergies': []},
+        'preferences': {'regime': 'vegan', 'allergies': <String>[]},
       });
     });
 

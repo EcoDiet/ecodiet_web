@@ -103,7 +103,7 @@ class SupabaseCatalog {
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! List) return null;
     return [
-      for (final row in decoded.whereType<Map>())
+      for (final row in decoded.whereType<Map<dynamic, dynamic>>())
         Map<String, dynamic>.from(row),
     ];
   }

@@ -165,7 +165,7 @@ class CarbonCalculator {
       },
       {
         for (final e in (json['produits'] as Map<String, dynamic>).entries)
-          if (e.value['etapes'] case final List stages
+          if (e.value['etapes'] case final List<dynamic> stages
               when stages.length == CarbonStage.values.length)
             e.key: [for (final v in stages) number(v)],
       },

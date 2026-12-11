@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 
+import '../../models/quiz.dart' show Quiz;
 import '../../models/recette.dart';
 import '../../models/taste_profile.dart';
 import '../../models/user.dart' show UserPreferences;
@@ -18,7 +19,7 @@ import '../../services/recipe_filtering.dart';
 /// cache, une seule fois pour toute l'app (`invalidateCatalogCache`).
 class _HomeDataCache {
   final DateTime fetchedAt;
-  final List quizzes;
+  final List<Quiz> quizzes;
   final UserPreferences userPreferences;
 
   /// Compte à qui appartiennent ces préférences (null hors session) : le
@@ -268,7 +269,7 @@ class HomeController extends ChangeNotifier {
           ? cache.touched()
           : _HomeDataCache(
               fetchedAt: DateTime.now(),
-              quizzes: results[3] as List,
+              quizzes: results[3] as List<Quiz>,
               userPreferences: results[4] as UserPreferences,
               owner: owner,
             );

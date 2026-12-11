@@ -174,7 +174,7 @@ mixin _LibraryApi on _ApiCore {
         final decoded = jsonDecode(foldersRaw);
         if (decoded is List) {
           _localFolders = decoded
-              .whereType<Map>()
+              .whereType<Map<dynamic, dynamic>>()
               .map((m) => Map<String, dynamic>.from(m))
               .toList();
           for (final f in _localFolders) {

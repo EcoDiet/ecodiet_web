@@ -10,5 +10,6 @@ extension EcoDietSupabaseClient on SupabaseClient {
   /// En cas de doute, vrai : la base refuse de toute façon un pseudo en
   /// double.
   Future<bool> isPseudoAvailable(String pseudo) async =>
-      await rpc('pseudo_disponible', params: {'p_pseudo': pseudo}) != false;
+      await rpc<dynamic>('pseudo_disponible', params: {'p_pseudo': pseudo}) !=
+      false;
 }

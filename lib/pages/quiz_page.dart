@@ -684,7 +684,7 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   void _showExitDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Quitter le quiz\u00a0?'),

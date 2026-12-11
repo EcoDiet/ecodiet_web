@@ -120,7 +120,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   }
 
   void _addToFolder() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -195,7 +195,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   void _showCreateFolderDialog() {
     final controller = TextEditingController();
     Color selectedColor = Colors.blue;
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(

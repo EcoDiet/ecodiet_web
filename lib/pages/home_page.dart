@@ -237,7 +237,7 @@ class _HomePageState extends State<HomePage> {
                                   : null,
                               onViewAll: () => Navigator.push(
                                 context,
-                                MaterialPageRoute(
+                                MaterialPageRoute<void>(
                                   builder: (_) => AllRecipesPage(
                                     title: 'Juste pour toi',
                                     recipes: _c.recommendedRecipes,

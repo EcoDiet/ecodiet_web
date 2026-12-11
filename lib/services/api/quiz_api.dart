@@ -47,7 +47,8 @@ mixin _QuizApi on _ApiCore {
   /// Réponses d'une question, dans leur ordre d'affichage.
   List<QuizOption> _quizOptions(dynamic raw) {
     final options = [
-      for (final option in (raw is List ? raw : const []).whereType<Map>())
+      for (final option in (raw is List ? raw : const <dynamic>[])
+          .whereType<Map<dynamic, dynamic>>())
         QuizOption.fromMap(Map<String, dynamic>.from(option)),
     ];
     options.sort((a, b) => a.orderIndex.compareTo(b.orderIndex));

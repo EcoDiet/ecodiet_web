@@ -84,7 +84,7 @@ void main() {
           'micro': {'calcium': 1}
         },
       },
-      'extras': [],
+      'extras': <dynamic>[],
       'plafonds': <String, dynamic>{},
     });
 

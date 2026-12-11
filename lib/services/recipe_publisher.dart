@@ -79,7 +79,7 @@ class RecipePublisher {
     }
 
     try {
-      final id = await _client.rpc('publier_recette', params: {
+      final id = await _client.rpc<dynamic>('publier_recette', params: {
         'p_titre': draft.titre,
         'p_photo': path,
         'p_duree_minute': draft.dureeMinute,
@@ -111,8 +111,8 @@ class RecipePublisher {
       throw const PublishException('Connecte-toi pour supprimer une recette.');
     }
     try {
-      await _client
-          .rpc('supprimer_recette', params: {'p_recette_id': recetteId});
+      await _client.rpc<dynamic>('supprimer_recette',
+          params: {'p_recette_id': recetteId});
     } on PostgrestException catch (e) {
       throw PublishException(e.message);
     } catch (_) {

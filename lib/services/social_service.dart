@@ -144,7 +144,7 @@ class SocialService {
     }
 
     try {
-      await _client.rpc('definir_profil', params: {
+      await _client.rpc<dynamic>('definir_profil', params: {
         'p_pseudo': pseudo.trim(),
         'p_bio': bio.trim(),
         'p_photo': photo,

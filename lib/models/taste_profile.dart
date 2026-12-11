@@ -174,7 +174,7 @@ class TasteProfile {
           : const {},
       votes: rawVotes is List
           ? rawVotes
-              .whereType<Map>()
+              .whereType<Map<dynamic, dynamic>>()
               .map((m) => SwipeVote.fromJson(Map<String, dynamic>.from(m)))
               .whereType<SwipeVote>()
               .toList()
