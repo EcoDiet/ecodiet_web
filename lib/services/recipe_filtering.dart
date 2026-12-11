@@ -148,8 +148,9 @@ String ingredientFilterLabel(String raw) {
   };
 
   for (final entry in canonicalIngredients.entries) {
+    // Aussi après un « d' » (« 2 c. à soupe d'oignons »).
     final pattern = RegExp(
-      '(^|\\s)${RegExp.escape(entry.key)}(\\s|\$)',
+      "(^|\\s|\\bd')${RegExp.escape(entry.key)}(\\s|\$)",
       caseSensitive: false,
     );
     if (pattern.hasMatch(cleaned)) return entry.value;
@@ -201,6 +202,13 @@ String ingredientFilterLabel(String raw) {
     'tranches',
     'morceau',
     'morceaux',
+    'filet',
+    'filets',
+    'goutte',
+    'gouttes',
+    'trait',
+    'traits',
+    'quelques',
     'environ',
     "d'environ",
     'selon',

@@ -119,6 +119,29 @@ void main() {
       }
     });
 
+    test('filet, gouttes, trait, quelques : des quantités, pas l\'ingrédient',
+        () {
+      for (final (raw, label) in [
+        ("un filet d'huile d'olive", "Huile d'olive"),
+        ("1 filet d'huile", 'Huile'),
+        ("2 gouttes d'huile de sésame", 'Huile sesame'),
+        ('quelques gouttes de tabasco', 'Tabasco'),
+        ("1 trait d'huile", 'Huile'),
+        ('un filet de vinaigre balsamique', 'Vinaigre balsamique'),
+        ('2 filets de merlu', 'Merlu'),
+        ('filet de saumon', 'Saumon'),
+      ]) {
+        expect(ingredientFilterLabel(raw), label, reason: raw);
+      }
+    });
+
+    test('ingrédient connu après « d\' » : son libellé habituel', () {
+      expect(ingredientFilterLabel("2 c. à soupe d'oignons hachés"), 'Oignon');
+      expect(ingredientFilterLabel("1 pincée d'ail"), 'Ail');
+      expect(
+          ingredientFilterLabel("un trait d'huile d'olive"), "Huile d'olive");
+    });
+
     test('article « l\' » et litre : pas dans le libellé', () {
       expect(ingredientFilterLabel('lhuile'), 'Huile');
       expect(ingredientFilterLabel('1 l huile'), 'Huile');
