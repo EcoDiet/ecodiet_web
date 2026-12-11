@@ -10,8 +10,9 @@ Chaque ligne d'ingrédient (texte libre : « 1.5 kg de boeuf macreuse », « 2 o
 reçoit :
   - un produit Agribalyse, par mots-clés (la règle qui apparaît le plus tôt dans la
     ligne l'emporte, puis la plus longue) ;
-  - une masse estimée en grammes, à partir de la quantité et de l'unité, ou d'un
-    poids par pièce propre au produit.
+  - une masse estimée en grammes : quantité et unité, poids écrit dans la ligne, table
+    data/poids_ingredients.csv, ou à défaut poids par pièce de la règle. Le carbone
+    compte le poids brut (avec os), le score santé le poids net (sans os).
 L'eau, le sel, le bouillon et les glaçons sont ignorés : ils ne pèsent presque rien
 en carbone et leur masse diluerait l'intensité du plat.
 
@@ -34,7 +35,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from poids_ingredients import ANIMAUX, FILET, MORCEAUX, SANS_OS, TABLE, lire_table, peser
+from poids_ingredients import ANIMAUX, FILET, MORCEAUX, NOMBRE_MAX, PHYSIQUES, SANS_OS, TABLE, lire_table, peser
 from texte_ingredient import norm, principal
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -308,21 +309,6 @@ REGLES = [
     (r'\brhum\b', '1004', 0),
 ]
 
-# Unités : grammes par unité (masse volumique de 1 pour les liquides).
-UNITES = [
-    (r'morceaux? de sucre|carres? de (sucre|chocolat)', 5),
-    (r'kg|kilos?', 1000), (r'g|gr|grammes?', 1), (r'mg', 0.001),
-    (r'l|litres?', 1000), (r'dl', 100), (r'cl', 10), (r'ml', 1),
-    (r'cuilleres? a cafe|c a cafe|cac|cc', 5),
-    (r'cuilleres? a soupe|c a soupe|cas|cs|cuilleres?', 15),
-    (r'pincees?', 1), (r'gousses?', 5), (r'brins?|branches?|feuilles?|tiges?', 2),
-    (r'bouquets?|bottes?', 30), (r'tranches?', 30), (r'boites?', 400),
-    (r'petites? boites?', 140), (r'sachets?', 10), (r'verres?', 150),
-    (r'tasses?|bols?', 200), (r'poignees?', 30), (r'noix', 10), (r'noisettes?', 5),
-    (r'filets? (?=d |de (jus|vinaigre|citron|creme|miel|sauce|cognac))', 5), (r'cubes?', 10), (r'pots?', 125), (r'briques?', 200),
-    (r'bouteilles?', 750), (r'barquettes?', 250), (r'paquets?', 250),
-    (r'tablettes?', 200), (r'morceaux?', 150), (r'des', 3), (r'zestes?', 2), (r'traits?', 5), (r'doigts?', 5),
-]
 # Sans poids par pièce connu : 100 g, ou 2 g pour une épice ou un condiment (codes 11…).
 # Sans nombre ni unité (« crème fraîche », « thym ») : une pièce, ou 50 g / 2 g en vrac.
 PIECE_DEFAUT, PIECE_EPICE, VRAC = 100, 2, 50
@@ -404,14 +390,16 @@ def main() -> None:
                      for c in sorted({code for _, code, _ in REGLES})},
         'negligeable': NEGLIGEABLE.pattern,
         'regles': [[motif, code, piece] for motif, code, piece in REGLES],
-        'unites': [[motif, grammes] for motif, grammes in UNITES],
+        'unites': [list(u) for u in PHYSIQUES],
         'piece_defaut': PIECE_DEFAUT, 'piece_epice': PIECE_EPICE, 'vrac': VRAC,
         'prefixe_epice': PREFIXE_EPICE, 'plafonds': PLAFONDS,
-        # Table des poids (data/poids_ingredients.csv) : [motif, longueur, brut, net, entier, mesure].
-        'poids': [list(p) for p in POIDS],
+        # Table des poids (data/poids_ingredients.csv) : [motif, brut, net, entier, mesure],
+        # l'expression la plus longue d'abord.
+        'poids': [[p.motif, p.brut, p.net, p.entier, p.mesure] for p in POIDS],
+        'nombre_max': NOMBRE_MAX,
         'filet': list(FILET), 'morceaux': MORCEAUX, 'animaux': ANIMAUX, 'sans_os': SANS_OS,
     }, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    print(f'{sortie.relative_to(ROOT)} : {len(REGLES)} règles, {len(UNITES)} unités')
+    print(f'{sortie.relative_to(ROOT)} : {len(REGLES)} règles, {len(POIDS)} poids')
 
     source = ROOT / 'BDD' / 'DIM' / 'DIM_INGREDIENTS.csv'
     if not source.exists():

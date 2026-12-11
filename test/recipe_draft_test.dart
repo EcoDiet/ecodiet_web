@@ -70,6 +70,8 @@ void main() {
     expect(lineStatus('1 pincée de sel', calculator: calculator),
         LineStatus.negligible);
     expect(lineStatus('3 zorglubs', calculator: calculator), LineStatus.unknown);
+    expect(lineStatus('1 queue de porc', calculator: calculator),
+        LineStatus.unknown);
   });
 
   test('scores du brouillon : même calcul que le catalogue', () {

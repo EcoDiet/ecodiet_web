@@ -59,6 +59,27 @@ void main() {
     expect(carbon.share(CarbonStage.transformation), lessThan(0.5));
   });
 
+  test('viande au poids inconnu : aucune estimation', () {
+    expect(
+        calculator.evaluate([
+          '1 queue de porc',
+          '2 carottes',
+          '1 oignon',
+          '1 courgette',
+          '2 navets',
+        ]),
+        isNull);
+  });
+
+  test('CO2 total et par portion, sur le poids avec os', () {
+    final carbon = calculator.evaluate(['4 cuisses de lapin'])!;
+    expect(carbon.totalKg, closeTo(0.9 * 5.2217, 0.001));
+    expect(carbon.perPortion(4), closeTo(0.9 * 5.2217 / 4, 0.001));
+    expect(carbon.perPortion(null), isNull);
+    expect(carbon.perPortion(0), isNull);
+    expect(const RecipeCarbon(intensity: 2, coverage: 1).perPortion(4), isNull);
+  });
+
   test('une ligne absente de la base est classée par les règles', () {
     final beef = calculator.analyse('3,5 kg de joue de bœuf bien persillée')!;
     expect(beef.code, '6202');

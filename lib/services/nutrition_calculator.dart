@@ -227,13 +227,9 @@ class _Replacement {
 /// Poids écrit dans la ligne : « d'environ 700 g », « (800 g) », « de 1,5 kg ».
 final _statedWeight =
     RegExp(r'(\d+(?:[.,]\d+)?)\s*(kg|kilos?|g|gr|grammes?)\b');
-final _leadingCount = RegExp(r'^(\d+(?:[.,]\d+)?)\s');
-
-/// Poids en grammes écrit dans [text] ; avec [skipStart], la quantité en tête
-/// de ligne ne compte pas.
-double? _weightIn(String text, {required bool skipStart}) {
+/// Poids en grammes écrit dans [text].
+double? _weightIn(String text) {
   for (final m in _statedWeight.allMatches(text)) {
-    if (skipStart && m.start == 0) continue;
     final value = double.parse(m[1]!.replaceAll(',', '.'));
     return m[2]!.startsWith('k') ? value * 1000 : value;
   }
@@ -328,7 +324,7 @@ class NutritionCalculator {
     final c = carbon ?? CarbonCalculator.instance;
     return _cache.putIfAbsent(ingredient, () {
       final impact = c.analyse(ingredient);
-      if (impact == null) return null;
+      if (impact == null || impact.hasUnknownWeight) return null;
       if (!impact.isNegligible) {
         final text = normalizeIngredient(ingredient);
         var code = impact.code!;
@@ -338,20 +334,8 @@ class NutritionCalculator {
             break;
           }
         }
-        var grams = impact.grams;
-        // « 1 cuisse de dinde d'environ 700 g » : le poids écrit l'emporte
-        // sur le poids moyen d'une pièce.
-        if (impact.byPiece) {
-          final stated = _weightIn(text, skipStart: true);
-          if (stated != null) {
-            final count = double.tryParse(
-                    _leadingCount.firstMatch(text)?[1]?.replaceAll(',', '.') ??
-                        '') ??
-                1;
-            grams = stated * (count > 1 ? count : 1);
-          }
-        }
-        return _foods.containsKey(code) ? IngredientNutrition(code, grams) : null;
+        return _foods.containsKey(code) ? IngredientNutrition(code, impact.netGrams)
+            : null;
       }
       final text = mainClause(normalizeIngredient(ingredient));
       for (final extra in _extras) {
@@ -371,15 +355,18 @@ class NutritionCalculator {
       {CarbonCalculator? carbon}) {
     var mass = 0.0, fruitVegMass = 0.0, unknownMass = 0.0;
     var sum = const NutritionFacts();
+    final c = carbon ?? CarbonCalculator.instance;
     final microSum = <Micronutrient, double>{};
     final microMass = <Micronutrient, double>{};
     var known = 0, counted = 0;
     for (final name in ingredientNames) {
-      final item = analyse(name, carbon: carbon);
+      final item = analyse(name, carbon: c);
       if (item == null) {
+        // Sans le poids d'une viande, le total serait trompeur.
+        if (c.analyse(name)?.hasUnknownWeight ?? false) return null;
         counted++;
         unknownMass +=
-            _weightIn(normalizeIngredient(name), skipStart: false) ?? 0;
+            _weightIn(normalizeIngredient(name)) ?? 0;
         continue;
       }
       if (item.isNone) continue;

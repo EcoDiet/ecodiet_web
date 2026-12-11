@@ -44,7 +44,7 @@ void main() {
     for (final MapEntry(key: name, value: expected) in carbon!.entries) {
       final impact = calculator.analyse(name);
       final ok = switch (expected) {
-        null => impact == null,
+        null => impact == null || impact.hasUnknownWeight,
         0 => impact?.isNegligible ?? false,
         [final num grams, final String code] => impact != null &&
             impact.code == code &&

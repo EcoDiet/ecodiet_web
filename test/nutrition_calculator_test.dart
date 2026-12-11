@@ -119,12 +119,27 @@ void main() {
 
   group('poids écrits dans la ligne', () {
     test('le poids écrit remplace le poids moyen de la pièce', () {
-      expect(analyse('1 cuisse de dinde d\'environ 700g')!.grams, 700);
+      // L'os est retiré, et le poids d'un morceau vient de la table.
+      expect(analyse('1 cuisse de dinde d\'environ 700g')!.grams,
+          closeTo(490, 0.01));
+      expect(analyse('4 cuisses de lapin')!.grams, closeTo(780, 0.01));
       expect(analyse('1 filet mignon de porc pour 4 personnes (800 g)')!.grams,
           800);
       expect(analyse('3 oeufs de 60 g')!.grams, 180);
       // Une unité en tête de ligne reste la référence.
       expect(analyse('200 g de lardons')!.grams, 200);
+    });
+
+    test('viande au poids inconnu : pas de note', () {
+      expect(
+          evaluate([
+            '1 queue de porc',
+            '2 carottes',
+            '1 oignon',
+            '1 courgette',
+            '2 navets',
+          ]),
+          isNull);
     });
 
     test('ingrédient principal inconnu mais pesé : pas de note', () {

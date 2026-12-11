@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import 'ingredient_text.dart';
+import 'ingredient_weight.dart';
 
 /// Classe d'impact carbone d'une recette, de A (très faible) à E (très élevé).
 enum CarbonGrade {
@@ -56,11 +58,21 @@ class RecipeCarbon {
   /// somme vaut [intensity]. Vide si le détail n'est pas connu.
   final List<double> stages;
 
+  /// kg CO2e de toute la recette, sur le poids avec os ; 0 si inconnu.
+  final double totalKg;
+
   const RecipeCarbon({
     required this.intensity,
     required this.coverage,
     this.stages = const [],
+    this.totalKg = 0,
   });
+
+  /// kg CO2e d'une portion, ou `null` sans nombre de portions.
+  double? perPortion(int? portions) =>
+      portions == null || portions <= 0 || totalKg <= 0
+          ? null
+          : totalKg / portions;
 
   /// Part de [stage] dans l'impact (0 à 1), ou 0 sans détail.
   double share(CarbonStage stage) =>
@@ -79,22 +91,36 @@ class RecipeCarbon {
 class IngredientImpact {
   /// Code Agribalyse, ou `null` pour un ingrédient négligeable (eau, sel…).
   final String? code;
+
+  /// Masse avec les os, pour le carbone.
   final double grams;
+
+  /// Masse sans les os, pour les valeurs nutritionnelles.
+  final double netGrams;
 
   /// kg CO2e par kg de produit.
   final double co2PerKg;
 
-  /// Masse tirée d'un poids par pièce (« 1 cuisse de dinde »), pas d'une
-  /// unité (« 700 g », « 2 cuillères ») : le score santé peut la corriger
-  /// avec un poids écrit plus loin dans la ligne.
-  final bool byPiece;
+  /// Morceau de viande reconnu, mais de poids inconnu (« 1 queue de porc »
+  /// absente de la table) : la recette n'a pas d'estimation.
+  final bool hasUnknownWeight;
 
   const IngredientImpact(this.code, this.grams, this.co2PerKg,
-      {this.byPiece = false});
+      {double? netGrams})
+      : netGrams = netGrams ?? grams,
+        hasUnknownWeight = false;
+
+  const IngredientImpact._unknownWeight()
+      : code = null,
+        grams = 0,
+        netGrams = 0,
+        co2PerKg = 0,
+        hasUnknownWeight = true;
 
   static const negligible = IngredientImpact(null, 0, 0);
+  static const unknownWeight = IngredientImpact._unknownWeight();
 
-  bool get isNegligible => code == null;
+  bool get isNegligible => code == null && !hasUnknownWeight;
 }
 
 class _Rule {
@@ -103,12 +129,6 @@ class _Rule {
   final double piece;
   const _Rule(this.pattern, this.code, this.piece);
 }
-
-final _number = RegExp(r'^(\d+(?:[.,]\d+)?)(?:\s*/\s*(\d+))?\s*');
-final _one = RegExp(r'^(un|une) ');
-final _half = RegExp(r'^(demi|une demie?) ');
-final _adjective =
-    RegExp(r'^(petite?s?|grosse?s?|belles?|bonnes?|bon|beau|gros) ');
 
 /// Règles d'impact carbone générées par `scripts/carbone_mapping.py` d'après
 /// Agribalyse 4 (ADEME) dans `assets/data/carbone.json`. Chaque ligne
@@ -121,7 +141,7 @@ class CarbonCalculator {
   final Map<String, List<double>> _stages;
   final RegExp? _negligible;
   final List<_Rule> _rules;
-  final List<(RegExp, double)> _units;
+  final WeightTable _weights;
   final double _defaultPiece, _spicePiece, _bulk;
   final String _spicePrefix;
   final Map<String, double> _ceilings;
@@ -132,7 +152,7 @@ class CarbonCalculator {
     this._stages,
     this._negligible,
     this._rules,
-    this._units,
+    this._weights,
     this._defaultPiece,
     this._spicePiece,
     this._bulk,
@@ -141,7 +161,8 @@ class CarbonCalculator {
   );
 
   CarbonCalculator.empty()
-      : this._({}, {}, null, const [], const [], 100, 2, 50, '11', const {});
+      : this._({}, {}, null, const [], const WeightTable.empty(), 100, 2, 50,
+            '11', const {});
 
   static CarbonCalculator instance = CarbonCalculator.empty();
 
@@ -172,10 +193,7 @@ class CarbonCalculator {
         for (final r in json['regles'] as List)
           _Rule(RegExp(r[0] as String), r[1] as String, number(r[2])),
       ],
-      [
-        for (final u in json['unites'] as List)
-          (RegExp('^(?:${u[0]})\\b'), number(u[1])),
-      ],
+      WeightTable.fromJson(json),
       number(json['piece_defaut']),
       number(json['piece_epice']),
       number(json['vrac']),
@@ -187,23 +205,22 @@ class CarbonCalculator {
     );
   }
 
-  /// Règle trouvée le plus tôt dans le texte, puis la plus longue.
-  _Rule? _product(String text) {
+  /// Règle trouvée le plus tôt dans le texte, puis la plus longue, avec le
+  /// texte reconnu.
+  (_Rule, String)? _product(String text) {
     _Rule? best;
-    int? bestStart, bestLength;
+    Match? found;
     for (final rule in _rules) {
       final m = rule.pattern.firstMatch(text);
       if (m == null) continue;
-      final length = m.end - m.start;
-      if (best == null ||
-          m.start < bestStart! ||
-          (m.start == bestStart && length > bestLength!)) {
+      if (found == null ||
+          m.start < found.start ||
+          (m.start == found.start && m.end > found.end)) {
         best = rule;
-        bestStart = m.start;
-        bestLength = length;
+        found = m;
       }
     }
-    return best;
+    return best == null ? null : (best, found![0]!);
   }
 
   /// Première position, dans [text], d'une règle du produit [code].
@@ -217,46 +234,13 @@ class CarbonCalculator {
     return first;
   }
 
-  /// Masse estimée en grammes (« 1.5 kg », « 2 cuillères à soupe », « 3 »…).
-  double _mass(String text, double piece, {required bool spice}) =>
-      _measure(text, piece, spice: spice).$1;
-
-  /// Masse estimée, et vrai si elle vient d'un poids par pièce.
-  (double, bool) _measure(String text, double piece, {required bool spice}) {
-    var t = text;
-    double? n;
-    final number = _number.firstMatch(t);
-    if (number != null) {
-      n = double.parse(number[1]!.replaceAll(',', '.'));
-      if (number[2] != null) n /= double.parse(number[2]!);
-      t = t.substring(number.end);
-    } else if (_one.hasMatch(t)) {
-      n = 1;
-      t = t.substring(t.indexOf(' ') + 1);
-    } else if (_half.hasMatch(t)) {
-      n = 0.5;
-      t = t.substring(t.indexOf(' ') + 1);
-    }
-    if (t.startsWith('demi ') || t.startsWith('demie ')) {
-      n = (n == null || n == 0 ? 1 : n) * 0.5;
-      t = t.substring(t.indexOf(' ') + 1);
-    }
-    t = t.replaceFirst(_adjective, '');
-    for (final (unit, grams) in _units) {
-      if (unit.hasMatch(t)) return ((n ?? 1) * grams, false);
-    }
-    if (piece == 0) {
-      piece = spice ? _spicePiece : (n != null ? _defaultPiece : _bulk);
-    }
-    return ((n ?? 1) * piece, true);
-  }
-
   /// Masse estimée d'une ligne, avec [piece] grammes par pièce quand elle
   /// n'a pas d'unité (sert au score santé pour le sel et les bouillons).
   double estimateGrams(String ingredient, double piece) =>
-      _mass(mainClause(normalizeIngredient(ingredient)), piece, spice: false);
+      _weights.measure(normalizeIngredient(ingredient), piece);
 
   /// Impact d'une ligne, [IngredientImpact.negligible] pour l'eau ou le sel,
+  /// [IngredientImpact.unknownWeight] pour un morceau de viande sans poids connu,
   /// ou `null` si aucun produit n'est reconnu.
   IngredientImpact? analyse(String ingredient) =>
       _cache.putIfAbsent(ingredient, () {
@@ -264,21 +248,34 @@ class CarbonCalculator {
         final main = mainClause(text);
         // « 1 bouillon de poule » : le mot négligeable vient avant le produit.
         final negligible = _negligible?.firstMatch(main);
-        final rule = _product(main) ?? _product(text);
+        final found = _product(main) ?? _product(text);
         if (negligible != null &&
-            (rule == null || negligible.start <= _position(main, rule.code))) {
+            (found == null ||
+                negligible.start <= _position(main, found.$1.code))) {
           return IngredientImpact.negligible;
         }
-        if (rule == null) return null;
-        var (grams, byPiece) = _measure(main, rule.piece,
-            spice: rule.code.startsWith(_spicePrefix));
-        final ceiling = _ceilings[rule.code];
-        if (ceiling != null && grams > ceiling) grams = ceiling;
-        return IngredientImpact(rule.code, grams, _co2[rule.code] ?? 0,
-            byPiece: byPiece);
+        if (found == null) return null;
+        final (rule, matched) = found;
+        final spice = rule.code.startsWith(_spicePrefix);
+        final weight = _weights.weigh(
+          text,
+          rule: matched,
+          piece: rule.piece,
+          fallback: spice ? _spicePiece : _defaultPiece,
+          bulk: spice ? _spicePiece : _bulk,
+        );
+        if (weight == null) return IngredientImpact.unknownWeight;
+        final ceiling = _ceilings[rule.code] ?? double.infinity;
+        return IngredientImpact(
+          rule.code,
+          min(weight.gross, ceiling),
+          _co2[rule.code] ?? 0,
+          netGrams: min(weight.net, ceiling),
+        );
       });
 
-  /// Impact de la recette, ou `null` si trop d'ingrédients sont inconnus.
+  /// Impact de la recette, ou `null` si trop d'ingrédients sont inconnus ou si
+  /// le poids d'une viande l'est.
   RecipeCarbon? evaluate(Iterable<String> ingredientNames) {
     var mass = 0.0, co2 = 0.0;
     final stages = List.filled(CarbonStage.values.length, 0.0);
@@ -290,6 +287,7 @@ class CarbonCalculator {
         counted++;
         continue;
       }
+      if (impact.hasUnknownWeight) return null;
       if (impact.isNegligible) continue;
       counted++;
       known++;
@@ -310,6 +308,7 @@ class CarbonCalculator {
     return RecipeCarbon(
       intensity: co2 / mass,
       coverage: coverage,
+      totalKg: co2 / 1000,
       stages: detailed ? [for (final s in stages) s / mass] : const [],
     );
   }

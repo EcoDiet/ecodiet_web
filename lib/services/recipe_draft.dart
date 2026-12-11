@@ -114,7 +114,7 @@ enum LineStatus {
 
 LineStatus lineStatus(String line, {CarbonCalculator? calculator}) {
   final impact = (calculator ?? CarbonCalculator.instance).analyse(line);
-  if (impact == null) return LineStatus.unknown;
+  if (impact == null || impact.hasUnknownWeight) return LineStatus.unknown;
   return impact.isNegligible ? LineStatus.negligible : LineStatus.recognized;
 }
 
