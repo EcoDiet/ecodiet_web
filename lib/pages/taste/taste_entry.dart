@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'swipe_card.dart';
+import '../../utils/app_colors.dart';
 
 /// Ouvre le swipe de goûts. Renvoie `true` si un profil a été enregistré.
 Future<bool> openTasteSwipe(BuildContext context) async {
@@ -20,7 +20,7 @@ class TastePromptCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
       decoration: BoxDecoration(
-        color: SwipeColors.darkGreen,
+        color: AppColors.darkGreen,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -37,7 +37,7 @@ class TastePromptCard extends StatelessWidget {
                     top: 6,
                     child: Transform.rotate(
                       angle: -0.18,
-                      child: _miniCard(SwipeColors.lightGreen),
+                      child: _miniCard(AppColors.lightGreen),
                     ),
                   ),
                   Positioned(
@@ -45,7 +45,7 @@ class TastePromptCard extends StatelessWidget {
                     top: 2,
                     child: Transform.rotate(
                       angle: 0.12,
-                      child: _miniCard(const Color(0xFFF4A259),
+                      child: _miniCard(AppColors.orange,
                           icon: Icons.favorite_rounded),
                     ),
                   ),
@@ -61,7 +61,7 @@ class TastePromptCard extends StatelessWidget {
                 Text(
                   'Qu\'est-ce qui te fait envie\u00a0?',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: SwipeColors.beige,
+                        color: AppColors.beige,
                         fontWeight: FontWeight.bold,
                       ),
                 ),
@@ -78,8 +78,8 @@ class TastePromptCard extends StatelessWidget {
                     icon: const Icon(Icons.swipe_rounded, size: 18),
                     label: const Text('C\'est parti'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: SwipeColors.beige,
-                      foregroundColor: SwipeColors.darkGreen,
+                      backgroundColor: AppColors.beige,
+                      foregroundColor: AppColors.darkGreen,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20)),
@@ -142,11 +142,11 @@ class TasteEntryTile extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: SwipeColors.greenTint,
+                    color: AppColors.greenTint,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(Icons.swipe_rounded,
-                      color: SwipeColors.green, size: 18),
+                      color: AppColors.green, size: 18),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -158,7 +158,7 @@ class TasteEntryTile extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: SwipeColors.text,
+                          color: AppColors.text,
                         ),
                       ),
                       Text(

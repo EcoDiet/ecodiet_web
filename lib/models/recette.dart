@@ -26,17 +26,6 @@ class Recette {
       tempsBinId: (map['temps_bin_id'] as num?)?.toInt() ?? 0,
     );
   }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'recette_id': recetteId,
-      'titre': titre,
-      'photo': photo,
-      'etapes': etapes,
-      'duree_minute': dureeMinute,
-      'temps_bin_id': tempsBinId,
-    };
-  }
 }
 
 /// Modèle léger pour l'affichage des cartes (homepage, liste)
@@ -54,7 +43,7 @@ class RecettePreview {
   final String? regimeLibelle;
 
   /// Compte qui a publié la recette : un membre, ou le compte officiel pour
-  /// le catalogue d'origine (`null` si les données viennent du bridge).
+  /// le catalogue d'origine (`null` si la vue ne le donne pas).
   final String? auteurId;
 
   /// Publiée par le compte officiel « ecodiet » (catalogue d'origine).
@@ -100,81 +89,6 @@ class RecettePreview {
 
   /// Recette publiée par un membre (pas par le compte officiel).
   bool get isUserRecipe => auteurId != null && !auteurOfficiel;
-
-  factory RecettePreview.fromMap(Map<String, dynamic> map) {
-    final typePlat = _firstNestedString(
-      map['fact_recette_type_plat'],
-      'dim_type_plat',
-      'libelle',
-    );
-    final regime = _firstNestedString(
-      map['fact_recette_regime'],
-      'dim_regime',
-      'libelle',
-    );
-
-    return RecettePreview(
-      recetteId: map['recette_id'] as String,
-      titre: map['titre'] as String,
-      photo: map['photo'] as String? ?? '',
-      dureeMinute: (map['duree_minute'] as num?)?.toInt() ?? 0,
-      tempsBinId: (map['temps_bin_id'] as num?)?.toInt() ?? 0,
-      typePlatLibelle: typePlat,
-      ingredients: _nestedStrings(
-        map['fact_ingredients_recette'],
-        'dim_ingredient',
-        'nom_ingredient',
-      ),
-      equipements: _nestedStrings(
-        map['fact_recette_equipement'],
-        'dim_equipement',
-        'nom_equipement',
-      ),
-      allergenes: _nestedStrings(
-        map['fact_recette_allergene'],
-        'dim_allergene',
-        'libelle',
-      ),
-      occasions: _nestedStrings(
-        map['fact_recette_occasion'],
-        'dim_occasion',
-        'libelle',
-      ),
-      regimeLibelle: regime,
-    );
-  }
-
-  static String? _firstNestedString(
-    dynamic value,
-    String relationKey,
-    String fieldKey,
-  ) {
-    final values = _nestedStrings(value, relationKey, fieldKey);
-    return values.isEmpty ? null : values.first;
-  }
-
-  static List<String> _nestedStrings(
-    dynamic value,
-    String relationKey,
-    String fieldKey,
-  ) {
-    if (value is! List) return const [];
-
-    return value
-        .map((row) {
-          if (row is! Map) return null;
-          final nested = row[relationKey];
-          if (nested is Map) return nested[fieldKey]?.toString();
-          if (nested is List && nested.isNotEmpty && nested.first is Map) {
-            return (nested.first as Map)[fieldKey]?.toString();
-          }
-          return null;
-        })
-        .whereType<String>()
-        .map((value) => value.trim())
-        .where((value) => value.isNotEmpty)
-        .toList();
-  }
 }
 
 /// Modèle représentant un allergène
@@ -189,13 +103,6 @@ class Allergene {
       allergeneId: map['allergene_id'] as int,
       libelle: map['libelle'] as String,
     );
-  }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'allergene_id': allergeneId,
-      'libelle': libelle,
-    };
   }
 }
 
@@ -212,13 +119,6 @@ class Equipement {
       nomEquipement: map['nom_equipement'] as String,
     );
   }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'equipement_id': equipementId,
-      'nom_equipement': nomEquipement,
-    };
-  }
 }
 
 /// Modèle représentant un ingrédient
@@ -233,13 +133,6 @@ class Ingredient {
       ingredientId: map['ingredient_id'] as int,
       nomIngredient: map['nom_ingredient'] as String,
     );
-  }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'ingredient_id': ingredientId,
-      'nom_ingredient': nomIngredient,
-    };
   }
 }
 
@@ -256,13 +149,6 @@ class Occasion {
       libelle: map['libelle'] as String,
     );
   }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'occasion_id': occasionId,
-      'libelle': libelle,
-    };
-  }
 }
 
 /// Modèle représentant un régime alimentaire
@@ -278,13 +164,6 @@ class Regime {
       libelle: map['libelle'] as String,
     );
   }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'regime_id': regimeId,
-      'libelle': libelle,
-    };
-  }
 }
 
 /// Modèle représentant un type de plat
@@ -299,13 +178,6 @@ class TypePlat {
       typePlatId: map['type_plat_id'] as int,
       libelle: map['libelle'] as String,
     );
-  }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'type_plat_id': typePlatId,
-      'libelle': libelle,
-    };
   }
 }
 
@@ -330,15 +202,6 @@ class TempsBin {
       minMinutes: map['min_minutes'] as int,
       maxMinutes: map['max_minutes'] as int,
     );
-  }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'temps_bin_id': tempsBinId,
-      'libelle': libelle,
-      'min_minutes': minMinutes,
-      'max_minutes': maxMinutes,
-    };
   }
 }
 

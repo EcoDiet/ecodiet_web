@@ -1,11 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import 'home_models.dart';
+import '../../models/home_models.dart';
+import '../../utils/app_colors.dart';
 
 /// Carte quiz : horizontale compacte sur desktop, verticale avec bannière sur mobile.
 class QuizCard extends StatelessWidget {
-  final Quiz quiz;
+  final QuizPreview quiz;
   final bool desktop;
 
   const QuizCard({super.key, required this.quiz, this.desktop = false});
@@ -51,7 +52,7 @@ class QuizCard extends StatelessWidget {
                   margin: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFF4A259), Color(0xFFEA853D)],
+                      colors: [AppColors.orange, AppColors.orangeDark],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -71,7 +72,7 @@ class QuizCard extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1F2E1F),
+                            color: AppColors.text,
                           ),
                         ),
                         const SizedBox(height: 3),
@@ -93,7 +94,7 @@ class QuizCard extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF4A259),
+                      color: AppColors.orange,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Text(
@@ -144,7 +145,7 @@ class QuizCard extends StatelessWidget {
                   ),
                   gradient: quiz.imageUrl == null
                       ? const LinearGradient(
-                          colors: [Color(0xFFF4A259), Color(0xFFEA853D)],
+                          colors: [AppColors.orange, AppColors.orangeDark],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         )
@@ -178,7 +179,7 @@ class QuizCard extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF1F2E1F),
+                              color: AppColors.text,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -197,7 +198,7 @@ class QuizCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF4A259),
+                        color: AppColors.orange,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: const Text(

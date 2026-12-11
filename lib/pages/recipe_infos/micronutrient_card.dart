@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../services/micronutrients.dart';
 import '../../services/nutrition_calculator.dart';
+import '../../utils/app_colors.dart';
 
-const _green = Color(0xFF2F6B3F);
-const _lightGreen = Color(0xFF63A96E);
-const _dark = Color(0xFF1F2E1F);
+const _green = AppColors.green;
+const _lightGreen = AppColors.lightGreen;
+const _dark = AppColors.text;
 
 /// Nombre de repères visibles avant de déplier la carte.
 const _visibleHighlights = 6;

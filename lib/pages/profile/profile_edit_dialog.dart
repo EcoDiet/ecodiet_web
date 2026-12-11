@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../create_account/onboarding_options.dart';
 import '../create_account/onboarding_widgets.dart';
 import 'profile_controller.dart' show ProfileEdit;
+import '../../utils/app_colors.dart';
 
 /// Boîte « Modifier le profil » : prénom, nom, régime et allergies, avec les
 /// mêmes choix qu'à l'inscription. Retourne `null` si l'utilisateur annule.
@@ -125,7 +126,7 @@ class _ProfileEditDialogState extends State<_ProfileEditDialog> {
         FilledButton(
           onPressed: _save,
           style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFF2F6B3F),
+            backgroundColor: AppColors.green,
           ),
           child: const Text('Enregistrer'),
         ),

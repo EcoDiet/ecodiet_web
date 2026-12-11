@@ -4,12 +4,12 @@ import '../models/taste_profile.dart';
 import '../services/ecodiet_api.dart';
 import '../services/favorites_service.dart';
 import '../utils/responsive.dart';
-import 'home/home_models.dart';
-import 'taste/swipe_card.dart';
-import 'taste/taste_logic.dart';
-import 'taste/taste_recommendation.dart';
+import '../models/home_models.dart';
+import '../services/taste_logic.dart';
+import '../services/taste_recommendation.dart';
 import 'taste/taste_summary.dart';
 import 'taste/taste_swipe_deck.dart';
+import '../utils/app_colors.dart';
 
 /// Cartes à swiper et catalogue complet (pour relire les recettes votées).
 class SwipeSession {
@@ -28,7 +28,7 @@ Future<SwipeSession> loadSwipeSession(
 }) async {
   final previews = await api.getAllRecettesPreview();
   final catalog = previews
-      .map((p) => RecipeDisplayModel.fromPreview(p, const {}))
+      .map((p) => RecipeDisplayModel.fromPreview(p))
       .toList();
   var deck = selectSwipeDeck(
     catalog.where((r) => !alreadySwiped.contains(r.id)).toList(),
@@ -70,14 +70,7 @@ Future<TasteProfile> saveSwipeResult(
     for (final id in session.pendingFavoriteIds) {
       final recipe = byId[id];
       if (recipe == null || FavoritesService().isFavorite(id)) continue;
-      FavoritesService().addFavorite(FavoriteRecipe(
-        id: recipe.id,
-        title: recipe.title,
-        category: recipe.category,
-        duration: recipe.duration,
-        imageUrl: recipe.imageUrl,
-      ));
-      await api.addToFavorites(id);
+      await FavoritesService().setFavorite(recipe.toFavorite(), true, api);
     }
     toSave = toSave.copyWith(pendingFavoriteIds: const {});
   }
@@ -151,7 +144,7 @@ class _TasteSwipePageState extends State<TasteSwipePage> {
   Widget build(BuildContext context) {
     final desktop = isDesktop(context);
     return Scaffold(
-      backgroundColor: SwipeColors.beige,
+      backgroundColor: AppColors.beige,
       appBar: AppBar(
         title: const Text('Mes goûts'),
         centerTitle: true,
@@ -193,7 +186,7 @@ class _TasteSwipePageState extends State<TasteSwipePage> {
       return Center(
         child: Semantics(
           label: 'Chargement des recettes',
-          child: const CircularProgressIndicator(color: SwipeColors.green),
+          child: const CircularProgressIndicator(color: AppColors.green),
         ),
       );
     }
@@ -242,7 +235,7 @@ class TasteSwipeIntro extends StatelessWidget {
           'Qu\'est-ce qui te fait envie\u00a0?',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: SwipeColors.text,
+                color: AppColors.text,
               ),
         ),
         const SizedBox(height: 4),
@@ -250,7 +243,7 @@ class TasteSwipeIntro extends StatelessWidget {
           'Glisse à droite si ça te tente, à gauche sinon. '
           'Le cœur ajoute la recette à tes favoris. '
           'Touche une carte pour voir la recette en détail.',
-          style: TextStyle(fontSize: 13, color: SwipeColors.muted),
+          style: TextStyle(fontSize: 13, color: AppColors.muted),
         ),
       ],
     );

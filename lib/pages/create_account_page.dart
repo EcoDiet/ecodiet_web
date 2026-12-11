@@ -7,13 +7,14 @@ import '../services/ecodiet_api.dart';
 import '../utils/responsive.dart';
 import 'create_account/onboarding_options.dart';
 import 'create_account/onboarding_widgets.dart';
-import 'home/home_models.dart';
-import 'home/recipe_filtering.dart' show dietLevelFromLabel;
-import 'taste/taste_logic.dart';
-import 'taste/taste_recommendation.dart';
+import '../models/home_models.dart';
+import '../services/recipe_filtering.dart' show dietLevelFromLabel;
+import '../services/taste_logic.dart';
+import '../services/taste_recommendation.dart';
 import 'taste/taste_summary.dart';
 import 'taste/taste_swipe_deck.dart';
 import 'taste_swipe_page.dart';
+import '../utils/app_colors.dart';
 
 
 class CreateAccountPage extends StatefulWidget {
@@ -284,7 +285,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: const Color(0xFF2F6B3F),
+        backgroundColor: AppColors.green,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
@@ -364,7 +365,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
 
     if (desktop) {
       return Scaffold(
-        backgroundColor: const Color(0xFFF5ECD9),
+        backgroundColor: AppColors.beige,
         body: Row(
           children: [
             // Panneau branding gauche
@@ -387,7 +388,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5ECD9),
+      backgroundColor: AppColors.beige,
       body: SafeArea(
         child: Column(
           children: [
@@ -409,7 +410,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
 
   Widget _buildMobileHeader() {
     return Container(
-      color: const Color(0xFFF5ECD9),
+      color: AppColors.beige,
       padding: const EdgeInsets.fromLTRB(4, 8, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -418,7 +419,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
             children: [
               IconButton(
                 icon: const Icon(Icons.arrow_back_ios,
-                    color: Color(0xFF1F2E1F), size: 18),
+                    color: AppColors.text, size: 18),
                 onPressed: _onBackPressed,
               ),
               Expanded(
@@ -443,7 +444,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                 value: (_currentStep + 1) / onboardingStepTitles.length,
                 backgroundColor: Colors.grey[200],
                 valueColor: const AlwaysStoppedAnimation<Color>(
-                    Color(0xFF2F6B3F)),
+                    AppColors.green),
                 minHeight: 7,
               ),
             ),
@@ -482,7 +483,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                     children: [
                       IconButton(
                         icon: const Icon(Icons.arrow_back_ios,
-                            color: Color(0xFF1F2E1F), size: 18),
+                            color: AppColors.text, size: 18),
                         onPressed: _onBackPressed,
                       ),
                       Expanded(
@@ -491,7 +492,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                           style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1F2E1F),
+                            color: AppColors.text,
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -506,7 +507,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                       value: (_currentStep + 1) / onboardingStepTitles.length,
                       backgroundColor: Colors.grey[200],
                       valueColor: const AlwaysStoppedAnimation<Color>(
-                          Color(0xFF2F6B3F)),
+                          AppColors.green),
                       minHeight: 8,
                     ),
                   ),
@@ -619,7 +620,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                     style: TextStyle(
                       fontSize: 12,
                       color: (_isEmailAvailable ?? false)
-                          ? const Color(0xFF2F6B3F)
+                          ? AppColors.green
                           : const Color(0xFFB3261E),
                     ),
                   ),
@@ -657,7 +658,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                     style: TextStyle(
                       fontSize: 12,
                       color: (_isPseudoAvailable ?? false)
-                          ? const Color(0xFF2F6B3F)
+                          ? AppColors.green
                           : const Color(0xFFB3261E),
                     ),
                   ),
@@ -734,7 +735,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                   child: Text(
                     'Se connecter',
                     style: TextStyle(
-                      color: Color(0xFF2F6B3F),
+                      color: AppColors.green,
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
                     ),
@@ -808,7 +809,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                     style: TextStyle(
                       fontSize: 14,
                       color: _birthDate != null
-                          ? const Color(0xFF1F2E1F)
+                          ? AppColors.text
                           : Colors.grey[400],
                     ),
                   ),
@@ -883,7 +884,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
       builder: (context, child) => Theme(
         data: ThemeData.light().copyWith(
           colorScheme: const ColorScheme.light(
-            primary: Color(0xFF2F6B3F),
+            primary: AppColors.green,
             onPrimary: Colors.white,
           ),
         ),
@@ -1027,7 +1028,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
       body = Center(
         child: Semantics(
           label: 'Chargement des recettes',
-          child: const CircularProgressIndicator(color: Color(0xFF2F6B3F)),
+          child: const CircularProgressIndicator(color: AppColors.green),
         ),
       );
     } else if (votes != null) {
@@ -1076,7 +1077,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
               child: TextButton(
                 onPressed: _isLoading ? null : _finishOnboarding,
                 style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFF2F6B3F),
+                  foregroundColor: AppColors.green,
                   minimumSize: const Size(44, 44),
                 ),
                 child: const Text('Passer et terminer l\'inscription'),

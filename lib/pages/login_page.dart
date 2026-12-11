@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/ecodiet_api.dart';
 import '../utils/responsive.dart';
 import 'login/password_reset_dialog.dart';
+import '../utils/app_colors.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -57,14 +58,14 @@ class _LoginPageState extends State<LoginPage> {
     final desktop = isDesktop(context);
     if (desktop) {
       return Scaffold(
-        backgroundColor: const Color(0xFFF5ECD9),
+        backgroundColor: AppColors.beige,
         body: Row(
           children: [
             // Panneau branding gauche
             Expanded(
               flex: 5,
               child: Container(
-                color: const Color(0xFF1F3A24),
+                color: AppColors.darkGreen,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -77,7 +78,7 @@ class _LoginPageState extends State<LoginPage> {
                     const Text(
                       'Mangez sainement, naturellement.',
                       style: TextStyle(
-                        color: Color(0xFF8FBF97),
+                        color: AppColors.paleGreen,
                         fontSize: 16,
                       ),
                     ),
@@ -85,12 +86,12 @@ class _LoginPageState extends State<LoginPage> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                       decoration: BoxDecoration(
-                        border: Border.all(color: const Color(0xFF2F5435)),
+                        border: Border.all(color: AppColors.sidebarDivider),
                         borderRadius: BorderRadius.circular(24),
                       ),
                       child: const Text(
                         'Des recettes saines pour la planète',
-                        style: TextStyle(color: Color(0xFF8FBF97), fontSize: 13),
+                        style: TextStyle(color: AppColors.paleGreen, fontSize: 13),
                       ),
                     ),
                   ],
@@ -116,7 +117,7 @@ class _LoginPageState extends State<LoginPage> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5ECD9),
+      backgroundColor: AppColors.beige,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -144,7 +145,7 @@ class _LoginPageState extends State<LoginPage> {
           style: TextStyle(
             fontSize: desktop ? 28 : 16,
             fontWeight: desktop ? FontWeight.bold : FontWeight.normal,
-            color: desktop ? const Color(0xFF1F2E1F) : Colors.black54,
+            color: desktop ? AppColors.text : Colors.black54,
           ),
         ),
         if (desktop) ...[
@@ -234,7 +235,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
               child: const Text(
                 'Mot de passe oublié\u00a0?',
-                style: TextStyle(color: Color(0xFF2F6B3F)),
+                style: TextStyle(color: AppColors.green),
               ),
             ),
           )
@@ -245,7 +246,7 @@ class _LoginPageState extends State<LoginPage> {
         ElevatedButton(
           onPressed: _isLoading ? null : _login,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF2F6B3F),
+            backgroundColor: AppColors.green,
             minimumSize: const Size(double.infinity, 50),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
@@ -278,7 +279,7 @@ class _LoginPageState extends State<LoginPage> {
                 child: Text(
                   'Créer un compte',
                   style: TextStyle(
-                    color: Color(0xFF2F6B3F),
+                    color: AppColors.green,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

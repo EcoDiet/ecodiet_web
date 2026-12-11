@@ -3,14 +3,15 @@ import 'package:flutter/material.dart';
 import '../services/ecodiet_api.dart';
 import '../services/social_service.dart';
 import '../widgets/profile_avatar.dart';
-import 'home/home_models.dart';
+import '../models/home_models.dart';
 import 'home/recipe_card.dart';
 import 'profile/public_profile_editor.dart';
+import '../utils/app_colors.dart';
 
-const _green = Color(0xFF2F6B3F);
-const _greenLight = Color(0xFF63A96E);
-const _ink = Color(0xFF1F2E1F);
-const _background = Color(0xFFF5ECD9);
+const _green = AppColors.green;
+const _greenLight = AppColors.lightGreen;
+const _ink = AppColors.text;
+const _background = AppColors.beige;
 
 /// Largeur maximale du contenu sur grand écran.
 const _maxContentWidth = 1000.0;
@@ -76,7 +77,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
         _profile = results[0] as PublicProfile?;
         // Le cœur des cartes lit FavoritesService : pas besoin des favoris.
         _recipes = (results[1] as List)
-            .map((r) => RecipeDisplayModel.fromPreview(r, const {}))
+            .map((r) => RecipeDisplayModel.fromPreview(r))
             .toList();
         _following = !_isMe && results[2] as bool;
         _loading = false;

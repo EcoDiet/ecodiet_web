@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:logger/logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show FlutterAuthClientOptions, Supabase;
 import 'pages/login_page.dart';
@@ -21,21 +20,16 @@ import 'services/carbon_calculator.dart';
 import 'services/nutrition_calculator.dart';
 import 'services/ecodiet_api.dart';
 import 'services/season_calendar.dart';
+import 'utils/app_log.dart';
 import 'widgets/app_navigation.dart';
-
-final logger = Logger(
-  level: Level.debug,
-  printer: PrettyPrinter(),
-);
-
-/// Instance globale de l'API
-final api = EcoDietApi();
+import 'utils/app_colors.dart';
 
 Future<void> _loadEnvironment() async {
   if (kIsWeb) {
     try {
       await dotenv.load(
-        fileName: kDebugMode ? 'assets/env.development' : 'assets/env.production',
+        fileName:
+            kDebugMode ? 'assets/env.development' : 'assets/env.production',
       );
       return;
     } catch (_) {
@@ -55,12 +49,6 @@ String _environmentValue(String name) {
   var compileTimeValue = '';
   if (name == 'DATA_PROVIDER') {
     compileTimeValue = const String.fromEnvironment('DATA_PROVIDER').trim();
-  } else if (name == 'GCP_BRIDGE_URL') {
-    compileTimeValue = const String.fromEnvironment('GCP_BRIDGE_URL').trim();
-  } else if (name == 'GCP_BRIDGE_API_KEY') {
-    compileTimeValue = const String.fromEnvironment('GCP_BRIDGE_API_KEY').trim();
-  } else if (name == 'AUTH_URL') {
-    compileTimeValue = const String.fromEnvironment('AUTH_URL').trim();
   } else if (name == 'SUPABASE_URL') {
     compileTimeValue = const String.fromEnvironment('SUPABASE_URL').trim();
   } else if (name == 'SUPABASE_ANON_KEY') {
@@ -91,21 +79,11 @@ class _BootstrapAppState extends State<BootstrapApp> {
   late final Future<void> _startup = _initialize();
 
   Future<void> _initialize() async {
+    final api = EcoDietApi();
     await _loadEnvironment().timeout(const Duration(seconds: 5));
 
-    final bridgeUrl = _environmentValue('GCP_BRIDGE_URL');
-    final bridgeApiKey = _environmentValue('GCP_BRIDGE_API_KEY');
-    final useGcpBridge = bridgeUrl.isNotEmpty;
-
-    api.configureDataBridge(
-      enabled: useGcpBridge,
-      baseUrl: bridgeUrl,
-      apiKey: bridgeApiKey,
-      authUrl: _environmentValue('AUTH_URL'),
-    );
-    // DATA_PROVIDER=supabase : catalogue, photos, comptes et données du compte
-    // viennent de Supabase ; pendant la migration, goûts et quiz passent
-    // encore par le bridge.
+    // DATA_PROVIDER=supabase : catalogue, photos, comptes et données du
+    // compte viennent de Supabase, la seule source de données de l'app.
     final useSupabase =
         _environmentValue('DATA_PROVIDER').toLowerCase() == 'supabase';
     final supabaseUrl = useSupabase ? _environmentValue('SUPABASE_URL') : '';
@@ -128,47 +106,38 @@ class _BootstrapAppState extends State<BootstrapApp> {
           ? Supabase.instance.client
           : null,
     );
-    if (useSupabase && !api.usesSupabaseCatalog) {
-      logger.w('DATA_PROVIDER=supabase sans SUPABASE_URL ou SUPABASE_ANON_KEY : '
-          'tout passe par le bridge.');
-    }
-    kDisableNetworkImages = false;
-    logger.i(
-      'Data provider: ${api.usesSupabaseAccounts ? 'supabase (catalogue, comptes) + gcp_bridge' : 'gcp_bridge'} '
-      '(debug: $kDebugMode)',
-    );
-
-    if (!useGcpBridge) {
+    if (!api.usesSupabaseCatalog) {
       throw StateError(
-        'Configuration manquante : GCP_BRIDGE_URL non défini.',
+        'Configuration manquante : DATA_PROVIDER=supabase, SUPABASE_URL et '
+        'SUPABASE_ANON_KEY sont nécessaires.',
       );
     }
+    appLog.i('Données : Supabase (debug: $kDebugMode)');
 
-  // Calendrier de saison et impact carbone des ingrédients : sans eux, les
-  // cartes n'ont simplement pas de badge.
-  try {
-    await SeasonCalendar.load();
-  } catch (e) {
-    logger.w('Calendrier de saison non chargé: $e');
-  }
-  try {
-    await CarbonCalculator.load();
-  } catch (e) {
-    logger.w('Impact carbone non chargé: $e');
-  }
-  try {
-    await NutritionCalculator.load();
-  } catch (e) {
-    logger.w('Valeurs nutritionnelles non chargées: $e');
-  }
+    // Calendrier de saison et impact carbone des ingrédients : sans eux, les
+    // cartes n'ont simplement pas de badge.
+    try {
+      await SeasonCalendar.load();
+    } catch (e) {
+      appLog.w('Calendrier de saison non chargé: $e');
+    }
+    try {
+      await CarbonCalculator.load();
+    } catch (e) {
+      appLog.w('Impact carbone non chargé: $e');
+    }
+    try {
+      await NutritionCalculator.load();
+    } catch (e) {
+      appLog.w('Valeurs nutritionnelles non chargées: $e');
+    }
 
-  // Restaure la session utilisateur si elle existe.
-  try {
-    await api.restoreSession().timeout(const Duration(seconds: 5));
-  } catch (e) {
-    logger.w('Session non restauree au demarrage: $e');
-  }
-
+    // Restaure la session utilisateur si elle existe.
+    try {
+      await api.restoreSession().timeout(const Duration(seconds: 5));
+    } catch (e) {
+      appLog.w('Session non restauree au demarrage: $e');
+    }
   }
 
   @override
@@ -177,16 +146,17 @@ class _BootstrapAppState extends State<BootstrapApp> {
       future: _startup,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return _ErrorApp('Erreur au démarrage d\'EcoDiet : ${snapshot.error}');
+          return _ErrorApp(
+              'Erreur au démarrage d\'EcoDiet : ${snapshot.error}');
         }
         if (snapshot.connectionState == ConnectionState.done) {
           return const MyApp();
         }
         return const MaterialApp(
           home: Scaffold(
-            backgroundColor: Color(0xFFF5ECD9),
+            backgroundColor: AppColors.beige,
             body: Center(
-              child: CircularProgressIndicator(color: Color(0xFF2F6B3F)),
+              child: CircularProgressIndicator(color: AppColors.green),
             ),
           ),
         );
@@ -231,6 +201,7 @@ class MyApp extends StatelessWidget {
       titleSmall: titleTextTheme.titleSmall,
     );
 
+    final api = EcoDietApi();
     return MaterialApp(
       title: 'EcoDiet',
       navigatorKey: appNavigatorKey,
@@ -241,16 +212,16 @@ class MyApp extends StatelessWidget {
           AppFrame(child: child ?? const SizedBox.shrink()),
       theme: ThemeData(
         textTheme: mainTextTheme,
-        scaffoldBackgroundColor: const Color(0xFFF5ECD9),
+        scaffoldBackgroundColor: AppColors.beige,
         colorScheme: const ColorScheme.light(
-          primary: Color(0xFF2F6B3F),
-          secondary: Color(0xFFF4A259),
+          primary: AppColors.green,
+          secondary: AppColors.orange,
         ),
         appBarTheme: AppBarTheme(
-          backgroundColor: const Color(0xFFF5ECD9),
-          iconTheme: const IconThemeData(color: Color(0xFFF4A259)),
+          backgroundColor: AppColors.beige,
+          iconTheme: const IconThemeData(color: AppColors.orange),
           titleTextStyle: GoogleFonts.montserrat(
-            color: const Color(0xFF1F2E1F),
+            color: AppColors.text,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -259,13 +230,13 @@ class MyApp extends StatelessWidget {
         inputDecorationTheme: InputDecorationTheme(
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Color(0xFF63A96E)),
+            borderSide: const BorderSide(color: AppColors.lightGreen),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Color(0xFF63A96E), width: 2),
+            borderSide: const BorderSide(color: AppColors.lightGreen, width: 2),
           ),
-          prefixIconColor: const Color(0xFFF4A259),
+          prefixIconColor: AppColors.orange,
         ),
       ),
       initialRoute: _launchRoute != '/'
@@ -285,67 +256,70 @@ class MyApp extends StatelessWidget {
           ];
         }
         final fallback = api.isLoggedIn ? '/home' : '/login';
-        final name = _initialRoutes.containsKey(uri.path) ? uri.path : fallback;
+        final name = _directRoutes.contains(uri.path) ? uri.path : fallback;
         return [
           MaterialPageRoute(
             settings: RouteSettings(name: name),
-            builder: _initialRoutes[name]!,
+            builder: _routes[name]!,
           ),
         ];
       },
-      routes: {
-        '/login': (context) => const LoginPage(),
-        '/create_account': (context) => const CreateAccountPage(),
-        '/home': (context) => const MyHomePage(),
-        '/profile': (context) => const ProfilePage(),
-        '/taste': (context) => const TasteSwipePage(),
-        '/publish': (context) => const PublishRecipePage(),
-        '/user': (context) {
-          final args = ModalRoute.of(context)!.settings.arguments
-              as Map<String, dynamic>?;
-          return UserProfilePage(userId: args?['id'] as String?);
-        },
-        '/recipe': (context) {
-          final args = ModalRoute.of(context)!.settings.arguments
-              as Map<String, dynamic>?;
-          return RecipeInfosPage(
-            id: args?['id'] as String?,
-            title: args?['title'] as String?,
-            description: args?['description'] as String?,
-            duration: args?['duration'] as String?,
-          );
-        },
-        '/quiz': (context) {
-          final args = ModalRoute.of(context)!.settings.arguments
-              as Map<String, dynamic>?;
-          return QuizPage(
-            id: args?['id'] as String?,
-            title: args?['title'] as String?,
-            description: args?['description'] as String?,
-          );
-        },
-        '/folder': (context) {
-          final args = ModalRoute.of(context)!.settings.arguments
-              as Map<String, dynamic>?;
-          return FolderPage(
-            id: args?['id'] as String?,
-            label: args?['label'] as String?,
-            color: args?['color'] as Color?,
-          );
-        },
-      },
+      routes: _routes,
     );
   }
 }
 
+/// Toutes les pages de l'app, par adresse.
+final Map<String, WidgetBuilder> _routes = {
+  '/login': (context) => const LoginPage(),
+  '/create_account': (context) => const CreateAccountPage(),
+  '/home': (context) => const MyHomePage(),
+  '/profile': (context) => const ProfilePage(),
+  '/taste': (context) => const TasteSwipePage(),
+  '/publish': (context) => const PublishRecipePage(),
+  '/user': (context) {
+    final args =
+        ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>?;
+    return UserProfilePage(userId: args?['id'] as String?);
+  },
+  '/recipe': (context) {
+    final args =
+        ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>?;
+    return RecipeInfosPage(
+      id: args?['id'] as String?,
+      title: args?['title'] as String?,
+      description: args?['description'] as String?,
+      duration: args?['duration'] as String?,
+    );
+  },
+  '/quiz': (context) {
+    final args =
+        ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>?;
+    return QuizPage(
+      id: args?['id'] as String?,
+      title: args?['title'] as String?,
+      description: args?['description'] as String?,
+    );
+  },
+  '/folder': (context) {
+    final args =
+        ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>?;
+    return FolderPage(
+      id: args?['id'] as String?,
+      label: args?['label'] as String?,
+      color: args?['color'] as Color?,
+    );
+  },
+};
+
 /// Pages qu'on peut ouvrir directement depuis l'adresse du navigateur (les
 /// autres attendent des arguments).
-final Map<String, WidgetBuilder> _initialRoutes = {
-  '/login': (_) => const LoginPage(),
-  '/create_account': (_) => const CreateAccountPage(),
-  '/home': (_) => const MyHomePage(),
-  '/profile': (_) => const ProfilePage(),
-  '/taste': (_) => const TasteSwipePage(),
+const _directRoutes = {
+  '/login',
+  '/create_account',
+  '/home',
+  '/profile',
+  '/taste'
 };
 
 class MyHomePage extends StatefulWidget {
@@ -381,7 +355,7 @@ class _MyHomePageState extends State<MyHomePage> {
       2 => const FolderPage(
           id: 'favorites',
           label: 'Favoris',
-          color: Color(0xFFEA853D),
+          color: AppColors.orangeDark,
           showBackButton: false,
         ),
       _ => const ProfilePage(),

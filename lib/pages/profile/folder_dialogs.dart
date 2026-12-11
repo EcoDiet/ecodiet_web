@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/user.dart';
+import '../../utils/app_colors.dart';
 
 final folderColors = <Color, String>{
   Colors.red: 'Rouge',
@@ -66,7 +67,7 @@ Future<FolderInput?> showFolderDialog(
                         shape: BoxShape.circle,
                         border: isSelected
                             ? Border.all(
-                                color: const Color(0xFF1F2E1F), width: 3)
+                                color: AppColors.text, width: 3)
                             : null,
                       ),
                       child: isSelected

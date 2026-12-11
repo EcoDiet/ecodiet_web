@@ -34,14 +34,8 @@ class _FakeApi implements EcoDietApi {
   }
 
   @override
-  Future<bool> removeFromFavorites(String recetteId) async {
-    calls.add('unfav $recetteId');
-    return true;
-  }
-
-  @override
-  Future<bool> addToFavorites(String recetteId) async {
-    calls.add('fav $recetteId');
+  Future<bool> toggleFavorite(String recetteId, {bool? favorite}) async {
+    calls.add('${favorite == true ? 'fav' : 'unfav'} $recetteId');
     return true;
   }
 
@@ -110,6 +104,20 @@ void main() {
     c.restore(first); // double annulation : sans effet
     expect(c.recipes, hasLength(2));
     expect(api.calls, hasLength(3));
+  });
+
+  test('favoris : la liste suit un favori retiré ou ajouté ailleurs',
+      () async {
+    final api = _FakeApi();
+    final c = FolderController(folderId: favoritesFolderId, api: api);
+    await c.load();
+    final ids = c.recipes.map((r) => r.id).toList();
+    expect(ids, hasLength(2));
+
+    // Retiré depuis une fiche : disparaît de la liste sans rechargement.
+    await FavoritesService().setFavorite(c.recipes.first, false, api);
+    expect(c.recipes.map((r) => r.id), [ids[1]]);
+    c.dispose();
   });
 
   test('dossier numérique : recettes du dossier et retrait du dossier',

@@ -4,8 +4,9 @@ import '../../services/ecodiet_api.dart';
 import '../../services/social_service.dart';
 import '../../widgets/profile_avatar.dart';
 import 'public_profile_editor.dart';
+import '../../utils/app_colors.dart';
 
-const _green = Color(0xFF2F6B3F);
+const _green = AppColors.green;
 
 /// Profil public sur sa page profil : pseudo, photo, bio et compteurs, ou
 /// l'invitation à choisir un pseudo. N'apparaît pas sans compte Supabase.

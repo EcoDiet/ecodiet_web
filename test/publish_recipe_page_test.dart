@@ -7,9 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _Api implements EcoDietApi {
   @override
-  Future<List<RecettePreview>> getAllRecettesPreview(
-          {int pageSize = 1000}) async =>
-      [];
+  Future<List<RecettePreview>> getAllRecettesPreview() async => [];
 
   @override
   SocialService? get social => null;

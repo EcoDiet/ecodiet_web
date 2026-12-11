@@ -40,4 +40,4 @@ supabase db push --remote
 4. **Les réglages qui ne sont pas du SQL** (SMTP, adresses de retour, limites d'envoi) se notent dans [MIGRATION_SUPABASE.md](../MIGRATION_SUPABASE.md), section « Réglages faits dans le tableau de bord ».
 5. **Aucun secret dans ce dossier** : ni mot de passe de la base, ni clé `service_role`.
 
-Les anciens fichiers de `database/` (`supabase_schema.sql`, `taste_swipes.sql`…) restent comme référence. La source de vérité est désormais ce dossier.
+Ce dossier est la seule source de vérité de la base. Les anciens fichiers de `database/` (schémas BigQuery et premiers essais Supabase), cités dans les commentaires de certaines migrations, ont été retirés le 11 décembre 2026 ; ils restent dans l'historique Git.

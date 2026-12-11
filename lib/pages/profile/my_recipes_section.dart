@@ -4,10 +4,10 @@ import '../../models/recette.dart';
 import '../../services/ecodiet_api.dart';
 import '../../services/recipe_publisher.dart';
 import '../../widgets/cover_network_image.dart';
-import '../home/home_controller.dart';
 import 'public_profile_editor.dart';
+import '../../utils/app_colors.dart';
 
-const _green = Color(0xFF2F6B3F);
+const _green = AppColors.green;
 
 /// Texte de la boîte qui demande un pseudo avant de publier.
 const _publishReason =
@@ -62,7 +62,7 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
             child: const Text('Annuler'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFC0392B)),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Supprimer'),
           ),
@@ -74,7 +74,6 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
     try {
       await publisher.delete(recetteId: recipe.recetteId, photo: recipe.photo);
       _api.invalidateCatalogCache();
-      HomeController.invalidateCache();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Recette supprimée.')),
@@ -171,7 +170,7 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
                                   child:
                                       CircularProgressIndicator(strokeWidth: 2))
                               : const Icon(Icons.delete_outline,
-                                  size: 18, color: Color(0xFFC0392B)),
+                                  size: 18, color: AppColors.error),
                           onPressed: busy ? null : () => _delete(recipe),
                         ),
                       ),

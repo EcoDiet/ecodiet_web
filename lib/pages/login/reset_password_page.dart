@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../services/ecodiet_api.dart';
+import '../../utils/app_colors.dart';
 
 /// Page ouverte depuis le lien reçu par e-mail (`#/reset_password?token=…`).
 class ResetPasswordPage extends StatefulWidget {
@@ -28,12 +29,14 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   }
 
   Future<void> _save() async {
-    final password = _password.text;
+    // Espaces de début et de fin retirés, comme à l'inscription et à la
+    // connexion.
+    final password = _password.text.trim();
     if (password.length < 8) {
       setState(() => _error = 'Au moins 8 caractères.');
       return;
     }
-    if (password != _confirm.text) {
+    if (password != _confirm.text.trim()) {
       setState(() => _error = 'Les deux mots de passe sont différents.');
       return;
     }
@@ -53,10 +56,10 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
-    const green = Color(0xFF2F6B3F);
+    const green = AppColors.green;
     final missingToken = widget.token.isEmpty;
     return Scaffold(
-      backgroundColor: const Color(0xFFF5ECD9),
+      backgroundColor: AppColors.beige,
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),

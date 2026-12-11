@@ -1,7 +1,7 @@
 import 'package:eco_diet_v0/models/taste_profile.dart';
-import 'package:eco_diet_v0/pages/home/home_models.dart';
-import 'package:eco_diet_v0/pages/taste/taste_logic.dart';
-import 'package:eco_diet_v0/pages/taste/taste_recommendation.dart';
+import 'package:eco_diet_v0/models/home_models.dart';
+import 'package:eco_diet_v0/services/taste_logic.dart';
+import 'package:eco_diet_v0/services/taste_recommendation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 RecipeDisplayModel _r(String id, String ingredients,

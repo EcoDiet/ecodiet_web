@@ -4,12 +4,7 @@ import 'package:flutter/scheduler.dart';
 import '../services/ecodiet_api.dart';
 import '../utils/responsive.dart';
 import 'margin_wheel_scroll.dart';
-
-const _sidebarColor = Color(0xFF1F3A24);
-const _background = Color(0xFFF5ECD9);
-const _orange = Color(0xFFEA853D);
-const _dividerColor = Color(0xFF2F5435);
-const _beige = Color(0xFFF5ECD9);
+import '../utils/app_colors.dart';
 
 /// Au-delà de cette largeur de fenêtre, la barre affiche le nom des onglets
 /// à côté des icônes ; en dessous, elle est repliée (nom en petit dessous).
@@ -202,7 +197,7 @@ class AppBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: _background,
+      color: AppColors.beige,
       child: SafeArea(
         top: false,
         child: Padding(
@@ -276,7 +271,7 @@ class _PillItem extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: selected
-                ? _orange.withValues(alpha: 0.12)
+                ? AppColors.orangeDark.withValues(alpha: 0.12)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(24),
           ),
@@ -288,7 +283,7 @@ class _PillItem extends StatelessWidget {
                 child: Icon(
                   selected ? tab.selectedIcon : tab.icon,
                   key: ValueKey(selected),
-                  color: selected ? _orange : const Color(0xFFB0B0B0),
+                  color: selected ? AppColors.orangeDark : const Color(0xFFB0B0B0),
                   size: 24,
                 ),
               ),
@@ -302,7 +297,7 @@ class _PillItem extends StatelessWidget {
                           Text(
                             tab.label,
                             style: const TextStyle(
-                              color: _orange,
+                              color: AppColors.orangeDark,
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                               letterSpacing: 0.1,
@@ -342,7 +337,7 @@ class AppSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: _sidebarColor,
+      color: AppColors.darkGreen,
       child: SizedBox(
         width: wide ? wideWidth : compactWidth,
         child: SafeArea(
@@ -350,7 +345,7 @@ class AppSidebar extends StatelessWidget {
           child: Column(
             children: [
               _logo(),
-              const Divider(color: _dividerColor, height: 1),
+              const Divider(color: AppColors.sidebarDivider, height: 1),
               SizedBox(height: wide ? 16 : 12),
               ValueListenableBuilder<int>(
                 valueListenable: currentTab,
@@ -370,7 +365,7 @@ class AppSidebar extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              const Divider(color: _dividerColor, height: 1),
+              const Divider(color: AppColors.sidebarDivider, height: 1),
               const SizedBox(height: 8),
               _SidebarItem(
                 icon: Icons.logout,
@@ -408,7 +403,7 @@ class AppSidebar extends StatelessWidget {
                 const SizedBox(height: 10),
                 const Text(
                   'Mangez naturellement',
-                  style: TextStyle(color: _beige, fontSize: 11),
+                  style: TextStyle(color: AppColors.beige, fontSize: 11),
                 ),
               ],
             ],
@@ -438,7 +433,7 @@ class _SidebarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? Colors.white : _beige;
+    final color = selected ? Colors.white : AppColors.beige;
     final text = Text(
       label,
       maxLines: 1,

@@ -1,5 +1,5 @@
 import 'package:eco_diet_v0/models/recette.dart';
-import 'package:eco_diet_v0/pages/home/home_models.dart';
+import 'package:eco_diet_v0/models/home_models.dart';
 import 'package:eco_diet_v0/services/social_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -56,7 +56,7 @@ void main() {
         );
     expect(preview(officiel: true).isUserRecipe, isFalse);
     expect(preview(officiel: false).isUserRecipe, isTrue);
-    final card = RecipeDisplayModel.fromPreview(preview(officiel: true), {});
+    final card = RecipeDisplayModel.fromPreview(preview(officiel: true));
     expect(card.authorOfficial, isTrue);
     expect(card.byMember, isFalse);
   });
@@ -71,7 +71,7 @@ void main() {
       auteurId: 'abc',
       auteurPseudo: 'chef_test',
     );
-    expect(RecipeDisplayModel.fromPreview(preview, {}).authorPseudo,
+    expect(RecipeDisplayModel.fromPreview(preview).authorPseudo,
         'chef_test');
   });
 }

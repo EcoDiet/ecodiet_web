@@ -7,9 +7,9 @@ import 'package:image_picker/image_picker.dart';
 import '../../services/ecodiet_api.dart';
 import '../../services/social_service.dart';
 import '../../widgets/profile_avatar.dart';
-import '../home/home_controller.dart';
+import '../../utils/app_colors.dart';
 
-const _green = Color(0xFF2F6B3F);
+const _green = AppColors.green;
 
 /// Vérifie que la personne connectée a un profil public ; sinon propose de
 /// le créer, avec [reason] en tête. Vrai si elle en a un à la fin.
@@ -155,7 +155,6 @@ class _PublicProfileEditorState extends State<_PublicProfileEditor> {
       );
       // Le pseudo apparaît sur les recettes : le catalogue est à relire.
       EcoDietApi().invalidateCatalogCache();
-      HomeController.invalidateCache();
       if (mounted) Navigator.pop(context, true);
     } on SocialException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -257,7 +256,7 @@ class _PublicProfileEditorState extends State<_PublicProfileEditor> {
               ),
               if (_error != null) ...[
                 const SizedBox(height: 8),
-                Text(_error!, style: const TextStyle(color: Color(0xFFC0392B))),
+                Text(_error!, style: const TextStyle(color: AppColors.error)),
               ],
             ],
           ),

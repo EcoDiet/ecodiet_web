@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../services/carbon_calculator.dart';
 import '../../services/ecodiet_api.dart';
 import '../../widgets/cover_network_image.dart';
+import '../../utils/app_colors.dart';
 
 /// Statistique (icône, valeur, libellé) de la ligne d'infos mobile.
 class InfoStat extends StatelessWidget {
@@ -17,14 +18,14 @@ class InfoStat extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Icon(icon, color: const Color(0xFF2F6B3F), size: 22),
+          Icon(icon, color: AppColors.green, size: 22),
           const SizedBox(height: 6),
           Text(
             value,
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 15,
-              color: Color(0xFF1F2E1F),
+              color: AppColors.text,
             ),
           ),
           const SizedBox(height: 2),
@@ -71,21 +72,21 @@ class RecipeListSection extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1F2E1F),
+                color: AppColors.text,
               ),
             ),
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: const Color(0xFF2F6B3F).withValues(alpha: 0.1),
+                color: AppColors.green.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 '${items.length}',
                 style: const TextStyle(
                   fontSize: 12,
-                  color: Color(0xFF2F6B3F),
+                  color: AppColors.green,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -107,7 +108,7 @@ class RecipeListSection extends StatelessWidget {
                     height: 26,
                     margin: const EdgeInsets.only(top: 2, right: 12),
                     decoration: const BoxDecoration(
-                      color: Color(0xFF2F6B3F),
+                      color: AppColors.green,
                       shape: BoxShape.circle,
                     ),
                     child: Center(
@@ -127,7 +128,7 @@ class RecipeListSection extends StatelessWidget {
                     height: 8,
                     margin: const EdgeInsets.only(top: 7, right: 12),
                     decoration: const BoxDecoration(
-                      color: Color(0xFF2F6B3F),
+                      color: AppColors.green,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -136,7 +137,7 @@ class RecipeListSection extends StatelessWidget {
                     item,
                     style: const TextStyle(
                       fontSize: 15,
-                      color: Color(0xFF1F2E1F),
+                      color: AppColors.text,
                       height: 1.45,
                     ),
                   ),
@@ -170,7 +171,7 @@ class MetaChip extends StatelessWidget {
       ),
       child: RichText(
         text: TextSpan(
-          style: const TextStyle(fontSize: 13, color: Color(0xFF1F2E1F)),
+          style: const TextStyle(fontSize: 13, color: AppColors.text),
           children: [
             TextSpan(
               text: '$label: ',
@@ -205,7 +206,7 @@ class RecipeImage extends StatelessWidget {
             Container(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xFF2F6B3F), Color(0xFF63A96E)],
+                  colors: [AppColors.green, AppColors.lightGreen],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -271,7 +272,7 @@ class InfoCard extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF2F6B3F),
+                color: AppColors.green,
               ),
             ),
             Text(
@@ -343,10 +344,10 @@ class _CarbonFootprintCardState extends State<CarbonFootprintCard> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: const Color(0xFF2F6B3F).withValues(alpha: 0.12),
+            color: AppColors.green.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Icon(Icons.eco, color: Color(0xFF2F6B3F), size: 24),
+          child: const Icon(Icons.eco, color: AppColors.green, size: 24),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -358,7 +359,7 @@ class _CarbonFootprintCardState extends State<CarbonFootprintCard> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF1F2E1F),
+                  color: AppColors.text,
                 ),
               ),
               Text(
@@ -381,7 +382,7 @@ class _CarbonFootprintCardState extends State<CarbonFootprintCard> {
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF2F6B3F),
+                color: AppColors.green,
               ),
             ),
             Text(
@@ -476,7 +477,7 @@ class CarbonStagesBreakdown extends StatelessWidget {
                     stage.label,
                     style: const TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF1F2E1F),
+                      color: AppColors.text,
                     ),
                   ),
                 ),
@@ -492,7 +493,7 @@ class CarbonStagesBreakdown extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF1F2E1F),
+                      color: AppColors.text,
                     ),
                   ),
                 ),
@@ -535,7 +536,7 @@ class RecipeActionButtons extends StatelessWidget {
                     const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2F6B3F),
+                backgroundColor: AppColors.green,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
@@ -553,7 +554,7 @@ class RecipeActionButtons extends StatelessWidget {
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFF4A259),
+                backgroundColor: AppColors.orange,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
@@ -581,7 +582,7 @@ class RecipeActionButtons extends StatelessWidget {
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2F6B3F),
+              backgroundColor: AppColors.green,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
@@ -600,7 +601,7 @@ class RecipeActionButtons extends StatelessWidget {
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFF4A259),
+              backgroundColor: AppColors.orange,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(

@@ -1,29 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../home/home_models.dart';
-import '../home/recipe_filtering.dart';
-import 'taste_logic.dart';
+import '../../models/home_models.dart';
+import '../../services/recipe_filtering.dart';
+import '../../services/taste_logic.dart';
 import '../../widgets/cover_network_image.dart';
-
-/// Couleurs du swipe, alignées sur la DA EcoDiet.
-class SwipeColors {
-  static const green = Color(0xFF2F6B3F);
-  static const darkGreen = Color(0xFF1F3A24);
-  static const lightGreen = Color(0xFF63A96E);
-  static const greenTint = Color(0xFFE5F0E7);
-  static const beige = Color(0xFFF5ECD9);
-  static const text = Color(0xFF1F2E1F);
-  static const muted = Color(0xFF5C6B5C);
-
-  /// Orange de l'accent favoris, un peu assombri pour garder un contraste
-  /// ≥ 3:1 sur fond blanc (icônes, WCAG 1.4.11).
-  static const heart = Color(0xFFD9692A);
-  static const orangeTint = Color(0xFFFDEBDC);
-  static const orangeText = Color(0xFF8A4A15);
-
-  /// Gris du « pas pour moi » (contraste 3,5:1 sur blanc).
-  static const nope = Color(0xFF8A8A80);
-}
+import '../../utils/app_colors.dart';
 
 /// Carte recette du swipe : grande photo, durée, titre, type, régime et
 /// ingrédients principaux. `likeOpacity`, `nopeOpacity` et `loveOpacity`
@@ -79,7 +60,7 @@ class SwipeRecipeCard extends StatelessWidget {
                 Container(
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [SwipeColors.green, SwipeColors.lightGreen],
+                      colors: [AppColors.green, AppColors.lightGreen],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -102,7 +83,7 @@ class SwipeRecipeCard extends StatelessWidget {
                   left: 18,
                   child: _Stamp(
                     label: 'MIAM',
-                    color: SwipeColors.green,
+                    color: AppColors.green,
                     angle: -0.22,
                     opacity: likeOpacity,
                   ),
@@ -112,7 +93,7 @@ class SwipeRecipeCard extends StatelessWidget {
                   right: 18,
                   child: _Stamp(
                     label: 'BOF',
-                    color: SwipeColors.nope,
+                    color: AppColors.nope,
                     angle: 0.22,
                     opacity: nopeOpacity,
                   ),
@@ -124,7 +105,7 @@ class SwipeRecipeCard extends StatelessWidget {
                   child: Center(
                     child: _Stamp(
                       label: 'COUP DE CŒUR',
-                      color: SwipeColors.heart,
+                      color: AppColors.heart,
                       angle: -0.08,
                       opacity: loveOpacity,
                     ),
@@ -150,7 +131,7 @@ class SwipeRecipeCard extends StatelessWidget {
                             Theme.of(context).textTheme.titleLarge?.copyWith(
                                   fontSize: 19,
                                   fontWeight: FontWeight.bold,
-                                  color: SwipeColors.text,
+                                  color: AppColors.text,
                                 ),
                       ),
                     ),
@@ -159,7 +140,7 @@ class SwipeRecipeCard extends StatelessWidget {
                       Tooltip(
                         message: 'Voir la recette en détail',
                         child: Material(
-                          color: SwipeColors.greenTint,
+                          color: AppColors.greenTint,
                           shape: const StadiumBorder(),
                           child: InkWell(
                             customBorder: const StadiumBorder(),
@@ -171,14 +152,14 @@ class SwipeRecipeCard extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(Icons.info_outline_rounded,
-                                      size: 16, color: SwipeColors.darkGreen),
+                                      size: 16, color: AppColors.darkGreen),
                                   SizedBox(width: 4),
                                   Text(
                                     'Voir la recette',
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
-                                      color: SwipeColors.darkGreen,
+                                      color: AppColors.darkGreen,
                                     ),
                                   ),
                                 ],
@@ -198,13 +179,13 @@ class SwipeRecipeCard extends StatelessWidget {
                     if (category.isNotEmpty && category != 'Recette')
                       _Chip(
                         label: category,
-                        background: SwipeColors.greenTint,
-                        foreground: SwipeColors.darkGreen,
+                        background: AppColors.greenTint,
+                        foreground: AppColors.darkGreen,
                       ),
                     _Chip(
                       label: dietLabel,
-                      background: SwipeColors.orangeTint,
-                      foreground: SwipeColors.orangeText,
+                      background: AppColors.orangeTint,
+                      foreground: AppColors.orangeText,
                     ),
                   ],
                 ),

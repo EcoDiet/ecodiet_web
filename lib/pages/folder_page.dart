@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../utils/responsive.dart';
 import 'folder/folder_controller.dart';
 import 'folder/folder_widgets.dart';
+import '../utils/app_colors.dart';
 
 class FolderPage extends StatefulWidget {
   final String? id;
@@ -31,7 +32,7 @@ class _FolderPageState extends State<FolderPage> {
       widget.controller ?? FolderController(folderId: widget.id);
 
   String get _label => widget.label ?? 'Dossier';
-  Color get _folderColor => widget.color ?? const Color(0xFFF4A259);
+  Color get _folderColor => widget.color ?? AppColors.orange;
 
   @override
   void initState() {
@@ -92,7 +93,7 @@ class _FolderPageState extends State<FolderPage> {
   Widget _buildMobile() {
     final recipes = _c.recipes;
     return Scaffold(
-      backgroundColor: const Color(0xFFF5ECD9),
+      backgroundColor: AppColors.beige,
       body: _c.isLoading
           ? const Center(child: CircularProgressIndicator())
           : CustomScrollView(

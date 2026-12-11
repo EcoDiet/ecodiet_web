@@ -4,14 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import 'ingredient_text.dart';
+import '../utils/app_colors.dart';
 
 /// Classe d'impact carbone d'une recette, de A (très faible) à E (très élevé).
 enum CarbonGrade {
-  a('A', 'Très faible', Color(0xFF2F6B3F)),
-  b('B', 'Faible', Color(0xFF63A96E)),
-  c('C', 'Moyen', Color(0xFFC9A227)),
-  d('D', 'Élevé', Color(0xFFEA853D)),
-  e('E', 'Très élevé', Color(0xFFC0392B));
+  a('A', 'Très faible', AppColors.green),
+  b('B', 'Faible', AppColors.lightGreen),
+  c('C', 'Moyen', AppColors.gold),
+  d('D', 'Élevé', AppColors.orangeDark),
+  e('E', 'Très élevé', AppColors.error);
 
   const CarbonGrade(this.letter, this.label, this.color);
   final String letter;
@@ -30,12 +31,12 @@ enum CarbonGrade {
 
 /// Étape du cycle de vie d'un aliment, dans l'ordre d'Agribalyse.
 enum CarbonStage {
-  agriculture('Agriculture', Icons.agriculture, Color(0xFF2F6B3F)),
-  transformation('Transformation', Icons.factory_outlined, Color(0xFF63A96E)),
-  packaging('Emballage', Icons.inventory_2_outlined, Color(0xFF8FBF97)),
-  transport('Transport', Icons.local_shipping_outlined, Color(0xFFF4A259)),
+  agriculture('Agriculture', Icons.agriculture, AppColors.green),
+  transformation('Transformation', Icons.factory_outlined, AppColors.lightGreen),
+  packaging('Emballage', Icons.inventory_2_outlined, AppColors.paleGreen),
+  transport('Transport', Icons.local_shipping_outlined, AppColors.orange),
   retail('Supermarché et distribution', Icons.storefront_outlined,
-      Color(0xFFEA853D)),
+      AppColors.orangeDark),
   consumption('Consommation', Icons.soup_kitchen_outlined, Color(0xFF8D6E63));
 
   const CarbonStage(this.label, this.icon, this.color);

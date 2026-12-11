@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
-import 'package:logger/logger.dart';
 
 import '../../models/recette.dart';
 import '../../services/ecodiet_api.dart';
 import '../../services/favorites_service.dart';
+import '../../utils/app_log.dart';
 
 /// Identifiant de route du dossier virtuel « Favoris ».
 const favoritesFolderId = 'favorites';
@@ -39,12 +39,15 @@ String recipeCountLong(int count) {
 /// Contenu d'un dossier (ou des favoris). L'API est injectable pour les tests.
 class FolderController extends ChangeNotifier {
   FolderController({required this.folderId, EcoDietApi? api})
-      : _api = api ?? EcoDietApi();
+      : _api = api ?? EcoDietApi() {
+    // Favoris : la liste suit FavoritesService, la seule source, même quand
+    // un favori est retiré ou ajouté depuis une autre page.
+    if (isFavorites) FavoritesService().addListener(_onFavoritesChanged);
+  }
 
   /// `null`, [favoritesFolderId] ou l'identifiant numérique d'un dossier.
   final String? folderId;
   final EcoDietApi _api;
-  final Logger _log = Logger();
   bool _disposed = false;
 
   bool _isLoading = true;
@@ -56,7 +59,12 @@ class FolderController extends ChangeNotifier {
 
   int? get _numericId => int.tryParse(folderId ?? '');
 
+  /// Vrai pendant [load] : les changements de favoris qu'il provoque ne
+  /// relancent pas un chargement.
+  bool _reading = false;
+
   Future<void> load() async {
+    _reading = true;
     try {
       final List<Recette> result;
       if (isFavorites) {
@@ -69,10 +77,20 @@ class FolderController extends ChangeNotifier {
       _recipes
         ..clear()
         ..addAll(result.map(favoriteRecipeFrom));
+      // Favoris lus sur le compte mais pas encore affichés ailleurs : la
+      // source unique les connaît aussi.
+      if (isFavorites) {
+        for (final recipe in _recipes) {
+          if (!FavoritesService().isFavorite(recipe.id)) {
+            FavoritesService().addFavorite(recipe);
+          }
+        }
+      }
     } catch (error, stack) {
-      _log.w('Erreur chargement dossier $folderId',
+      appLog.w('Erreur chargement dossier $folderId',
           error: error, stackTrace: stack);
     }
+    _reading = false;
     _isLoading = false;
     _notify();
   }
@@ -88,8 +106,7 @@ class FolderController extends ChangeNotifier {
     _removedAt[recipe.id] = index;
     _notify();
     if (isFavorites) {
-      FavoritesService().removeFavorite(recipe.id);
-      _api.removeFromFavorites(recipe.id);
+      FavoritesService().setFavorite(recipe, false, _api);
     } else if (_numericId != null) {
       _api.removeRecipeFromFolder(_numericId!, recipe.id);
     }
@@ -103,8 +120,7 @@ class FolderController extends ChangeNotifier {
     _recipes.insert(index.clamp(0, _recipes.length), recipe);
     _notify();
     if (isFavorites) {
-      FavoritesService().addFavorite(recipe);
-      _api.addToFavorites(recipe.id);
+      FavoritesService().setFavorite(recipe, true, _api);
     } else if (_numericId != null) {
       _api.addRecipeToFolder(_numericId!, recipe.id);
     }
@@ -117,6 +133,21 @@ class FolderController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    if (isFavorites) FavoritesService().removeListener(_onFavoritesChanged);
     super.dispose();
+  }
+
+  void _onFavoritesChanged() {
+    if (_isLoading || _reading) return;
+    final favorites = FavoritesService();
+    final before = _recipes.length;
+    _recipes.removeWhere((r) => !favorites.isFavorite(r.id));
+    final added = favorites.favorites
+        .any((f) => !_recipes.any((r) => r.id == f.id));
+    if (added) {
+      load();
+    } else if (_recipes.length != before) {
+      _notify();
+    }
   }
 }

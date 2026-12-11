@@ -1,6 +1,10 @@
 import 'package:eco_diet_v0/models/user.dart' show UserPreference;
-import 'package:eco_diet_v0/pages/home/home_models.dart';
-import 'package:eco_diet_v0/pages/home/recipe_filtering.dart';
+import 'package:eco_diet_v0/models/home_models.dart';
+import 'package:eco_diet_v0/services/recipe_filtering.dart';
+import 'package:eco_diet_v0/pages/create_account/onboarding_options.dart';
+import 'package:eco_diet_v0/services/goal_fit.dart';
+import 'package:eco_diet_v0/services/ingredient_text.dart';
+import 'package:eco_diet_v0/services/recipe_draft.dart';
 import 'package:eco_diet_v0/services/carbon_calculator.dart';
 import 'package:eco_diet_v0/services/season_calendar.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -166,12 +170,82 @@ void main() {
       expect(result.map((r) => r.id), ['a']);
     });
 
-    test('retourne la source si aucune recette ne correspond', () {
+    test('jamais une recette contraire au profil, même si rien ne convient',
+        () {
       final result = buildRecommendedRecipes(
         [steak],
         [UserPreference(label: 'Régime', value: 'Végan')],
       );
-      expect(result.map((r) => r.id), ['b']);
+      expect(result, isEmpty);
+      final cake = _recipe(id: 'c', ingredients: '200 g de farine, sucre');
+      expect(
+          buildRecommendedRecipes(
+              [cake], [UserPreference(label: 'Allergènes', value: 'gluten')]),
+          isEmpty);
+    });
+
+    test('régime choisi dans les filtres : appliqué s\'il reste des recettes',
+        () {
+      final prefs = <UserPreference>[];
+      expect(
+          buildRecommendedRecipes([salade, steak], prefs,
+                  selectedDietFilters: {'Végétarien'})
+              .map((r) => r.id),
+          ['a']);
+      expect(
+          buildRecommendedRecipes([steak], prefs,
+                  selectedDietFilters: {'Végan'})
+              .map((r) => r.id),
+          ['b']);
+    });
+  });
+
+  group('filtre « Exclure un allergène » : même règle que les recommandations',
+      () {
+    bool kept(RecipeDisplayModel r, String allergen) =>
+        matchesFilters(r, RecipeFilters.empty()..allergens = {allergen});
+
+    test('un cake à la farine est exclu par « Gluten » sans étiquette', () {
+      final cake = _recipe(ingredients: '200 g de farine, 3 oeufs');
+      expect(kept(cake, 'Gluten'), isFalse);
+      expect(kept(cake, 'Œuf'), isFalse);
+      expect(kept(cake, 'Soja'), isTrue);
+    });
+
+    test('libellés français reconnus, faux amis ignorés', () {
+      final amandes = _recipe(ingredients: 'amandes effilées');
+      expect(kept(amandes, 'Fruits à coque'), isFalse);
+      final curry = _recipe(ingredients: 'lait de coco, riz');
+      expect(kept(curry, 'Lactose'), isTrue);
+      final tagged = _recipe(allergens: 'sulfites');
+      expect(kept(tagged, 'Sulfites'), isFalse);
+    });
+  });
+
+  group('règles uniques', () {
+    test('une seule table d\'accents', () {
+      expect(removeAccents('Épinards à la crème, Œuf'),
+          'Epinards a la creme, OEuf');
+      expect(normalizeAscii('crÃ©me Bœuf'), 'creme Boeuf');
+      // Suggestions de la publication : « oeuf » trouve « œuf ».
+      expect(matchingSuggestions(['œuf', 'farine'], 'oeuf'), ['œuf']);
+    });
+
+    test('régime requis : végan, puis pescétarien, puis végétarien', () {
+      expect(requiredDietLevel(['vegetarian', 'vegan']), DietLevel.vegan);
+      expect(requiredDietLevel(['Végétarien', 'pescatarian']),
+          DietLevel.pescetarian);
+      expect(requiredDietLevel(['omnivore']), isNull);
+    });
+
+    test('plus de filtres « Sans gluten » ou « Sans lactose » sans effet', () {
+      expect(fallbackDiets.where((d) => d.startsWith('Sans')), isEmpty);
+    });
+
+    test('objectifs de l\'inscription tirés de UserGoal', () {
+      expect(goalOptions.map((o) => o.label),
+          UserGoal.values.map((g) => g.label));
+      expect(dietOptions.firstWhere((d) => d.value == 'vegan').label, 'Végan');
     });
   });
 }

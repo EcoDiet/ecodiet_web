@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../services/ecodiet_api.dart';
-import '../home/home_models.dart';
-import '../home/recipe_filtering.dart';
+import '../../models/home_models.dart';
+import '../../services/recipe_filtering.dart';
 import '../recipe_infos/recipe_info_widgets.dart' show InfoDivider, InfoStat;
-import '../recipe_infos/recipe_text.dart';
-import 'swipe_card.dart';
-import 'taste_logic.dart';
+import '../../services/recipe_text.dart';
+import '../../services/taste_logic.dart';
 import '../../widgets/cover_network_image.dart';
+import '../../utils/app_colors.dart';
 
 /// Charge les étapes de préparation d'une recette (vide si indisponibles).
 typedef StepsLoader = Future<List<String>> Function(String recipeId);
@@ -93,7 +93,7 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
                             Theme.of(context).textTheme.titleLarge?.copyWith(
                                   fontSize: 20,
                                   fontWeight: FontWeight.bold,
-                                  color: SwipeColors.text,
+                                  color: AppColors.text,
                                 ),
                       ),
                     ),
@@ -103,19 +103,19 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
                       runSpacing: 6,
                       children: [
                         if (category.isNotEmpty && category != 'Recette')
-                          _Tag(category, SwipeColors.greenTint,
-                              SwipeColors.darkGreen),
-                        _Tag(diet, SwipeColors.orangeTint,
-                            SwipeColors.orangeText),
+                          _Tag(category, AppColors.greenTint,
+                              AppColors.darkGreen),
+                        _Tag(diet, AppColors.orangeTint,
+                            AppColors.orangeText),
                         ...occasions.map((o) => _Tag(
-                            o, const Color(0xFFF1ECE1), SwipeColors.muted)),
+                            o, const Color(0xFFF1ECE1), AppColors.muted)),
                       ],
                     ),
                     const SizedBox(height: 16),
                     Container(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
-                        color: SwipeColors.beige.withValues(alpha: 0.6),
+                        color: AppColors.beige.withValues(alpha: 0.6),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
@@ -153,13 +153,13 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
                                   height: 16,
                                   child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: SwipeColors.green),
+                                      color: AppColors.green),
                                 ),
                                 SizedBox(width: 10),
                                 Text('Chargement des étapes…',
                                     style: TextStyle(
                                         fontSize: 13,
-                                        color: SwipeColors.muted)),
+                                        color: AppColors.muted)),
                               ],
                             ),
                           );
@@ -169,7 +169,7 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
                           return const Text(
                             'Les étapes ne sont pas disponibles pour cette recette.',
                             style: TextStyle(
-                                fontSize: 13, color: SwipeColors.muted),
+                                fontSize: 13, color: AppColors.muted),
                           );
                         }
                         return Column(
@@ -188,7 +188,7 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
                         runSpacing: 6,
                         children: utensils
                             .map((u) => _Tag(u, const Color(0xFFF1ECE1),
-                                SwipeColors.text))
+                                AppColors.text))
                             .toList(),
                       ),
                     ],
@@ -197,7 +197,7 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
                       const Text(
                         'Aucun allergène majeur signalé.',
                         style:
-                            TextStyle(fontSize: 13, color: SwipeColors.muted),
+                            TextStyle(fontSize: 13, color: AppColors.muted),
                       )
                     else
                       Wrap(
@@ -230,14 +230,14 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.keyboard_arrow_down_rounded,
-                          size: 20, color: SwipeColors.green),
+                          size: 20, color: AppColors.green),
                       SizedBox(width: 4),
                       Text(
                         'Réduire',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: SwipeColors.green,
+                          color: AppColors.green,
                         ),
                       ),
                     ],
@@ -267,7 +267,7 @@ class _Header extends StatelessWidget {
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [SwipeColors.green, SwipeColors.lightGreen],
+                colors: [AppColors.green, AppColors.lightGreen],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -300,7 +300,7 @@ class _SectionTitle extends StatelessWidget {
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: SwipeColors.green,
+                color: AppColors.green,
               ),
         ),
       ),
@@ -324,14 +324,14 @@ class _Bullet extends StatelessWidget {
             width: 6,
             height: 6,
             decoration: const BoxDecoration(
-              color: SwipeColors.lightGreen,
+              color: AppColors.lightGreen,
               shape: BoxShape.circle,
             ),
           ),
           Expanded(
             child: Text(text,
                 style: const TextStyle(
-                    fontSize: 14, height: 1.35, color: SwipeColors.text)),
+                    fontSize: 14, height: 1.35, color: AppColors.text)),
           ),
         ],
       ),
@@ -357,7 +357,7 @@ class _Step extends StatelessWidget {
             margin: const EdgeInsets.only(right: 10),
             alignment: Alignment.center,
             decoration: const BoxDecoration(
-              color: SwipeColors.greenTint,
+              color: AppColors.greenTint,
               shape: BoxShape.circle,
             ),
             child: Text(
@@ -365,14 +365,14 @@ class _Step extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: SwipeColors.darkGreen,
+                color: AppColors.darkGreen,
               ),
             ),
           ),
           Expanded(
             child: Text(text,
                 style: const TextStyle(
-                    fontSize: 14, height: 1.4, color: SwipeColors.text)),
+                    fontSize: 14, height: 1.4, color: AppColors.text)),
           ),
         ],
       ),

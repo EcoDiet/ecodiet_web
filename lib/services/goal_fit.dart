@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import 'carbon_calculator.dart';
 import 'nutrition_calculator.dart';
+import '../utils/app_colors.dart';
 
 /// Objectif choisi à l'inscription (colonne `utilisateurs.objectif`).
-/// Mêmes codes que `goalOptions` du parcours d'inscription.
+/// Référence des objectifs : `goalOptions` (inscription) en reprend codes et
+/// libellés.
 enum UserGoal {
   loseWeight('lose_weight', 'Perdre du poids'),
   maintain('maintain', 'Maintenir mon poids'),
@@ -29,9 +31,9 @@ enum UserGoal {
 final currentGoal = ValueNotifier<UserGoal?>(null);
 
 enum GoalFitLevel {
-  good('Très adaptée', Color(0xFF2F6B3F)),
-  fair('Moyennement adaptée', Color(0xFFC9A227)),
-  poor('Peu adaptée', Color(0xFFEA853D));
+  good('Très adaptée', AppColors.green),
+  fair('Moyennement adaptée', AppColors.gold),
+  poor('Peu adaptée', AppColors.orangeDark);
 
   const GoalFitLevel(this.label, this.color);
   final String label;

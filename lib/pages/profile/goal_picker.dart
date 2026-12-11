@@ -4,8 +4,9 @@ import '../../services/ecodiet_api.dart';
 import '../../services/goal_fit.dart';
 import '../create_account/onboarding_options.dart';
 import '../create_account/onboarding_widgets.dart';
+import '../../utils/app_colors.dart';
 
-const _green = Color(0xFF2F6B3F);
+const _green = AppColors.green;
 
 /// Propose les objectifs de l'inscription, enregistre le choix et le
 /// confirme. Vrai si un objectif a été enregistré.
@@ -119,7 +120,7 @@ class GoalTile extends StatelessWidget {
                               style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF1F2E1F))),
+                                  color: AppColors.text)),
                           Text(
                             goal?.label ??
                                 'Choisis-le : chaque recette te dira si elle te convient',

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/user.dart';
 import 'profile_controller.dart' show countLabel, isFavoritesFolder;
+import '../../utils/app_colors.dart';
 
 /// Ouvre la page du dossier ; le Future se termine au retour sur le profil.
 Future<void> openFolder(BuildContext context, UserFolder folder) {
@@ -31,7 +32,7 @@ class ProfileMobileHero extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(24, topPadding + 24, 24, 32),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF1F3A24), Color(0xFF2F6B3F)],
+          colors: [AppColors.darkGreen, AppColors.green],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -45,7 +46,7 @@ class ProfileMobileHero extends StatelessWidget {
             height: 84,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFF63A96E),
+              color: AppColors.lightGreen,
               border: Border.all(
                   color: Colors.white.withValues(alpha: 0.25), width: 3),
             ),
@@ -132,7 +133,7 @@ class ProfileDesktopBanner extends StatelessWidget {
           width: double.infinity,
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFF1F3A24), Color(0xFF2F6B3F)],
+              colors: [AppColors.darkGreen, AppColors.green],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -196,15 +197,15 @@ class ProfileDesktopBanner extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF2F6B3F), Color(0xFF63A96E)],
+                      colors: [AppColors.green, AppColors.lightGreen],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     border:
-                        Border.all(color: const Color(0xFFF5ECD9), width: 4),
+                        Border.all(color: AppColors.beige, width: 4),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF2F6B3F).withValues(alpha: 0.3),
+                        color: AppColors.green.withValues(alpha: 0.3),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -233,7 +234,7 @@ class ProfileDesktopBanner extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1F2E1F),
+                          color: AppColors.text,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -251,9 +252,9 @@ class ProfileDesktopBanner extends StatelessWidget {
                           StatChip(
                               Icons.folder_rounded,
                               countLabel(folderCount, 'dossier'),
-                              const Color(0xFFF4A259)),
+                              AppColors.orange),
                           StatChip(Icons.eco_rounded, profileTag,
-                              const Color(0xFF2F6B3F)),
+                              AppColors.green),
                         ],
                       ),
                     ],
@@ -266,9 +267,9 @@ class ProfileDesktopBanner extends StatelessWidget {
                   icon: const Icon(Icons.edit_outlined, size: 16),
                   label: const Text('Modifier mes infos'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF2F6B3F),
+                    foregroundColor: AppColors.green,
                     side:
-                        const BorderSide(color: Color(0xFF2F6B3F), width: 1.5),
+                        const BorderSide(color: AppColors.green, width: 1.5),
                     padding: const EdgeInsets.symmetric(
                         horizontal: 20, vertical: 12),
                     shape: RoundedRectangleBorder(
@@ -348,7 +349,7 @@ class DesktopFoldersSection extends StatelessWidget {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1F2E1F),
+                color: AppColors.text,
               ),
             ),
             FilledButton.icon(
@@ -356,7 +357,7 @@ class DesktopFoldersSection extends StatelessWidget {
               icon: const Icon(Icons.add, size: 16),
               label: const Text('Nouveau dossier'),
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFF4A259),
+                backgroundColor: AppColors.orange,
                 foregroundColor: Colors.white,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -470,7 +471,7 @@ class DesktopFolderTile extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1F2E1F),
+                      color: AppColors.text,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -515,7 +516,7 @@ class DesktopPreferencesSection extends StatelessWidget {
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF1F2E1F),
+            color: AppColors.text,
           ),
         ),
         const SizedBox(height: 16),
@@ -575,7 +576,7 @@ class DesktopPrefRow extends StatelessWidget {
       Icons.restaurant_outlined,
       Icons.warning_amber_outlined
     ];
-    const colors = [Color(0xFF2F6B3F), Color(0xFFF4A259), Color(0xFF3A7BD5)];
+    const colors = [AppColors.green, AppColors.orange, Color(0xFF3A7BD5)];
     final idx = index.clamp(0, 2);
 
     return Material(
@@ -604,7 +605,7 @@ class DesktopPrefRow extends StatelessWidget {
                         style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF1F2E1F))),
+                            color: AppColors.text)),
                     Text(pref.value,
                         style:
                             TextStyle(fontSize: 12, color: Colors.grey[700])),
@@ -654,7 +655,7 @@ class MobileFoldersSection extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF4A259),
+                    color: AppColors.orange,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(Icons.add, size: 20, color: Colors.white),
@@ -729,14 +730,14 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, color: const Color(0xFFF4A259), size: 20),
+        Icon(icon, color: AppColors.orange, size: 20),
         const SizedBox(width: 8),
         Text(
           title,
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF1F2E1F),
+            color: AppColors.text,
           ),
         ),
       ],
@@ -808,7 +809,7 @@ class FolderItem extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1F2E1F),
+                          color: AppColors.text,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -899,11 +900,11 @@ class PreferenceItem extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF4A259).withValues(alpha: 0.15),
+                    color: AppColors.orange.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(Icons.tune,
-                      color: Color(0xFFF4A259), size: 18),
+                      color: AppColors.orange, size: 18),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -914,7 +915,7 @@ class PreferenceItem extends StatelessWidget {
                           style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF1F2E1F))),
+                              color: AppColors.text)),
                       const SizedBox(height: 2),
                       Text(pref.value,
                           style:
@@ -999,7 +1000,7 @@ class EmptyFoldersHint extends StatelessWidget {
       child: Row(
         children: [
           Icon(Icons.folder,
-              color: const Color(0xFFF4A259).withValues(alpha: 0.6)),
+              color: AppColors.orange.withValues(alpha: 0.6)),
           const SizedBox(width: 12),
           Expanded(
             child: Text(

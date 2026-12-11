@@ -7,6 +7,7 @@
 // SeasonCalendar. Les quantités saisies rendent juste l'estimation plus sûre.
 
 import 'carbon_calculator.dart';
+import 'ingredient_text.dart' show removeAccents;
 import 'nutrition_calculator.dart';
 import 'season_calendar.dart';
 
@@ -75,7 +76,7 @@ String pluralizeFirstWord(String name) {
 
 /// Ligne d'ingrédient telle qu'elle sera publiée et affichée :
 /// « 200 g de farine », « 2 cuillères à soupe d'huile », « 3 tomates », « sel ».
-String ingredientLine(double? quantity, IngredientUnit unit, String name) {
+String composeIngredientLine(double? quantity, IngredientUnit unit, String name) {
   final n = name.trim().replaceAll(RegExp(r'\s+'), ' ');
   if (n.isEmpty) return '';
   if (quantity == null) return n;
@@ -263,13 +264,4 @@ List<String> matchingSuggestions(
   return [...starts, ...contains].take(max).toList();
 }
 
-String _fold(String s) {
-  const from = 'àâäéèêëîïôöùûüçœ';
-  const to = 'aaaeeeeiioouuuco';
-  final b = StringBuffer();
-  for (final c in s.toLowerCase().split('')) {
-    final i = from.indexOf(c);
-    b.write(i < 0 ? c : to[i]);
-  }
-  return b.toString();
-}
+String _fold(String s) => removeAccents(s.toLowerCase());

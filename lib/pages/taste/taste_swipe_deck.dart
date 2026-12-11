@@ -3,10 +3,11 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../home/home_models.dart';
+import '../../models/home_models.dart';
 import 'swipe_card.dart';
 import 'swipe_recipe_details.dart';
-import 'taste_logic.dart';
+import '../../services/taste_logic.dart';
+import '../../utils/app_colors.dart';
 
 /// Pile de cartes à swiper.
 ///
@@ -199,7 +200,7 @@ class TasteSwipeDeckState extends State<TasteSwipeDeck>
                       minHeight: 7,
                       backgroundColor: const Color(0xFFE3D8C2),
                       valueColor: const AlwaysStoppedAnimation<Color>(
-                          SwipeColors.green),
+                          AppColors.green),
                       semanticsLabel: 'Progression du swipe',
                     ),
                   ),
@@ -210,7 +211,7 @@ class TasteSwipeDeckState extends State<TasteSwipeDeck>
                 '$shown / $total',
                 style: const TextStyle(
                   fontSize: 12,
-                  color: SwipeColors.muted,
+                  color: AppColors.muted,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -282,7 +283,7 @@ class TasteSwipeDeckState extends State<TasteSwipeDeck>
             children: [
               _RoundAction(
                 icon: Icons.close_rounded,
-                color: SwipeColors.nope,
+                color: AppColors.nope,
                 size: 58,
                 label: 'Pas pour moi',
                 onPressed: () => vote(SwipeVerdict.dislike),
@@ -290,7 +291,7 @@ class TasteSwipeDeckState extends State<TasteSwipeDeck>
               const SizedBox(width: 22),
               _RoundAction(
                 icon: Icons.favorite_rounded,
-                color: SwipeColors.heart,
+                color: AppColors.heart,
                 size: 68,
                 label: 'Coup de cœur, ajouter aux favoris',
                 onPressed: () => vote(SwipeVerdict.superLike),
@@ -298,7 +299,7 @@ class TasteSwipeDeckState extends State<TasteSwipeDeck>
               const SizedBox(width: 22),
               _RoundAction(
                 icon: Icons.check_rounded,
-                color: SwipeColors.green,
+                color: AppColors.green,
                 size: 58,
                 label: 'Ça me tente',
                 onPressed: () => vote(SwipeVerdict.like),
@@ -311,7 +312,7 @@ class TasteSwipeDeckState extends State<TasteSwipeDeck>
             icon: const Icon(Icons.undo_rounded, size: 18),
             label: const Text('Annuler'),
             style: TextButton.styleFrom(
-              foregroundColor: SwipeColors.muted,
+              foregroundColor: AppColors.muted,
               minimumSize: const Size(44, 44),
             ),
           ),

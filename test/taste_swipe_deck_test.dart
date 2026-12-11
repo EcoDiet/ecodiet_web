@@ -1,6 +1,6 @@
-import 'package:eco_diet_v0/pages/home/home_models.dart';
+import 'package:eco_diet_v0/models/home_models.dart';
 import 'package:eco_diet_v0/pages/taste/swipe_card.dart';
-import 'package:eco_diet_v0/pages/taste/taste_logic.dart';
+import 'package:eco_diet_v0/services/taste_logic.dart';
 import 'package:eco_diet_v0/pages/taste/taste_swipe_deck.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

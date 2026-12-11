@@ -5,9 +5,10 @@ import '../../services/ecodiet_api.dart';
 import '../../services/goal_fit.dart';
 import '../../services/nutrition_calculator.dart';
 import '../profile/goal_picker.dart';
+import '../../utils/app_colors.dart';
 
-const _green = Color(0xFF2F6B3F);
-const _dark = Color(0xFF1F2E1F);
+const _green = AppColors.green;
+const _dark = AppColors.text;
 
 /// « Pour ton objectif » sur la fiche : verdict et raisons, calculés pour la
 /// personne qui regarde. Rien sans compte Supabase.
@@ -155,7 +156,7 @@ class _GoalFitCardState extends State<GoalFitCard> {
                         ? Icons.check_circle_outline
                         : Icons.remove_circle_outline,
                     size: 16,
-                    color: r.positive ? _green : const Color(0xFFEA853D),
+                    color: r.positive ? _green : AppColors.orangeDark,
                   ),
                   const SizedBox(width: 6),
                   Expanded(

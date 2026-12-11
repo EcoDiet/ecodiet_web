@@ -1,8 +1,9 @@
 import 'package:eco_diet_v0/models/recette.dart';
 import 'package:eco_diet_v0/models/taste_profile.dart';
+import 'package:eco_diet_v0/models/quiz.dart' as quiz_models;
 import 'package:eco_diet_v0/models/user.dart' as models;
 import 'package:eco_diet_v0/pages/home/home_controller.dart';
-import 'package:eco_diet_v0/pages/home/home_models.dart';
+import 'package:eco_diet_v0/models/home_models.dart';
 import 'package:eco_diet_v0/pages/home_page.dart' show HomePage;
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/services/favorites_service.dart';
@@ -19,14 +20,13 @@ class _FakeApi implements EcoDietApi {
   bool loggedIn = false;
   bool syncSucceeds = false;
   int previewCalls = 0;
+  int prefsCalls = 0;
+  int catalogInvalidations = 0;
   final List<String> toggled = [];
-  final List<String> added = [];
   TasteProfile? taste;
   TasteProfile? savedTaste;
   List<models.UserPreference> prefs = [];
 
-  @override
-  bool get isBridgeMode => true;
   @override
   bool get isLoggedIn => loggedIn;
   models.User? user;
@@ -34,8 +34,7 @@ class _FakeApi implements EcoDietApi {
   models.User? get currentUser => user;
 
   @override
-  Future<List<RecettePreview>> getAllRecettesPreview(
-      {int pageSize = 1000}) async {
+  Future<List<RecettePreview>> getAllRecettesPreview() async {
     previewCalls++;
     if (failLoad) throw Exception('panne');
     return previews;
@@ -44,20 +43,18 @@ class _FakeApi implements EcoDietApi {
   @override
   Future<Set<String>> getFavoriteIds() async => {};
   @override
-  Future<List<models.Quiz>> getAllQuizzes() async =>
-      [models.Quiz(quizId: 7, title: 'Saisons')];
+  Future<List<quiz_models.Quiz>> getAllQuizzes() async =>
+      [quiz_models.Quiz(quizId: 7, title: 'Saisons')];
   @override
   Future<List<Ingredient>> getAllIngredients() async => [];
   @override
-  Future<List<Equipement>> getAllEquipements() async => [];
+  Future<List<models.UserPreference>> getUserPreferences() async {
+    prefsCalls++;
+    return prefs;
+  }
+
   @override
-  Future<List<Regime>> getAllRegimes() async => [];
-  @override
-  Future<List<TypePlat>> getAllTypesPlat() async => [];
-  @override
-  Future<List<Allergene>> getAllAllergenes() async => [];
-  @override
-  Future<List<models.UserPreference>> getUserPreferences() async => prefs;
+  void invalidateCatalogCache() => catalogInvalidations++;
 
   @override
   Future<TasteProfile?> getTasteProfile() async => taste;
@@ -67,12 +64,6 @@ class _FakeApi implements EcoDietApi {
     savedTaste = profile;
     taste = profile;
     return profile;
-  }
-
-  @override
-  Future<bool> addToFavorites(String recetteId) async {
-    added.add(recetteId);
-    return true;
   }
 
   @override
@@ -196,18 +187,23 @@ void main() {
 
     expect(c.isLoading, isFalse);
     expect(c.hasRecipes, isFalse);
-    expect(c.loadWarning, contains('panne'));
+    expect(c.loadWarning, contains('pas pu être chargées'));
   });
 
-  test('le cache évite un second appel réseau, sauf rafraîchissement forcé',
+  test('un seul cache du catalogue : celui de l\'API ; rafraîchir le vide',
       () async {
     final api = _FakeApi([_preview(1)]);
     await HomeController(api: api).load();
     await HomeController(api: api).load();
-    expect(api.previewCalls, 1);
+    // Le catalogue est toujours demandé à l'API (qui le garde en cache) ;
+    // quiz et préférences sont gardés par l'accueil.
+    expect(api.previewCalls, 2);
+    expect(api.prefsCalls, 1);
+    expect(api.catalogInvalidations, 0);
 
     await HomeController(api: api).load(forceRefresh: true);
-    expect(api.previewCalls, 2);
+    expect(api.catalogInvalidations, 1);
+    expect(api.prefsCalls, 2);
   });
 
   test('favori hors session : bascule locale et invitation à se connecter',
@@ -300,7 +296,7 @@ void main() {
 
     await c.load();
 
-    expect(api.added, ['r2']);
+    expect(api.toggled, ['r2']);
     expect(FavoritesService().isFavorite('r2'), isTrue);
     expect(api.savedTaste!.pendingFavoriteIds, isEmpty);
     expect(api.savedTaste!.weights, {'type:plat principal': 1.0});
@@ -314,7 +310,7 @@ void main() {
       );
     await HomeController(api: api).load();
 
-    expect(api.added, isEmpty);
+    expect(api.toggled, isEmpty);
     expect(api.savedTaste, isNull);
   });
 

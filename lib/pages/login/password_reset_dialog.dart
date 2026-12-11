@@ -1,6 +1,8 @@
+import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/ecodiet_api.dart';
+import '../../utils/app_colors.dart';
 
 /// « Mot de passe oublié ? » : demande d'un lien de réinitialisation.
 Future<void> showPasswordResetDialog(
@@ -41,7 +43,7 @@ class _PasswordResetDialogState extends State<_PasswordResetDialog> {
 
   Future<void> _send() async {
     final email = _email.text.trim();
-    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
+    if (!EmailValidator.validate(email)) {
       setState(() => _error = 'Saisis une adresse e-mail valide.');
       return;
     }
@@ -97,7 +99,7 @@ class _PasswordResetDialogState extends State<_PasswordResetDialog> {
               FilledButton(
                 onPressed: () => Navigator.pop(context),
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF2F6B3F),
+                  backgroundColor: AppColors.green,
                 ),
                 child: const Text('OK'),
               ),
@@ -110,7 +112,7 @@ class _PasswordResetDialogState extends State<_PasswordResetDialog> {
               FilledButton(
                 onPressed: _sending ? null : _send,
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF2F6B3F),
+                  backgroundColor: AppColors.green,
                 ),
                 child: Text(_sending ? 'Envoi…' : 'Envoyer le lien'),
               ),

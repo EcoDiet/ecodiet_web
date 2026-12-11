@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import '../utils/responsive.dart';
 import 'home/recipe_card.dart';
 import 'home_page.dart';
+import '../utils/app_colors.dart';
 
 class AllRecipesPage extends StatefulWidget {
   final String title;
-  final List<Recipe> recipes;
+  final List<RecipeDisplayModel> recipes;
 
   const AllRecipesPage({
     super.key,
@@ -22,22 +23,22 @@ class _AllRecipesPageState extends State<AllRecipesPage> {
   Widget build(BuildContext context) {
     final desktop = isDesktop(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF5ECD9),
+      backgroundColor: AppColors.beige,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF5ECD9),
+        backgroundColor: AppColors.beige,
         elevation: 0,
         leading: desktop
             ? TextButton.icon(
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.arrow_back, color: Color(0xFF2F6B3F), size: 18),
+                icon: const Icon(Icons.arrow_back, color: AppColors.green, size: 18),
                 label: const Text(
                   'Retour',
-                  style: TextStyle(color: Color(0xFF2F6B3F), fontSize: 14),
+                  style: TextStyle(color: AppColors.green, fontSize: 14),
                 ),
               )
             : IconButton(
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Color(0xFF2F6B3F)),
+                icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.green),
                 tooltip: 'Retour',
               ),
         leadingWidth: desktop ? 100 : 56,
@@ -46,7 +47,7 @@ class _AllRecipesPageState extends State<AllRecipesPage> {
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF1F2E1F),
+            color: AppColors.text,
             letterSpacing: -0.3,
           ),
         ),

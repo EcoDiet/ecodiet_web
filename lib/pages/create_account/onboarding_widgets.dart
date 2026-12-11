@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'onboarding_options.dart';
+import '../../utils/app_colors.dart';
 
 /// Panneau gauche (desktop) : logo, accroche et indicateur d'étapes.
 class OnboardingBrandingPanel extends StatelessWidget {
@@ -16,7 +17,7 @@ class OnboardingBrandingPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFF1F3A24),
+      color: AppColors.darkGreen,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -28,18 +29,18 @@ class OnboardingBrandingPanel extends StatelessWidget {
           const SizedBox(height: 20),
           const Text(
             'Mangez sainement, naturellement.',
-            style: TextStyle(color: Color(0xFF8FBF97), fontSize: 16),
+            style: TextStyle(color: AppColors.paleGreen, fontSize: 16),
           ),
           const SizedBox(height: 48),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xFF2F5435)),
+              border: Border.all(color: AppColors.sidebarDivider),
               borderRadius: BorderRadius.circular(24),
             ),
             child: const Text(
               'Des recettes saines pour la planète',
-              style: TextStyle(color: Color(0xFF8FBF97), fontSize: 13),
+              style: TextStyle(color: AppColors.paleGreen, fontSize: 13),
             ),
           ),
           const SizedBox(height: 48),
@@ -58,10 +59,10 @@ class OnboardingBrandingPanel extends StatelessWidget {
                     height: 8,
                     decoration: BoxDecoration(
                       color: isDone
-                          ? const Color(0xFF63A96E)
+                          ? AppColors.lightGreen
                           : isActive
-                              ? const Color(0xFF8FBF97)
-                              : const Color(0xFF2F5435),
+                              ? AppColors.paleGreen
+                              : AppColors.sidebarDivider,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -75,7 +76,7 @@ class OnboardingBrandingPanel extends StatelessWidget {
           Text(
             'Étape ${currentStep + 1} sur ${onboardingStepTitles.length}',
             style: const TextStyle(
-              color: Color(0xFF8FBF97),
+              color: AppColors.paleGreen,
               fontSize: 12,
             ),
           ),
@@ -103,7 +104,7 @@ class OnboardingLabel extends StatelessWidget {
         style: const TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF1F2E1F),
+          color: AppColors.text,
         ),
       ),
     );
@@ -128,7 +129,7 @@ InputDecoration onboardingFieldDecoration(String hint,
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: Color(0xFF63A96E), width: 2),
+      borderSide: const BorderSide(color: AppColors.lightGreen, width: 2),
     ),
     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     suffixIcon: suffixIcon,
@@ -156,7 +157,7 @@ class OnboardingPrimaryButton extends StatelessWidget {
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor:
-              onPressed != null ? const Color(0xFF2F6B3F) : Colors.grey[300],
+              onPressed != null ? AppColors.green : Colors.grey[300],
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           elevation: 0,
@@ -199,10 +200,10 @@ class GenderChip extends StatelessWidget {
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(
-              color: selected ? const Color(0xFF2F6B3F) : Colors.white,
+              color: selected ? AppColors.green : Colors.white,
               border: Border.all(
                 color:
-                    selected ? const Color(0xFF2F6B3F) : Colors.grey.shade300,
+                    selected ? AppColors.green : Colors.grey.shade300,
               ),
               borderRadius: BorderRadius.circular(24),
             ),
@@ -211,14 +212,14 @@ class GenderChip extends StatelessWidget {
               children: [
                 Icon(icon,
                     size: 16,
-                    color: selected ? Colors.white : const Color(0xFF1F2E1F)),
+                    color: selected ? Colors.white : AppColors.text),
                 const SizedBox(width: 5),
                 Text(
                   label,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
-                    color: selected ? Colors.white : const Color(0xFF1F2E1F),
+                    color: selected ? Colors.white : AppColors.text,
                   ),
                 ),
               ],
@@ -258,10 +259,10 @@ class GoalCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: selected
-                ? const Color(0xFF2F6B3F).withValues(alpha: 0.06)
+                ? AppColors.green.withValues(alpha: 0.06)
                 : Colors.white,
             border: Border.all(
-              color: selected ? const Color(0xFF2F6B3F) : Colors.grey.shade200,
+              color: selected ? AppColors.green : Colors.grey.shade200,
               width: selected ? 2 : 1,
             ),
             borderRadius: BorderRadius.circular(12),
@@ -280,16 +281,16 @@ class GoalCard extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: selected
-                      ? const Color(0xFF2F6B3F).withValues(alpha: 0.12)
-                      : const Color(0xFF8FBF97).withValues(alpha: 0.18),
+                      ? AppColors.green.withValues(alpha: 0.12)
+                      : AppColors.paleGreen.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   option.icon,
                   size: 22,
                   color: selected
-                      ? const Color(0xFF2F6B3F)
-                      : const Color(0xFF63A96E),
+                      ? AppColors.green
+                      : AppColors.lightGreen,
                 ),
               ),
               const SizedBox(width: 14),
@@ -302,7 +303,7 @@ class GoalCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF1F2E1F),
+                        color: AppColors.text,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -315,7 +316,7 @@ class GoalCard extends StatelessWidget {
               ),
               if (selected)
                 const Icon(Icons.check_circle,
-                    color: Color(0xFF2F6B3F), size: 22),
+                    color: AppColors.green, size: 22),
             ],
           ),
         ),
@@ -338,50 +339,15 @@ class DietChip extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: option.label,
-      selected: selected,
-      button: true,
-      child: InkWell(
+  Widget build(BuildContext context) => _EmojiChoiceChip(
+        emoji: option.emoji,
+        label: option.label,
+        selected: selected,
         onTap: onTap,
-        borderRadius: BorderRadius.circular(30),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          decoration: BoxDecoration(
-            color: selected ? const Color(0xFF2F6B3F) : Colors.white,
-            border: Border.all(
-              color: selected ? const Color(0xFF2F6B3F) : Colors.grey.shade300,
-              width: 1.5,
-            ),
-            borderRadius: BorderRadius.circular(30),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 4,
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(option.emoji, style: const TextStyle(fontSize: 20)),
-              const SizedBox(width: 8),
-              Text(
-                option.label,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: selected ? Colors.white : const Color(0xFF1F2E1F),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+        horizontalPadding: 18,
+        emojiSize: 20,
+        labelSize: 14,
+      );
 }
 
 /// Puce allergie (étape 5), sélection multiple.
@@ -398,9 +364,42 @@ class AllergyChip extends StatelessWidget {
   });
 
   @override
+  Widget build(BuildContext context) => _EmojiChoiceChip(
+        emoji: option.emoji,
+        label: option.label,
+        selected: selected,
+        onTap: onTap,
+        horizontalPadding: 16,
+        emojiSize: 18,
+        labelSize: 13,
+      );
+}
+
+/// Puce arrondie avec emoji, commune aux régimes et aux allergies (seules
+/// les tailles changent).
+class _EmojiChoiceChip extends StatelessWidget {
+  final String emoji;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final double horizontalPadding;
+  final double emojiSize;
+  final double labelSize;
+
+  const _EmojiChoiceChip({
+    required this.emoji,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    required this.horizontalPadding,
+    required this.emojiSize,
+    required this.labelSize,
+  });
+
+  @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: option.label,
+      label: label,
       selected: selected,
       button: true,
       child: InkWell(
@@ -408,11 +407,12 @@ class AllergyChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(30),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: EdgeInsets.symmetric(
+              horizontal: horizontalPadding, vertical: 12),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFF2F6B3F) : Colors.white,
+            color: selected ? AppColors.green : Colors.white,
             border: Border.all(
-              color: selected ? const Color(0xFF2F6B3F) : Colors.grey.shade300,
+              color: selected ? AppColors.green : Colors.grey.shade300,
               width: 1.5,
             ),
             borderRadius: BorderRadius.circular(30),
@@ -426,14 +426,14 @@ class AllergyChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(option.emoji, style: const TextStyle(fontSize: 18)),
+              Text(emoji, style: TextStyle(fontSize: emojiSize)),
               const SizedBox(width: 8),
               Text(
-                option.label,
+                label,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: labelSize,
                   fontWeight: FontWeight.w500,
-                  color: selected ? Colors.white : const Color(0xFF1F2E1F),
+                  color: selected ? Colors.white : AppColors.text,
                 ),
               ),
             ],
@@ -491,8 +491,8 @@ class PasswordStrengthIndicatorState extends State<PasswordStrengthIndicator> {
     final colors = [
       Colors.red[400]!,
       Colors.orange[400]!,
-      const Color(0xFF63A96E),
-      const Color(0xFF2F6B3F),
+      AppColors.lightGreen,
+      AppColors.green,
     ];
     final labels = ['Faible', 'Moyen', 'Bon', 'Excellent'];
 

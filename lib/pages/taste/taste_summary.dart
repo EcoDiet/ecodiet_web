@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../models/taste_profile.dart';
-import 'swipe_card.dart';
-import 'taste_logic.dart';
-import 'taste_recommendation.dart';
+import '../../services/taste_logic.dart';
+import '../../services/taste_recommendation.dart';
+import '../../utils/app_colors.dart';
 
 /// Écran de fin du swipe : goûts les plus marqués et action principale.
 class TasteSummary extends StatelessWidget {
@@ -66,11 +66,11 @@ class TasteSummary extends StatelessWidget {
                 width: 52,
                 height: 52,
                 decoration: const BoxDecoration(
-                  color: SwipeColors.greenTint,
+                  color: AppColors.greenTint,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.restaurant_menu_rounded,
-                    color: SwipeColors.green, size: 26),
+                    color: AppColors.green, size: 26),
               ),
               const SizedBox(height: 14),
               Semantics(
@@ -79,7 +79,7 @@ class TasteSummary extends StatelessWidget {
                   'Ton profil gourmand',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: SwipeColors.text,
+                        color: AppColors.text,
                       ),
                 ),
               ),
@@ -88,7 +88,7 @@ class TasteSummary extends StatelessWidget {
                 labels.isEmpty
                     ? 'Rien ne t\'a vraiment tenté : on garde une sélection variée.'
                     : 'On s\'en sert pour trier « Juste pour toi ».',
-                style: const TextStyle(fontSize: 13, color: SwipeColors.muted),
+                style: const TextStyle(fontSize: 13, color: AppColors.muted),
               ),
               if (labels.isNotEmpty) ...[
                 const SizedBox(height: 16),
@@ -101,14 +101,14 @@ class TasteSummary extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
-                            color: SwipeColors.greenTint,
+                            color: AppColors.greenTint,
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text(
                             l,
                             style: const TextStyle(
                               fontSize: 13,
-                              color: SwipeColors.darkGreen,
+                              color: AppColors.darkGreen,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -124,13 +124,13 @@ class TasteSummary extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: SwipeColors.text,
+                        color: AppColors.text,
                       ),
                 ),
                 const SizedBox(height: 2),
                 const Text(
                   'Part des recettes aimées qui en contiennent.',
-                  style: TextStyle(fontSize: 12, color: SwipeColors.muted),
+                  style: TextStyle(fontSize: 12, color: AppColors.muted),
                 ),
                 const SizedBox(height: 10),
                 ...ingredients.map((p) => IngredientShareBar(preference: p)),
@@ -140,13 +140,13 @@ class TasteSummary extends StatelessWidget {
                 Row(
                   children: [
                     const Icon(Icons.favorite_rounded,
-                        size: 16, color: SwipeColors.heart),
+                        size: 16, color: AppColors.heart),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         note!,
                         style: const TextStyle(
-                            fontSize: 13, color: SwipeColors.text),
+                            fontSize: 13, color: AppColors.text),
                       ),
                     ),
                   ],
@@ -159,7 +159,7 @@ class TasteSummary extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: onPrimary,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: SwipeColors.green,
+                    backgroundColor: AppColors.green,
                     foregroundColor: Colors.white,
                     disabledBackgroundColor: Colors.grey[300],
                     elevation: 0,
@@ -180,7 +180,7 @@ class TasteSummary extends StatelessWidget {
                   icon: const Icon(Icons.refresh_rounded, size: 18),
                   label: const Text('Recommencer'),
                   style: TextButton.styleFrom(
-                    foregroundColor: SwipeColors.green,
+                    foregroundColor: AppColors.green,
                     minimumSize: const Size(44, 44),
                   ),
                 ),
@@ -214,7 +214,7 @@ class IngredientShareBar extends StatelessWidget {
                 p.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13, color: SwipeColors.text),
+                style: const TextStyle(fontSize: 13, color: AppColors.text),
               ),
             ),
             const SizedBox(width: 8),
@@ -226,7 +226,7 @@ class IngredientShareBar extends StatelessWidget {
                   minHeight: 8,
                   backgroundColor: const Color(0xFFEDE6D6),
                   valueColor:
-                      const AlwaysStoppedAnimation<Color>(SwipeColors.green),
+                      const AlwaysStoppedAnimation<Color>(AppColors.green),
                 ),
               ),
             ),
@@ -239,7 +239,7 @@ class IngredientShareBar extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: SwipeColors.darkGreen,
+                  color: AppColors.darkGreen,
                 ),
               ),
             ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'ecodiet_api.dart';
+
 /// Modèle partagé pour une recette (utilisé dans les favoris et les dossiers)
 class FavoriteRecipe {
   final String id;
@@ -17,7 +19,9 @@ class FavoriteRecipe {
   });
 }
 
-/// Service singleton pour gérer les favoris entre les pages
+/// Favoris affichés : la seule source lue par les écrans (cœurs, liste des
+/// favoris). Rempli par l'accueil à partir de l'API ; [setFavorite] est le
+/// seul geste « ajouter ou retirer ».
 class FavoritesService extends ChangeNotifier {
   static final FavoritesService _instance = FavoritesService._internal();
   factory FavoritesService() => _instance;
@@ -47,11 +51,16 @@ class FavoritesService extends ChangeNotifier {
     notifyListeners();
   }
 
-  void toggle(FavoriteRecipe recipe) {
-    if (isFavorite(recipe.id)) {
-      removeFavorite(recipe.id);
-    } else {
+  /// Ajoute ou retire un favori : l'écran change tout de suite, puis l'API
+  /// l'enregistre (appareil et compte). Retourne la réponse de l'API (`false`
+  /// sans session : le favori reste alors sur cet appareil).
+  Future<bool> setFavorite(
+      FavoriteRecipe recipe, bool favorite, EcoDietApi api) {
+    if (favorite) {
       addFavorite(recipe);
+    } else {
+      removeFavorite(recipe.id);
     }
+    return api.toggleFavorite(recipe.id, favorite: favorite);
   }
 }

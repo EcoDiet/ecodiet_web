@@ -1,4 +1,4 @@
-import '../pages/recipe_infos/recipe_text.dart' show fixMojibake;
+import 'recipe_text.dart' show fixMojibake;
 
 /// Normalisation d'une ligne d'ingrédient avant d'y appliquer les règles de
 /// saison et de carbone. Copie de `scripts/texte_ingredient.py` : toute
@@ -21,19 +21,30 @@ final _apostrophe = RegExp(
 final _spaces = RegExp(r'\s+');
 final _alternative = RegExp(r'\(| ou ');
 
+/// Retire les accents en gardant la casse (« Épinards » → « Epinards »,
+/// « œuf » → « oeuf ») : la seule table d'accents de l'app.
+String removeAccents(String text) {
+  final buffer = StringBuffer();
+  for (final rune in text.runes) {
+    final char = String.fromCharCode(rune);
+    final plain = _accents[char];
+    if (plain != null) {
+      buffer.write(plain);
+      continue;
+    }
+    final lower = char.toLowerCase();
+    final plainLower = lower == char ? null : _accents[lower];
+    buffer.write(plainLower == null ? char : plainLower.toUpperCase());
+  }
+  return buffer.toString();
+}
+
 /// Texte en minuscules, accents conservés (règles « brutes », comme « maïs »).
 String lowerIngredient(String raw) => fixMojibake(raw).toLowerCase();
 
 /// Minuscules, sans accents ni guillemets, espaces simples.
 String normalizeIngredient(String raw) {
-  final lower = lowerIngredient(raw);
-  final buffer = StringBuffer();
-  for (final rune in lower.runes) {
-    final char = String.fromCharCode(rune);
-    buffer.write(_accents[char] ?? char);
-  }
-  return buffer
-      .toString()
+  return removeAccents(lowerIngredient(raw))
       .replaceAll(_quotes, ' ')
       .replaceAllMapped(_apostrophe, (m) => '${m[1]} ${m[2]}')
       .replaceAll(_spaces, ' ')

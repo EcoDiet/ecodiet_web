@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import '../../services/carbon_calculator.dart';
 import '../../services/goal_fit.dart';
 import '../../services/nutrition_calculator.dart';
-import 'home_models.dart';
-import 'recipe_filtering.dart' show isDietRegime;
+import '../../models/home_models.dart';
+import '../../services/recipe_filtering.dart' show isDietRegime;
 import '../../widgets/choice_widgets.dart';
+import '../../utils/app_colors.dart';
 
 /// « A », « A ou B », « A à C » : notes au plus égales à la lettre d'indice
 /// [index] (0 pour A).
@@ -21,9 +22,9 @@ String showRecipesLabel(int count) => count == 0
     ? 'Aucune recette'
     : 'Voir $count recette${count > 1 ? 's' : ''}';
 
-const _green = Color(0xFF2F6B3F);
-const _dark = Color(0xFF1F2E1F);
-const _muted = Color(0xFF5C6B58);
+const _green = AppColors.green;
+const _dark = AppColors.text;
+const _muted = AppColors.mutedOlive;
 const _sand = Color(0xFFF4EFE4);
 const _line = Color(0xFFECE4D3);
 const _chipText = Color(0xFF3D4A39);
@@ -552,7 +553,7 @@ class Segmented<T> extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
           side: on
-              ? const BorderSide(color: Color(0xFFD9CFBB), width: 0.5)
+              ? const BorderSide(color: AppColors.beigeBorder, width: 0.5)
               : BorderSide.none,
         ),
         child: InkWell(
@@ -714,7 +715,7 @@ class _SearchSelectState extends State<_SearchSelect> {
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFD9CFBB)),
+                  borderSide: const BorderSide(color: AppColors.beigeBorder),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -759,7 +760,7 @@ class _RemovableChip extends StatelessWidget {
       label: 'Retirer $label',
       excludeSemantics: true,
       child: Material(
-        color: const Color(0xFFE3EEE0),
+        color: AppColors.greenSurface,
         shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
@@ -774,12 +775,12 @@ class _RemovableChip extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF24502F),
+                    color: AppColors.deepGreen,
                   ),
                 ),
                 const SizedBox(width: 4),
                 const Icon(Icons.close_rounded,
-                    size: 14, color: Color(0xFF24502F)),
+                    size: 14, color: AppColors.deepGreen),
               ],
             ),
           ),

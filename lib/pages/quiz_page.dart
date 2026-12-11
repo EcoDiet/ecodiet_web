@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import '../services/ecodiet_api.dart';
-import '../models/user.dart' as user_models;
+import '../models/quiz.dart' as quiz_models;
 import '../utils/responsive.dart';
+import '../utils/app_colors.dart';
 
-/// Modèle local simplifié pour l'UI du quiz
-class QuizQuestion {
+/// Question telle que l'écran l'affiche.
+class _DisplayedQuestion {
   final String question;
   final List<String> options;
   final int correctAnswerIndex;
   final String? explanation;
 
-  QuizQuestion({
+  _DisplayedQuestion({
     required this.question,
     required this.options,
     required this.correctAnswerIndex,
@@ -43,9 +44,10 @@ class _QuizPageState extends State<QuizPage> {
   int score = 0;
   bool quizCompleted = false;
   bool isLoading = true;
+  bool loadFailed = false;
 
-  List<QuizQuestion> questions = [];
-  user_models.Quiz? quiz;
+  List<_DisplayedQuestion> questions = [];
+  quiz_models.Quiz? quiz;
 
   @override
   void initState() {
@@ -68,19 +70,28 @@ class _QuizPageState extends State<QuizPage> {
       if (!mounted) return;
       setState(() {
         quiz = quizResult;
-        questions = questionsResult
-            .map((q) => QuizQuestion(
-                  question: q.questionText,
-                  options: q.options.map((o) => o.optionText).toList(),
-                  correctAnswerIndex: q.correctAnswerIndex ?? 0,
-                  explanation: q.explanation,
-                ))
-            .toList();
+        // Une question sans bonne réponse valable est écartée, plutôt que de
+        // désigner la première option par défaut.
+        questions = [
+          for (final q in questionsResult)
+            if (q.correctAnswerIndex != null &&
+                q.correctAnswerIndex! >= 0 &&
+                q.correctAnswerIndex! < q.options.length)
+              _DisplayedQuestion(
+                question: q.questionText,
+                options: q.options.map((o) => o.optionText).toList(),
+                correctAnswerIndex: q.correctAnswerIndex!,
+                explanation: q.explanation,
+              ),
+        ];
         isLoading = false;
       });
     } catch (_) {
       if (!mounted) return;
-      setState(() => isLoading = false);
+      setState(() {
+        isLoading = false;
+        loadFailed = true;
+      });
     }
   }
 
@@ -130,7 +141,7 @@ class _QuizPageState extends State<QuizPage> {
   Color _getOptionColor(int index) {
     if (!hasAnswered) {
       return selectedAnswerIndex == index
-          ? const Color(0xFF2F6B3F).withValues(alpha: 0.1)
+          ? AppColors.green.withValues(alpha: 0.1)
           : Colors.white;
     }
 
@@ -148,12 +159,12 @@ class _QuizPageState extends State<QuizPage> {
   Color _getOptionBorderColor(int index) {
     if (!hasAnswered) {
       return selectedAnswerIndex == index
-          ? const Color(0xFF2F6B3F)
+          ? AppColors.green
           : Colors.grey.shade300;
     }
 
     if (index == questions[currentQuestionIndex].correctAnswerIndex) {
-      return const Color(0xFF2F6B3F);
+      return AppColors.green;
     }
 
     if (index == selectedAnswerIndex) {
@@ -191,8 +202,10 @@ class _QuizPageState extends State<QuizPage> {
         appBar: AppBar(
           title: Text(widget.title ?? 'Quiz'),
         ),
-        body: const Center(
-          child: Text('Aucune question disponible'),
+        body: Center(
+          child: Text(loadFailed
+              ? 'Le quiz n\'a pas pu être chargé. Réessaie dans quelques instants.'
+              : 'Aucune question disponible'),
         ),
       );
     }
@@ -248,7 +261,7 @@ class _QuizPageState extends State<QuizPage> {
                           style: TextStyle(
                             fontSize: desktop ? 24 : 20,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF1F2E1F),
+                            color: AppColors.text,
                           ),
                         ),
                         const SizedBox(height: 24),
@@ -283,11 +296,11 @@ class _QuizPageState extends State<QuizPage> {
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF2F6B3F)
+                              color: AppColors.green
                                   .withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: const Color(0xFF2F6B3F)
+                                color: AppColors.green
                                     .withValues(alpha: 0.3),
                               ),
                             ),
@@ -296,7 +309,7 @@ class _QuizPageState extends State<QuizPage> {
                               children: [
                                 const Icon(
                                   Icons.lightbulb_outline,
-                                  color: Color(0xFF2F6B3F),
+                                  color: AppColors.green,
                                   size: 24,
                                 ),
                                 const SizedBox(width: 12),
@@ -305,7 +318,7 @@ class _QuizPageState extends State<QuizPage> {
                                     question.explanation!,
                                     style: const TextStyle(
                                       fontSize: 14,
-                                      color: Color(0xFF1F2E1F),
+                                      color: AppColors.text,
                                     ),
                                   ),
                                 ),
@@ -330,7 +343,7 @@ class _QuizPageState extends State<QuizPage> {
                       child: ElevatedButton(
                         onPressed: _nextQuestion,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF2F6B3F),
+                          backgroundColor: AppColors.green,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
@@ -363,7 +376,7 @@ class _QuizPageState extends State<QuizPage> {
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(Icons.close, color: Color(0xFF1F2E1F)),
+            icon: const Icon(Icons.close, color: AppColors.text),
             tooltip: 'Quitter le quiz',
             onPressed: () => _showExitDialog(),
           ),
@@ -373,7 +386,7 @@ class _QuizPageState extends State<QuizPage> {
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1F2E1F),
+                color: AppColors.text,
               ),
               textAlign: TextAlign.center,
             ),
@@ -399,7 +412,7 @@ class _QuizPageState extends State<QuizPage> {
                 value: progress,
                 backgroundColor: Colors.grey[200],
                 valueColor:
-                    const AlwaysStoppedAnimation<Color>(Color(0xFF2F6B3F)),
+                    const AlwaysStoppedAnimation<Color>(AppColors.green),
                 minHeight: 8,
               ),
             ),
@@ -453,7 +466,7 @@ class _QuizPageState extends State<QuizPage> {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF4A259).withValues(alpha: 0.2),
+                  color: AppColors.orange.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Center(
@@ -462,7 +475,7 @@ class _QuizPageState extends State<QuizPage> {
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFFF4A259),
+                      color: AppColors.orange,
                     ),
                   ),
                 ),
@@ -473,7 +486,7 @@ class _QuizPageState extends State<QuizPage> {
                   option,
                   style: const TextStyle(
                     fontSize: 16,
-                    color: Color(0xFF1F2E1F),
+                    color: AppColors.text,
                   ),
                 ),
               ),
@@ -481,7 +494,7 @@ class _QuizPageState extends State<QuizPage> {
                 Icon(
                   icon,
                   color: icon == Icons.check_circle
-                      ? const Color(0xFF2F6B3F)
+                      ? AppColors.green
                       : Colors.red,
                   size: 24,
                 ),
@@ -501,19 +514,19 @@ class _QuizPageState extends State<QuizPage> {
 
     if (percentage >= 80) {
       message = 'Excellent ! 🎉';
-      messageColor = const Color(0xFF63A96E);
+      messageColor = AppColors.lightGreen;
       messageIcon = Icons.emoji_events;
     } else if (percentage >= 60) {
       message = 'Bien joué ! 👍';
-      messageColor = const Color(0xFF2F6B3F);
+      messageColor = AppColors.green;
       messageIcon = Icons.thumb_up;
     } else if (percentage >= 40) {
       message = 'Pas mal ! 📚';
-      messageColor = const Color(0xFFF4A259);
+      messageColor = AppColors.orange;
       messageIcon = Icons.school;
     } else {
       message = 'Continue d\'apprendre ! 💪';
-      messageColor = const Color(0xFFEA853D);
+      messageColor = AppColors.orangeDark;
       messageIcon = Icons.fitness_center;
     }
 
@@ -562,7 +575,7 @@ class _QuizPageState extends State<QuizPage> {
                     style: const TextStyle(
                       fontSize: 48,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1F2E1F),
+                      color: AppColors.text,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -581,7 +594,7 @@ class _QuizPageState extends State<QuizPage> {
                           child: ElevatedButton(
                             onPressed: _restartQuiz,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF2F6B3F),
+                              backgroundColor: AppColors.green,
                               foregroundColor: Colors.white,
                               padding:
                                   const EdgeInsets.symmetric(vertical: 16),
@@ -603,9 +616,9 @@ class _QuizPageState extends State<QuizPage> {
                           child: OutlinedButton(
                             onPressed: () => Navigator.pop(context),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF2F6B3F),
+                              foregroundColor: AppColors.green,
                               side: const BorderSide(
-                                  color: Color(0xFF2F6B3F)),
+                                  color: AppColors.green),
                               padding:
                                   const EdgeInsets.symmetric(vertical: 16),
                               shape: RoundedRectangleBorder(
@@ -629,7 +642,7 @@ class _QuizPageState extends State<QuizPage> {
                       child: ElevatedButton(
                         onPressed: _restartQuiz,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF2F6B3F),
+                          backgroundColor: AppColors.green,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
@@ -651,8 +664,8 @@ class _QuizPageState extends State<QuizPage> {
                       child: OutlinedButton(
                         onPressed: () => Navigator.pop(context),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF2F6B3F),
-                          side: const BorderSide(color: Color(0xFF2F6B3F)),
+                          foregroundColor: AppColors.green,
+                          side: const BorderSide(color: AppColors.green),
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(25),

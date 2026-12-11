@@ -1,4 +1,4 @@
-import 'package:eco_diet_v0/pages/recipe_infos/recipe_text.dart';
+import 'package:eco_diet_v0/services/recipe_text.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

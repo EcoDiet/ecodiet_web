@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'carbon_calculator.dart';
 import 'ingredient_text.dart';
 import 'micronutrients.dart';
+import '../utils/app_colors.dart';
 
 /// Note santé d'une recette, de A (meilleure) à E, d'après la méthode de
 /// calcul du Nutri-Score 2023 pour les aliments en général.
@@ -13,11 +14,11 @@ import 'micronutrients.dart';
 /// C'est une estimation à partir des ingrédients crus (table Ciqual), pas le
 /// logo officiel : Nutri-Score est une marque de Santé publique France.
 enum HealthGrade {
-  a('A', 'Très bonne', Color(0xFF2F6B3F)),
-  b('B', 'Bonne', Color(0xFF63A96E)),
-  c('C', 'Moyenne', Color(0xFFC9A227)),
-  d('D', 'Médiocre', Color(0xFFEA853D)),
-  e('E', 'Mauvaise', Color(0xFFC0392B));
+  a('A', 'Très bonne', AppColors.green),
+  b('B', 'Bonne', AppColors.lightGreen),
+  c('C', 'Moyenne', AppColors.gold),
+  d('D', 'Médiocre', AppColors.orangeDark),
+  e('E', 'Mauvaise', AppColors.error);
 
   const HealthGrade(this.letter, this.label, this.color);
   final String letter;

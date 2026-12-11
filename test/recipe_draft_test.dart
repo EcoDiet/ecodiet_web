@@ -26,31 +26,31 @@ void main() {
 
   group('ingredientLine', () {
     test('masse, volume et cuillères', () {
-      expect(ingredientLine(200, IngredientUnit.gram, 'farine'),
+      expect(composeIngredientLine(200, IngredientUnit.gram, 'farine'),
           '200 g de farine');
-      expect(ingredientLine(1.5, IngredientUnit.kilogram, 'pommes de terre'),
+      expect(composeIngredientLine(1.5, IngredientUnit.kilogram, 'pommes de terre'),
           '1,5 kg de pommes de terre');
-      expect(ingredientLine(2, IngredientUnit.tablespoon, 'huile d\'olive'),
+      expect(composeIngredientLine(2, IngredientUnit.tablespoon, 'huile d\'olive'),
           "2 cuillères à soupe d'huile d'olive");
-      expect(ingredientLine(1, IngredientUnit.teaspoon, 'sel'),
+      expect(composeIngredientLine(1, IngredientUnit.teaspoon, 'sel'),
           '1 cuillère à café de sel');
-      expect(ingredientLine(20, IngredientUnit.centiliter, 'eau'),
+      expect(composeIngredientLine(20, IngredientUnit.centiliter, 'eau'),
           "20 cl d'eau");
-      expect(ingredientLine(2, IngredientUnit.pinch, 'poivre'),
+      expect(composeIngredientLine(2, IngredientUnit.pinch, 'poivre'),
           '2 pincées de poivre');
     });
 
     test('pièces : le premier mot passe au pluriel', () {
-      expect(ingredientLine(3, IngredientUnit.piece, 'tomate'), '3 tomates');
-      expect(ingredientLine(2, IngredientUnit.piece, "gousse d'ail"),
+      expect(composeIngredientLine(3, IngredientUnit.piece, 'tomate'), '3 tomates');
+      expect(composeIngredientLine(2, IngredientUnit.piece, "gousse d'ail"),
           "2 gousses d'ail");
-      expect(ingredientLine(1, IngredientUnit.piece, 'oignon'), '1 oignon');
-      expect(ingredientLine(4, IngredientUnit.piece, 'poireaux'), '4 poireaux');
+      expect(composeIngredientLine(1, IngredientUnit.piece, 'oignon'), '1 oignon');
+      expect(composeIngredientLine(4, IngredientUnit.piece, 'poireaux'), '4 poireaux');
     });
 
     test('sans quantité ou sans nom', () {
-      expect(ingredientLine(null, IngredientUnit.gram, '  sel  '), 'sel');
-      expect(ingredientLine(200, IngredientUnit.gram, '   '), '');
+      expect(composeIngredientLine(null, IngredientUnit.gram, '  sel  '), 'sel');
+      expect(composeIngredientLine(200, IngredientUnit.gram, '   '), '');
     });
   });
 
@@ -74,9 +74,9 @@ void main() {
 
   test('scores du brouillon : même calcul que le catalogue', () {
     final lines = [
-      ingredientLine(400, IngredientUnit.gram, 'courgettes'),
-      ingredientLine(2, IngredientUnit.piece, 'carotte'),
-      ingredientLine(1, IngredientUnit.teaspoon, 'sel'),
+      composeIngredientLine(400, IngredientUnit.gram, 'courgettes'),
+      composeIngredientLine(2, IngredientUnit.piece, 'carotte'),
+      composeIngredientLine(1, IngredientUnit.teaspoon, 'sel'),
     ];
     final scores = scoreDraft(lines,
         month: 7,

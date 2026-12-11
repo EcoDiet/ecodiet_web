@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../services/ecodiet_api.dart' show recetteImageUrl;
+import '../utils/app_colors.dart';
 
-const _green = Color(0xFF2F6B3F);
+const _green = AppColors.green;
 
 /// Photo de profil ronde, ou l'initiale du pseudo sans photo.
 class ProfileAvatar extends StatelessWidget {

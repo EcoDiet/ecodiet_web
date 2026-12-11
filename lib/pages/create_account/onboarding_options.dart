@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 
+import '../../services/goal_fit.dart' show UserGoal;
+
 // ── Modèles de données des options ──────────────────────────────────────────
 
+/// Objectif proposé : code et libellé viennent de [UserGoal], la référence.
 class GoalOption {
-  final String value;
+  final UserGoal goal;
   final IconData icon;
-  final String label;
   final String sub;
   const GoalOption({
-    required this.value,
+    required this.goal,
     required this.icon,
-    required this.label,
     required this.sub,
   });
+
+  String get value => goal.code;
+  String get label => goal.label;
 }
 
 class DietOption {
@@ -39,33 +43,28 @@ class AllergyOption {
 
 const goalOptions = [
   GoalOption(
-    value: 'lose_weight',
+    goal: UserGoal.loseWeight,
     icon: Icons.trending_down,
-    label: 'Perdre du poids',
     sub: 'Atteindre mon poids idéal',
   ),
   GoalOption(
-    value: 'maintain',
+    goal: UserGoal.maintain,
     icon: Icons.balance,
-    label: 'Maintenir mon poids',
     sub: 'Garder ma forme actuelle',
   ),
   GoalOption(
-    value: 'gain_muscle',
+    goal: UserGoal.gainMuscle,
     icon: Icons.fitness_center,
-    label: 'Prendre de la masse',
     sub: 'Développer ma masse musculaire',
   ),
   GoalOption(
-    value: 'eat_healthy',
+    goal: UserGoal.eatHealthy,
     icon: Icons.spa_outlined,
-    label: 'Manger équilibré',
     sub: 'Adopter de meilleures habitudes',
   ),
   GoalOption(
-    value: 'reduce_carbon',
+    goal: UserGoal.reduceCarbon,
     icon: Icons.eco_outlined,
-    label: 'Réduire mon empreinte carbone',
     sub: 'Manger local et durable',
   ),
 ];
@@ -73,7 +72,7 @@ const goalOptions = [
 const dietOptions = [
   DietOption(value: 'omnivore', label: 'Omnivore', emoji: '🥩'),
   DietOption(value: 'vegetarian', label: 'Végétarien', emoji: '🥦'),
-  DietOption(value: 'vegan', label: 'Végétalien', emoji: '🌱'),
+  DietOption(value: 'vegan', label: 'Végan', emoji: '🌱'),
   DietOption(value: 'pescatarian', label: 'Pescétarien', emoji: '🐟'),
   DietOption(value: 'flexitarian', label: 'Flexitarien', emoji: '🥗'),
 ];

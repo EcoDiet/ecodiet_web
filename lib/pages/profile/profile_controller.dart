@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
-import 'package:logger/logger.dart';
 
 import '../../models/user.dart';
 import '../../services/ecodiet_api.dart';
 import '../create_account/onboarding_options.dart';
 import '../home/home_controller.dart';
+import '../../utils/app_log.dart';
 
 /// Nom affiché : prénom et nom, sinon la partie locale de l'e-mail.
 String profileDisplayName(User? user) {
@@ -73,7 +73,6 @@ class ProfileController extends ChangeNotifier {
   ProfileController({EcoDietApi? api}) : _api = api ?? EcoDietApi();
 
   final EcoDietApi _api;
-  final Logger _log = Logger();
   bool _disposed = false;
 
   List<UserFolder> _folders = [];
@@ -158,7 +157,7 @@ class ProfileController extends ChangeNotifier {
       _favoriteCount = favorites.length;
       _notify();
     } catch (error, stack) {
-      _log.w('Erreur chargement profil', error: error, stackTrace: stack);
+      appLog.w('Erreur chargement profil', error: error, stackTrace: stack);
     }
     // À part : un profil de goûts illisible ne doit pas vider le profil.
     try {
@@ -166,7 +165,7 @@ class ProfileController extends ChangeNotifier {
       _hasTasteProfile = taste != null && !taste.isEmpty;
       _notify();
     } catch (error, stack) {
-      _log.w('Profil de goûts illisible', error: error, stackTrace: stack);
+      appLog.w('Profil de goûts illisible', error: error, stackTrace: stack);
     }
   }
 

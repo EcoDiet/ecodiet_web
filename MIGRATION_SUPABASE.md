@@ -123,7 +123,7 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
 
 ## Phase 2 : charger et synchroniser les recettes
 
-- [x] **Importer le catalogue depuis BigQuery** dans le projet de test (fait le 9 décembre 2026). Script : [scripts/export_catalogue_bigquery.py](scripts/export_catalogue_bigquery.py).
+- [x] **Importer le catalogue depuis BigQuery** dans le projet de test (fait le 9 décembre 2026). Script (retiré le 11 décembre 2026, dans l'historique Git) : [scripts/export_catalogue_bigquery.py](scripts/export_catalogue_bigquery.py).
   1. `python3 scripts/export_catalogue_bigquery.py --out <fichier hors du dépôt>.sql` lit les 14 tables avec `bq head` (aucune requête facturée), vérifie les doublons, les valeurs obligatoires et les liens, puis écrit le fichier SQL. Il s'arrête si un lien pointe vers une ligne absente.
   2. `supabase db query --remote --file <fichier>.sql` l'importe en une seule transaction. Le fichier ajoute ou met à jour, **ne supprime rien** : supprimer une recette effacerait en cascade les favoris, dossiers et swipes qui la mentionnent.
   3. Résultat : les 14 tables ont exactement le même nombre de lignes que dans BigQuery, sans aucun lien orphelin. Par l'API publique, le catalogue complet (300 recettes) se lit en une requête : 194 Ko, 55 Ko compressés.
@@ -273,20 +273,22 @@ Le contenu des quiz est une donnée, comme le catalogue : il ne va pas dans les 
 - [x] **Site public vérifié** juste après : `https://ecodiet.github.io/ecodiet_web/` lit `DATA_PROVIDER=supabase`, l'app est compilée pour le projet `pugsudoddjlmiyzjdcxq` avec la clé publique, le catalogue répond (300 recettes), lien « Mot de passe oublié ? » présent, aucun appel au bridge, aucune erreur dans la console. Connexion d'un vrai compte essayée ensuite sur le site public : elle fonctionne.
 - [x] ~~Envoyer les e-mails de réinitialisation~~ : sans objet, les anciens comptes sont abandonnés sans message (décisions et phase 3).
 - [ ] Surveiller une à deux semaines : connexions, erreurs dans la console, journaux Supabase.
-- [ ] **Retour arrière possible** en remettant `DATA_PROVIDER=gcp_bridge`. Attention : les comptes et favoris créés entre-temps dans Supabase n'existent pas dans BigQuery.
+- [ ] ~~**Retour arrière possible** en remettant `DATA_PROVIDER=gcp_bridge`.~~ Plus possible depuis le retrait du code du bridge (nettoyage C4, voir [CLEANUP.md](CLEANUP.md)) : il faudrait reprendre une ancienne version du code. Attention : les comptes et favoris créés entre-temps dans Supabase n'existent pas dans BigQuery.
 
 ## Phase 7 : nettoyer et fermer l'ancien système
 
-- [ ] Supprimer le code du bridge dans `EcoDietApi`, le code de stockage local devenu inutile et les variables `GCP_BRIDGE_*`.
-- [ ] Alléger `EcoDietApi` : ne garder que les méthodes que l'app appelle. Ne sont jamais appelées : `getAllRecettes`, `getRecetteById`, `getRecettesPreview`, `getAllOccasions`, `getAllTempsBins`, `getUserQuizScores`, `getBestQuizScore`. Les faux des tests (`_FakeApi`) passent par `noSuchMethod` : ils restent valables.
+**État au 11 décembre 2026** : la partie code est faite (cases cochées). Restent les opérations chez Google, Vercel et Supabase, qui demandent une décision et ne se font pas depuis le dépôt.
+
+- [x] Supprimer le code du bridge dans `EcoDietApi`, le code de stockage local devenu inutile et les variables `GCP_BRIDGE_*`. Fait le 11 décembre 2026 (CLEANUP.md, C3 et C4).
+- [x] Alléger `EcoDietApi` (fait le 11 décembre 2026, CLEANUP.md C1 à C7 ; l'API est aussi découpée par domaine dans `lib/services/api/`) : ne garder que les méthodes que l'app appelle. Ne sont jamais appelées : `getAllRecettes`, `getRecetteById`, `getRecettesPreview`, `getAllOccasions`, `getAllTempsBins`, `getUserQuizScores`, `getBestQuizScore`. Les faux des tests (`_FakeApi`) passent par `noSuchMethod` : ils restent valables.
 - [ ] **Fermer la faille pour de bon** :
   - arrêter le bridge Cloud Run, ou au minimum retirer `dim_utilisateur` des tables servies par `?table=` et supprimer `POST /users` ;
   - supprimer `dim_utilisateur` dans BigQuery (e-mails, empreintes, mesures de santé) : les comptes ne sont pas repris. Une fois vérifié que rien n'en dépend (phase 0), et avec ton accord, puisque c'est chez Google.
-- [ ] Archiver `server/auth`, devenu inutile, et les anciens fichiers SQL de `database/` (la source de vérité est `supabase/`). (Le projet Vercel `ecodiet-web`, qui le compilait, est déjà supprimé.)
+- [x] Archiver `server/auth`, devenu inutile, et les anciens fichiers SQL de `database/` (la source de vérité est `supabase/`). Supprimés le 11 décembre 2026 (CLEANUP.md, C2), avec les scripts d'export BigQuery ; ils restent dans l'historique Git. (Le projet Vercel `ecodiet-web`, qui le compilait, est déjà supprimé.)
 - [ ] Garder ou supprimer le projet Vercel `ecodiet_app` (aperçus de branches) une fois la bascule faite, et retirer alors `https://*-cc1337xs-projects.vercel.app/**` des Redirect URLs.
 - [ ] Décider du sort de BigQuery, Dataiku et du bucket des photos, selon la décision de la phase 0. Ne rien supprimer chez Google avant d'avoir vérifié que la production tourne sans.
 - [ ] Si des analyses ont besoin des données d'utilisateurs, ajouter un export de Supabase vers BigQuery dans le workflow hebdomadaire, sans e-mails ni mots de passe.
-- [ ] Mettre à jour `README.md`, `.env.example` et `deploy.yml` (retirer ce qui ne sert plus).
+- [x] Mettre à jour `README.md`, `.env.example` et `deploy.yml` (retirer ce qui ne sert plus). Fait le 11 décembre 2026 (CLEANUP.md, C4 et C8).
 - [x] Corriger le lien « site » du dépôt sur GitHub (roue dentée à côté de About), qui pointait vers `ecodiet-web.vercel.app`, l'ancien projet Vercel de `server/auth`, supprimé (404). Fait le 9 décembre 2026. Le site public est `https://ecodiet.github.io/ecodiet_web/` (depuis le passage du dépôt dans l'organisation EcoDiet ; l'ancienne adresse `gdemerges.github.io/ecodiet_web` répond 404).
 - [ ] Optionnel : ne plus rien charger chez Google. Flutter télécharge encore son moteur d'affichage (CanvasKit, sur `www.gstatic.com`) et des polices de secours pour les emojis et les symboles (`fonts.gstatic.com`). `flutter build web --no-web-resources-cdn` sert le moteur avec le site ; les polices de secours demandent un réglage à part. Rien à voir avec les données : à faire seulement si l'on veut zéro appel à Google.
 - [ ] Garder le projet gratuit actif : il est mis en pause après une semaine sans activité. La synchronisation hebdomadaire y contribue, mais vérifier que les conditions de Supabase le permettent. Avant une démo, ouvrir le site quelques jours avant.

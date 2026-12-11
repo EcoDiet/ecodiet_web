@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../services/ecodiet_api.dart';
 import '../../services/review_service.dart';
+import '../../utils/relative_date.dart';
 import '../../widgets/profile_avatar.dart';
-import '../home/home_controller.dart';
 import '../profile/public_profile_editor.dart';
+import '../../utils/app_colors.dart';
 
-const _green = Color(0xFF2F6B3F);
-const _dark = Color(0xFF1F2E1F);
+const _green = AppColors.green;
+const _dark = AppColors.text;
 const _star = Color(0xFFE0A526);
 
 /// « 4,5 » : moyenne à la française.
@@ -128,7 +129,6 @@ class _RecipeReviewsSectionState extends State<RecipeReviewsSection> {
   /// [ReviewService.changes] ne relise pas l'ancien cache.
   void _catalogChanged() {
     _api.invalidateCatalogCache();
-    HomeController.invalidateCache();
   }
 
   Future<void> _rate(int value) async {

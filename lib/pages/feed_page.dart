@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/recette.dart';
 import '../services/ecodiet_api.dart';
 import '../services/favorites_service.dart';
-import '../services/review_service.dart' show ReviewService, relativeDate;
+import '../services/review_service.dart' show ReviewService;
+import '../utils/relative_date.dart';
 import '../services/social_service.dart';
 import '../utils/responsive.dart';
 import '../widgets/carbon_badge.dart';
@@ -11,14 +12,15 @@ import '../widgets/cover_network_image.dart';
 import '../widgets/health_badge.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/season_badge.dart';
-import 'home/home_models.dart';
+import '../models/home_models.dart';
 import 'home/recipe_card.dart' show GoalFitPill;
 import 'recipe_infos/reviews_section.dart' show formatRating;
 import '../utils/text_labels.dart';
+import '../utils/app_colors.dart';
 
-const _green = Color(0xFF2F6B3F);
-const _ink = Color(0xFF1F2E1F);
-const _background = Color(0xFFF5ECD9);
+const _green = AppColors.green;
+const _ink = AppColors.text;
+const _background = AppColors.beige;
 
 /// Fil : les recettes des comptes que l'on suit, de la plus récente à la plus
 /// ancienne. Tant qu'il est vide, propose les dernières recettes des membres
@@ -68,7 +70,7 @@ class _FeedPageState extends State<FeedPage> {
     try {
       // Le cœur lit FavoritesService directement : pas besoin des favoris ici.
       RecipeDisplayModel display(RecettePreview r) =>
-          RecipeDisplayModel.fromPreview(r, const {});
+          RecipeDisplayModel.fromPreview(r);
       final feed = (await _api.getFollowingFeed()).map(display).toList();
       final discover = feed.isEmpty
           ? (await _api.getRecentMemberRecipes()).map(display).toList()
@@ -89,19 +91,8 @@ class _FeedPageState extends State<FeedPage> {
   }
 
   Future<void> _toggleFavorite(RecipeDisplayModel recipe) async {
-    final nowFavorite = !FavoritesService().isFavorite(recipe.id);
-    if (nowFavorite) {
-      FavoritesService().addFavorite(FavoriteRecipe(
-        id: recipe.id,
-        title: recipe.title,
-        category: recipe.category,
-        duration: recipe.duration,
-        imageUrl: recipe.imageUrl,
-      ));
-    } else {
-      FavoritesService().removeFavorite(recipe.id);
-    }
-    await _api.toggleFavorite(recipe.id, favorite: nowFavorite);
+    await FavoritesService().setFavorite(
+        recipe.toFavorite(), !FavoritesService().isFavorite(recipe.id), _api);
   }
 
   @override
@@ -377,7 +368,7 @@ class FeedPost extends StatelessWidget {
                     Container(
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [Color(0xFF2F6B3F), Color(0xFF63A96E)],
+                          colors: [AppColors.green, AppColors.lightGreen],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
@@ -471,7 +462,7 @@ class _FavoriteIcon extends StatelessWidget {
           onPressed: onToggle,
           icon: Icon(
             favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-            color: const Color(0xFFEA853D),
+            color: AppColors.orangeDark,
           ),
         );
       },

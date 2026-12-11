@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:eco_diet_v0/models/recette.dart';
-import 'package:eco_diet_v0/pages/home/home_models.dart';
+import 'package:eco_diet_v0/models/home_models.dart';
 import 'package:eco_diet_v0/pages/home/recipe_card.dart';
 import 'package:eco_diet_v0/pages/recipe_infos/recipe_info_widgets.dart';
 import 'package:eco_diet_v0/services/carbon_calculator.dart';
@@ -121,7 +121,6 @@ void main() {
         tempsBinId: 1,
         ingredients: const ['1.5 kg de boeuf macreuse', '2 carottes'],
       ),
-      const {},
     );
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(

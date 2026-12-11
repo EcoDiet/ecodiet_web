@@ -4,17 +4,17 @@ import '../utils/responsive.dart';
 import 'all_recipes_page.dart';
 import 'home/filter_panel.dart';
 import 'home/home_controller.dart';
-import 'home/home_models.dart';
+import '../models/home_models.dart';
 import 'home/quiz_card.dart';
 import 'home/recipe_card.dart';
 import 'profile/public_profile_editor.dart';
 import 'taste/taste_entry.dart';
-import 'taste/taste_recommendation.dart' show topIngredients;
+import '../services/taste_recommendation.dart' show topIngredients;
 import '../services/ecodiet_api.dart';
 import '../services/review_service.dart';
 
-export 'home/home_models.dart';
-export '../widgets/favorite_button.dart';
+export '../models/home_models.dart';
+import '../utils/app_colors.dart';
 
 class HomePage extends StatefulWidget {
   /// `controller` permet d'injecter un état préparé (tests) ; sinon la page
@@ -49,7 +49,6 @@ class _HomePageState extends State<HomePage> {
   /// cache, pour le retour à l'accueil.
   void _onReviewsChanged() {
     if (!mounted) return;
-    EcoDietApi().invalidateCatalogCache();
     _c.load(forceRefresh: true);
   }
 
@@ -102,7 +101,7 @@ class _HomePageState extends State<HomePage> {
 
     if (_c.loadWarning != null && !_c.hasRecipes) {
       return Scaffold(
-        backgroundColor: const Color(0xFFF5ECD9),
+        backgroundColor: AppColors.beige,
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -122,7 +121,7 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: const Color(0xFFF5ECD9),
+      backgroundColor: AppColors.beige,
       endDrawer: desktop
           ? Drawer(
               width: 430,
@@ -232,7 +231,7 @@ class _HomePageState extends State<HomePage> {
                                       ),
                                       style: TextButton.styleFrom(
                                         foregroundColor:
-                                            const Color(0xFF2F6B3F),
+                                            AppColors.green,
                                         minimumSize: const Size(44, 36),
                                       ),
                                     )
@@ -344,7 +343,7 @@ class _HomePageState extends State<HomePage> {
                 style: const TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF2F6B3F),
+                  color: AppColors.green,
                 ),
               ),
               const Text(
@@ -384,7 +383,7 @@ class _HomePageState extends State<HomePage> {
           style: const TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF1F2E1F),
+            color: AppColors.text,
           ),
         ),
         const SizedBox(height: 2),
@@ -453,7 +452,7 @@ class _HomePageState extends State<HomePage> {
     return Tooltip(
       message: 'Publier une recette',
       child: Material(
-        color: const Color(0xFF2F6B3F),
+        color: AppColors.green,
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
           onTap: _openPublish,
@@ -528,7 +527,7 @@ class _HomePageState extends State<HomePage> {
           button: true,
           label: 'Ouvrir les filtres',
           child: Material(
-            color: _c.hasActiveFilters ? const Color(0xFF2F6B3F) : Colors.white,
+            color: _c.hasActiveFilters ? AppColors.green : Colors.white,
             borderRadius: BorderRadius.circular(10),
             child: InkWell(
               onTap: _openFilters,
@@ -540,7 +539,7 @@ class _HomePageState extends State<HomePage> {
                   Icons.tune_rounded,
                   color: _c.hasActiveFilters
                       ? Colors.white
-                      : const Color(0xFF2F6B3F),
+                      : AppColors.green,
                 ),
               ),
             ),
@@ -574,7 +573,7 @@ class _HomePageState extends State<HomePage> {
   /// choisi s'y affiche. Le menu est une carte « Trier par » avec une icône
   /// par choix.
   Widget _buildSortButton({bool showLabel = false}) {
-    const green = Color(0xFF2F6B3F);
+    const green = AppColors.green;
     final mode = _c.sortMode;
     final sorted = _c.isSorted;
     final modes = sortMenuModes
@@ -603,7 +602,7 @@ class _HomePageState extends State<HomePage> {
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF5C6B58),
+              color: AppColors.mutedOlive,
             ),
           ),
         ),
@@ -615,14 +614,14 @@ class _HomePageState extends State<HomePage> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(
-                color: m == mode ? const Color(0xFFE3EEE0) : null,
+                color: m == mode ? AppColors.greenSurface : null,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
                 children: [
                   Icon(m.icon,
                       size: 18,
-                      color: m == mode ? green : const Color(0xFF5C6B58)),
+                      color: m == mode ? green : AppColors.mutedOlive),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -632,8 +631,8 @@ class _HomePageState extends State<HomePage> {
                         fontWeight:
                             m == mode ? FontWeight.w600 : FontWeight.w400,
                         color: m == mode
-                            ? const Color(0xFF24502F)
-                            : const Color(0xFF1F2E1F),
+                            ? AppColors.deepGreen
+                            : AppColors.text,
                       ),
                     ),
                   ),
@@ -694,7 +693,7 @@ class _HomePageState extends State<HomePage> {
       label: 'Trié par $label. Revenir au tri par pertinence',
       excludeSemantics: true,
       child: Material(
-        color: const Color(0xFFE3EEE0),
+        color: AppColors.greenSurface,
         shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
@@ -709,12 +708,12 @@ class _HomePageState extends State<HomePage> {
                   style: const TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF24502F),
+                    color: AppColors.deepGreen,
                   ),
                 ),
                 const SizedBox(width: 4),
                 const Icon(Icons.close_rounded,
-                    size: 15, color: Color(0xFF24502F)),
+                    size: 15, color: AppColors.deepGreen),
               ],
             ),
           ),
@@ -769,7 +768,7 @@ class _HomePageState extends State<HomePage> {
         'Selon tes goûts : $top',
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 13, color: Color(0xFF5C6B5C)),
+        style: const TextStyle(fontSize: 13, color: AppColors.muted),
       ),
     );
   }
@@ -854,7 +853,7 @@ class _HomePageState extends State<HomePage> {
             child: Text(
               'Page ${_c.recipePage + 1} / ${_c.totalRecipePages}',
               style: const TextStyle(
-                color: Color(0xFF1F2E1F),
+                color: AppColors.text,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -881,7 +880,7 @@ class _HomePageState extends State<HomePage> {
         Row(
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 18, color: const Color(0xFF2F6B3F)),
+              Icon(icon, size: 18, color: AppColors.green),
               const SizedBox(width: 8),
             ],
             Text(
@@ -889,7 +888,7 @@ class _HomePageState extends State<HomePage> {
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1F2E1F),
+                color: AppColors.text,
                 letterSpacing: -0.3,
               ),
             ),
@@ -901,7 +900,7 @@ class _HomePageState extends State<HomePage> {
           TextButton(
             onPressed: onViewAll,
             style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF2F6B3F),
+              foregroundColor: AppColors.green,
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,

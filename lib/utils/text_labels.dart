@@ -22,7 +22,8 @@ String normalizeTypeLabel(String rawType) {
   return normalized;
 }
 
-String _capitalize(String s) =>
+/// Première lettre en majuscule, le reste inchangé.
+String capitalizeFirst(String s) =>
     s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
 /// Types de plat des données (sans accents) et leur libellé affiché.
@@ -46,7 +47,7 @@ const Map<String, String> _typeLabels = {
 String typeDisplayLabel(String rawType) {
   final key = normalizeTypeLabel(rawType);
   if (key.isEmpty || key == 'recette') return '';
-  return _typeLabels[key] ?? _capitalize(key);
+  return _typeLabels[key] ?? capitalizeFirst(key);
 }
 
 /// Régimes des données (en anglais ou en français) et leur libellé affiché.
@@ -72,7 +73,7 @@ const Map<String, String> _dietLabels = {
 String dietDisplayLabel(String raw) {
   final value = raw.trim();
   if (value.isEmpty) return '';
-  return _dietLabels[value.toLowerCase()] ?? _capitalize(value);
+  return _dietLabels[value.toLowerCase()] ?? capitalizeFirst(value);
 }
 
 /// Allergènes des données (codes sans accents) et leur libellé affiché.
@@ -94,5 +95,22 @@ String allergenDisplayLabel(String raw) {
       .replaceAll('_', ' ')
       .replaceAll(RegExp(r'\s+'), ' ');
   if (key.isEmpty) return '';
-  return _allergenLabels[key] ?? _capitalize(key);
+  return _allergenLabels[key] ?? capitalizeFirst(key);
+}
+
+/// Occasions des données (sans accents) et leur libellé affiché.
+const Map<String, String> _occasionLabels = {
+  'noel': 'Noël',
+  'ete': 'Été',
+  'paques': 'Pâques',
+};
+
+/// Élément d'une liste des données (allergène, ustensile, occasion, type),
+/// accents rétablis (« fruits a coque » → « Fruits à coque »).
+String tagDisplayLabel(String raw) {
+  final key = raw.trim().toLowerCase();
+  return _allergenLabels[key] ??
+      _occasionLabels[key] ??
+      _typeLabels[key] ??
+      capitalizeFirst(raw.trim());
 }

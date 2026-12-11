@@ -5,9 +5,8 @@ import 'package:http/http.dart' as http;
 /// Lecture du catalogue de recettes dans Supabase, par son API REST publique.
 ///
 /// Le catalogue est public : la clé publique (`anon` ou `publishable`) suffit,
-/// sans connexion. Les deux vues lues renvoient le même format que les routes
-/// `/catalog/previews` et `/catalog/recettes/:id` de `server/auth`, ce qui
-/// permet à [EcoDietApi] de réutiliser sa lecture existante.
+/// sans connexion. [EcoDietApi] convertit les lignes des deux vues
+/// (`v_recette_preview`, `v_recette_complete`) en modèles de l'app.
 class SupabaseCatalog {
   SupabaseCatalog({
     required String url,

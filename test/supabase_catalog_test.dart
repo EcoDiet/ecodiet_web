@@ -121,7 +121,6 @@ void main() {
 
   setUp(() {
     requests = [];
-    api.configureDataBridge(enabled: true, baseUrl: 'https://bridge.example.test');
     api.configureSupabase(
       url: '$_url/',
       anonKey: 'cle-publique',
@@ -179,6 +178,12 @@ void main() {
     expect(requests, hasLength(1));
   });
 
+  test('accueil : vignettes et filtres demandés ensemble, une seule requête',
+      () async {
+    await Future.wait([api.getAllRecettesPreview(), api.getAllIngredients()]);
+    expect(requests, hasLength(1));
+  });
+
   test('filtres : les ingrédients viennent du catalogue, triés', () async {
     final ingredients = await api.getAllIngredients();
     expect(ingredients.map((i) => i.nomIngredient),
@@ -208,11 +213,32 @@ void main() {
         'https://ailleurs.test/x.jpg');
   });
 
-  test('sans adresse ou sans clé : catalogue et photos restent sur le bridge',
-      () {
+  test('sans adresse ou sans clé : ni catalogue, ni photos', () async {
     api.configureSupabase(url: _url, anonKey: ' ');
     expect(api.usesSupabaseCatalog, isFalse);
-    expect(recetteImageUrl('r1.jpg'), '${kGcpImageBaseUrl}r1.jpg');
+    expect(recetteImageUrl('r1.jpg'), '');
+    await expectLater(api.getAllRecettesPreview(), throwsException);
+    expect(await api.getRecetteComplete('r1'), isNull);
+    expect(requests, isEmpty, reason: 'aucun autre serveur contacté');
+  });
+
+  test('Supabase en panne : erreur claire, sans autre source de données',
+      () async {
+    api.configureSupabase(
+      url: _url,
+      anonKey: 'cle-publique',
+      client: MockClient((request) async {
+        requests.add(request);
+        return _json(503, {'message': 'pause'});
+      }),
+    );
+    await expectLater(
+        api.getAllRecettesPreview(),
+        throwsA(predicate(
+            (e) => '$e'.contains('Catalogue indisponible pour le moment'))));
+    expect(await api.getRecetteComplete('r1'), isNull);
+    expect(await api.getAllIngredients(), isEmpty);
+    expect(requests.every((r) => r.url.host == Uri.parse(_url).host), isTrue);
   });
 
   group('quiz', () {
@@ -244,6 +270,15 @@ void main() {
       expect(query['quiz_option.order'], 'order_index');
     });
 
+    test('Supabase en panne : erreur, et non un quiz vide', () async {
+      api.configureSupabase(
+        url: _url,
+        anonKey: 'cle-publique',
+        client: MockClient((_) async => _json(503, {'message': 'pause'})),
+      );
+      await expectLater(api.getQuizQuestions(7), throwsException);
+    });
+
     test('sans Supabase : pas de quiz, comme avant', () async {
       api.configureSupabase(url: '', anonKey: '');
       expect(await api.getAllQuizzes(), isEmpty);
@@ -260,7 +295,7 @@ void main() {
           client: MockClient((r) async => reply(r)),
         );
 
-    test('erreur du serveur : null, pour laisser le bridge prendre le relais',
+    test('erreur du serveur : null (l\'app affiche son message)',
         () async {
       final c = catalog((_) => _json(500, {'message': 'panne'}));
       expect(await c.previewRows(), isNull);

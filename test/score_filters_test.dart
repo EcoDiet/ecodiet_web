@@ -1,7 +1,7 @@
 import 'package:eco_diet_v0/pages/home/filter_panel.dart'
     show gradeRangeLabel, minRatingLabel;
-import 'package:eco_diet_v0/pages/home/home_models.dart';
-import 'package:eco_diet_v0/pages/home/recipe_filtering.dart';
+import 'package:eco_diet_v0/models/home_models.dart';
+import 'package:eco_diet_v0/services/recipe_filtering.dart';
 import 'package:eco_diet_v0/services/carbon_calculator.dart';
 import 'package:eco_diet_v0/services/goal_fit.dart';
 import 'package:eco_diet_v0/services/nutrition_calculator.dart';
@@ -131,7 +131,7 @@ void main() {
     test('recettes des membres uniquement', () {
       final recipes = [
         _recipe('membre', authorId: 'u1'),
-        _recipe('bridge'),
+        _recipe('sans auteur'),
         // Le catalogue d'origine appartient au compte officiel « ecodiet ».
         _recipe('catalogue', authorId: 'eco', authorOfficial: true),
       ];

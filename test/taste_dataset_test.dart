@@ -2,7 +2,7 @@
 // (BDD/, non versionné) : ignoré automatiquement si le CSV est absent (CI).
 import 'dart:io';
 
-import 'package:eco_diet_v0/pages/taste/taste_logic.dart';
+import 'package:eco_diet_v0/services/taste_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Dans le repo ou à côté (dossier parent), selon l'installation.

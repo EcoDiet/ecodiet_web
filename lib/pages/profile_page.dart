@@ -11,6 +11,7 @@ import 'profile/profile_controller.dart';
 import 'profile/profile_widgets.dart';
 import 'taste/taste_entry.dart';
 import '../widgets/app_navigation.dart';
+import '../utils/app_colors.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key, this.controller});
@@ -121,7 +122,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
     if (desktop) {
       return Scaffold(
-        backgroundColor: const Color(0xFFF5ECD9),
+        backgroundColor: AppColors.beige,
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -138,7 +139,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
     // Mobile : hero va sous la status bar
     return Scaffold(
-      backgroundColor: const Color(0xFFF5ECD9),
+      backgroundColor: AppColors.beige,
       body: SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 32),
         child: _buildMobileLayout(),

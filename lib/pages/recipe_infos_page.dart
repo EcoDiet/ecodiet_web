@@ -7,16 +7,18 @@ import '../services/favorites_service.dart';
 import '../models/recette.dart';
 import '../models/user.dart';
 import '../utils/responsive.dart';
+import 'folder/folder_controller.dart' show favoriteRecipeFrom;
 import 'recipe_infos/goal_fit_card.dart';
 import 'recipe_infos/health_score_card.dart';
 import 'recipe_infos/micronutrient_card.dart';
 import 'recipe_infos/recipe_info_widgets.dart';
-import 'recipe_infos/recipe_text.dart';
+import '../services/recipe_text.dart';
 import 'recipe_infos/reviews_section.dart';
-import 'taste/taste_logic.dart' show ingredientLine;
+import '../services/taste_logic.dart' show ingredientLine;
 import '../widgets/profile_avatar.dart';
 import '../widgets/cover_network_image.dart';
 import '../utils/text_labels.dart';
+import '../utils/app_colors.dart';
 
 class RecipeInfosPage extends StatefulWidget {
   final String? id;
@@ -86,7 +88,12 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     if (result != null) {
       setState(() {
         recette = result;
-        isFavorite = favResult || FavoritesService().isFavorite(recetteId);
+        // Fiche ouverte directement (lien) : l'accueil n'a pas encore rempli
+        // les favoris affichés, on y ajoute celui que l'API connaît.
+        if (favResult && !FavoritesService().isFavorite(recetteId)) {
+          FavoritesService().addFavorite(favoriteRecipeFrom(result.recette));
+        }
+        isFavorite = FavoritesService().isFavorite(recetteId);
         _folders = foldersResult;
         isLoading = false;
       });
@@ -100,23 +107,10 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
 
     final r = recette!.recette;
 
-    // Bascule locale immédiate : l'UI répond toujours, même hors ligne.
-    setState(() => isFavorite = !isFavorite);
-
-    if (isFavorite) {
-      FavoritesService().addFavorite(FavoriteRecipe(
-        id: r.recetteId,
-        title: r.titre,
-        category: 'Recette',
-        duration: r.dureeMinute > 0 ? '${r.dureeMinute} min' : '',
-        imageUrl: r.photo.isNotEmpty ? recetteImageUrl(r.photo) : null,
-      ));
-    } else {
-      FavoritesService().removeFavorite(r.recetteId);
-    }
-
-    // Synchronisation backend au mieux (nécessite une session active).
-    final success = await _api.toggleFavorite(r.recetteId, favorite: isFavorite);
+    // Bascule locale immédiate (le cœur suit FavoritesService), puis
+    // enregistrement au mieux.
+    final success = await FavoritesService()
+        .setFavorite(favoriteRecipeFrom(r), !isFavorite, _api);
     if (!mounted) return;
     if (isFavorite && !success && !_api.isLoggedIn) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -164,7 +158,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
             else
               ..._folders.map((folder) => ListTile(
                     leading:
-                        const Icon(Icons.folder, color: Color(0xFF2F6B3F)),
+                        const Icon(Icons.folder, color: AppColors.green),
                     title: Text(folder.label),
                     onTap: () async {
                       final messenger = ScaffoldMessenger.of(context);
@@ -248,7 +242,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                         shape: BoxShape.circle,
                         border: selectedColor == color
                             ? Border.all(
-                                color: const Color(0xFF1F2E1F),
+                                color: AppColors.text,
                                 width: 2.5,
                               )
                             : null,
@@ -396,7 +390,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5ECD9),
+      backgroundColor: AppColors.beige,
       body: CustomScrollView(
         slivers: [
           _buildMobileSliverAppBar(),
@@ -419,7 +413,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
       expandedHeight: 260,
       pinned: true,
       elevation: 0,
-      backgroundColor: const Color(0xFF1F3A24),
+      backgroundColor: AppColors.darkGreen,
       leading: Padding(
         padding: const EdgeInsets.all(8),
         child: Material(
@@ -472,7 +466,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
             Container(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xFF1F3A24), Color(0xFF2F6B3F)],
+                  colors: [AppColors.darkGreen, AppColors.green],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -525,7 +519,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
           style: const TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF1F2E1F),
+            color: AppColors.text,
             height: 1.2,
           ),
         ),
@@ -545,14 +539,14 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
             padding:
                 const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(
-              color: const Color(0xFF2F6B3F).withValues(alpha: 0.1),
+              color: AppColors.green.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
               category,
               style: const TextStyle(
                 fontSize: 13,
-                color: Color(0xFF2F6B3F),
+                color: AppColors.green,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -720,7 +714,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
             icon: const Icon(Icons.arrow_back, size: 20),
             label: const Text('Retour'),
             style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF2F6B3F),
+              foregroundColor: AppColors.green,
             ),
           ),
         ],
@@ -786,7 +780,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                     style: const TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1F2E1F),
+                      color: AppColors.text,
                     ),
                   ),
                   if (recette?.auteurId case final auteurId?) ...[
@@ -857,14 +851,14 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
           icon: Icons.access_time,
           label: 'Temps',
           value: durationStr,
-          color: const Color(0xFF2F6B3F),
+          color: AppColors.green,
         ),
         const SizedBox(width: 12),
         InfoCard(
           icon: Icons.trending_up,
           label: 'Difficulté',
           value: difficulty,
-          color: const Color(0xFF2F6B3F),
+          color: AppColors.green,
         ),
       ],
     );

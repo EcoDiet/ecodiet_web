@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../services/nutrition_calculator.dart';
 import '../../widgets/health_badge.dart';
+import '../../utils/app_colors.dart';
 
-const _green = Color(0xFF2F6B3F);
-const _dark = Color(0xFF1F2E1F);
+const _green = AppColors.green;
+const _dark = AppColors.text;
 
 /// « 12,5 » : nombre à la française.
 String _fr(double value, {int decimals = 1}) =>

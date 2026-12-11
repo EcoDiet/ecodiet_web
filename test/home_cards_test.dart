@@ -1,4 +1,4 @@
-import 'package:eco_diet_v0/pages/home/home_models.dart';
+import 'package:eco_diet_v0/models/home_models.dart';
 import 'package:eco_diet_v0/pages/home/quiz_card.dart';
 import 'package:eco_diet_v0/pages/home/recipe_card.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +8,7 @@ Widget _wrap(Widget child) =>
     MaterialApp(home: Scaffold(body: Center(child: child)));
 
 void main() {
-  final quiz = Quiz(id: '1', title: 'Les légumes', description: 'Saison');
+  final quiz = QuizPreview(id: '1', title: 'Les légumes', description: 'Saison');
 
   for (final desktop in [true, false]) {
     testWidgets('QuizCard affiche titre et bouton (desktop: $desktop)',

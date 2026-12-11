@@ -8,47 +8,29 @@ import '../../services/ecodiet_api.dart';
 import '../../services/favorites_service.dart';
 import '../../services/goal_fit.dart';
 import '../../utils/text_labels.dart';
-import '../taste/taste_logic.dart'
-    show constraintsFromPreferences, isRecipeAllowed;
-import '../taste/taste_recommendation.dart';
-import 'home_models.dart';
-import 'recipe_filtering.dart';
+import '../../services/taste_recommendation.dart';
+import '../../models/home_models.dart';
+import '../../services/recipe_filtering.dart';
 
 /// Données brutes de l'accueil gardées en mémoire entre deux visites.
+/// Quiz et préférences gardés entre deux affichages de l'accueil. Le
+/// catalogue (vignettes, ingrédients) n'est pas gardé ici : l'API le garde en
+/// cache, une seule fois pour toute l'app (`invalidateCatalogCache`).
 class _HomeDataCache {
   final DateTime fetchedAt;
-  final List<RecettePreview> previews;
   final List quizzes;
-  final List<Ingredient> ingredientRefs;
-  final List<Equipement> equipementRefs;
-  final List<Regime> regimeRefs;
-  final List<TypePlat> typePlatRefs;
-  final List<Allergene> allergeneRefs;
   final List<UserPreference> userPreferences;
 
   _HomeDataCache({
     required this.fetchedAt,
-    required this.previews,
     required this.quizzes,
-    required this.ingredientRefs,
-    required this.equipementRefs,
-    required this.regimeRefs,
-    required this.typePlatRefs,
-    required this.allergeneRefs,
     required this.userPreferences,
   });
 
-  /// Même contenu, horodaté maintenant (le cache est renouvelé à chaque
-  /// affichage, comme avant l'extraction du contrôleur).
+  /// Même contenu, horodaté maintenant (renouvelé à chaque affichage).
   _HomeDataCache touched() => _HomeDataCache(
         fetchedAt: DateTime.now(),
-        previews: previews,
         quizzes: quizzes,
-        ingredientRefs: ingredientRefs,
-        equipementRefs: equipementRefs,
-        regimeRefs: regimeRefs,
-        typePlatRefs: typePlatRefs,
-        allergeneRefs: allergeneRefs,
         userPreferences: userPreferences,
       );
 }
@@ -66,8 +48,8 @@ class HomeController extends ChangeNotifier {
   static const Duration _memoryCacheTtl = Duration(minutes: 3);
   static _HomeDataCache? _memoryCache;
 
-  /// Vide le cache partagé : les données (préférences comprises) seront
-  /// rechargées au prochain affichage de l'accueil.
+  /// Vide le cache partagé : quiz et préférences seront relus au prochain
+  /// affichage de l'accueil (le catalogue, lui, se vide dans l'API).
   static void invalidateCache() => _memoryCache = null;
 
   /// Vide le cache partagé (utile en test).
@@ -80,16 +62,14 @@ class HomeController extends ChangeNotifier {
   List<RecipeDisplayModel> _recipeSource = [];
   List<RecipeDisplayModel> _recommendedRecipes = [];
   List<RecipeDisplayModel> _visibleRecipes = [];
-  List<Quiz> _quizzes = [];
+  List<QuizPreview> _quizzes = [];
   bool _isLoading = true;
   int _recipePage = 0;
   int _filteredRecipeCount = 0;
   bool _hasNextRecipePage = false;
   String? _loadWarning;
   List<String> _ingredientOptionsFromRef = [];
-  List<String> _utensilOptionsFromRef = [];
   List<String> _dietOptionsFromRef = [];
-  List<String> _allergenOptionsFromRef = [];
   TasteProfile? _tasteProfile;
   Map<String, List<IngredientPreference>> _reasons = const {};
   Set<String> _alreadyLiked = const {};
@@ -104,7 +84,7 @@ class HomeController extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get loadWarning => _loadWarning;
   bool get hasRecipes => _recipeSource.isNotEmpty;
-  List<Quiz> get quizzes => _quizzes;
+  List<QuizPreview> get quizzes => _quizzes;
   String get searchQuery => _searchQuery;
   RecipeFilters get filters => _filters;
   RecipeSortMode get sortMode => _sortMode;
@@ -175,7 +155,6 @@ class HomeController extends ChangeNotifier {
   }
 
   List<String> get utensilOptions {
-    if (_utensilOptionsFromRef.isNotEmpty) return _utensilOptionsFromRef;
     final fromData = _recipeSource
         .expand((r) => r.utensils.split(','))
         .map((e) => e.trim())
@@ -197,7 +176,6 @@ class HomeController extends ChangeNotifier {
   }
 
   List<String> get allergenOptions {
-    if (_allergenOptionsFromRef.isNotEmpty) return _allergenOptionsFromRef;
     final fromData = _recipeSource
         .expand((r) => r.allergens.split(','))
         .map(allergenDisplayLabel)
@@ -255,15 +233,10 @@ class HomeController extends ChangeNotifier {
   /// faute de session (l'UI peut alors inviter à se connecter).
   Future<bool> toggleFavorite(RecipeDisplayModel recipe) async {
     final nowFavorite = !FavoritesService().isFavorite(recipe.id);
-    recipe.isFavorite = nowFavorite;
-    if (nowFavorite) {
-      FavoritesService().addFavorite(_favoriteOf(recipe));
-    } else {
-      FavoritesService().removeFavorite(recipe.id);
-    }
+    final saving =
+        FavoritesService().setFavorite(recipe.toFavorite(), nowFavorite, _api);
     _notify();
-
-    final success = await _api.toggleFavorite(recipe.id, favorite: nowFavorite);
+    final success = await saving;
     return nowFavorite && !success && !_api.isLoggedIn;
   }
 
@@ -278,54 +251,46 @@ class HomeController extends ChangeNotifier {
     unawaited(_api.loadGoal());
 
     final cache = _memoryCache;
-    if (!forceRefresh &&
+    final cached = !forceRefresh &&
         cache != null &&
-        DateTime.now().difference(cache.fetchedAt) < _memoryCacheTtl) {
-      final (favoriteIds, taste) =
-          await (_api.getFavoriteIds(), tasteFuture).wait;
-      _tasteProfile = taste;
-      _memoryCache = cache.touched();
-      _apply(cache, favoriteIds);
-      await _applyPendingFavorites();
-      return;
+        DateTime.now().difference(cache.fetchedAt) < _memoryCacheTtl;
+    if (forceRefresh) _api.invalidateCatalogCache();
+    if (!cached) {
+      _isLoading = true;
+      _notify();
     }
 
-    _isLoading = true;
-    _notify();
-
     try {
-      // Previews legeres: on filtre toute la data puis on affiche 25 cartes.
+      // Tout le catalogue (en cache dans l'API) ; 25 cartes affichées.
       final results = await Future.wait([
         _api.getAllRecettesPreview(),
         _api.getFavoriteIds(),
-        _api.getAllQuizzes(),
         _api.getAllIngredients(),
-        _api.getAllEquipements(),
-        _api.getAllRegimes(),
-        _api.getAllTypesPlat(),
-        _api.getAllAllergenes(),
-        _api.getUserPreferences(),
+        if (!cached) _api.getAllQuizzes(),
+        if (!cached) _api.getUserPreferences(),
       ]);
       _tasteProfile = await tasteFuture;
 
-      final fresh = _HomeDataCache(
-        fetchedAt: DateTime.now(),
-        previews: results[0] as List<RecettePreview>,
-        quizzes: results[2] as List,
-        ingredientRefs: results[3] as List<Ingredient>,
-        equipementRefs: results[4] as List<Equipement>,
-        regimeRefs: results[5] as List<Regime>,
-        typePlatRefs: results[6] as List<TypePlat>,
-        allergeneRefs: results[7] as List<Allergene>,
-        userPreferences: results[8] as List<UserPreference>,
+      final data = cached
+          ? cache.touched()
+          : _HomeDataCache(
+              fetchedAt: DateTime.now(),
+              quizzes: results[3] as List,
+              userPreferences: results[4] as List<UserPreference>,
+            );
+      _memoryCache = data;
+      _apply(
+        results[0] as List<RecettePreview>,
+        results[2] as List<Ingredient>,
+        data,
+        results[1] as Set<String>,
       );
-      _memoryCache = fresh;
-      _apply(fresh, results[1] as Set<String>);
       await _applyPendingFavorites();
     } catch (e) {
       _tasteProfile = await tasteFuture;
       _isLoading = false;
-      _loadWarning = 'Erreur chargement data bridge: $e';
+      _loadWarning =
+          'Les recettes n\'ont pas pu être chargées. Réessaie dans quelques instants.';
       debugPrint('Erreur chargement données: $e');
       _notify();
     }
@@ -355,80 +320,52 @@ class HomeController extends ChangeNotifier {
     for (final id in profile.pendingFavoriteIds) {
       final recipe = byId[id];
       if (recipe == null || FavoritesService().isFavorite(id)) continue;
-      recipe.isFavorite = true;
-      FavoritesService().addFavorite(_favoriteOf(recipe));
-      await _api.addToFavorites(id);
+      await FavoritesService().setFavorite(recipe.toFavorite(), true, _api);
     }
     _tasteProfile = await _api
         .saveTasteProfile(profile.copyWith(pendingFavoriteIds: const {}));
     _notify();
   }
 
-  void _apply(_HomeDataCache data, Set<String> favoriteIds) {
-    final models = data.previews
-        .map((r) => RecipeDisplayModel.fromPreview(r, favoriteIds))
+  void _apply(List<RecettePreview> previews, List<Ingredient> ingredientRefs,
+      _HomeDataCache data, Set<String> favoriteIds) {
+    final models = previews
+        .map((r) => RecipeDisplayModel.fromPreview(r))
         .toList();
 
     final favService = FavoritesService();
     favService.clear();
     for (final recipe in models.where((m) => favoriteIds.contains(m.id))) {
-      favService.addFavorite(_favoriteOf(recipe));
+      favService.addFavorite(recipe.toFavorite());
     }
 
-    _loadWarning = (_api.isBridgeMode && models.isEmpty)
-        ? 'Aucune recette reçue depuis l\'API Cloud Run. Vérifie le service et son JSON.'
-        : null;
+    _loadWarning = null;
     _recipeSource = models;
     // Libellés de filtre : calculés sans accents pour regrouper les
     // variantes, puis réaccentués d'après les noms des recettes.
     _ingredientOptionsFromRef = withAccents(
-      data.ingredientRefs
+      ingredientRefs
           .map((i) => ingredientFilterLabel(i.nomIngredient))
           .where((v) => v.isNotEmpty),
       [
-        ...data.ingredientRefs.map((i) => i.nomIngredient),
+        ...ingredientRefs.map((i) => i.nomIngredient),
         ..._namesOf((r) => r.ingredients),
-      ],
-    );
-    _utensilOptionsFromRef = withAccents(
-      data.equipementRefs
-          .map((e) => asciiFilterLabel(e.nomEquipement)
-              .replaceFirst(RegExp(r'^\d+\s+'), ''))
-          .where((v) => v.isNotEmpty),
-      [
-        ...data.equipementRefs.map((e) => e.nomEquipement),
-        ..._namesOf((r) => r.utensils),
       ],
     );
     _dietOptionsFromRef = withAccents(
         [
-          ...data.regimeRefs.map((r) => dietDisplayLabel(r.libelle)),
           ...models.map((m) => typeDisplayLabel(m.category)),
-          // Régimes présents dans les recettes : en mode bridge, la table de
-          // référence des régimes n'est pas chargée.
           ...models.map((m) => dietDisplayLabel(m.diets)),
         ].where((v) => v.isNotEmpty),
         const []);
-    _allergenOptionsFromRef = withAccents(
-      data.allergeneRefs
-          .map((a) => allergenDisplayLabel(a.libelle))
-          .where((v) => v.isNotEmpty),
-      [
-        ...data.allergeneRefs.map((a) => a.libelle),
-        ..._namesOf((r) => r.allergens),
-      ],
-    );
     // Filtres stricts (allergies, régime) d'abord, puis classement selon les
     // swipes : pourcentages par ingrédient + type, régime, durée.
-    // `buildRecommendedRecipes` se fie aux étiquettes d'allergènes, souvent
-    // incomplètes : on vérifie aussi les ingrédients (lait, fromages…).
-    final constraints = constraintsFromPreferences(data.userPreferences);
     final recommendations = rankRecommendations(
       buildRecommendedRecipes(
         models,
         data.userPreferences,
         selectedDietFilters: _filters.diets,
-      ).where((r) => isRecipeAllowed(r, constraints)).toList(),
+      ),
       _tasteProfile,
       catalog: models,
     );
@@ -437,7 +374,7 @@ class HomeController extends ChangeNotifier {
     _alreadyLiked = recommendations.alreadyLiked;
     _ingredientPreferences = recommendations.preferences;
     _quizzes = data.quizzes
-        .map((q) => Quiz(
+        .map((q) => QuizPreview(
               id: q.quizId?.toString() ?? '',
               title: q.title,
               description: q.description ?? '',
@@ -471,14 +408,6 @@ class HomeController extends ChangeNotifier {
     _hasNextRecipePage = start + recipesPerPage < matching.length;
     _notify();
   }
-
-  FavoriteRecipe _favoriteOf(RecipeDisplayModel recipe) => FavoriteRecipe(
-        id: recipe.id,
-        title: recipe.title,
-        category: recipe.category,
-        duration: recipe.duration,
-        imageUrl: recipe.imageUrl,
-      );
 
   void _notify() {
     if (!_disposed) notifyListeners();

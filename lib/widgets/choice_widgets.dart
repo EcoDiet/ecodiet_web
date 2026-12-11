@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import '../utils/app_colors.dart';
 
 // Pastilles et liste de suggestions partagées par le panneau de filtres et
 // la page « Nouvelle recette ».
 
-const _green = Color(0xFF2F6B3F);
-const _dark = Color(0xFF1F2E1F);
+const _green = AppColors.green;
+const _dark = AppColors.text;
 const _sand = Color(0xFFF4EFE4);
 const _chipText = Color(0xFF3D4A39);
 

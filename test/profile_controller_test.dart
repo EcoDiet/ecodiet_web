@@ -321,7 +321,7 @@ void main() {
       ));
       expect(ok, isTrue);
       expect(api.calls, ['prefs vegan soy']);
-      expect(c.displayPreferences.map((p) => p.value), ['Végétalien', 'Soja']);
+      expect(c.displayPreferences.map((p) => p.value), ['Végan', 'Soja']);
 
       await c.saveProfile(
           (prenom: 'Anna', nom: 'Lopez', regime: null, allergies: <String>{}));

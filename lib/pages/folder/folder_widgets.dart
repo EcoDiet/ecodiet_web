@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../services/favorites_service.dart' show FavoriteRecipe;
 import 'folder_controller.dart' show recipeCountLong, recipeCountShort;
 import '../../utils/text_labels.dart';
+import '../../utils/app_colors.dart';
 
 void openRecipe(BuildContext context, FavoriteRecipe recipe) {
   Navigator.pushNamed(context, '/recipe', arguments: {
@@ -41,7 +42,7 @@ class FolderDesktopHeader extends StatelessWidget {
               icon: const Icon(Icons.arrow_back, size: 20),
               label: const Text('Retour'),
               style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFF2F6B3F)),
+                  foregroundColor: AppColors.green),
             ),
             const SizedBox(width: 8),
           ],
@@ -68,7 +69,7 @@ class FolderDesktopHeader extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1F2E1F),
+                    color: AppColors.text,
                   ),
                 ),
                 Text(
@@ -146,7 +147,7 @@ class DesktopFolderCard extends StatelessWidget {
                   width: 90,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF2F6B3F), Color(0xFF63A96E)],
+                      colors: [AppColors.green, AppColors.lightGreen],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -178,7 +179,7 @@ class DesktopFolderCard extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1F2E1F),
+                            color: AppColors.text,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -187,7 +188,7 @@ class DesktopFolderCard extends StatelessWidget {
                         Text(
                           typeDisplayLabel(recipe.category),
                           style: const TextStyle(
-                              fontSize: 12, color: Color(0xFF2F6B3F)),
+                              fontSize: 12, color: AppColors.green),
                         ),
                       ],
                     ),
@@ -228,8 +229,8 @@ class FolderMobileHero extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            isFavorites ? const Color(0xFF3A1F1F) : const Color(0xFF1F3A24),
-            isFavorites ? const Color(0xFFB03A2E) : const Color(0xFF2F6B3F),
+            isFavorites ? const Color(0xFF3A1F1F) : AppColors.darkGreen,
+            isFavorites ? const Color(0xFFB03A2E) : AppColors.green,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -310,7 +311,7 @@ class FolderMobileHeaderWithBack extends StatelessWidget {
                 child: const Padding(
                   padding: EdgeInsets.all(12),
                   child: Icon(Icons.arrow_back_ios_new_rounded,
-                      size: 20, color: Color(0xFF1F2E1F)),
+                      size: 20, color: AppColors.text),
                 ),
               ),
             ),
@@ -338,7 +339,7 @@ class FolderMobileHeaderWithBack extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1F2E1F),
+                      color: AppColors.text,
                     ),
                   ),
                   Text(
@@ -449,7 +450,7 @@ class MobileFolderCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: recipe.imageUrl == null
                       ? const LinearGradient(
-                          colors: [Color(0xFF2F6B3F), Color(0xFF63A96E)],
+                          colors: [AppColors.green, AppColors.lightGreen],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         )
@@ -480,7 +481,7 @@ class MobileFolderCard extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1F2E1F),
+                          color: AppColors.text,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -494,7 +495,7 @@ class MobileFolderCard extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF2F6B3F)
+                                color: AppColors.green
                                     .withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(20),
                               ),
@@ -502,7 +503,7 @@ class MobileFolderCard extends StatelessWidget {
                                 typeDisplayLabel(recipe.category),
                                 style: const TextStyle(
                                   fontSize: 11,
-                                  color: Color(0xFF2F6B3F),
+                                  color: AppColors.green,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -554,7 +555,7 @@ class FolderEmptyState extends StatelessWidget {
             decoration: BoxDecoration(
               color: isFavorites
                   ? Colors.red[50]
-                  : const Color(0xFFF4A259).withValues(alpha: 0.1),
+                  : AppColors.orange.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -571,7 +572,7 @@ class FolderEmptyState extends StatelessWidget {
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF1F2E1F),
+              color: AppColors.text,
             ),
           ),
           const SizedBox(height: 8),

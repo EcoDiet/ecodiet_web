@@ -12,7 +12,7 @@ import '../services/season_calendar.dart';
 import '../widgets/carbon_badge.dart';
 import '../widgets/choice_widgets.dart';
 import '../widgets/health_badge.dart';
-import 'home/home_controller.dart';
+import '../utils/app_colors.dart';
 
 // Identifiants des tables dim_* (identiques dans tous les projets : le
 // catalogue est importé avec ses identifiants). publier_recette les vérifie.
@@ -61,14 +61,14 @@ const _months = [
   'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
 ];
 
-const _green = Color(0xFF2F6B3F);
-const _orange = Color(0xFFEA853D);
-const _dark = Color(0xFF1F2E1F);
-const _muted = Color(0xFF5C6B58);
+const _green = AppColors.green;
+const _orange = AppColors.orangeDark;
+const _dark = AppColors.text;
+const _muted = AppColors.mutedOlive;
 const _line = Color(0xFFECE4D3);
-const _border = Color(0xFFD9CFBB);
-const _cream = Color(0xFFF5ECD9);
-const _red = Color(0xFFC0392B);
+const _border = AppColors.beigeBorder;
+const _cream = AppColors.beige;
+const _red = AppColors.error;
 
 /// Largeur à partir de laquelle l'aperçu passe dans une colonne à gauche.
 const _twoColumnsWidth = 900.0;
@@ -83,7 +83,7 @@ class _IngredientRow {
   IngredientUnit unit = IngredientUnit.gram;
 
   String get line =>
-      ingredientLine(parseQuantity(quantity.text), unit, name.text);
+      composeIngredientLine(parseQuantity(quantity.text), unit, name.text);
 
   void dispose() {
     quantity.dispose();
@@ -273,7 +273,6 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
         occasions: _occasionsChoisies.toList(),
       ));
       _api.invalidateCatalogCache();
-      HomeController.invalidateCache();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Recette publiée !')),

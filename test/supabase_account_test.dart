@@ -90,7 +90,6 @@ void main() {
         authFlowType: AuthFlowType.implicit,
       ),
     );
-    api.configureDataBridge(enabled: true, baseUrl: 'https://bridge.example.test');
     api.configureSupabase(
       url: _url,
       anonKey: 'cle-publique',
@@ -244,6 +243,166 @@ void main() {
       expect(upsert.headers['Prefer'], contains('merge-duplicates'));
     });
 
+    Map<String, dynamic> lastState() => jsonDecode(requests
+        .lastWhere((r) =>
+            r.method == 'POST' && r.url.path == '/rest/v1/user_state')
+        .body)['state'] as Map<String, dynamic>;
+
+    List<Map<String, dynamic>> profilePatches() => requests
+        .where((r) =>
+            r.method == 'PATCH' && r.url.path == '/rest/v1/utilisateurs')
+        .map((r) => Map<String, dynamic>.from(jsonDecode(r.body) as Map))
+        .toList();
+
+    test('préférences et nom : une seule source, la table utilisateurs',
+        () async {
+      await signIn();
+      routes['PATCH /rest/v1/utilisateurs'] = (_) => _json(200, <Object>[]);
+      requests.clear();
+
+      expect(
+          await api.saveUserPreferences(
+              regime: 'vegetarian', allergies: {'gluten'}),
+          isTrue);
+      final result = await api.updateProfile(prenom: 'Anna', nom: 'L');
+      expect(result.isSuccess, isTrue);
+      expect(api.currentUser!.prenom, 'Anna');
+
+      expect(profilePatches(), [
+        {
+          'regime': 'vegetarian',
+          'allergies': ['gluten']
+        },
+        {'nom': 'L', 'prenom': 'Anna'},
+      ]);
+      // Plus de copie dans user_state.
+      expect(requests.where((r) => r.url.path == '/rest/v1/user_state'),
+          isEmpty);
+    });
+
+    test('profil refusé par Supabase : l\'app le dit au lieu de « enregistré »',
+        () async {
+      await signIn();
+      routes['PATCH /rest/v1/utilisateurs'] =
+          (_) => _json(500, {'message': 'panne'});
+
+      expect(
+          await api.saveUserPreferences(regime: 'vegan', allergies: {}),
+          isFalse);
+      final result = await api.updateProfile(prenom: 'Zoé');
+      expect(result.isSuccess, isFalse);
+      expect(api.currentUser!.prenom, 'Ana');
+    });
+
+    test('anciennes copies de user_state : reprises une fois dans utilisateurs',
+        () async {
+      routes['PATCH /rest/v1/utilisateurs'] = (_) => _json(200, <Object>[]);
+      await signIn(state: {
+        'favorites': ['r1'],
+        'preferences': {
+          'regime': 'vegan',
+          'allergies': ['soy']
+        },
+        'identity': {'nom': 'L', 'prenom': 'Anna'},
+      });
+
+      expect(profilePatches(), [
+        {
+          'regime': 'vegan',
+          'allergies': ['soy']
+        },
+        {'nom': 'L', 'prenom': 'Anna'},
+      ]);
+      expect(api.currentUser!.prenom, 'Anna');
+      expect(lastState(), {
+        'favorites': ['r1']
+      });
+      final prefs = await api.getUserPreferences();
+      expect(prefs.map((p) => '${p.label}=${p.value}'),
+          contains('Régime=vegetarian'),
+          reason: 'la base fait foi une fois la reprise faite');
+    });
+
+    test('reprise impossible (panne) : les anciennes copies sont gardées',
+        () async {
+      routes['PATCH /rest/v1/utilisateurs'] =
+          (_) => _json(500, {'message': 'panne'});
+      await signIn(state: {
+        'preferences': {'regime': 'vegan', 'allergies': <String>[]},
+      });
+      requests.clear();
+
+      await api.addToFavorites('r2');
+      expect(lastState(), {
+        'favorites': ['r2'],
+        'preferences': {'regime': 'vegan', 'allergies': []},
+      });
+    });
+
+    test('accueil : objectif et préférences lus en une seule requête',
+        () async {
+      await signIn();
+      requests.clear();
+      await Future.wait([api.loadGoal(force: true), api.getUserPreferences()]);
+      expect(
+          requests.where((r) =>
+              r.method == 'GET' && r.url.path == '/rest/v1/utilisateurs'),
+          hasLength(1));
+    });
+
+    test('compte vide sur le serveur : les données de l\'appareil y sont '
+        'envoyées', () async {
+      await signIn();
+      await api.addToFavorites('r3');
+      await api.logout();
+      requests.clear();
+
+      await signIn();
+
+      expect(jsonDecode(only('POST', '/rest/v1/user_state').body)['state']
+          ['favorites'], ['r3']);
+    });
+
+    test('données du compte illisibles : la connexion réussit quand même',
+        () async {
+      routes['POST /auth/v1/token'] = (_) => _json(200, _session());
+      routes['GET /rest/v1/utilisateurs'] = (_) => _json(200, [
+            {'nom': 'Durand', 'prenom': 'Ana'}
+          ]);
+      routes['GET /rest/v1/user_state'] = (_) => http.Response('panne', 503);
+
+      final result =
+          await api.login(email: 'ana@exemple.fr', password: 'secret123');
+
+      expect(result.isSuccess, isTrue, reason: result.error);
+    });
+
+    test('favoris : recettes lues dans le catalogue', () async {
+      api.configureSupabase(
+        url: _url,
+        anonKey: 'cle-publique',
+        client: MockClient((_) async => _json(200, [
+              {'recette_id': 'r1', 'titre': 'Curry', 'duree_minute': 30},
+              {
+                'recette_id': 'r2',
+                'titre': 'Soupe',
+                'photo': 's.jpg',
+                'duree_minute': 15
+              },
+            ])),
+        accountClient: client,
+      );
+      await signIn(state: {
+        'favorites': ['r2']
+      });
+
+      final favorites = await api.getFavorites();
+
+      expect(favorites.single.titre, 'Soupe');
+      expect(favorites.single.photo, 's.jpg');
+      expect(favorites.single.dureeMinute, 15);
+    });
+
     test('déconnexion : session Supabase fermée', () async {
       await signIn();
       await api.logout();
@@ -266,6 +425,21 @@ void main() {
       await signIn();
       expect(await api.restoreSession(), isTrue);
       expect(api.currentUser!.userId, _uid);
+    });
+
+    test('plus de déconnexion après 2 heures : la session Supabase fait foi',
+        () async {
+      await signIn();
+      // Ancienne date d'activité laissée par une version précédente.
+      await const FlutterSecureStorage().write(
+          key: 'bridge_session_last_activity',
+          value: DateTime.utc(2020).toIso8601String());
+      expect(await api.restoreSession(), isTrue);
+      await api.logout();
+      expect(
+          await const FlutterSecureStorage()
+              .read(key: 'bridge_session_last_activity'),
+          isNull);
     });
   });
 

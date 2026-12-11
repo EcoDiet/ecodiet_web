@@ -4,13 +4,14 @@ import '../../utils/responsive.dart';
 import '../../widgets/carbon_badge.dart';
 import '../../widgets/health_badge.dart';
 import '../../services/goal_fit.dart';
-import 'recipe_filtering.dart' show recipeGoalFit;
+import '../../services/recipe_filtering.dart' show recipeGoalFit;
 import '../../widgets/season_badge.dart';
 import '../recipe_infos/reviews_section.dart' show formatRating;
-import 'home_models.dart';
+import '../../models/home_models.dart';
 import '../../widgets/cover_network_image.dart';
 import '../../widgets/profile_avatar.dart' show OfficialBadge;
 import '../../utils/text_labels.dart';
+import '../../utils/app_colors.dart';
 
 /// Carte recette (accueil, « Voir tout », profil) : une grande photo avec
 /// ses badges (saison, durée, scores, « Pour toi »), puis le titre et une
@@ -37,7 +38,7 @@ class RecipeCard extends StatelessWidget {
     fontSize: 16,
     fontWeight: FontWeight.bold,
     height: 1.25,
-    color: Color(0xFF1F2E1F),
+    color: AppColors.text,
   );
 
   /// Pseudo de l'auteur à afficher (membre ou compte officiel), ou `null`.
@@ -97,7 +98,7 @@ class RecipeCard extends StatelessWidget {
                     Container(
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [Color(0xFF2F6B3F), Color(0xFF63A96E)],
+                          colors: [AppColors.green, AppColors.lightGreen],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
@@ -238,7 +239,7 @@ class RecipeCard extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF2F6B3F),
+                color: AppColors.green,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -266,7 +267,7 @@ class RecipeCard extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF1F2E1F),
+                color: AppColors.text,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -298,7 +299,7 @@ class GoalFitPill extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
             decoration: BoxDecoration(
-              color: const Color(0xFF2F6B3F),
+              color: AppColors.green,
               borderRadius: BorderRadius.circular(20),
             ),
             child: const Row(

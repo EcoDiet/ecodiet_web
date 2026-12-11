@@ -115,7 +115,9 @@ class SocialService {
   Future<bool> isPseudoAvailable(String pseudo) async {
     final result =
         await _client.rpc('pseudo_disponible', params: {'p_pseudo': pseudo});
-    return result == true;
+    // Comme à l'inscription : en cas de doute, on laisse continuer, la base
+    // refuse de toute façon un pseudo en double.
+    return result != false;
   }
 
   /// Crée ou modifie son profil. [newPhoto] remplace la photo ; [removePhoto]

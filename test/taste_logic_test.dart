@@ -2,9 +2,9 @@ import 'dart:math';
 
 import 'package:eco_diet_v0/models/taste_profile.dart';
 import 'package:eco_diet_v0/models/user.dart' show UserPreference;
-import 'package:eco_diet_v0/pages/home/home_models.dart';
-import 'package:eco_diet_v0/pages/home/recipe_filtering.dart';
-import 'package:eco_diet_v0/pages/taste/taste_logic.dart';
+import 'package:eco_diet_v0/models/home_models.dart';
+import 'package:eco_diet_v0/services/recipe_filtering.dart';
+import 'package:eco_diet_v0/services/taste_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 RecipeDisplayModel _r(
@@ -108,7 +108,7 @@ void main() {
       expect(recipeTagList('1 hachoir, 2 casseroles, 1 hachoir'),
           ['Hachoir', 'Casseroles']);
       expect(recipeTagList('fruits_a_coque, oeuf, celeri'),
-          ['Fruits à coque', 'Œufs', 'Céleri']);
+          ['Fruits à coque', 'Œuf', 'Céleri']);
       expect(recipeTagList(''), isEmpty);
     });
 
@@ -245,7 +245,7 @@ void main() {
         ],
       );
       final labels = topTasteLabels(p);
-      expect(labels, contains('Végétalien'));
+      expect(labels, contains('Végan'));
       expect(labels, contains('Lentilles'));
       expect(labels, isNot(contains('Viande')));
     });
