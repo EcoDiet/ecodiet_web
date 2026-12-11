@@ -98,6 +98,55 @@ void main() {
         isTrue);
   });
 
+  group('ingrédients avec « d\' »', () {
+    test('apostrophe perdue par les données remise dans le libellé', () {
+      expect(ingredientFilterLabel('huile darachide'), "Huile d'arachide");
+      expect(ingredientFilterLabel('1 c. à soupe d huile dargan'),
+          "Huile d'argan");
+      expect(ingredientFilterLabel("2 c. à soupe d'huile d'arachide"),
+          "Huile d'arachide");
+    });
+
+    test('« dolive » et « d\'olive » : un seul libellé', () {
+      for (final raw in [
+        'huile dolive',
+        "huile d'olive",
+        'huile d’olive',
+        "3 cuillères à soupe d'huile d'olive",
+        '"2 cuillères à café d huile dolive"',
+      ]) {
+        expect(ingredientFilterLabel(raw), "Huile d'olive", reason: raw);
+      }
+    });
+
+    test('article « l\' » et litre : pas dans le libellé', () {
+      expect(ingredientFilterLabel('lhuile'), 'Huile');
+      expect(ingredientFilterLabel('1 l huile'), 'Huile');
+    });
+
+    test('un libellé redonne le même libellé (choix d\'un filtre)', () {
+      for (final raw in [
+        'huile darachide',
+        "filet d'huile",
+        'huile dolive',
+        '200 g de tomates',
+        'Amandes émondées',
+      ]) {
+        final label = ingredientFilterLabel(raw);
+        expect(ingredientFilterLabel(label), label, reason: raw);
+      }
+    });
+
+    test('le filtre « Huile d\'olive » trouve les deux écritures', () {
+      final filters = RecipeFilters.empty()..ingredients = {"Huile d'olive"};
+      for (final raw in ['huile dolive', "huile d'olive"]) {
+        expect(matchesFilters(_recipe(raw, ingredients: raw), filters),
+            isTrue,
+            reason: raw);
+      }
+    });
+  });
+
   test('les mentions « option » ne deviennent pas des ingrédients', () {
     expect(ingredientFilterLabel('Arachide (option)'), 'Arachide');
     expect(ingredientFilterLabel('Coriandre facultatif'), 'Coriandre');

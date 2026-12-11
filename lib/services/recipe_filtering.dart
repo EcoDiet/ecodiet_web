@@ -3,7 +3,7 @@ import '../models/user.dart' show UserPreferences;
 import '../utils/text_labels.dart';
 import 'goal_fit.dart';
 import 'ingredient_text.dart' show removeAccents;
-import 'recipe_text.dart' show fixMojibake;
+import 'recipe_text.dart' show fixMojibake, frenchRecipeText;
 
 // Logique pure de recherche, filtrage, tri et recommandation des recettes
 // de l'accueil : sans état ni widget, donc testable unitairement.
@@ -56,12 +56,20 @@ String asciiFilterLabel(String value) =>
 /// [fixMojibake], la même règle qu'à l'affichage (« Ã© » → « é » → « e »).
 String normalizeAscii(String input) => removeAccents(fixMojibake(input));
 
+/// Libellé de filtre d'un ingrédient (« 2 c. à soupe d'huile dolive » →
+/// « Huile d'olive ») : sans quantité ni accents, deux mots au plus. Les
+/// apostrophes perdues par les données sont remises, et « d' » reste collé
+/// au mot qu'il précède, pour que « dolive », « d olive » et « d'olive »
+/// donnent le même libellé. Un libellé redonne le même libellé.
 String ingredientFilterLabel(String raw) {
-  final cleaned = normalizeAscii(raw)
+  final cleaned = frenchRecipeText(normalizeAscii(raw))
       .toLowerCase()
       .replaceAll('"', ' ')
       .replaceAll(RegExp(r'[0-9]+([.,][0-9]+)?'), ' ')
-      .replaceAll(RegExp(r'[^a-z\s-]'), ' ')
+      .replaceAll(RegExp(r"[^a-z\s'-]"), ' ')
+      .replaceAll(_elidedD, "d'")
+      .replaceAll(_articleL, ' ')
+      .replaceAll(_strayApostrophe, ' ')
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
 
@@ -77,8 +85,8 @@ String ingredientFilterLabel(String raw) {
     'pomme de terre': 'Pomme de terre',
     'pois chiches': 'Pois chiches',
     'haricots verts': 'Haricots verts',
-    'huile olive': 'Huile d olive',
-    'huile dolive': 'Huile d olive',
+    'huile olive': "Huile d'olive",
+    "huile d'olive": "Huile d'olive",
     'pates': 'Pates',
     'pâtes': 'Pates',
     'nouilles': 'Nouilles',
@@ -194,7 +202,7 @@ String ingredientFilterLabel(String raw) {
     'morceau',
     'morceaux',
     'environ',
-    'denviron',
+    "d'environ",
     'selon',
     // Le texte est déjà sans accents : les formes accentuées ne servaient à
     // rien, gardées pour mémoire.
@@ -235,12 +243,25 @@ String ingredientFilterLabel(String raw) {
       .split(' ')
       .map((word) => word.trim())
       .where((word) => word.length > 1 && !stopWords.contains(word))
+      // « d'huile d'olive » : le premier mot gardé perd son « d' ».
+      .indexed
+      .map((e) => e.$1 == 0 ? e.$2.replaceFirst("d'", '') : e.$2)
+      .where((word) => word.isNotEmpty)
       .toList();
 
   if (words.isEmpty) return '';
   final label = words.take(2).join(' ');
   return label[0].toUpperCase() + label.substring(1);
 }
+
+/// « d olive » : l'élision tient au mot suivant.
+final _elidedD = RegExp(r"\bd'?\s+(?=[aeiouyh])");
+
+/// « l'huile » : l'article n'entre pas dans le libellé.
+final _articleL = RegExp(r"\bl'");
+
+/// Apostrophe qui ne suit pas un « d » élidé (« c'est »).
+final _strayApostrophe = RegExp(r"(?<!\bd)'");
 
 /// Libellés entiers que les noms des recettes ne permettent pas de corriger.
 const Map<String, String> _labelFixes = {'Oeuf': 'Œuf'};

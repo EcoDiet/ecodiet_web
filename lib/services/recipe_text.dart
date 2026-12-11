@@ -18,7 +18,7 @@ String formatDuration(int minutes) {
 const _elidedWords = 'eau|huile|ail|oignons?|olives?|ancienne|agneau|oeufs?|'
     'œufs?|abricots?|amandes?|oranges?|origan|estragon|emmental|échalotes?|'
     'echalotes?|épices|epices|avocats?|ananas|aneth|asperges?|aubergines?|'
-    'artichauts?|érable|erable|environ';
+    'artichauts?|érable|erable|environ|arachides?|argan|huîtres?|huitres?';
 
 /// « deau » → « d'eau », « lancienne » → « l'ancienne ». Avec une espace, seul
 /// « d » est corrigé : « 1 l huile » est un litre, pas « l'huile ».

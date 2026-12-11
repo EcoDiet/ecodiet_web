@@ -132,6 +132,13 @@ void main() {
           ["2 cuillères à café d'huile d'olive", '1,5 l de lait', 'Crème']);
     });
 
+    test('fiche : apostrophe remise pour arachide, argan et huîtres', () {
+      expect(
+          recipeIngredientLines(
+              ['1 c. à soupe dhuile darachide', 'huile dargan', '6 dhuîtres']),
+          ["1 c. à soupe d'huile d'arachide", "Huile d'argan", "6 d'huîtres"]);
+    });
+
     test('listes de tags : quantité, soulignés et accents', () {
       expect(recipeTagList(['1 hachoir', '2 casseroles', '1 hachoir']),
           ['Hachoir', 'Casseroles']);
