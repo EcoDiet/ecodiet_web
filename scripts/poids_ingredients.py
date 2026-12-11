@@ -4,7 +4,7 @@
 carbone) et 195 g sans os (poids net, pour les macros).
 
 Le CSV s'ouvre dans un tableur. Après une modification, lancer
-`python3 scripts/carbone_mapping.py`, qui le vérifie et le recopie dans
+`python3 scripts/generer_ingredients.py`, qui le vérifie et le recopie dans
 assets/data/carbone.json. L'app refait le même choix de poids dans
 lib/services/ingredient_weight.dart : toute modification de la logique doit y être
 reportée (test/fixtures/poids_cas.json vérifie les deux).
@@ -16,6 +16,7 @@ import re
 from collections import namedtuple
 from pathlib import Path
 
+from ingredients import CENT_GRAMMES, motif, nombre
 from texte_ingredient import norm, principal
 
 TABLE = Path(__file__).resolve().parent.parent / 'data' / 'poids_ingredients.csv'
@@ -25,19 +26,6 @@ STATUTS = {'source', 'estime', 'a_verifier'}
 # motif : regex sur le texte normalisé, sans ancre. entier : la pièce entière, pas un
 # morceau. mesure : valeur générale d'une mesure de cuisine (ingrédient « * »).
 Poids = namedtuple('Poids', 'motif longueur brut net entier mesure')
-
-
-def _motif(expression: str) -> str:
-    """« cuisse de lapin » -> motif qui accepte aussi « cuisses de lapins »."""
-    mots = [re.escape(m) + ('[sx]?' if len(m) >= 3 else '') for m in expression.split()]
-    return ' '.join(mots) + r'\b'
-
-
-def _nombre(texte: str) -> float:
-    valeur = float(texte.strip().replace(',', '.'))
-    if not 0 < valeur < 100000:
-        raise ValueError(f'poids hors limites : {texte}')
-    return valeur
 
 
 def lire_table(chemin: Path) -> list:
@@ -54,7 +42,7 @@ def lire_table(chemin: Path) -> list:
     table, vues = [], set()
     for ligne in lecteur:
         try:
-            brut, net = _nombre(ligne['poids_brut_g'] or ''), _nombre(ligne['poids_net_g'] or '')
+            brut, net = nombre(ligne['poids_brut_g'] or ''), nombre(ligne['poids_net_g'] or '')
             if net > brut:
                 raise ValueError('le poids net dépasse le poids brut')
             if not (ligne['source'] or '').strip():
@@ -68,12 +56,19 @@ def lire_table(chemin: Path) -> list:
                 if expression in vues:
                     raise ValueError(f'expression en double : {expression}')
                 vues.add(expression)
-                table.append(Poids(_motif(expression), len(expression), brut, net,
+                table.append(Poids(motif(expression), len(expression), brut, net,
                                    ligne['piece'].strip() == 'entier',
                                    ligne['ingredient'].strip() == '*'))
         except ValueError as erreur:
             raise ValueError(f'{chemin.name}, ligne {lecteur.line_num} : {erreur}') from None
     return sorted(table, key=lambda p: -p.longueur)
+
+
+def poids_des_ingredients(ingredients: list) -> list:
+    """Les poids par pièce de data/ingredients.csv, sous la même forme que la table."""
+    return [Poids(motif(e), len(norm(e)), i.brut, i.net,
+                  re.fullmatch(ANIMAUX, norm(i.nom)) is not None or i.brut == i.net, False)
+            for i in ingredients if i.reference != CENT_GRAMMES for e in i.expressions]
 
 
 # Unités physiques : grammes par unité (masse volumique de 1 pour les liquides).
@@ -178,6 +173,9 @@ def _entree(reste: str, regle: str, table: list):
     for texte in (reste, ADJECTIF.sub('', reste)):
         for p in table:
             m = re.match(p.motif, texte)
+            # « 5 noix » : le fruit, pas la mesure (« 1 noix de beurre »).
+            if m and p.mesure and m.group() == regle:
+                continue
             # « tomates cerises » n'est pas une « tomate » : la règle en sait plus.
             if m and (p.mesure or (m.end() >= len(regle) and not AUTRE_ANIMAL.match(texte[m.end():]))):
                 return p
@@ -254,14 +252,15 @@ def peser(texte: str, regle: str, piece: float, defaut: float, vrac: float, tabl
     ecrit = _poids_ecrit(dehors, parenthese, combien, p.brut if p else piece)
     if ecrit is not None:
         return ecrite(ecrit, p)
-    if p:
+    # « poulet » sans quantité : sûrement pas l'animal entier.
+    if p and not (n is None and p.entier and p.net < p.brut):
         return combien * p.brut, combien * p.net
     if re.match(FILET[0], simple):
         return combien * FILET[1], combien * FILET[1]
     morceau = re.match(MORCEAUX, simple)
     if morceau and re.search(ANIMAUX, simple):
         # Le poids de la règle ne vaut que pour ce morceau de cet animal.
-        if morceau.group(1).rstrip('s') not in regle or not re.search(ANIMAUX, regle):
+        if not piece or morceau.group(1).rstrip('s') not in regle or not re.search(ANIMAUX, regle):
             return None
     masse = combien * (piece or (vrac if n is None else defaut))
     return masse, masse

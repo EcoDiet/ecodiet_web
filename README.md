@@ -99,20 +99,28 @@ Au demarrage, `main.dart` lit `GCP_BRIDGE_URL` (via `--dart-define`, sinon `asse
 
 Les erreurs reseau recuperees (fallbacks) sont journalisees via `logger` et visibles dans la console en mode debug.
 
-### Poids des ingrédients
+### Ingrédients : poids, macros, CO2, catégories
 
-Pour un ingrédient sans poids en grammes (« 4 cuisses de lapin »), l'app utilise la table [data/poids_ingredients.csv](data/poids_ingredients.csv) : poids brut (avec os) pour le CO2, poids net (sans os) pour les macros. Un poids écrit dans la recette (« 1 poulet de 2 kg ») passe avant la table. Un morceau de viande absent de la table, ou une viande sans produit Agribalyse associé (canette, oie, pigeon, coquelet), rend l'estimation indisponible.
+[data/ingredients.csv](data/ingredients.csv) contient une ligne par ingrédient : nom, poids sans os, poids avec os, macros, CO2, `is_dessert`, `is_meal`, `is_breakfast`. Les valeurs sont données pour la quantité de la colonne `reference` (« 1 pièce », « 100 g »). Les macros utilisent le poids sans os, le CO2 le poids avec os.
 
-Pour corriger ou ajouter un poids :
+[data/poids_ingredients.csv](data/poids_ingredients.csv) complète ce fichier avec les mesures de cuisine (cuillère, pincée, sachet) et quelques découpes (rondelle de citron).
 
-1. Modifier le CSV (il s'ouvre dans Excel). Plusieurs textes reconnus se séparent par `|`, les pluriels sont automatiques. Statut : `source` (fiche fournisseur), `estime` (valeur reprise de l'app) ou `a_verifier`.
-2. Vérifier la table et la recopier dans l'app, puis lancer les tests :
+Pour corriger ou ajouter un ingrédient :
+
+1. Modifier le CSV (il s'ouvre dans Excel). Autres textes reconnus : colonne `expressions`, séparés par `|` ; les pluriels sont automatiques. Les colonnes `kcal` à `co2_kg` sont recalculées d'après `code_ciqual` et `code_agribalyse` : ne pas les changer à la main.
+2. Recopier les données dans l'app, puis lancer les tests :
 
 ```bash
-python3 scripts/carbone_mapping.py
-python3 -m unittest discover -s scripts -p 'test_poids_ingredients.py'
+python3 scripts/generer_ingredients.py
+python3 -m unittest discover -s scripts -p 'test_*.py'
 flutter test
 ```
+
+Un code Ciqual absent de `scripts/ciqual2025_extrait.json` demande d'abord `python3 scripts/nutrition_mapping.py --ciqual Table_Ciqual_2025.xlsx`.
+
+Un poids écrit dans la recette (« 1 poulet de 2 kg ») passe avant ces fichiers. Un morceau de viande sans poids connu (« 1 queue de porc ») rend l'estimation indisponible.
+
+Dans l'app, `IngredientCatalog.instance.find('4 cuisses de lapin')` donne la fiche de l'ingrédient, catégories comprises.
 
 ### Gestion des favoris
 

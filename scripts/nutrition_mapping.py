@@ -58,8 +58,6 @@ SUBSTITUTS = {
 # mais dont les valeurs nutritionnelles diffèrent beaucoup, surtout pour le sel.
 # (code du score carbone, motif sur le texte normalisé, code Ciqual retenu)
 REMPLACEMENTS = [
-    # La morue salée se dessale avant cuisson : morue salée cuite, pas sèche.
-    ('26098', r'\bmorue\b', '26024'),
     # Absente de Ciqual ; sucre et sel proches du ketchup, bien moins salée que le soja.
     ('11104', r'\bsauce worcestershire\b', '11008'),
     ('11104', r'\bsauce (d )?huitres?|sauce teriyaki|sauce yakitori\b', '11216'),
@@ -202,6 +200,70 @@ COMPLEMENTS = {
     '20517': ['20500'],           # Fève fraîche crue -> fève cuite à l'eau
     '5000': ['5001'],             # Bière brune -> bière « cœur de marché »
 }
+# Ingrédients précis de data/ingredients.csv -> l'aliment général qui les représentait.
+COMPLEMENTS |= {
+    '2013': ['13034'],  # Jus d'orange, frais -> Orange, chair sans peau, sans pépins, crue
+    '5001': ['5000', '5001'],  # Bière "coeur de marché" (4-5° alcool) -> Bière brune
+    '6001': ['6202', '6254'],  # Boeuf, côte crue -> Boeuf, boule de macreuse crue
+    '6103': ['6202', '6254'],  # Boeuf, entrecôte crue -> Boeuf, boule de macreuse crue
+    '6140': ['6202', '6254'],  # Boeuf, joue crue -> Boeuf, boule de macreuse crue
+    '6206': ['6202', '6254'],  # Boeuf, rumsteck cru -> Boeuf, boule de macreuse crue
+    '6212': ['6202', '6254'],  # Boeuf, bavette d'aloyau crue -> Boeuf, boule de macreuse crue
+    '6231': ['6202', '6254'],  # Boeuf, à bourguignon ou pot-au-feu, cru -> Boeuf, boule de macreuse crue
+    '6311': ['6202', '6254'],  # Boeuf, queue crue -> Boeuf, boule de macreuse crue
+    '6530': ['28300', '28001'],  # Veau, filet cru -> Porc, rôti cru
+    '6550': ['6560', '6522'],  # Veau, rôti cru -> Veau, épaule crue
+    '6580': ['6560', '6522'],  # Veau, pied cru -> Veau, épaule crue
+    '7110': ['7001', '9436'],  # Pain complet ou intégral (à la farine T150) -> Pain blanc (par ex. : baguette, boule…)
+    '7255': ['7001', '9436'],  # Pain aux céréales et/ou graines -> Pain blanc (par ex. : baguette, boule…)
+    '8550': ['30110', '30105', '30051', '30746'],  # Andouillette, à cuire -> Saucisse de Toulouse crue
+    '10011': ['10014'],  # Huître, sans précision, crue -> Moule commune, crue
+    '11004': ['13147', '13184'],  # Cornichon, au vinaigre -> Olives vertes, fourrées ou farcies (anchois, poivr
+    '12051': ['12001'],  # Mont d'or ou vacherin du Haut-Doubs (produit en France) ou v -> Camembert, sans précision sur le type de lait (pas
+    '12812': ['12114'],  # Fromage de chèvre bûche -> Gruyère, sans précision (origine France ou Suisse)
+    '13038': ['13039'],  # Compote de pomme, préemballée -> Pomme, chair et peau, crue
+    '13067': ['13009'],  # Citron vert ou lime, chair sans peau, sans pépins, cru -> Citron, chair sans peau, sans pépins, cru
+    '14002': ['6202', '6254'],  # Sanglier, viande crue -> Boeuf, boule de macreuse crue
+    '14005': ['6202', '6254'],  # Chevreuil, viande crue -> Boeuf, boule de macreuse crue
+    '15007': ['18041'],  # Noix de coco, chair, sèche -> Lait de coco
+    '15013': ['19410'],  # Crème de marron ou confiture de châtaigne, préemballée -> Crème 30% MG, épaisse, rayon frais
+    '19023': ['19041'],  # Lait entier, UHT -> Lait demi-écrémé, UHT
+    '19584': ['19646'],  # Mascarpone -> Fromage blanc, nature, 2-3% MG
+    '20183': ['20530'],  # Graine germée de haricot mungo ou pousse de "soja", crue -> Haricot mungo, sec
+    '22001': ['22000'],  # Oeuf, blanc (blanc d'oeuf), cru -> Oeuf cru
+    '22002': ['22000'],  # Oeuf, jaune (jaune d'oeuf), cru -> Oeuf cru
+    '26058': ['26043', '26125'],  # Sole, crue -> Cabillaud, cru
+    '26088': ['26043', '26125'],  # Dorade royale ou daurade ou vraie daurade, élevage, crue -> Cabillaud, cru
+    '26095': ['26043', '26125'],  # Merlan, cru -> Cabillaud, cru
+    '26129': ['26043', '26125'],  # Lieu jaune ou colin, cru -> Cabillaud, cru
+    '28100': ['28300', '28001'],  # Porc, côte crue -> Porc, rôti cru
+    '28204': ['28300', '28001'],  # Porc, filet mignon cru -> Porc, rôti cru
+    '28302': ['28300', '28001'],  # Porc, échine crue -> Porc, rôti cru
+    '28400': ['28300', '28001'],  # Porc, travers cru -> Porc, rôti cru
+    '28474': ['28300', '28001'],  # Porc, jambonneau arrière, découenné, dégraisssé, désossé, cr -> Porc, rôti cru
+    '28477': ['28300', '28001'],  # Porc, palette, découennée, dégraissée, désossée, crue -> Porc, rôti cru
+    '28480': ['28300', '28001'],  # Porc, rôti filet avec chaînette, cru -> Porc, rôti cru
+    '28502': ['28720'],  # Poitrine de porc en salaison, fumée, crue -> Lardon fumé, cru
+    '30104': ['30110', '30105', '30051', '30746'],  # Saucisse de Morteau -> Saucisse de Toulouse crue
+    '30115': ['30110', '30105', '30051', '30746'],  # Chipolata crue -> Saucisse de Toulouse crue
+    '36001': ['36016'],  # Poule, viande crue -> Poulet, viande et peau crues
+    '36002': ['36019', '36023'],  # Poulet, cuisse, viande et peau crue -> Poulet, haut de cuisse, viande crue
+    '36020': ['36016'],  # Poulet éviscéré sans abats, cru -> Poulet, viande et peau crues
+    '36022': ['36016'],  # Poulet, pilon cru -> Poulet, viande et peau crues
+    '36101': ['36102'],  # Caille, viande crue -> Caille, viande et peau cuites
+    '36201': ['36203', '36204'],  # Canard, viande crue -> Canard, cuisse avec peau, sans os, crue
+    '36301': ['36304', '36301'],  # Dinde, viande crue -> Dinde, escalope crue
+    '36307': ['36304', '36301'],  # Dinde, cuisse, viande crue -> Dinde, escalope crue
+    '36700': ['36016'],  # Pintade, viande crue -> Poulet, viande et peau crues
+    '36703': ['36016'],  # Pintade, cuisse crue -> Poulet, viande et peau crues
+    '40052': ['6202', '6254'],  # Coeur, boeuf, cru -> Boeuf, boule de macreuse crue
+    '40054': ['36203', '36204'],  # Coeur, poulet, cru -> Canard, cuisse avec peau, sans os, crue
+    '40108': ['36016'],  # Foie, volaille, cru -> Poulet, viande et peau crues
+    '40119': ['28300', '28001'],  # Foie, porc, cru -> Porc, rôti cru
+    '40204': ['40202'],  # Langue, veau, crue -> Langue, boeuf, crue
+    '40205': ['40202'],  # Langue, porc, crue -> Langue, boeuf, crue
+    '40404': ['28300', '28001'],  # Rognon, porc, cru -> Porc, rôti cru
+}
 
 # Les végétaux ne contiennent pas de vitamine B12, et presque pas de vitamine D
 # (sauf quelques champignons et algues) : non mesurées, elles comptent 0 pour les
@@ -298,9 +360,14 @@ def nombre(texte, inferieur=0.5):
     return float(t)
 
 
+def code_ciqual(code):
+    """Aliment Ciqual d'un produit de carbone.json (« 6202-14002 » : le second code)."""
+    return code.split('-')[1] if '-' in code else SUBSTITUTS.get(code, code)
+
+
 def codes_utiles():
     carbone = json.loads(CARBONE.read_text(encoding='utf-8'))
-    codes = {SUBSTITUTS.get(c, c) for c in carbone['produits']}
+    codes = {code_ciqual(c) for c in carbone['produits']}
     codes |= {code for _, code, _, _ in EXTRAS}
     codes |= {code for _, _, code in REMPLACEMENTS}
     codes |= {code for proches in COMPLEMENTS.values() for code in proches}
@@ -355,7 +422,7 @@ def construire():
     lacunes = []
     for code in (list(carbone['produits']) + [c for _, c, _, _ in EXTRAS]
                  + [c for _, _, c in REMPLACEMENTS]):
-        ciqual = SUBSTITUTS.get(code, code)
+        ciqual = code_ciqual(code)
         a = extrait[ciqual]
         for cle in ('sucres', 'ags', 'sel', 'proteines', 'fibres'):
             if a[cle] is None:

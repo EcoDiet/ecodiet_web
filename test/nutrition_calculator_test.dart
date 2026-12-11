@@ -109,7 +109,8 @@ void main() {
       expect(analyse('10 cl de sauce worcestershire')!.code, '11008');
       expect(analyse('2 cuillères à soupe de sauce d\'huître')!.code, '11216');
       expect(analyse('2 cuillères à soupe de sauce soja')!.code, '11104');
-      expect(analyse('500 g de morue salée')!.code, '26024');
+      // La morue salée se dessale avant cuisson : morue cuite (26024), pas sèche.
+      expect(analyse('500 g de morue salée')!.code, '26098-26024');
     });
 
     test("ni l'eau ni un fond de tarte ne sont du bouillon", () {

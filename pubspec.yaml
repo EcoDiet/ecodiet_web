@@ -39,6 +39,9 @@ flutter:
     # Valeurs nutritionnelles des ingrédients, table Ciqual 2025 de l'ANSES
     # (générées par scripts/nutrition_mapping.py).
     - assets/data/nutrition.json
+    # Ingrédients : poids, macros, CO2, dessert / repas / petit-déjeuner
+    # (générés par scripts/generer_ingredients.py).
+    - assets/data/ingredients.json
     # Inter et Montserrat (graisses 400 à 800) servies avec l'app : google_fonts
     # les lit ici au lieu de les télécharger depuis fonts.gstatic.com.
     - assets/fonts/

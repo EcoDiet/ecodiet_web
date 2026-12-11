@@ -82,7 +82,7 @@ void main() {
 
   test('une ligne absente de la base est classée par les règles', () {
     final beef = calculator.analyse('3,5 kg de joue de bœuf bien persillée')!;
-    expect(beef.code, '6202');
+    expect(beef.code, '6140');
     expect(beef.grams, 3500);
     final spoon = calculator.analyse('2 cuillères à café de curcuma bio')!;
     expect(spoon.code, '11089');
@@ -100,7 +100,7 @@ void main() {
     // (3 ingrédients dont le gouda) n'avait aucune estimation.
     expect(calculator.analyse('30 g de gouda')!.code, '12736');
     expect(calculator.analyse('2 reblochons')!.code, '12045');
-    expect(calculator.analyse('4 soles')!.code, '26043');
+    expect(calculator.analyse('4 soles')!.code, '26058');
     expect(calculator.analyse('500 g de pruneau')!.code, '13042');
     expect(calculator.analyse('50 g de cacahuètes')!.code, '15001');
     expect(calculator.analyse('1 pot de pâte darachide')!.code, '15202');

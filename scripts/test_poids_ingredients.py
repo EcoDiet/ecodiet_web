@@ -75,8 +75,8 @@ class LireTable(unittest.TestCase):
             table_de('lapin;225', entete='ingredient;poids')
 
     def test_vraie_table(self):
-        table = lire_table(TABLE)
-        cuisse = next(p for p in table if re.fullmatch(p.motif, 'cuisses de lapin'))
+        # data/poids_ingredients.csv et data/ingredients.csv réunis.
+        cuisse = next(p for p in carbone_mapping.POIDS if re.fullmatch(p.motif, 'cuisses de lapin'))
         self.assertEqual((cuisse.brut, cuisse.net), (225, 195))
 
 

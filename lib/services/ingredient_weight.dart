@@ -189,6 +189,8 @@ class WeightTable {
         if (cutsOnly && (e.whole || e.measure)) continue;
         final m = e.pattern.firstMatch(text);
         if (m == null) continue;
+        // « 5 noix » : le fruit, pas la mesure (« 1 noix de beurre »).
+        if (e.measure && m[0] == rule) continue;
         if (e.measure ||
             (m.end >= rule.length &&
                 !_ofAnimal!.hasMatch(text.substring(m.end)))) {
@@ -286,7 +288,9 @@ class WeightTable {
     final entry = _entry(rest, rule);
     final grams = _writtenWeight(outside, aside, count, entry?.gross ?? piece);
     if (grams != null) return written(grams, entry);
-    if (entry != null) {
+    // « poulet » sans quantité : sûrement pas l'animal entier.
+    if (entry != null &&
+        !(n == null && entry.whole && entry.net < entry.gross)) {
       return (gross: count * entry.gross, net: count * entry.net);
     }
     if (_drizzle case (final pattern, final grams)
@@ -297,7 +301,8 @@ class WeightTable {
     // Le poids de la règle ne vaut que pour ce morceau de cet animal.
     if (cut != null &&
         _animals!.hasMatch(simple) &&
-        (!rule.contains(cut.replaceFirst(RegExp(r's$'), '')) ||
+        (piece == 0 ||
+            !rule.contains(cut.replaceFirst(RegExp(r's$'), '')) ||
             !_animals!.hasMatch(rule))) {
       return null;
     }

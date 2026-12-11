@@ -11,7 +11,7 @@ reçoit :
   - un produit Agribalyse, par mots-clés (la règle qui apparaît le plus tôt dans la
     ligne l'emporte, puis la plus longue) ;
   - une masse estimée en grammes : quantité et unité, poids écrit dans la ligne, table
-    data/poids_ingredients.csv, ou à défaut poids par pièce de la règle. Le carbone
+    data/ingredients.csv ou data/poids_ingredients.csv, ou à défaut poids par pièce de la règle. Le carbone
     compte le poids brut (avec os), le score santé le poids net (sans os).
 L'eau, le sel, le bouillon et les glaçons sont ignorés : ils ne pèsent presque rien
 en carbone et leur masse diluerait l'intensité du plat.
@@ -25,6 +25,9 @@ Si BDD/DIM/DIM_INGREDIENTS.csv (non versionné) est présent, le script classe a
 base actuelle, écrit BDD/attendu_carbone.json (comparé à l'app par
 test/ingredient_rules_parity_test.dart) et, avec --rapport, liste les lignes inconnues.
 
+Les ingrédients de data/ingredients.csv ont leurs propres règles, en plus de REGLES. Après
+avoir modifié ce fichier, lancer plutôt scripts/generer_ingredients.py, qui fait tout.
+
 Usage : python3 scripts/carbone_mapping.py [--rapport]
 """
 
@@ -35,8 +38,10 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from ingredients import lire_ingredients, motif
+from nutrition_mapping import SUBSTITUTS
 from poids_ingredients import (ANIMAUX, FILET, MORCEAUX, NOMBRE_MAX, PHYSIQUES, SANS_OS, SANS_VIANDE, TABLE,
-                               lire_table, peser, quantite_simple)
+                               lire_table, peser, poids_des_ingredients, quantite_simple)
 from texte_ingredient import norm, principal
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -61,6 +66,7 @@ REGLES = [
     (r'\b(viande hachee|boeuf hache|steak hache|steaks haches|hache de boeuf)\b', '6252', 125),
     (r'\b(veau|blanquette|tendron|osso[- ]?buco)\b', '6560', 200),
     (r'\bescalopes? de veau\b', '6521', 150),
+    (r'\bfraises? de veau\b', '6560', 200),  # un abat, pas le fruit
     (r'\b(porc|cochon|jambonneau|echine|filet mignon|mignons? de porc|travers|joue de porc|roti de porc|'
      r'cotes? de porc|poitrine de porc|palette)\b', '28003', 200),
     (r'\b(agneau|gigot|mouton|souris d agneau)\b', '21502', 200),
@@ -150,8 +156,8 @@ REGLES = [
     # La cancoillotte, absente d'Agribalyse, est comptée comme un fromage fondu.
     (r'\b(toastinettes?|fromage fondu|tranchettes?|cancoillotte)\b', '12300', 20),
     (r'\b(pains? (pour|a) (hamburgers?|burgers?|hot ?dogs?)|pains? au lait|buns?)\b', '7259', 60),
-    (r'\bpate brisee|pate sablee\b', '23412', 230),
-    (r'\bpate feuilletee\b', '23421', 230),
+    (r'\bpates? (brisee|sablee)s?\b', '23412', 230),
+    (r'\bpates? feuilletees?\b', '23421', 230),
     (r'\b(bouchees? feuilletees?|vol[- ]au[- ]vent)\b', '23421', 25),
     (r'\bpate a pizza\b', '37001', 260),
     (r'\b(tortillas?|wraps?|galettes? de ble|fajitas?)\b', '7815_1', 40),
@@ -290,6 +296,8 @@ REGLES = [
     (r'\b(galinette|grondin|rascasse|vive|congre|rouget|merlan)\b', '26043', 150),
     (r'\b(coques|palourdes?|tellines?|bulots?|huitres?)\b', '10014', 0),
     (r'\bsaindoux\b', '16520', 0),
+    (r'\bgraisses? (de |d )canards?\b', '16550', 0),
+    (r'\bgraisses? (de |d )?oies?\b', '16560', 0),
     (r'\bmargarine\b', '16615', 0),
     (r'\bcrepes?\b', '23799', 60),
     (r'\b(poules?|coqs?|chapons?|pintades?)\b', '36016', 1500),
@@ -348,7 +356,34 @@ def produit(texte: str):
     return None if meilleur is None else meilleur[1:]
 
 
-POIDS = lire_table(TABLE)
+def cle_produit(ingredient) -> str:
+    """Produit d'un ingrédient : son code Agribalyse, suivi du code Ciqual s'il diffère."""
+    agribalyse, ciqual = ingredient.agribalyse, ingredient.ciqual
+    return agribalyse if SUBSTITUTS.get(agribalyse, agribalyse) == ciqual else f'{agribalyse}-{ciqual}'
+
+
+def regles_des_ingredients(ingredients: list) -> list:
+    """Règles des ingrédients que REGLES ne reconnaît pas déjà, en entier et sous le même produit."""
+    regles = []
+    for i in ingredients:
+        for expression in i.expressions:
+            texte = norm(expression)
+            code, piece, reconnu = produit(texte) or (None, 0, '')
+            # « tranche de jambon » l'emporterait sur le « jambon cru » d'une tranche.
+            if texte == 'tranche de jambon':
+                continue
+            if code != cle_produit(i) or reconnu != texte:
+                # Un morceau ne prend pas le poids par pièce de l'animal.
+                if re.match(MORCEAUX, texte):
+                    piece = 0
+                regles.append((rf'\b{motif(expression)}', cle_produit(i), piece))
+    return regles
+
+
+INGREDIENTS = lire_ingredients()
+# En tête : à longueur égale, l'ingrédient du fichier passe avant la règle générale.
+REGLES = regles_des_ingredients(INGREDIENTS) + REGLES
+POIDS = sorted(lire_table(TABLE) + poids_des_ingredients(INGREDIENTS), key=lambda p: -p.longueur)
 
 
 def _position(texte: str, code: str) -> int:
@@ -381,22 +416,23 @@ def analyser(nom: str):
 
 def main() -> None:
     agb = {x['code']: x for x in json.loads((SCRIPTS / 'agribalyse4_climat.json').read_text(encoding='utf-8'))}
-    for _, code, _ in REGLES:
-        assert code in agb, f'code AGB inconnu : {code}'
+    codes = sorted({code for _, code, _ in REGLES})
+    for code in codes:
+        assert code.split('-')[0] in agb, f'code AGB inconnu : {code}'
 
     sortie = ROOT / 'assets' / 'data' / 'carbone.json'
     sortie.write_text(json.dumps({
         'source': 'ADEME, AGRIBALYSE 4 - Synthèse, changement climatique en kg CO2e/kg (licence ouverte)',
         'etapes': ['Agriculture', 'Transformation', 'Emballage', 'Transport',
                    'Supermarché et distribution', 'Consommation'],
-        'produits': {c: {'nom': agb[c]['nom'], 'co2': agb[c]['co2'], 'etapes': etapes(agb, c)}
-                     for c in sorted({code for _, code, _ in REGLES})},
+        'produits': {c: {'nom': agb[a]['nom'], 'co2': agb[a]['co2'], 'etapes': etapes(agb, a)}
+                     for c in codes for a in [c.split('-')[0]]},
         'negligeable': NEGLIGEABLE.pattern,
         'regles': [[motif, code, piece] for motif, code, piece in REGLES],
         'unites': [list(u) for u in PHYSIQUES],
         'piece_defaut': PIECE_DEFAUT, 'piece_epice': PIECE_EPICE, 'vrac': VRAC,
         'prefixe_epice': PREFIXE_EPICE, 'plafonds': PLAFONDS,
-        # Table des poids (data/poids_ingredients.csv) : [motif, brut, net, entier, mesure],
+        # Poids de data/ingredients.csv et data/poids_ingredients.csv : [motif, brut, net, entier, mesure],
         # l'expression la plus longue d'abord.
         'poids': [[p.motif, p.brut, p.net, p.entier, p.mesure] for p in POIDS],
         'nombre_max': NOMBRE_MAX,
