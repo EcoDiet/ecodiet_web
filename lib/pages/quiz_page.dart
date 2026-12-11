@@ -3,6 +3,7 @@ import '../services/ecodiet_api.dart';
 import '../models/quiz.dart' as quiz_models;
 import '../utils/responsive.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_log.dart';
 
 /// Question telle que l'écran l'affiche.
 class _DisplayedQuestion {
@@ -85,7 +86,9 @@ class _QuizPageState extends State<QuizPage> {
         ];
         isLoading = false;
       });
-    } catch (_) {
+    } catch (error, stack) {
+      appLog.w('Erreur chargement quiz $quizId',
+          error: error, stackTrace: stack);
       if (!mounted) return;
       setState(() {
         isLoading = false;

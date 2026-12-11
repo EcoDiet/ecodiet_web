@@ -221,6 +221,7 @@ mixin _LibraryApi on _ApiCore {
   /// une seconde lancée pendant son envoi (deux cœurs touchés coup sur coup).
   Future<bool> _commit(void Function() change) {
     final result = _commitQueue.then((_) => _commitNow(change));
+    // L'appelant reçoit l'erreur par [result] ; la file, elle, continue.
     _commitQueue = result.then((_) {}, onError: (_) {});
     return result;
   }

@@ -9,10 +9,12 @@ import '../services/recipe_draft.dart';
 import '../services/recipe_publisher.dart';
 import '../services/nutrition_calculator.dart';
 import '../services/season_calendar.dart';
+import '../services/social_service.dart' show SocialException;
 import '../widgets/carbon_badge.dart';
 import '../widgets/choice_widgets.dart';
 import '../widgets/health_badge.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_log.dart';
 
 // Identifiants des tables dim_* (identiques dans tous les projets : le
 // catalogue est importé avec ses identifiants). publier_recette les vérifie.
@@ -150,8 +152,10 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
         seasonNames: SeasonCalendar.instance.products.values.map((p) => p.name),
       );
       if (mounted) setState(() => _suggestions = suggestions);
-    } catch (_) {
+    } catch (error, stack) {
       // Sans suggestions, le champ reste utilisable.
+      appLog.w("Suggestions d'ingrédients non chargées",
+          error: error, stackTrace: stack);
     }
   }
 
@@ -162,7 +166,9 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
       if (mounted && profile != null) {
         setState(() => _pseudo = profile.pseudo);
       }
-    } catch (_) {}
+    } on SocialException {
+      // Déjà tracée par le service ; l'aperçu se passe de signature.
+    }
   }
 
   @override
@@ -207,7 +213,8 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
         _photo = bytes;
         _error = null;
       });
-    } catch (_) {
+    } catch (error, stack) {
+      appLog.w('Photo de recette non lue', error: error, stackTrace: stack);
       setState(() => _error = 'Impossible d\'ouvrir cette photo.');
     }
   }

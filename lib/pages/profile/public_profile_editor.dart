@@ -8,6 +8,7 @@ import '../../services/ecodiet_api.dart';
 import '../../services/social_service.dart';
 import '../../widgets/profile_avatar.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/app_log.dart';
 
 const _green = AppColors.green;
 
@@ -99,8 +100,10 @@ class _PublicProfileEditorState extends State<_PublicProfileEditor> {
       bool available;
       try {
         available = await social.isPseudoAvailable(p);
-      } catch (_) {
+      } catch (error, stack) {
         available = true; // En cas de doute, la base tranchera.
+        appLog.w('Disponibilité du pseudo non vérifiée',
+            error: error, stackTrace: stack);
       }
       if (!mounted || _pseudo.text.trim() != p) return;
       setState(() {
@@ -127,7 +130,8 @@ class _PublicProfileEditorState extends State<_PublicProfileEditor> {
         _removePhoto = false;
         _error = null;
       });
-    } catch (_) {
+    } catch (error, stack) {
+      appLog.w('Photo de profil non lue', error: error, stackTrace: stack);
       if (mounted) setState(() => _error = 'Impossible de lire cette photo.');
     }
   }

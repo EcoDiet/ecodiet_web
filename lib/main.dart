@@ -42,7 +42,14 @@ class BootstrapApp extends StatefulWidget {
 }
 
 class _BootstrapAppState extends State<BootstrapApp> {
-  late final Future<void> _startup = _initialize();
+  late final Future<void> _startup =
+      _initialize().catchError(_traceStartupError);
+
+  /// Garde une trace, puis laisse l'écran d'erreur s'afficher.
+  Never _traceStartupError(Object error, StackTrace stack) {
+    appLog.e('Erreur au démarrage', error: error, stackTrace: stack);
+    Error.throwWithStackTrace(error, stack);
+  }
 
   Future<void> _initialize() async {
     final api = EcoDietApi();
@@ -75,25 +82,29 @@ class _BootstrapAppState extends State<BootstrapApp> {
     // cartes n'ont simplement pas de badge.
     try {
       await SeasonCalendar.load();
-    } catch (e) {
-      appLog.w('Calendrier de saison non chargé: $e');
+    } catch (error, stack) {
+      appLog.w('Calendrier de saison non chargé',
+          error: error, stackTrace: stack);
     }
     try {
       await CarbonCalculator.load();
-    } catch (e) {
-      appLog.w('Impact carbone non chargé: $e');
+    } catch (error, stack) {
+      appLog.w('Impact carbone non chargé', error: error, stackTrace: stack);
     }
     try {
       await NutritionCalculator.load();
-    } catch (e) {
-      appLog.w('Valeurs nutritionnelles non chargées: $e');
+    } catch (error, stack) {
+      appLog.w('Valeurs nutritionnelles non chargées',
+          error: error, stackTrace: stack);
     }
 
-    // Restaure la session utilisateur si elle existe.
+    // Restaure la session utilisateur si elle existe ; sinon l'app s'ouvre
+    // sans compte.
     try {
       await api.restoreSession().timeout(const Duration(seconds: 5));
-    } catch (e) {
-      appLog.w('Session non restauree au demarrage: $e');
+    } catch (error, stack) {
+      appLog.w('Session non restaurée au démarrage',
+          error: error, stackTrace: stack);
     }
   }
 

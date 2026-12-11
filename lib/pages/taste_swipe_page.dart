@@ -10,6 +10,7 @@ import '../services/taste_recommendation.dart';
 import 'taste/taste_summary.dart';
 import 'taste/taste_swipe_deck.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_log.dart';
 
 /// Cartes à swiper et catalogue complet (pour relire les recettes votées).
 class SwipeSession {
@@ -122,7 +123,9 @@ class _TasteSwipePageState extends State<TasteSwipePage> {
         _deckGeneration++;
         if (deck.isEmpty) _error = 'Aucune recette à proposer pour le moment.';
       });
-    } catch (e) {
+    } catch (error, stack) {
+      appLog.w('Erreur chargement des cartes du swipe',
+          error: error, stackTrace: stack);
       if (!mounted) return;
       setState(() => _error = 'Impossible de charger les recettes. Réessaie.');
     }

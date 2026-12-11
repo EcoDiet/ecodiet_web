@@ -8,6 +8,7 @@ import '../models/recette.dart' show RecettePreview;
 import 'home/recipe_card.dart';
 import 'profile/public_profile_editor.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_log.dart';
 
 const _green = AppColors.green;
 const _greenLight = AppColors.lightGreen;
@@ -94,7 +95,9 @@ class _UserProfilePageState extends State<UserProfilePage> {
           _error = e.message;
         });
       }
-    } catch (_) {
+    } catch (error, stack) {
+      appLog.w('Erreur chargement profil public',
+          error: error, stackTrace: stack);
       if (mounted) {
         setState(() {
           _loading = false;

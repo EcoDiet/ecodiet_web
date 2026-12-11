@@ -8,6 +8,7 @@ import '../../models/user.dart' show UserPreferences;
 import '../../services/ecodiet_api.dart';
 import '../../services/favorites_service.dart';
 import '../../services/goal_fit.dart';
+import '../../utils/app_log.dart';
 import '../../utils/text_labels.dart';
 import '../../services/taste_recommendation.dart';
 import '../../models/home_models.dart';
@@ -281,12 +282,12 @@ class HomeController extends ChangeNotifier {
         results[1] as Set<String>,
       );
       await _applyPendingFavorites();
-    } catch (e) {
+    } catch (error, stack) {
+      appLog.w('Erreur chargement accueil', error: error, stackTrace: stack);
       _tasteProfile = await tasteFuture;
       _isLoading = false;
       _loadWarning =
           'Les recettes n\'ont pas pu être chargées. Réessaie dans quelques instants.';
-      debugPrint('Erreur chargement données: $e');
       _notify();
     }
   }
@@ -302,8 +303,9 @@ class HomeController extends ChangeNotifier {
   Future<TasteProfile?> _loadTasteProfile() async {
     try {
       return await _api.getTasteProfile();
-    } catch (e) {
-      debugPrint('Profil de goûts illisible: $e');
+    } catch (error, stack) {
+      // Sans lui, l'accueil s'affiche avec des recommandations générales.
+      appLog.w('Profil de goûts illisible', error: error, stackTrace: stack);
       return null;
     }
   }

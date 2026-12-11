@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../utils/app_log.dart';
+
 /// Lecture du catalogue de recettes dans Supabase, par son API REST publique.
 ///
 /// Le catalogue est public : la clé publique (`anon` ou `publishable`) suffit,
@@ -99,7 +101,10 @@ class SupabaseCatalog {
       'apikey': _anonKey,
       'Accept': 'application/json',
     });
-    if (response.statusCode != 200) return null;
+    if (response.statusCode != 200) {
+      appLog.w('Catalogue : $view illisible (statut ${response.statusCode})');
+      return null;
+    }
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! List) return null;
     return [

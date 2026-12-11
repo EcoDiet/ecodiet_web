@@ -166,8 +166,9 @@ mixin _SessionApi on _ApiCore {
         return null;
       } on AccountException catch (e) {
         return e.message;
-      } catch (e) {
-        return 'Service injoignable : $e';
+      } catch (error, stack) {
+        _logIgnored('requestPasswordReset', authErrorForLog(error), stack);
+        return 'Service injoignable : $error';
       }
     }
     return 'Réinitialisation indisponible pour le moment.';
@@ -182,8 +183,9 @@ mixin _SessionApi on _ApiCore {
         return null;
       } on AccountException catch (e) {
         return e.message;
-      } catch (e) {
-        return 'Service injoignable : $e';
+      } catch (error, stack) {
+        _logIgnored('confirmPasswordReset', authErrorForLog(error), stack);
+        return 'Service injoignable : $error';
       }
     }
     return 'Réinitialisation indisponible pour le moment.';
@@ -296,8 +298,9 @@ mixin _SessionApi on _ApiCore {
       ));
     } on AccountException catch (e) {
       return ApiResult.error(e.message);
-    } catch (e) {
-      return ApiResult.error('Service d\'inscription injoignable : $e');
+    } catch (error, stack) {
+      _logIgnored('_registerWithSupabase', authErrorForLog(error), stack);
+      return ApiResult.error('Service d\'inscription injoignable : $error');
     }
   }
 
@@ -333,8 +336,9 @@ mixin _SessionApi on _ApiCore {
       return ApiResult.success(_currentUser!);
     } on AccountException catch (e) {
       return ApiResult.error(e.message);
-    } catch (e) {
-      return ApiResult.error('Service de connexion injoignable : $e');
+    } catch (error, stack) {
+      _logIgnored('_loginWithSupabase', authErrorForLog(error), stack);
+      return ApiResult.error('Service de connexion injoignable : $error');
     }
   }
 

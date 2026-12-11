@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../utils/app_log.dart';
 import 'supabase_client_x.dart';
 
 /// Photos envoyées par les membres (recettes publiées, photo de profil) :
@@ -88,6 +89,9 @@ class PhotoStorage {
   Future<void> removeQuietly(String path) async {
     try {
       await _client.storage.from(bucket).remove([path]);
-    } catch (_) {}
+    } catch (error, stack) {
+      appLog.w('Photo non retirée du stockage',
+          error: error, stackTrace: stack);
+    }
   }
 }

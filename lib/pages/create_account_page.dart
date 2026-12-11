@@ -15,6 +15,7 @@ import 'taste/taste_summary.dart';
 import 'taste/taste_swipe_deck.dart';
 import 'taste_swipe_page.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_log.dart';
 
 class CreateAccountPage extends StatefulWidget {
   const CreateAccountPage({super.key});
@@ -163,7 +164,9 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
           _swipeError = 'Aucune recette à proposer pour le moment.';
         }
       });
-    } catch (e) {
+    } catch (error, stack) {
+      appLog.w('Erreur chargement des cartes du swipe',
+          error: error, stackTrace: stack);
       if (!mounted || key != _swipeDeckKey) return;
       setState(() => _swipeError = 'Impossible de charger les recettes.');
     }

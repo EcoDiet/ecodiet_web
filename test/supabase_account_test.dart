@@ -7,6 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:logger/logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthClientOptions, AuthFlowType, SupabaseClient;
 
@@ -734,6 +735,23 @@ void main() {
       routes['POST /auth/v1/verify'] = (_) => _authError(403, 'otp_expired');
       expect(await api.confirmPasswordReset('vieux', 'nouveau123'),
           'Lien invalide ou expiré.');
+    });
+
+    test('déconnexion en panne : tracée sans recopier la réponse du serveur',
+        () async {
+      routes['POST /auth/v1/verify'] = (_) => _json(200, _session());
+      routes['PUT /auth/v1/user'] = (_) => _json(200, _user());
+      routes['POST /auth/v1/logout'] =
+          (_) => http.Response('ana@exemple.fr', 500);
+      final traces = <LogEvent>[];
+      Logger.addLogListener(traces.add);
+      addTearDown(() => Logger.removeLogListener(traces.add));
+
+      expect(await api.confirmPasswordReset('hash', 'nouveau123'), isNotNull);
+
+      expect(traces.single.message, startsWith('confirmPasswordReset'));
+      expect('${traces.single.error}', contains('500'));
+      expect('${traces.single.error}', isNot(contains('ana@')));
     });
   });
 }

@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../utils/app_log.dart';
 import 'supabase_catalog.dart' show supabaseMaxRows;
 import 'supabase_client_x.dart';
 
@@ -11,6 +12,19 @@ class AccountException implements Exception {
   @override
   String toString() => message;
 }
+
+/// Ce qu'une erreur de connexion, d'inscription ou de mot de passe laisse dans
+/// les journaux. Son texte peut répéter l'e-mail saisi ou un jeton (« Email
+/// address "…" is invalid », réponse illisible) : on n'en garde que le code et
+/// le statut.
+Object authErrorForLog(Object error) => switch (error) {
+      AuthRetryableFetchException(statusCode: null) =>
+        'AuthException (pas de réponse exploitable)',
+      AuthException(:final code, :final statusCode) =>
+        'AuthException (code : $code, statut : $statusCode)',
+      FormatException() => 'FormatException (contenu masqué)',
+      _ => error,
+    };
 
 /// Résultat d'une inscription réussie.
 class SignUpOutcome {
@@ -60,8 +74,10 @@ class SupabaseAccount {
         data: metadata,
         emailRedirectTo: redirectTo,
       );
-    } on AuthException catch (e) {
-      throw AccountException(_message(e, 'Inscription impossible.'));
+    } on AuthException catch (error, stack) {
+      appLog.w('Inscription refusée',
+          error: authErrorForLog(error), stackTrace: stack);
+      throw AccountException(_message(error, 'Inscription impossible.'));
     }
     final user = response.user;
     if (user == null) throw const AccountException('Inscription impossible.');
@@ -87,9 +103,11 @@ class SupabaseAccount {
             'Erreur lors de la connexion : identifiants invalides.');
       }
       return id;
-    } on AuthException catch (e) {
-      throw AccountException(
-          _message(e, 'Erreur lors de la connexion : identifiants invalides.'));
+    } on AuthException catch (error, stack) {
+      appLog.w('Connexion refusée',
+          error: authErrorForLog(error), stackTrace: stack);
+      throw AccountException(_message(
+          error, 'Erreur lors de la connexion : identifiants invalides.'));
     }
   }
 
@@ -101,8 +119,11 @@ class SupabaseAccount {
   Future<void> requestPasswordReset(String email, {String? redirectTo}) async {
     try {
       await _auth.resetPasswordForEmail(email, redirectTo: redirectTo);
-    } on AuthException catch (e) {
-      throw AccountException(_message(e, 'Demande impossible pour le moment.'));
+    } on AuthException catch (error, stack) {
+      appLog.w('Lien de réinitialisation refusé',
+          error: authErrorForLog(error), stackTrace: stack);
+      throw AccountException(
+          _message(error, 'Demande impossible pour le moment.'));
     }
   }
 
@@ -112,8 +133,10 @@ class SupabaseAccount {
     try {
       await _auth.verifyOTP(type: OtpType.recovery, tokenHash: tokenHash);
       await _auth.updateUser(UserAttributes(password: password));
-    } on AuthException catch (e) {
-      throw AccountException(_message(e, 'Lien invalide ou expiré.'));
+    } on AuthException catch (error, stack) {
+      appLog.w('Nouveau mot de passe refusé',
+          error: authErrorForLog(error), stackTrace: stack);
+      throw AccountException(_message(error, 'Lien invalide ou expiré.'));
     } finally {
       if (_auth.currentSession != null) await _auth.signOut();
     }

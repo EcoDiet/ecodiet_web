@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../utils/app_log.dart';
 import 'supabase_client_x.dart';
 
 /// Même limite que la base (migration 20261209200000).
@@ -125,7 +126,8 @@ class ReviewService {
           .eq('recette_id', recetteId)
           .maybeSingle();
       return RatingSummary.fromRow(row);
-    } catch (_) {
+    } catch (error, stack) {
+      appLog.w('Note moyenne non lue', error: error, stackTrace: stack);
       throw const ReviewException('Avis indisponibles : vérifie ta connexion.');
     }
   }
@@ -142,7 +144,9 @@ class ReviewService {
           .eq('user_id', id)
           .maybeSingle();
       return (row?['note'] as num?)?.toInt();
-    } catch (_) {
+    } catch (error, stack) {
+      // Sans sa note, la fiche reste lisible ; la personne peut renoter.
+      appLog.w('Note personnelle non lue', error: error, stackTrace: stack);
       return null;
     }
   }
@@ -167,7 +171,8 @@ class ReviewService {
           .order('cree_le', ascending: false)
           .limit(limit);
       return [for (final row in rows) RecipeComment.fromRow(row)];
-    } catch (_) {
+    } catch (error, stack) {
+      appLog.w('Commentaires non lus', error: error, stackTrace: stack);
       throw const ReviewException(
           'Commentaires indisponibles : vérifie ta connexion.');
     }
@@ -192,7 +197,8 @@ class ReviewService {
           .delete()
           .eq('commentaire_id', commentId)
           .select('commentaire_id');
-    } catch (_) {
+    } catch (error, stack) {
+      appLog.w('Commentaire non supprimé', error: error, stackTrace: stack);
       throw const ReviewException(
           'Suppression impossible : vérifie ta connexion.');
     }
@@ -213,7 +219,10 @@ class ReviewService {
           .select('commentaire_id')
           .inFilter('commentaire_id', ids);
       return {for (final row in rows) (row['commentaire_id'] as num).toInt()};
-    } catch (_) {
+    } catch (error, stack) {
+      // Un commentaire déjà signalé paraît signalable : la base ne compte
+      // pas deux fois la même personne.
+      appLog.w('Signalements non lus', error: error, stackTrace: stack);
       return const {};
     }
   }
@@ -230,11 +239,14 @@ class ReviewService {
     }
     try {
       return await run();
-    } on PostgrestException catch (e) {
-      throw ReviewException(const {'42501', '22023', '54000'}.contains(e.code)
-          ? e.message
-          : '$failure pour le moment.');
-    } catch (_) {
+    } on PostgrestException catch (error, stack) {
+      appLog.w('$failure : refus de la base', error: error, stackTrace: stack);
+      throw ReviewException(
+          const {'42501', '22023', '54000'}.contains(error.code)
+              ? error.message
+              : '$failure pour le moment.');
+    } catch (error, stack) {
+      appLog.w('$failure : pas de réponse', error: error, stackTrace: stack);
       throw ReviewException('$failure : vérifie ta connexion.');
     }
   }

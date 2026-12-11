@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../utils/app_log.dart';
 import 'photo_storage.dart';
 import 'supabase_client_x.dart';
 
@@ -71,9 +72,12 @@ class RecipePublisher {
     final String path;
     try {
       path = await _photos.upload(draft.photo);
-    } on StorageException catch (e) {
-      throw PublishException('Envoi de la photo impossible (${e.message}).');
-    } catch (_) {
+    } on StorageException catch (error, stack) {
+      appLog.w('Photo de recette refusée', error: error, stackTrace: stack);
+      throw PublishException(
+          'Envoi de la photo impossible (${error.message}).');
+    } catch (error, stack) {
+      appLog.w('Photo de recette non envoyée', error: error, stackTrace: stack);
       throw const PublishException(
           'Envoi de la photo impossible : vérifie ta connexion.');
     }
@@ -92,11 +96,14 @@ class RecipePublisher {
         'p_portions': draft.portions,
       });
       return id as String;
-    } on PostgrestException catch (e) {
+    } on PostgrestException catch (error, stack) {
+      appLog.w('Publication refusée par la base',
+          error: error, stackTrace: stack);
       await _photos.removeQuietly(path);
       // Les messages de publier_recette sont écrits pour être affichés.
-      throw PublishException(e.message);
-    } catch (_) {
+      throw PublishException(error.message);
+    } catch (error, stack) {
+      appLog.w('Publication sans réponse', error: error, stackTrace: stack);
       await _photos.removeQuietly(path);
       throw const PublishException(
           'Publication impossible : vérifie ta connexion.');
@@ -113,9 +120,12 @@ class RecipePublisher {
     try {
       await _client.rpc<dynamic>('supprimer_recette',
           params: {'p_recette_id': recetteId});
-    } on PostgrestException catch (e) {
-      throw PublishException(e.message);
-    } catch (_) {
+    } on PostgrestException catch (error, stack) {
+      appLog.w('Suppression refusée par la base',
+          error: error, stackTrace: stack);
+      throw PublishException(error.message);
+    } catch (error, stack) {
+      appLog.w('Suppression sans réponse', error: error, stackTrace: stack);
       throw const PublishException(
           'Suppression impossible : vérifie ta connexion.');
     }

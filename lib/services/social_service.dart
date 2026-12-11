@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../utils/app_log.dart';
 import 'photo_storage.dart';
 import 'supabase_catalog.dart' show supabaseMaxRows;
 import 'supabase_client_x.dart';
@@ -100,7 +101,8 @@ class SocialService {
           .eq('user_id', id)
           .maybeSingle();
       return row == null ? null : PublicProfile.fromRow(row);
-    } catch (_) {
+    } catch (error, stack) {
+      appLog.w('Profil public non lu', error: error, stackTrace: stack);
       throw const SocialException(
           'Profil indisponible : vérifie ta connexion.');
     }
@@ -136,7 +138,9 @@ class SocialService {
       if (problem != null) throw SocialException(problem);
       try {
         uploaded = await _photos.upload(newPhoto, subfolder: 'profil/');
-      } catch (_) {
+      } catch (error, stack) {
+        appLog.w('Photo de profil non envoyée',
+            error: error, stackTrace: stack);
         throw const SocialException(
             'Envoi de la photo impossible : vérifie ta connexion.');
       }
@@ -149,11 +153,14 @@ class SocialService {
         'p_bio': bio.trim(),
         'p_photo': photo,
       });
-    } on PostgrestException catch (e) {
+    } on PostgrestException catch (error, stack) {
+      appLog.w('Profil public refusé par la base',
+          error: error, stackTrace: stack);
       if (uploaded != null) await _photos.removeQuietly(uploaded);
       // Les messages de definir_profil sont écrits pour être affichés.
-      throw SocialException(e.message);
-    } catch (_) {
+      throw SocialException(error.message);
+    } catch (error, stack) {
+      appLog.w('Profil public non enregistré', error: error, stackTrace: stack);
       if (uploaded != null) await _photos.removeQuietly(uploaded);
       throw const SocialException(
           'Enregistrement impossible : vérifie ta connexion.');
@@ -184,10 +191,14 @@ class SocialService {
     try {
       await _client.from('abonnements').insert({'suivi_id': otherId});
       changes.value++;
-    } on PostgrestException catch (e) {
-      if (e.code == '23505') return; // Déjà abonné.
+    } on PostgrestException catch (error, stack) {
+      // Déjà abonné : la demande est satisfaite, ce n'est pas une erreur.
+      if (error.code == '23505') return;
+      appLog.w('Abonnement refusé par la base',
+          error: error, stackTrace: stack);
       throw const SocialException('Abonnement impossible pour le moment.');
-    } catch (_) {
+    } catch (error, stack) {
+      appLog.w('Abonnement non enregistré', error: error, stackTrace: stack);
       throw const SocialException(
           'Abonnement impossible : vérifie ta connexion.');
     }
@@ -203,7 +214,8 @@ class SocialService {
           .eq('abonne_id', id)
           .eq('suivi_id', otherId);
       changes.value++;
-    } catch (_) {
+    } catch (error, stack) {
+      appLog.w('Désabonnement non enregistré', error: error, stackTrace: stack);
       throw const SocialException(
           'Désabonnement impossible : vérifie ta connexion.');
     }
@@ -224,7 +236,8 @@ class SocialService {
         ids.addAll([for (final row in rows) '${row['suivi_id']}']);
         if (rows.length < supabaseMaxRows) return ids;
       }
-    } catch (_) {
+    } catch (error, stack) {
+      appLog.w('Abonnements non lus', error: error, stackTrace: stack);
       throw const SocialException('Fil indisponible : vérifie ta connexion.');
     }
   }
@@ -251,7 +264,8 @@ class SocialService {
           if (row[alias] is Map)
             PublicProfile.fromRow(Map<String, dynamic>.from(row[alias] as Map)),
       ];
-    } catch (_) {
+    } catch (error, stack) {
+      appLog.w('Liste de profils non lue', error: error, stackTrace: stack);
       throw const SocialException('Liste indisponible : vérifie ta connexion.');
     }
   }

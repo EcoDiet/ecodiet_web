@@ -8,6 +8,7 @@ import '../../services/recipe_text.dart';
 import '../../services/taste_logic.dart';
 import '../../widgets/cover_network_image.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/app_log.dart';
 
 /// Charge les étapes de préparation d'une recette (vide si indisponibles).
 typedef StepsLoader = Future<List<String>> Function(String recipeId);
@@ -43,7 +44,13 @@ class SwipeRecipeDetails extends StatefulWidget {
 
 class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
   late final Future<List<String>> _steps =
-      widget.loadSteps(widget.recipe.id).catchError((_) => <String>[]);
+      widget.loadSteps(widget.recipe.id).catchError(_withoutSteps);
+
+  /// Étapes illisibles : le reste de la fiche suffit pour voter.
+  List<String> _withoutSteps(Object error, StackTrace stack) {
+    appLog.w('Étapes non chargées', error: error, stackTrace: stack);
+    return const [];
+  }
 
   @override
   Widget build(BuildContext context) {
