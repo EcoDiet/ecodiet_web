@@ -7,6 +7,11 @@ import 'package:http/http.dart' as http;
 /// Le catalogue est public : la clé publique (`anon` ou `publishable`) suffit,
 /// sans connexion. [EcoDietApi] convertit les lignes des deux vues
 /// (`v_recette_preview`, `v_recette_complete`) en modèles de l'app.
+/// Lignes renvoyées au plus par réponse de Supabase (`max_rows` du projet,
+/// voir `supabase/config.jsonc`). Une lecture par pages doit en demander
+/// autant : moins de lignes reçues veut dire « fin de la liste ».
+const supabaseMaxRows = 1000;
+
 class SupabaseCatalog {
   SupabaseCatalog({
     required String url,
@@ -23,9 +28,10 @@ class SupabaseCatalog {
   /// Adresse de base des photos : le bucket public `recettes`.
   String get imageBaseUrl => '$_baseUrl/storage/v1/object/public/recettes/';
 
-  /// Une ligne par recette (vue `v_recette_preview`). `null` si indisponible.
+  /// Une ligne par recette (vue `v_recette_preview`), lue par pages : tout
+  /// le catalogue, ou `null` si une page manque.
   Future<List<Map<String, dynamic>>?> previewRows() =>
-      _select('v_recette_preview', {'select': '*', 'order': 'recette_id'});
+      _selectAll('v_recette_preview', {'select': '*', 'order': 'recette_id'});
 
   /// Fiche complète d'une recette (vue `v_recette_complete`), ou `null` si
   /// elle n'existe pas ou si Supabase ne répond pas.
@@ -61,6 +67,27 @@ class SupabaseCatalog {
         'order': 'order_index',
         'quiz_option.order': 'order_index',
       });
+
+  /// Toutes les lignes, page après page : Supabase n'en renvoie jamais plus
+  /// de [supabaseMaxRows] par réponse, et coupe sans prévenir. [query] doit
+  /// avoir un ordre stable (`order`). `null` si une page est indisponible :
+  /// mieux vaut le message d'erreur de l'app qu'une liste coupée.
+  Future<List<Map<String, dynamic>>?> _selectAll(
+    String view,
+    Map<String, String> query,
+  ) async {
+    final all = <Map<String, dynamic>>[];
+    while (true) {
+      final page = await _select(view, {
+        ...query,
+        'limit': '$supabaseMaxRows',
+        'offset': '${all.length}',
+      });
+      if (page == null) return null;
+      all.addAll(page);
+      if (page.length < supabaseMaxRows) return all;
+    }
+  }
 
   Future<List<Map<String, dynamic>>?> _select(
     String view,

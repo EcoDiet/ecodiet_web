@@ -530,6 +530,39 @@ void main() {
           isEmpty);
     });
 
+    test('plus de 1000 votes sur le serveur : tous relus', () async {
+      await signIn();
+      final votes = [
+        for (var i = 0; i < 1500; i++)
+          {
+            'recette_id': 'r$i',
+            'verdict': 'like',
+            'poids': 1,
+            'voted_at': '2026-12-08T18:00:00+00:00',
+          }
+      ];
+      // Comme Supabase (max_rows = 1000) : jamais plus de 1000 lignes.
+      routes['GET /rest/v1/v_user_swipe_courant'] = (r) {
+        final q = r.url.queryParameters;
+        final offset = int.tryParse(q['offset'] ?? '') ?? 0;
+        final limit = int.tryParse(q['limit'] ?? '') ?? 1000;
+        final end =
+            (offset + (limit < 1000 ? limit : 1000)).clamp(0, votes.length);
+        return _json(200,
+            offset >= votes.length ? <Object>[] : votes.sublist(offset, end));
+      };
+
+      final profile = await api.getTasteProfile();
+
+      expect(profile!.votes, hasLength(1500));
+      expect(
+          requests
+              .where((r) => r.url.path == '/rest/v1/v_user_swipe_courant')
+              .map((r) => r.url.queryParameters['order']),
+          everyElement('recette_id.asc.nullslast'),
+          reason: 'ordre stable d\'une page à l\'autre');
+    });
+
     test('nouveaux votes enregistrés tout de suite une fois connecté',
         () async {
       await signIn();

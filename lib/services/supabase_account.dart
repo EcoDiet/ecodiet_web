@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'supabase_catalog.dart' show supabaseMaxRows;
 import 'supabase_client_x.dart';
 
 /// Échec d'une opération de compte, avec un message prêt à afficher.
@@ -160,15 +161,22 @@ class SupabaseAccount {
   }
 
   /// Dernier vote de la personne connectée pour chaque recette swipée
-  /// (vue `v_user_swipe_courant`).
+  /// (vue `v_user_swipe_courant`), lu par pages : une ligne par recette, la
+  /// liste grandit avec le catalogue.
   Future<List<Map<String, dynamic>>> readSwipes() async {
     final id = userId;
     if (id == null) throw const AccountException('Non connecté');
-    final rows = await _client
-        .from('v_user_swipe_courant')
-        .select('recette_id, verdict, poids, voted_at')
-        .eq('user_id', id);
-    return [for (final row in rows) Map<String, dynamic>.from(row)];
+    final all = <Map<String, dynamic>>[];
+    while (true) {
+      final rows = await _client
+          .from('v_user_swipe_courant')
+          .select('recette_id, verdict, poids, voted_at')
+          .eq('user_id', id)
+          .order('recette_id', ascending: true)
+          .range(all.length, all.length + supabaseMaxRows - 1);
+      all.addAll([for (final row in rows) Map<String, dynamic>.from(row)]);
+      if (rows.length < supabaseMaxRows) return all;
+    }
   }
 
   /// Enregistre des votes (`recette_id`, `verdict`, `poids`, `voted_at`).

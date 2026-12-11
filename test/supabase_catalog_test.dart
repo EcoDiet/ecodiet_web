@@ -306,5 +306,43 @@ void main() {
       final c = catalog((_) => _json(200, <Object>[]));
       expect(await c.recetteRow('absente'), isNull);
     });
+
+    // Comme Supabase (max_rows = 1000) : jamais plus de 1000 lignes par
+    // réponse, quelle que soit la demande.
+    http.Response capped(http.Request r, List<Map<String, Object>> rows) {
+      final q = r.url.queryParameters;
+      final offset = int.tryParse(q['offset'] ?? '') ?? 0;
+      final limit = int.tryParse(q['limit'] ?? '') ?? 1000;
+      final end =
+          (offset + (limit < 1000 ? limit : 1000)).clamp(0, rows.length);
+      return _json(
+          200, offset >= rows.length ? <Object>[] : rows.sublist(offset, end));
+    }
+
+    final many = [
+      for (var i = 0; i < 2500; i++) {'recette_id': 'r${'$i'.padLeft(4, '0')}'}
+    ];
+
+    test('catalogue de plus de 1000 recettes : lu en entier', () async {
+      final asked = <http.Request>[];
+      final c = catalog((r) {
+        asked.add(r);
+        return capped(r, many);
+      });
+      final rows = await c.previewRows();
+      expect(rows, hasLength(2500));
+      expect(rows!.map((r) => r['recette_id']).toSet(), hasLength(2500));
+      expect(asked, hasLength(3));
+      expect(asked.map((r) => r.url.queryParameters['order']),
+          everyElement('recette_id'),
+          reason: 'ordre stable d\'une page à l\'autre');
+    });
+
+    test('une page en panne : null, pas un catalogue coupé', () async {
+      var calls = 0;
+      final c = catalog((r) =>
+          ++calls == 2 ? _json(500, {'message': 'panne'}) : capped(r, many));
+      expect(await c.previewRows(), isNull);
+    });
   });
 }
