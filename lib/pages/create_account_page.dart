@@ -48,15 +48,18 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   bool? _isEmailAvailable;
   String? _emailCheckMessage;
 
-  // Étape 2 — Profil
+  // Étape 2 — Objectif
+  String? _mainGoal;
+
+  /// Le poids cible n'a de sens que pour cet objectif.
+  bool get _wantsToLoseWeight => _mainGoal == 'lose_weight';
+
+  // Étape 3 — Profil
   String? _gender;
   DateTime? _birthDate;
   final _heightController = TextEditingController();
   final _weightController = TextEditingController();
   final _targetWeightController = TextEditingController();
-
-  // Étape 3 — Objectif
-  String? _mainGoal;
 
   // Étape 4 — Régime
   String? _dietType;
@@ -221,7 +224,9 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
     final weight = _weightController.text.trim().isNotEmpty
         ? double.tryParse(_weightController.text.trim())
         : null;
-    final targetWeight = _targetWeightController.text.trim().isNotEmpty
+    // Saisi puis objectif changé : le champ est masqué, sa valeur ne compte plus.
+    final targetWeight = _wantsToLoseWeight &&
+            _targetWeightController.text.trim().isNotEmpty
         ? double.tryParse(_targetWeightController.text.trim())
         : null;
     final profile = <String, dynamic>{
@@ -753,9 +758,39 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
     return PasswordStrengthIndicator(controller: _passwordController);
   }
 
-  // ── Étape 2 : Profil ────────────────────────────────────────────────────────
+  // ── Étape 2 : Objectif ──────────────────────────────────────────────────────
 
   Widget _buildStep2() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Quel est ton objectif principal\u00a0?',
+            style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+          ),
+          const SizedBox(height: 16),
+          ...goalOptions.map(
+            (option) => GoalCard(
+              option: option,
+              selected: _mainGoal == option.value,
+              onTap: () => setState(() => _mainGoal = option.value),
+            ),
+          ),
+          const SizedBox(height: 8),
+          OnboardingPrimaryButton(
+            label: 'Continuer',
+            onPressed: _mainGoal != null ? () => _goToStep(2) : null,
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Étape 3 : Profil ────────────────────────────────────────────────────────
+
+  Widget _buildStep3() {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
       child: Column(
@@ -857,18 +892,19 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
-
-          const OnboardingLabel(text: 'Poids cible (kg)'),
-          TextField(
-            controller: _targetWeightController,
-            decoration: onboardingFieldDecoration('Ex : 65'),
-            keyboardType:
-                const TextInputType.numberWithOptions(decimal: true),
-          ),
+          if (_wantsToLoseWeight) ...[
+            const SizedBox(height: 14),
+            const OnboardingLabel(text: 'Poids cible (kg)'),
+            TextField(
+              controller: _targetWeightController,
+              decoration: onboardingFieldDecoration('Ex : 65'),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+            ),
+          ],
           const SizedBox(height: 28),
 
-          OnboardingPrimaryButton(label: 'Continuer', onPressed: () => _goToStep(2)),
+          OnboardingPrimaryButton(label: 'Continuer', onPressed: () => _goToStep(3)),
         ],
       ),
     );
@@ -891,36 +927,6 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
       ),
     );
     if (picked != null) setState(() => _birthDate = picked);
-  }
-
-  // ── Étape 3 : Objectif ──────────────────────────────────────────────────────
-
-  Widget _buildStep3() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Quel est ton objectif principal\u00a0?',
-            style: TextStyle(fontSize: 13, color: Colors.grey[600]),
-          ),
-          const SizedBox(height: 16),
-          ...goalOptions.map(
-            (option) => GoalCard(
-              option: option,
-              selected: _mainGoal == option.value,
-              onTap: () => setState(() => _mainGoal = option.value),
-            ),
-          ),
-          const SizedBox(height: 8),
-          OnboardingPrimaryButton(
-            label: 'Continuer',
-            onPressed: _mainGoal != null ? () => _goToStep(3) : null,
-          ),
-        ],
-      ),
-    );
   }
 
   // ── Étape 4 : Régime ────────────────────────────────────────────────────────

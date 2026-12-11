@@ -90,8 +90,8 @@ const allergyOptions = [
 
 const onboardingStepTitles = [
   'Créer un compte',
-  'Mon profil',
   'Mon objectif',
+  'Mon profil',
   'Mon régime',
   'Mes intolérances',
   'Mes goûts',

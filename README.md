@@ -145,7 +145,7 @@ Dans l'app, `IngredientCatalog.instance.find('4 cuisses de lapin')` donne la fic
 
 ## Fonctionnalites
 
-- **Inscription en 6 etapes** : compte, profil, objectif, regime alimentaire, allergies, gouts
+- **Inscription en 6 etapes** : compte, objectif, profil (poids cible seulement pour perdre du poids), regime alimentaire, allergies, gouts
 - **Swipe de gouts** : 12 recettes variees (compatibles allergies/regime) a swiper. Droite = ca me tente, gauche = pas pour moi, haut / coeur = coup de coeur (ajoute aux favoris). Le profil obtenu trie « Juste pour vous » apres les filtres stricts. Les coups de coeur donnes a l'inscription rejoignent les favoris a la premiere connexion. Accessible aussi depuis l'accueil et le profil. Toucher une carte (ou « Voir la recette », Entree) deroule sa fiche : chiffres cles, ingredients avec quantites, preparation, ustensiles, allergenes, occasions ; on peut voter depuis la fiche (« Reduire » / Echap pour revenir).
 - **Favoris partages** : ajout depuis la page d'accueil, la page recette, visible dans le profil et les dossiers
 - **Layouts desktop** pour toutes les pages
