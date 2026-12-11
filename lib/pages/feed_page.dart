@@ -91,8 +91,12 @@ class _FeedPageState extends State<FeedPage> {
   }
 
   Future<void> _toggleFavorite(RecipeDisplayModel recipe) async {
-    await FavoritesService().setFavorite(
-        recipe.toFavorite(), !FavoritesService().isFavorite(recipe.id), _api);
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = await FavoritesService().setFavorite(
+        recipe.id, !FavoritesService().isFavorite(recipe.id), _api);
+    if (!saved && _api.isLoggedIn) {
+      messenger.showSnackBar(const SnackBar(content: Text(notSavedMessage)));
+    }
   }
 
   @override
@@ -289,7 +293,6 @@ class FeedPost extends StatelessWidget {
           'id': recipe.id,
           'title': recipe.title,
           'description': recipe.category,
-          'duration': recipe.duration,
         },
       );
 

@@ -314,23 +314,22 @@ class _RecipeIndex {
       : searchFields = [
           r.title,
           r.category,
-          r.ingredients,
-          r.utensils,
+          r.ingredients.join(', '),
+          r.utensils.join(', '),
           r.diets,
-          r.allergens,
-          r.occasions,
+          r.allergens.join(', '),
+          r.occasions.join(', '),
           // Sans accents : « epinard » trouve « Épinards crémeux ».
         ].map((v) => normalizeAscii(v.toLowerCase())).toList(growable: false),
         ingredientTags = r.ingredients
-            .split(',')
             .map(ingredientFilterLabel)
             .where((v) => v.isNotEmpty)
             .map((v) => v.toLowerCase())
             .toSet(),
-        utensilText = normalizeAscii(r.utensils).toLowerCase(),
+        utensilText = normalizeAscii(r.utensils.join(', ')).toLowerCase(),
         dietText = normalizeAscii('${r.category} ${r.diets}').toLowerCase(),
         allergyText = _allergyText(r),
-        durationMinutes = parseDurationMinutes(r.duration);
+        durationMinutes = r.durationMinutes;
 
   final List<String> searchFields;
   final Set<String> ingredientTags;
@@ -433,7 +432,7 @@ bool matchesFilters(RecipeDisplayModel recipe, RecipeFilters filters,
   // Même règle que les recommandations : étiquettes ET ingrédients (les
   // étiquettes des données sont incomplètes).
   if (filters.allergens.isNotEmpty &&
-      allergyKeywords(filters.allergens).any(index.allergyText.contains)) {
+      _mentionsAny(index.allergyText, allergyKeywords(filters.allergens))) {
     return false;
   }
 
@@ -474,14 +473,11 @@ final _meatPattern = RegExp(
   r'viande|rosbif|rosbeef|paleron|poitrine|echine|escalope|gesier|rillette|'
   r'charcut|cervelas|salami|hot ?dog|knack|steak(?! de thon))',
 );
-final _fishPattern = RegExp(
-  r'(poisson|saumon|\bthon|cabillaud|colin|\blieu\b|merlu|morue|haddock|'
-  r'truite|\bsole\b|\bbar\b|dorade|daurade|maquereau|sardine|anchois|hareng|'
-  r'\braies?\b|lotte|rascasse|congre|grondin|saint-pierre|crevette|gambas|'
-  r'langoustine|homard|crabe|moules?\b|\bcoques\b|palourde|telline|bulot|'
-  r'huitre|saint jacques|st jacques|calamar|encornet|seiche|poulpe|surimi|'
-  r'fruits de mer|vongole|fumet de poisson|cigale de mer)',
-);
+
+/// Poissons, crustacés et mollusques : les allergènes du même nom et le régime
+/// deviné (pescétarien) lisent ces listes.
+final _fishPattern =
+    wordPattern([..._fishWords, ..._crustaceanWords, ..._molluscWords]);
 final _animalProductPattern = RegExp(
   r'(oeuf|lait(?! de coco| vegetal| d ?amande| de soja| d ?avoine| de riz)|'
   r'creme(?! de coco)|fromage|beurre|yaourt|miel|gruyere|emmental|parmesan|'
@@ -494,7 +490,8 @@ final _animalProductPattern = RegExp(
 /// allergènes). Solution de secours, moins fiable que le régime des données.
 DietLevel inferDietLevel(RecipeDisplayModel recipe) {
   final text = normalizeAscii(
-    '${recipe.title} ${recipe.ingredients} ${recipe.category} ${recipe.allergens}',
+    '${recipe.title} ${recipe.ingredients.join(', ')} ${recipe.category} '
+    '${recipe.allergens.join(', ')}',
   ).toLowerCase();
   if (_meatPattern.hasMatch(text)) return DietLevel.carnivore;
   if (_fishPattern.hasMatch(text)) return DietLevel.pescetarian;
@@ -534,12 +531,6 @@ DietLevel? requiredDietLevel(Iterable<String> labels) {
   return null;
 }
 
-int? parseDurationMinutes(String duration) {
-  final match = RegExp(r'(\d+)').firstMatch(duration);
-  if (match == null) return null;
-  return int.tryParse(match.group(1)!);
-}
-
 /// [goal] sert au tri [RecipeSortMode.objectif] (ordre gardé sans objectif).
 List<RecipeDisplayModel> sortRecipes(
     List<RecipeDisplayModel> recipes, RecipeSortMode mode,
@@ -558,15 +549,15 @@ List<RecipeDisplayModel> sortRecipes(
       return sorted;
     case RecipeSortMode.tempsAsc:
       sorted.sort((a, b) {
-        final aMin = parseDurationMinutes(a.duration) ?? 99999;
-        final bMin = parseDurationMinutes(b.duration) ?? 99999;
+        final aMin = a.durationMinutes ?? 99999;
+        final bMin = b.durationMinutes ?? 99999;
         return aMin.compareTo(bMin);
       });
       return sorted;
     case RecipeSortMode.tempsDesc:
       sorted.sort((a, b) {
-        final aMin = parseDurationMinutes(a.duration) ?? -1;
-        final bMin = parseDurationMinutes(b.duration) ?? -1;
+        final aMin = a.durationMinutes ?? -1;
+        final bMin = b.durationMinutes ?? -1;
         return bMin.compareTo(aMin);
       });
       return sorted;
@@ -614,7 +605,8 @@ List<RecipeDisplayModel> sortRecipes(
 
 /// Contraintes strictes du profil : allergies et régime minimal.
 class SwipeConstraints {
-  /// Mots-clés (ASCII, minuscules) interdits dans les allergènes/ingrédients.
+  /// Mots (ASCII, minuscules) interdits dans les allergènes et ingrédients,
+  /// cherchés en mots entiers (voir [wordPattern]).
   final Set<String> blockedKeywords;
 
   /// Régime minimal exigé (`null` : pas de contrainte).
@@ -623,97 +615,128 @@ class SwipeConstraints {
   const SwipeConstraints({this.blockedKeywords = const {}, this.minDiet});
 }
 
-const Map<String, List<String>> _allergyKeywords = {
+// ── Allergènes ──────────────────────────────────────────────────────────────
+//
+// Une seule liste : les 13 allergènes de la base (`dim_allergene.libelle`,
+// sans accents ni « _ »), chacun avec les mots qui le trahissent dans les
+// ingrédients (les étiquettes des données sont incomplètes). Mots en ASCII
+// minuscule, au singulier : [wordPattern] reconnaît le pluriel.
+
+const _fishWords = [
+  'poisson', 'saumon', 'thon', 'cabillaud', 'colin', 'lieu', 'merlu', //
+  'morue', 'haddock', 'truite', 'sole', 'bar', 'dorade', 'daurade',
+  'maquereau', 'sardine', 'anchois', 'hareng', 'raie', 'lotte', 'rascasse',
+  'congre', 'grondin', 'saint pierre', 'surimi',
+];
+const _crustaceanWords = [
+  'crustace', 'crevette', 'gambas', 'langoustine', 'langouste', 'homard', //
+  'crabe', 'ecrevisse', 'cigale de mer', 'fruits de mer',
+];
+const _molluscWords = [
+  // « coques » au pluriel seulement : « fruits à coque » n'en est pas.
+  'mollusque', 'moule', 'coques', 'palourde', 'telline', 'bulot', 'huitre', //
+  'saint jacques', 'st jacques', 'calamar', 'encornet', 'seiche', 'poulpe',
+  'vongole', 'escargot', 'bigorneau', 'fruits de mer',
+];
+
+const Map<String, List<String>> _allergenWords = {
+  'arachide': ['arachide', 'cacahuete'],
+  'celeri': ['celeri'],
+  'crustaces': _crustaceanWords,
+  'fruits a coque': [
+    'fruits a coque', 'noix', 'amande', 'noisette', 'cajou', 'pistache', //
+    'pecan', 'macadamia',
+  ],
   'gluten': ['gluten', 'ble', 'farine', 'pain', 'pates', 'semoule', 'orge'],
   'lactose': [
-    'lactose',
-    'lait',
-    'fromage',
-    'beurre',
-    'creme',
-    'yaourt',
-    'mozzarella',
-    'parmesan',
-    // Les étiquettes d'allergènes des données sont incomplètes (« Mac and
-    // cheese » n'est marqué que gluten) : on reconnaît aussi les fromages.
-    'cheddar',
-    'emmental',
-    'gruyere',
-    'comte',
-    'tomme',
-    'raclette',
-    'reblochon',
-    'camembert',
-    'brie',
-    'roquefort',
-    'gorgonzola',
-    'chevre',
-    'feta',
-    'ricotta',
-    'mascarpone',
-    'burrata',
-    'ghee',
+    'lactose', 'lait', 'laitier', 'laitiere', 'fromage', 'beurre', 'creme', //
+    'yaourt', 'mozzarella', 'parmesan',
+    // Les étiquettes des données sont incomplètes (« Mac and cheese » n'est
+    // marqué que gluten) : on reconnaît aussi les fromages.
+    'cheddar', 'emmental', 'gruyere', 'comte', 'tomme', 'raclette',
+    'reblochon', 'camembert', 'brie', 'roquefort', 'gorgonzola', 'chevre',
+    'feta', 'ricotta', 'mascarpone', 'burrata', 'ghee',
   ],
-  'nuts': [
-    'fruits a coque',
-    'noix',
-    'amande',
-    'noisette',
-    'cajou',
-    'pistache',
-    'pecan',
-    'macadamia',
-  ],
-  'seafood': [
-    'fruits de mer',
-    'crustace',
-    'mollusque',
-    'crevette',
-    'moule',
-    'homard',
-    'crabe',
-    'calamar',
-    'huitre',
-    'saint jacques',
-  ],
+  'mollusques': _molluscWords,
+  'moutarde': ['moutarde'],
+  'oeuf': ['oeuf'],
+  'poisson': _fishWords,
+  'sesame': ['sesame', 'tahini', 'tahin', 'gomasio'],
+  'soja': ['soja', 'tofu', 'tempeh', 'edamame'],
+  'sulfites': ['sulfite', 'vin', 'vinaigre'],
+};
+
+/// Autres noms d'un allergène : codes de l'inscription (`nuts`…, enregistrés
+/// dans les profils, à ne pas renommer) et libellés courants.
+const Map<String, List<String>> _allergenAliases = {
+  'nuts': ['fruits a coque'],
+  'seafood': ['crustaces', 'mollusques'],
+  'fruits de mer': ['crustaces', 'mollusques'],
   'eggs': ['oeuf'],
-  'soy': ['soja', 'tofu', 'tempeh', 'edamame'],
-  'peanuts': ['arachide', 'cacahuete'],
+  'soy': ['soja'],
+  'peanuts': ['arachide'],
+  'lait': ['lactose'],
 };
 
-/// Libellés français des allergènes (filtres, étiquettes des données) et le
-/// code d'inscription correspondant.
-const Map<String, String> _allergyAliases = {
-  'fruits a coque': 'nuts',
-  'fruits de mer': 'seafood',
-  'crustaces': 'seafood',
-  'oeuf': 'eggs',
-  'oeufs': 'eggs',
-  'soja': 'soy',
-  'arachide': 'peanuts',
-  'arachides': 'peanuts',
-  'lait': 'lactose',
-};
+/// Allergènes de la liste désignés par un code ou un libellé (« Œufs »,
+/// « fruits_a_coque », « seafood »…), ou `null` s'il est inconnu.
+List<String>? _allergenCodes(String value) {
+  final singular =
+      value.endsWith('s') ? value.substring(0, value.length - 1) : value;
+  for (final v in {value, singular, '${value}s'}) {
+    if (_allergenWords.containsKey(v)) return [v];
+    final codes = _allergenAliases[v];
+    if (codes != null) return codes;
+  }
+  return null;
+}
 
-/// Mots-clés interdits pour des allergies, qu'elles viennent de
-/// l'inscription (`gluten`, `nuts`…) ou de libellés français (« Fruits à
-/// coque », « Sulfites »…). Un libellé inconnu est cherché tel quel.
+String _allergenKey(String raw) =>
+    normalizeAscii(raw).toLowerCase().replaceAll('_', ' ').trim();
+
+/// Vrai si l'allergène (code ou libellé) fait partie de la liste.
+bool isKnownAllergen(String raw) => _allergenCodes(_allergenKey(raw)) != null;
+
+/// Mots interdits pour des allergies, qu'elles viennent de l'inscription
+/// (`gluten`, `nuts`…) ou de libellés (« Fruits à coque », « Sulfites »…). Un
+/// libellé inconnu est cherché tel quel.
 Set<String> allergyKeywords(Iterable<String> allergies) {
   final keywords = <String>{};
   for (final raw in allergies) {
-    final value =
-        normalizeAscii(raw).toLowerCase().replaceAll('_', ' ').trim();
+    final value = _allergenKey(raw);
     if (value.isEmpty) continue;
-    final code = _allergyAliases[value] ?? value;
-    final known = _allergyKeywords[code];
-    if (known == null) {
+    final codes = _allergenCodes(value);
+    if (codes == null) {
       keywords.add(value);
     } else {
-      keywords.addAll(known);
-      if (code != value) keywords.add(value);
+      for (final code in codes) {
+        keywords.addAll(_allergenWords[code]!);
+      }
     }
   }
   return keywords;
+}
+
+/// Motif qui trouve l'un des [words] en mot entier, au singulier ou au
+/// pluriel (s, x) : « moule » trouve « moules » mais pas « semoule », « oeuf »
+/// pas « boeuf ». Texte attendu en ASCII minuscule ; une espace d'un mot vaut
+/// aussi un trait d'union (« saint-pierre »).
+RegExp wordPattern(Iterable<String> words) {
+  final alternatives =
+      words.map((w) => RegExp.escape(w).replaceAll(' ', '[ -]')).join('|');
+  return RegExp('(?<![a-z])(?:$alternatives)[sx]?(?![a-z])');
+}
+
+final _keywordPatterns = <String, RegExp>{};
+
+/// Vrai si [text] contient l'un des [keywords] en mot entier.
+bool _mentionsAny(String text, Set<String> keywords) {
+  if (keywords.isEmpty) return false;
+  final key = (keywords.toList()..sort()).join('|');
+  if (_keywordPatterns.length > 64) _keywordPatterns.clear();
+  return _keywordPatterns
+      .putIfAbsent(key, () => wordPattern(keywords))
+      .hasMatch(text);
 }
 
 /// Lit les préférences du profil (« Régime », « Allergènes »…).
@@ -735,27 +758,27 @@ SwipeConstraints constraintsFromPreferences(List<UserPreference> prefs) {
   );
 }
 
-/// Faux amis à retirer avant de chercher les allergènes (« lait de coco »
-/// n'est pas du lactose, « noix de coco » n'est pas un fruit à coque).
+/// Faux amis réduits à leur plante avant de chercher les allergènes : « lait
+/// de soja » n'est pas du lactose mais reste du soja, « noix de coco » n'est
+/// pas un fruit à coque, « beurre de cacahuète » reste de l'arachide.
 final _falseFriends = RegExp(
-  r"(lait|creme|yaourt) (de |d )?(coco|soja|amande|avoine|riz)|noix de (coco|muscade)|beurre de cacahuete",
+  r"(?:lait|creme|yaourt) (?:de |d )?(coco|soja|amande|avoine|riz)|noix de (coco|muscade)|beurre de (cacahuete)",
 );
 
 /// Étiquettes d'allergènes et ingrédients, en ASCII minuscule, faux amis
 /// retirés.
-String _allergyText(RecipeDisplayModel recipe) =>
-    normalizeAscii('${recipe.allergens} ${recipe.ingredients}')
-        .toLowerCase()
-        .replaceAll("'", ' ')
-        .replaceAll('_', ' ')
-        .replaceAll(_falseFriends, ' ');
+String _allergyText(RecipeDisplayModel recipe) => normalizeAscii(
+        '${recipe.allergens.join(', ')} ${recipe.ingredients.join(', ')}')
+    .toLowerCase()
+    .replaceAll(RegExp("['’]"), ' ')
+    .replaceAll('_', ' ')
+    .replaceAllMapped(_falseFriends, (m) => ' ${m[1] ?? m[2] ?? m[3]} ');
 
 /// Vrai si la recette respecte les allergies et le régime. Lit les
 /// ingrédients en plus des étiquettes d'allergènes, souvent incomplètes dans
 /// les données.
 bool isRecipeAllowed(RecipeDisplayModel recipe, SwipeConstraints constraints) {
-  if (constraints.blockedKeywords.isNotEmpty &&
-      constraints.blockedKeywords.any(_indexOf(recipe).allergyText.contains)) {
+  if (_mentionsAny(_indexOf(recipe).allergyText, constraints.blockedKeywords)) {
     return false;
   }
   final minDiet = constraints.minDiet;

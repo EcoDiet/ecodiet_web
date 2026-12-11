@@ -65,10 +65,13 @@ class _FakeApi implements EcoDietApi {
     return ApiResult.success(user!);
   }
 
+  /// Faux si le serveur refuse les envois.
+  bool saves = true;
+
   @override
-  Future<List<Recette>> getFavorites() async => [
+  Future<List<RecettePreview>> getFavorites() async => [
         for (var i = 0; i < favoriteCount; i++)
-          Recette(
+          RecettePreview(
               recetteId: '$i',
               titre: 'R$i',
               photo: '',
@@ -83,21 +86,21 @@ class _FakeApi implements EcoDietApi {
     final folder = UserFolder(
         folderId: 3, userId: 'u', label: label, color: Color(colorValue));
     folders.add(folder);
-    return ApiResult.success(folder);
+    return saves ? ApiResult.success(folder) : ApiResult.error('panne');
   }
 
   @override
   Future<bool> updateFolder(int folderId,
       {String? newLabel, int? colorValue}) async {
     calls.add('update $folderId $newLabel');
-    return true;
+    return saves;
   }
 
   @override
   Future<bool> deleteFolder(int folderId) async {
     calls.add('delete $folderId');
     folders.removeWhere((f) => f.folderId == folderId);
-    return true;
+    return saves;
   }
 
   @override
@@ -187,15 +190,29 @@ void main() {
     final c = ProfileController(api: api);
     await c.load();
 
-    await c.createFolder('Desserts', Colors.pink.toARGB32());
+    expect(await c.createFolder('Desserts', Colors.pink.toARGB32()), isTrue);
     expect(c.folders.map((f) => f.label), contains('Desserts'));
 
-    await c.updateFolder(c.folders[1], 'Express', Colors.green.toARGB32());
-    await c.deleteFolder(c.folders[1]);
+    expect(await c.updateFolder(c.folders[1], 'Express', Colors.green.toARGB32()),
+        isTrue);
+    expect(await c.deleteFolder(c.folders[1]), isTrue);
 
     expect(api.calls, ['create Desserts', 'update 2 Express', 'delete 2']);
     expect(api.loads, 4);
     expect(c.folders.map((f) => f.folderId), isNot(contains(2)));
+    c.dispose();
+  });
+
+  test('envoi refusé : l action le signale, la liste est relue', () async {
+    final api = _FakeApi()..saves = false;
+    final c = ProfileController(api: api);
+    await c.load();
+
+    expect(await c.createFolder('Desserts', Colors.pink.toARGB32()), isFalse);
+    expect(await c.updateFolder(c.folders[1], 'Express', Colors.green.toARGB32()),
+        isFalse);
+    expect(await c.deleteFolder(c.folders[1]), isFalse);
+    expect(api.loads, 4);
     c.dispose();
   });
 
@@ -305,6 +322,18 @@ void main() {
       expect(c.profileTag, 'Végétarien');
       expect(c.currentEdit.regime, 'vegetarian');
       expect(c.currentEdit.allergies, {'gluten', 'nuts'});
+      c.dispose();
+    });
+
+    test('ancien choix « Fruits de mer » : crustacés et mollusques', () async {
+      final api = _FakeApi(user: User(email: 'ana@b.fr'))
+        ..prefs = [UserPreference(label: 'Allergènes', value: 'seafood,soy')];
+      final c = ProfileController(api: api);
+      await c.load();
+
+      expect(c.displayPreferences.map((p) => p.value),
+          ['Crustacés, Mollusques, Soja']);
+      expect(c.currentEdit.allergies, {'crustaces', 'mollusques', 'soy'});
       c.dispose();
     });
 

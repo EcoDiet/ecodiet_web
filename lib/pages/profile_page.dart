@@ -12,6 +12,7 @@ import 'profile/profile_widgets.dart';
 import 'taste/taste_entry.dart';
 import '../widgets/app_navigation.dart';
 import '../utils/app_colors.dart';
+import '../utils/text_labels.dart' show notSavedMessage;
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key, this.controller});
@@ -44,6 +45,13 @@ class _ProfilePageState extends State<ProfilePage> {
     if (mounted) setState(() {});
   }
 
+  /// Envoi refusé : la liste a été relue, on le dit.
+  void _report(bool saved) {
+    if (saved || !mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text(notSavedMessage)));
+  }
+
   Future<void> _createFolder() async {
     final input = await showFolderDialog(
       context,
@@ -52,7 +60,7 @@ class _ProfilePageState extends State<ProfilePage> {
       hint: 'Ex: Mes recettes rapides',
     );
     if (input != null) {
-      await _c.createFolder(input.label, input.color.toARGB32());
+      _report(await _c.createFolder(input.label, input.color.toARGB32()));
     }
   }
 
@@ -65,13 +73,14 @@ class _ProfilePageState extends State<ProfilePage> {
       initialColor: folder.color,
     );
     if (input != null) {
-      await _c.updateFolder(folder, input.label, input.color.toARGB32());
+      _report(
+          await _c.updateFolder(folder, input.label, input.color.toARGB32()));
     }
   }
 
   Future<void> _deleteFolder(UserFolder folder) async {
     if (await confirmDeleteFolder(context, folder)) {
-      await _c.deleteFolder(folder);
+      _report(await _c.deleteFolder(folder));
     }
   }
 

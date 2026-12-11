@@ -4,6 +4,7 @@ import '../utils/responsive.dart';
 import 'folder/folder_controller.dart';
 import 'folder/folder_widgets.dart';
 import '../utils/app_colors.dart';
+import '../utils/text_labels.dart' show notSavedMessage;
 
 class FolderPage extends StatefulWidget {
   final String? id;
@@ -57,6 +58,14 @@ class _FolderPageState extends State<FolderPage> {
     return isDesktop(context) ? _buildDesktop() : _buildMobile();
   }
 
+  /// Envoi refusé : la liste est déjà revenue à l'état d'avant, on le dit.
+  Future<void> _report(Future<bool> saving) async {
+    if (await saving || !mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text(notSavedMessage)));
+  }
+
   Widget _buildDesktop() {
     return Scaffold(
       body: SafeArea(
@@ -79,7 +88,7 @@ class _FolderPageState extends State<FolderPage> {
                           ? FolderEmptyState(isFavorites: _c.isFavorites)
                           : FolderRecipesGrid(
                               recipes: _c.recipes,
-                              onRemove: _c.remove,
+                              onRemove: (r) => _report(_c.remove(r)),
                             ),
                 ),
               ],
@@ -126,8 +135,9 @@ class _FolderPageState extends State<FolderPage> {
                           padding: const EdgeInsets.only(bottom: 12),
                           child: DismissibleFolderCard(
                             recipe: recipes[index],
-                            onRemove: () => _c.remove(recipes[index]),
-                            onRestore: () => _c.restore(recipes[index]),
+                            onRemove: () => _report(_c.remove(recipes[index])),
+                            onRestore: () =>
+                                _report(_c.restore(recipes[index])),
                           ),
                         ),
                         childCount: recipes.length,

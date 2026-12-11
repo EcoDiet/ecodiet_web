@@ -293,7 +293,7 @@ mixin _LibraryApi on _ApiCore {
     }
   }
 
-  Future<List<Recette>> getFavorites() async {
+  Future<List<RecettePreview>> getFavorites() async {
     if (_currentUser == null) return [];
     await _ensureLocalStateLoaded();
     await _saveLocalState();
@@ -324,7 +324,10 @@ mixin _LibraryApi on _ApiCore {
       'recipe_count': 0,
     };
     _localFolders.add(localFolder);
-    await _saveLocalState();
+    // Comme les autres actions : réussi seulement si le serveur l'a pris.
+    if (!await _saveLocalState()) {
+      return ApiResult.error('Dossier non enregistré. Réessaie dans un instant.');
+    }
     return ApiResult.success(UserFolder.fromMap(localFolder));
   }
 
@@ -390,7 +393,7 @@ mixin _LibraryApi on _ApiCore {
     return _saveLocalState();
   }
 
-  Future<List<Recette>> getRecipesInFolder(int folderId) async {
+  Future<List<RecettePreview>> getRecipesInFolder(int folderId) async {
     if (_currentUser == null) return [];
     await _ensureLocalStateLoaded();
     final localIds = _localFolderRecipes[folderId] ?? <String>{};

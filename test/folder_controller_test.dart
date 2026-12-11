@@ -3,15 +3,18 @@ import 'package:eco_diet_v0/pages/folder/folder_controller.dart';
 import 'package:eco_diet_v0/pages/folder_page.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/services/favorites_service.dart';
+import 'package:eco_diet_v0/utils/text_labels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Recette _r(String id, {int minutes = 20, String photo = ''}) => Recette(
-    recetteId: id,
-    titre: 'Recette $id',
-    photo: photo,
-    dureeMinute: minutes,
-    tempsBinId: 0);
+RecettePreview _r(String id, {int minutes = 20, String photo = ''}) =>
+    RecettePreview(
+        recetteId: id,
+        titre: 'Recette $id',
+        photo: photo,
+        dureeMinute: minutes,
+        tempsBinId: 0,
+        typePlatLibelle: 'dessert');
 
 /// Fausse API : seules les méthodes utilisées par la page dossier sont simulées.
 class _FakeApi implements EcoDietApi {
@@ -24,15 +27,21 @@ class _FakeApi implements EcoDietApi {
   final bool failLoad;
   final List<String> calls = [];
 
+  /// Faux si le serveur refuse les envois.
+  bool saves = true;
+
   @override
-  Future<List<Recette>> getFavorites() async {
+  Future<Set<String>> getFavoriteIds() async => {'f1', 'f2'};
+
+  @override
+  Future<List<RecettePreview>> getFavorites() async {
     calls.add('favorites');
     if (failLoad) throw Exception('panne');
     return [_r('f1'), _r('f2', minutes: 90)];
   }
 
   @override
-  Future<List<Recette>> getRecipesInFolder(int folderId) async {
+  Future<List<RecettePreview>> getRecipesInFolder(int folderId) async {
     calls.add('folder $folderId');
     return [_r('d1')];
   }
@@ -40,19 +49,19 @@ class _FakeApi implements EcoDietApi {
   @override
   Future<bool> toggleFavorite(String recetteId, {bool? favorite}) async {
     calls.add('${favorite == true ? 'fav' : 'unfav'} $recetteId');
-    return true;
+    return saves;
   }
 
   @override
   Future<bool> addRecipeToFolder(int folderId, String recetteId) async {
     calls.add('file $folderId $recetteId');
-    return true;
+    return saves;
   }
 
   @override
   Future<bool> removeRecipeFromFolder(int folderId, String recetteId) async {
     calls.add('unfile $folderId $recetteId');
-    return true;
+    return saves;
   }
 
   @override
@@ -61,12 +70,6 @@ class _FakeApi implements EcoDietApi {
 }
 
 void main() {
-  test('formatShortDuration', () {
-    expect(formatShortDuration(45), "45'");
-    expect(formatShortDuration(60), '1h');
-    expect(formatShortDuration(90), "1h30'");
-  });
-
   test('libellés de compte', () {
     expect(recipeCountShort(2), '2 recettes');
     expect(recipeCountShort(1), '1 recette');
@@ -75,14 +78,16 @@ void main() {
     expect(recipeCountLong(3), '3 recettes');
   });
 
-  test('favoriteRecipeFrom : sans photo, pas d image', () {
-    final f = favoriteRecipeFrom(_r('x', minutes: 75));
-    expect(f.id, 'x');
-    expect(f.duration, "1h15'");
-    expect(f.imageUrl, isNull);
-  });
-
   setUp(() => FavoritesService().clear());
+
+  test('cartes : vrai type de plat et durée comme sur l accueil', () async {
+    final c = FolderController(folderId: '7', api: _FakeApi());
+    await c.load();
+    final card = c.recipes.single;
+    expect(typeDisplayLabel(card.category), 'Dessert');
+    expect(card.duration, '20 min');
+    expect(card.imageUrl, isNull);
+  });
 
   test('favoris : retrait puis annulation, côté données et à sa place',
       () async {
@@ -95,17 +100,17 @@ void main() {
     expect(c.recipes.map((r) => r.id), ['f1', 'f2']);
 
     final first = c.recipes.first;
-    FavoritesService().addFavorite(first);
-    c.remove(first);
+    expect(FavoritesService().isFavorite('f1'), isTrue);
+    expect(await c.remove(first), isTrue);
     expect(c.recipes.map((r) => r.id), ['f2']);
     expect(FavoritesService().isFavorite('f1'), isFalse);
 
-    c.restore(first);
+    expect(await c.restore(first), isTrue);
     expect(c.recipes.map((r) => r.id), ['f1', 'f2']);
     expect(FavoritesService().isFavorite('f1'), isTrue);
     expect(api.calls, ['favorites', 'unfav f1', 'fav f1']);
 
-    c.restore(first); // double annulation : sans effet
+    await c.restore(first); // double annulation : sans effet
     expect(c.recipes, hasLength(2));
     expect(api.calls, hasLength(3));
   });
@@ -119,7 +124,7 @@ void main() {
     expect(ids, hasLength(2));
 
     // Retiré depuis une fiche : disparaît de la liste sans rechargement.
-    await FavoritesService().setFavorite(c.recipes.first, false, api);
+    await FavoritesService().setFavorite(c.recipes.first.id, false, api);
     expect(c.recipes.map((r) => r.id), [ids[1]]);
     c.dispose();
   });
@@ -130,11 +135,38 @@ void main() {
     final c = FolderController(folderId: '7', api: api);
     await c.load();
     final recipe = c.recipes.single;
-    c.remove(recipe);
-    c.restore(recipe);
+    await c.remove(recipe);
+    await c.restore(recipe);
 
     expect(api.calls, ['folder 7', 'unfile 7 d1', 'file 7 d1']);
     expect(c.recipes.single.id, 'd1');
+  });
+
+  test('retrait refusé par le serveur : la recette revient à sa place',
+      () async {
+    for (final id in [favoritesFolderId, '7']) {
+      final api = _FakeApi()..saves = false;
+      final c = FolderController(folderId: id, api: api);
+      await c.load();
+      final before = c.recipes.map((r) => r.id).toList();
+
+      expect(await c.remove(c.recipes.first), isFalse, reason: id);
+      expect(c.recipes.map((r) => r.id), before, reason: id);
+      c.dispose();
+    }
+  });
+
+  test('annulation refusée par le serveur : la recette reste retirée',
+      () async {
+    final api = _FakeApi();
+    final c = FolderController(folderId: '7', api: api);
+    await c.load();
+    final recipe = c.recipes.single;
+    await c.remove(recipe);
+
+    api.saves = false;
+    expect(await c.restore(recipe), isFalse);
+    expect(c.recipes, isEmpty);
   });
 
   test('identifiant absent ou invalide : vide, sans appel', () async {

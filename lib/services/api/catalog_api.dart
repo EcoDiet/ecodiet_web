@@ -195,22 +195,13 @@ mixin _CatalogApi on _ApiCore {
   /// Recettes (sans étapes) de [ids], dans l'ordre du catalogue (déjà en
   /// cache le plus souvent). Vide si le catalogue est indisponible.
   @override
-  Future<List<Recette>> _recettesByIds(Set<String> ids) async {
+  Future<List<RecettePreview>> _recettesByIds(Set<String> ids) async {
     final catalog = await _catalogPreviews();
-    if (catalog != null) {
-      return [
-        for (final p in catalog)
-          if (ids.contains(p.recetteId))
-            Recette(
-              recetteId: p.recetteId,
-              titre: p.titre,
-              photo: p.photo,
-              dureeMinute: p.dureeMinute,
-              tempsBinId: p.tempsBinId,
-            ),
-      ];
-    }
-    return const [];
+    if (catalog == null) return const [];
+    return [
+      for (final p in catalog)
+        if (ids.contains(p.recetteId)) p,
+    ];
   }
 
   /// Tout le catalogue. Erreur si Supabase ne répond pas : les écrans

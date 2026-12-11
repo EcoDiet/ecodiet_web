@@ -3,16 +3,15 @@ import 'package:eco_diet_v0/services/recipe_filtering.dart';
 import 'package:eco_diet_v0/utils/text_labels.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'lines.dart';
+
 RecipeDisplayModel _recipe(String title,
         {String ingredients = '', String category = 'plat principal'}) =>
     RecipeDisplayModel(
       id: title,
       title: title,
       category: category,
-      ingredients: ingredients,
-      utensils: '',
-      allergens: '',
-      duration: '',
+      ingredients: lines(ingredients),
     );
 
 void main() {
@@ -86,10 +85,8 @@ void main() {
       id: 'tarte',
       title: 'Tarte',
       category: 'dessert',
-      ingredients: '',
-      utensils: '',
-      allergens: 'fruits_a_coque, oeuf',
-      duration: '',
+      ingredients: const [],
+      allergens: const ['fruits_a_coque', 'oeuf'],
     );
     for (final label in ['Fruits à coque', 'Œuf']) {
       expect(matchesFilters(recipe, RecipeFilters.empty()..allergens = {label}),

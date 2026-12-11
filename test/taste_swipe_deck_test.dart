@@ -10,8 +10,8 @@ RecipeDisplayModel _r(String id) => RecipeDisplayModel(
       id: id,
       title: 'Recette $id',
       category: 'plat principal',
-      ingredients: 'tomate, riz',
-      duration: '20 min',
+      ingredients: const ['tomate', 'riz'],
+      durationMinutes: 20,
     );
 
 Future<List<SwipeVote>?> _pump(
@@ -95,12 +95,15 @@ void main() {
       id: 'dhal',
       title: 'Dhal de lentilles',
       category: 'plat principal',
-      ingredients: '"200 g de lentilles corail", 1 boîte de lait de coco, 1 cuillère à café de curry',
-      utensils: '1 casserole, 1 planche',
-      allergens: '',
-      occasions: 'quotidien',
+      ingredients: const [
+        '"200 g de lentilles corail"',
+        '1 boîte de lait de coco',
+        '1 cuillère à café de curry',
+      ],
+      utensils: const ['1 casserole', '1 planche'],
+      occasions: const ['quotidien'],
       diets: 'vegan',
-      duration: '30 min',
+      durationMinutes: 30,
     );
     final loaded = <String>[];
     List<SwipeVote>? result;

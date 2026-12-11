@@ -1,17 +1,16 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../../services/favorites_service.dart' show FavoriteRecipe;
+import '../../models/home_models.dart';
 import 'folder_controller.dart' show recipeCountLong, recipeCountShort;
 import '../../utils/text_labels.dart';
 import '../../utils/app_colors.dart';
 
-void openRecipe(BuildContext context, FavoriteRecipe recipe) {
+void openRecipe(BuildContext context, RecipeDisplayModel recipe) {
   Navigator.pushNamed(context, '/recipe', arguments: {
     'id': recipe.id,
     'title': recipe.title,
     'description': recipe.category,
-    'duration': recipe.duration,
   });
 }
 
@@ -89,8 +88,8 @@ class FolderRecipesGrid extends StatelessWidget {
   const FolderRecipesGrid(
       {super.key, required this.recipes, required this.onRemove});
 
-  final List<FavoriteRecipe> recipes;
-  final ValueChanged<FavoriteRecipe> onRemove;
+  final List<RecipeDisplayModel> recipes;
+  final ValueChanged<RecipeDisplayModel> onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +114,7 @@ class DesktopFolderCard extends StatelessWidget {
   const DesktopFolderCard(
       {super.key, required this.recipe, required this.onRemove});
 
-  final FavoriteRecipe recipe;
+  final RecipeDisplayModel recipe;
   final VoidCallback onRemove;
 
   @override
@@ -364,7 +363,7 @@ class DismissibleFolderCard extends StatelessWidget {
       required this.onRemove,
       required this.onRestore});
 
-  final FavoriteRecipe recipe;
+  final RecipeDisplayModel recipe;
   final VoidCallback onRemove;
   final VoidCallback onRestore;
 
@@ -420,7 +419,7 @@ class DismissibleFolderCard extends StatelessWidget {
 class MobileFolderCard extends StatelessWidget {
   const MobileFolderCard({super.key, required this.recipe});
 
-  final FavoriteRecipe recipe;
+  final RecipeDisplayModel recipe;
 
   @override
   Widget build(BuildContext context) {
@@ -489,22 +488,27 @@ class MobileFolderCard extends StatelessWidget {
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          // Pill catégorie (rien si le type est inconnu)
+                          // Pill catégorie (rien si le type est inconnu) ;
+                          // elle cède la place à la durée sur un écran étroit.
                           if (typeDisplayLabel(recipe.category).isNotEmpty)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: AppColors.green
-                                    .withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                typeDisplayLabel(recipe.category),
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: AppColors.green,
-                                  fontWeight: FontWeight.w500,
+                            Flexible(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: AppColors.green
+                                      .withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  typeDisplayLabel(recipe.category),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: AppColors.green,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
                               ),
                             ),

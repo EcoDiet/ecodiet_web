@@ -7,6 +7,8 @@ import 'package:eco_diet_v0/services/recipe_filtering.dart';
 import 'package:eco_diet_v0/services/taste_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'lines.dart';
+
 RecipeDisplayModel _r(
   String id, {
   String category = 'plat principal',
@@ -14,18 +16,18 @@ RecipeDisplayModel _r(
   String diets = '',
   String allergens = '',
   String occasions = '',
-  String duration = '20 min',
+  int? durationMinutes = 20,
   bool photo = true,
 }) =>
     RecipeDisplayModel(
       id: id,
       title: 'Recette $id',
       category: category,
-      ingredients: ingredients,
+      ingredients: lines(ingredients),
       diets: diets,
-      allergens: allergens,
-      occasions: occasions,
-      duration: duration,
+      allergens: lines(allergens),
+      occasions: lines(occasions),
+      durationMinutes: durationMinutes,
       imageUrl: photo ? 'https://img/$id.jpg' : null,
     );
 
@@ -38,7 +40,7 @@ void main() {
         ingredients: 'Pommes, Sel, flocons d avoine',
         diets: 'vegetarian',
         occasions: 'Goûter',
-        duration: '50 min',
+        durationMinutes: 50,
       ));
 
       expect(f['type:dessert'], 1.0);
@@ -100,16 +102,42 @@ void main() {
     });
 
     test('lignes de la fiche sans fragments ni doublons', () {
-      final r = _r('x', ingredients: '3 tomates, si possible), 3 tomates, sel');
-      expect(recipeIngredientLines(r), ['3 tomates', 'Sel']);
+      expect(
+          recipeIngredientLines(
+              ['3 tomates', 'si possible)', '3 tomates', 'sel']),
+          ['3 tomates', 'Sel']);
+    });
+
+    test('une ligne qui contient une virgule reste entière', () {
+      final r = RecipeDisplayModel(
+        id: 'x',
+        title: 'Chevreuil',
+        category: 'plat',
+        ingredients: const [
+          '1 chevreuil de 2.5 kg (désossé, c’est mieux)',
+          '2 oignons, émincés',
+        ],
+      );
+      expect(recipeIngredientLines(r.ingredients), [
+        "1 chevreuil de 2,5 kg (désossé, c'est mieux)",
+        '2 oignons, émincés',
+      ]);
+      expect(tasteIngredients(r).keys, ['chevreuil', 'oignon']);
+    });
+
+    test('swipe et fiche : même texte (apostrophes, décimales, encodage)', () {
+      expect(
+          recipeIngredientLines(
+              ['2 cuillères à café d huile dolive', '1.5 l de lait', 'crÃ¨me']),
+          ["2 cuillères à café d'huile d'olive", '1,5 l de lait', 'Crème']);
     });
 
     test('listes de tags : quantité, soulignés et accents', () {
-      expect(recipeTagList('1 hachoir, 2 casseroles, 1 hachoir'),
+      expect(recipeTagList(['1 hachoir', '2 casseroles', '1 hachoir']),
           ['Hachoir', 'Casseroles']);
-      expect(recipeTagList('fruits_a_coque, oeuf, celeri'),
+      expect(recipeTagList(['fruits_a_coque', 'oeuf', 'celeri']),
           ['Fruits à coque', 'Œuf', 'Céleri']);
-      expect(recipeTagList(''), isEmpty);
+      expect(recipeTagList(const []), isEmpty);
     });
 
     test('rien d exploitable : chaîne vide', () {
@@ -196,7 +224,7 @@ void main() {
     final dhal = _r('dhal',
         ingredients: 'lentilles, lait de coco', diets: 'vegan');
     final poulet = _r('poulet',
-        ingredients: 'poulet, thym', duration: '75 min', diets: 'carnivore');
+        ingredients: 'poulet, thym', durationMinutes: 75, diets: 'carnivore');
     final buddha =
         _r('buddha', ingredients: 'lentilles, quinoa', diets: 'vegan');
 
@@ -276,10 +304,13 @@ void main() {
       id: 'x',
       title: 'Aïoli',
       category: '',
-      ingredients: '"1 gousse d ail finement hachées", '
-          '"2 cuillères à soupe d huile dolive", 8 kg, '
-          '2 gousses d ail, sel',
-      duration: '',
+      ingredients: const [
+        '"1 gousse d ail finement hachées"',
+        '"2 cuillères à soupe d huile dolive"',
+        '8 kg',
+        '2 gousses d ail',
+        'sel',
+      ],
     );
     expect(recipeIngredientSummary(recipe), "Ail, Huile d'olive, Sel");
   });

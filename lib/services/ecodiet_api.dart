@@ -194,7 +194,7 @@ abstract class _ApiCore {
   String _storageKey(String suffix);
   Future<void> _pullServerState();
   void _resetLocalStateCache();
-  Future<List<Recette>> _recettesByIds(Set<String> ids);
+  Future<List<RecettePreview>> _recettesByIds(Set<String> ids);
 }
 
 /// Classe représentant le résultat d'une opération API

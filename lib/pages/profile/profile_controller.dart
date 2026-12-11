@@ -38,10 +38,10 @@ String countLabel(int count, String noun) =>
 /// (`vegetarian` → « Végétarien ») ; le texte brut sinon.
 String preferenceValueLabel(UserPreference pref) {
   final label = pref.label.toLowerCase();
-  final codes = pref.value
+  final codes = allergyCodes(pref.value
       .split(RegExp(r'[,;/|]'))
       .map((v) => v.trim())
-      .where((v) => v.isNotEmpty);
+      .where((v) => v.isNotEmpty));
   String labelOf(String code) {
     for (final o in dietOptions) {
       if (o.value == code) return o.label;
@@ -111,7 +111,7 @@ class ProfileController extends ChangeNotifier {
           .map((v) => v.trim())
           .where((v) => v.isNotEmpty);
       if (label.contains('allerg')) {
-        allergies.addAll(values);
+        allergies.addAll(allergyCodes(values));
       } else if (label.contains('régime') || label.contains('regime')) {
         regime ??= values.isEmpty ? null : values.first;
       }
@@ -175,23 +175,30 @@ class ProfileController extends ChangeNotifier {
     _notify();
   }
 
-  Future<void> createFolder(String label, int colorValue) async {
+  // Chaque action relit les dossiers, même refusée : l'écran montre alors
+  // ce qui est vraiment enregistré. Faux si le serveur ne l'a pas pris.
+
+  Future<bool> createFolder(String label, int colorValue) async {
     final result =
         await _api.createFolder(label: label, colorValue: colorValue);
-    if (result.isSuccess) await load();
+    await load();
+    return result.isSuccess;
   }
 
-  Future<void> updateFolder(
+  Future<bool> updateFolder(
       UserFolder folder, String label, int colorValue) async {
-    if (folder.folderId == null) return;
-    await _api.updateFolder(folder.folderId!,
+    if (folder.folderId == null) return false;
+    final saved = await _api.updateFolder(folder.folderId!,
         newLabel: label, colorValue: colorValue);
     await load();
+    return saved;
   }
 
-  Future<void> deleteFolder(UserFolder folder) async {
-    if (folder.folderId != null) await _api.deleteFolder(folder.folderId!);
+  Future<bool> deleteFolder(UserFolder folder) async {
+    if (folder.folderId == null) return false;
+    final saved = await _api.deleteFolder(folder.folderId!);
     await load();
+    return saved;
   }
 
   Future<void> logout() => _api.logout();

@@ -1,68 +1,75 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import 'ecodiet_api.dart';
 
-/// Modèle partagé pour une recette (utilisé dans les favoris et les dossiers)
-class FavoriteRecipe {
-  final String id;
-  final String title;
-  final String category;
-  final String duration;
-  final String? imageUrl;
-
-  FavoriteRecipe({
-    required this.id,
-    required this.title,
-    required this.category,
-    required this.duration,
-    this.imageUrl,
-  });
-}
-
-/// Favoris affichés : la seule source lue par les écrans (cœurs, liste des
-/// favoris). Rempli par l'accueil à partir de l'API ; [setFavorite] est le
-/// seul geste « ajouter ou retirer ».
+/// Favoris affichés : identifiants des recettes, la seule source lue par les
+/// écrans (cœurs, liste des favoris). Remplie depuis l'API ([replaceAll],
+/// [ensureLoaded]) ; [setFavorite] est le seul geste « ajouter ou retirer ».
 class FavoritesService extends ChangeNotifier {
   static final FavoritesService _instance = FavoritesService._internal();
   factory FavoritesService() => _instance;
   FavoritesService._internal();
 
-  final List<FavoriteRecipe> _favorites = [];
+  final Set<String> _ids = {};
 
-  List<FavoriteRecipe> get favorites => List.unmodifiable(_favorites);
-  int get count => _favorites.length;
+  /// Vrai une fois les favoris du compte lus ; remis à faux par [clear].
+  bool _loaded = false;
 
-  bool isFavorite(String id) => _favorites.any((r) => r.id == id);
+  Set<String> get ids => Set.unmodifiable(_ids);
+  int get count => _ids.length;
 
-  void addFavorite(FavoriteRecipe recipe) {
-    if (!isFavorite(recipe.id)) {
-      _favorites.add(recipe);
-      notifyListeners();
-    }
-  }
+  bool isFavorite(String id) => _ids.contains(id);
 
-  void removeFavorite(String id) {
-    _favorites.removeWhere((r) => r.id == id);
+  /// Remplace l'affichage par les favoris du compte.
+  void replaceAll(Iterable<String> ids) {
+    _ids
+      ..clear()
+      ..addAll(ids);
+    _loaded = true;
     notifyListeners();
   }
 
+  /// Lit les favoris du compte s'ils ne l'ont pas encore été (page ouverte
+  /// directement, avant l'accueil).
+  Future<void> ensureLoaded(EcoDietApi api) async {
+    if (_loaded) return;
+    replaceAll(await api.getFavoriteIds());
+  }
+
+  /// Déconnexion : plus rien d'affiché, relu au prochain besoin.
   void clear() {
-    _favorites.clear();
+    _ids.clear();
+    _loaded = false;
     notifyListeners();
+  }
+
+  void _set(String id, bool favorite) {
+    final changed = favorite ? _ids.add(id) : _ids.remove(id);
+    if (changed) notifyListeners();
   }
 
   /// Ajoute ou retire un favori : l'écran change tout de suite, puis l'API
-  /// l'enregistre (appareil et compte). Retourne la réponse de l'API.
-  /// Sans session, rien ne change et `false` est renvoyé : un favori n'est
-  /// gardé nulle part hors compte.
-  Future<bool> setFavorite(
-      FavoriteRecipe recipe, bool favorite, EcoDietApi api) async {
+  /// l'enregistre (appareil et compte). Si l'envoi échoue, l'écran revient à
+  /// l'état d'avant et `false` est renvoyé, pour que l'appelant le signale.
+  /// Sans session, rien ne change : un favori n'est gardé nulle part hors
+  /// compte.
+  Future<bool> setFavorite(String id, bool favorite, EcoDietApi api) async {
     if (!api.isLoggedIn) return false;
-    if (favorite) {
-      addFavorite(recipe);
-    } else {
-      removeFavorite(recipe.id);
+    final before = isFavorite(id);
+    _set(id, favorite);
+    final saved = await api.toggleFavorite(id, favorite: favorite);
+    if (!saved) _set(id, before);
+    return saved;
+  }
+
+  /// Ajoute plusieurs favoris (coups de cœur du swipe). Retourne ceux que
+  /// l'API n'a pas enregistrés.
+  Future<Set<String>> addFavorites(Iterable<String> ids, EcoDietApi api) async {
+    final failed = <String>{};
+    for (final id in ids) {
+      if (isFavorite(id)) continue;
+      if (!await setFavorite(id, true, api)) failed.add(id);
     }
-    return api.toggleFavorite(recipe.id, favorite: favorite);
+    return failed;
   }
 }

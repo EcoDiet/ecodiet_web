@@ -254,6 +254,7 @@ void main() {
       final folder = (await api.createFolder(label: 'Soirs')).data!;
       routes['POST /rest/v1/user_state'] = (_) => http.Response('panne', 503);
 
+      expect((await api.createFolder(label: 'Midis')).isSuccess, isFalse);
       expect(await api.addRecipeToFolder(folder.folderId!, 'r2'), isFalse);
       expect(await api.removeRecipeFromFolder(folder.folderId!, 'r2'),
           isFalse);

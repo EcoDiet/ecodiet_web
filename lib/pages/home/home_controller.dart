@@ -146,13 +146,13 @@ class HomeController extends ChangeNotifier {
 
   /// Noms tels qu'écrits dans les recettes, accents compris : ils servent à
   /// remettre les accents des libellés de filtre ([withAccents]).
-  Iterable<String> _namesOf(String Function(RecipeDisplayModel) field) =>
-      _recipeSource.expand((r) => field(r).split(','));
+  Iterable<String> _namesOf(List<String> Function(RecipeDisplayModel) field) =>
+      _recipeSource.expand(field);
 
   List<String> get ingredientOptions {
     if (_ingredientOptionsFromRef.isNotEmpty) return _ingredientOptionsFromRef;
     final fromData = _recipeSource
-        .expand((r) => r.ingredients.split(','))
+        .expand((r) => r.ingredients)
         .map(ingredientFilterLabel)
         .where((e) => e.isNotEmpty)
         .toSet();
@@ -163,7 +163,7 @@ class HomeController extends ChangeNotifier {
 
   List<String> get utensilOptions {
     final fromData = _recipeSource
-        .expand((r) => r.utensils.split(','))
+        .expand((r) => r.utensils)
         .map((e) => e.trim())
         .where((e) => e.isNotEmpty)
         .toSet()
@@ -184,7 +184,7 @@ class HomeController extends ChangeNotifier {
 
   List<String> get allergenOptions {
     final fromData = _recipeSource
-        .expand((r) => r.allergens.split(','))
+        .expand((r) => r.allergens)
         .map(allergenDisplayLabel)
         .where((e) => e.isNotEmpty)
         .toSet();
@@ -320,14 +320,12 @@ class HomeController extends ChangeNotifier {
         !_api.isLoggedIn) {
       return;
     }
-    final byId = {for (final r in _recipeSource) r.id: r};
-    for (final id in profile.pendingFavoriteIds) {
-      final recipe = byId[id];
-      if (recipe == null || FavoritesService().isFavorite(id)) continue;
-      await FavoritesService().setFavorite(recipe.toFavorite(), true, _api);
-    }
+    final known = {for (final r in _recipeSource) r.id};
+    // Refusés par le serveur : gardés en attente, réessayés plus tard.
+    final failed = await FavoritesService().addFavorites(
+        profile.pendingFavoriteIds.where(known.contains), _api);
     _tasteProfile = await _api
-        .saveTasteProfile(profile.copyWith(pendingFavoriteIds: const {}));
+        .saveTasteProfile(profile.copyWith(pendingFavoriteIds: failed));
     _notify();
   }
 
@@ -337,11 +335,7 @@ class HomeController extends ChangeNotifier {
         .map((r) => RecipeDisplayModel.fromPreview(r))
         .toList();
 
-    final favService = FavoritesService();
-    favService.clear();
-    for (final recipe in models.where((m) => favoriteIds.contains(m.id))) {
-      favService.addFavorite(recipe.toFavorite());
-    }
+    FavoritesService().replaceAll(favoriteIds);
 
     _loadWarning = null;
     _recipeSource = models;

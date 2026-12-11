@@ -7,14 +7,13 @@ import '../services/favorites_service.dart';
 import '../models/recette.dart';
 import '../models/user.dart';
 import '../utils/responsive.dart';
-import 'folder/folder_controller.dart' show favoriteRecipeFrom;
 import 'recipe_infos/goal_fit_card.dart';
 import 'recipe_infos/health_score_card.dart';
 import 'recipe_infos/micronutrient_card.dart';
 import 'recipe_infos/recipe_info_widgets.dart';
 import '../services/recipe_text.dart';
 import 'recipe_infos/reviews_section.dart';
-import '../services/taste_logic.dart' show ingredientLine;
+import '../services/taste_logic.dart' show recipeIngredientLines;
 import '../widgets/profile_avatar.dart';
 import '../widgets/cover_network_image.dart';
 import '../utils/text_labels.dart';
@@ -24,14 +23,12 @@ class RecipeInfosPage extends StatefulWidget {
   final String? id;
   final String? title;
   final String? description;
-  final String? duration;
 
   const RecipeInfosPage({
     super.key,
     this.id,
     this.title,
     this.description,
-    this.duration,
   });
 
   @override
@@ -78,9 +75,11 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
 
     final recetteId = widget.id!;
     // Fiche, favori et dossiers en parallèle plutôt qu'en série.
-    final (result, favResult, foldersResult) = await (
+    final (result, _, foldersResult) = await (
       _api.getRecetteComplete(recetteId),
-      _api.isFavorite(recetteId),
+      // Fiche ouverte directement (lien) : les favoris du compte ne sont
+      // peut-être pas encore lus.
+      FavoritesService().ensureLoaded(_api),
       _api.getFolders(),
     ).wait;
     if (!mounted) return;
@@ -88,11 +87,6 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     if (result != null) {
       setState(() {
         recette = result;
-        // Fiche ouverte directement (lien) : l'accueil n'a pas encore rempli
-        // les favoris affichés, on y ajoute celui que l'API connaît.
-        if (favResult && !FavoritesService().isFavorite(recetteId)) {
-          FavoritesService().addFavorite(favoriteRecipeFrom(result.recette));
-        }
         isFavorite = FavoritesService().isFavorite(recetteId);
         _folders = foldersResult;
         isLoading = false;
@@ -117,8 +111,12 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
       return;
     }
     // Bascule immédiate (le cœur suit FavoritesService), puis enregistrement.
-    await FavoritesService()
-        .setFavorite(favoriteRecipeFrom(r), !isFavorite, _api);
+    final messenger = ScaffoldMessenger.of(context);
+    final saved =
+        await FavoritesService().setFavorite(r.recetteId, !isFavorite, _api);
+    if (!saved) {
+      messenger.showSnackBar(const SnackBar(content: Text(notSavedMessage)));
+    }
   }
 
   void _addToFolder() {
@@ -299,18 +297,9 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     return regime.isEmpty ? null : regime;
   }
 
-  /// Lignes avec quantités, apostrophes rétablies, fragments et doublons
-  /// retirés (« 1 gousse d'ail »).
-  List<String> _ingredientLabels() {
-    final seen = <String>{};
-    return [
-      for (final i in recette?.ingredients ?? const <Ingredient>[])
-        if (frenchRecipeText(ingredientLine(fixMojibake(i.nomIngredient)))
-            case final line
-            when line.isNotEmpty && seen.add(line.toLowerCase()))
-          line,
-    ];
-  }
+  /// Lignes avec quantités, même règle que le détail du swipe.
+  List<String> _ingredientLabels() => recipeIngredientLines(
+      recette?.ingredients.map((i) => i.nomIngredient) ?? const []);
 
   /// Valeurs nutritionnelles et score santé (Ciqual), ou `null` sans
   /// estimation fiable.
@@ -624,8 +613,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   }
 
   Widget _buildMobileInfoRow() {
-    final durationStr = widget.duration ??
-        formatDuration(recette?.recette.dureeMinute ?? 0);
+    final durationStr = formatDuration(recette?.recette.dureeMinute ?? 0);
     final difficulty = difficultyLabel(recette?.recette.dureeMinute ?? 0);
 
     return Container(
@@ -838,8 +826,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   // ── Shared helpers ─────────────────────────────────────────────────────────
 
   Widget _buildInfoCards() {
-    final durationStr = widget.duration ??
-        formatDuration(recette?.recette.dureeMinute ?? 0);
+    final durationStr = formatDuration(recette?.recette.dureeMinute ?? 0);
     final difficulty = difficultyLabel(recette?.recette.dureeMinute ?? 0);
 
     return Row(

@@ -289,7 +289,6 @@ final Map<String, WidgetBuilder> _routes = {
       id: args?['id'] as String?,
       title: args?['title'] as String?,
       description: args?['description'] as String?,
-      duration: args?['duration'] as String?,
     );
   },
   '/quiz': (context) {

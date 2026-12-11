@@ -76,6 +76,10 @@ String dietDisplayLabel(String raw) {
   return _dietLabels[value.toLowerCase()] ?? capitalizeFirst(value);
 }
 
+/// Message d'un envoi refusé ou impossible (favori, dossier) : l'écran est
+/// revenu à l'état d'avant.
+const notSavedMessage = 'Pas enregistré : vérifie ta connexion et réessaie.';
+
 /// Allergènes des données (codes sans accents) et leur libellé affiché.
 const Map<String, String> _allergenLabels = {
   'fruits a coque': 'Fruits à coque',

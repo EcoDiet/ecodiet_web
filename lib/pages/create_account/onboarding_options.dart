@@ -77,15 +77,31 @@ const dietOptions = [
   DietOption(value: 'flexitarian', label: 'Flexitarien', emoji: '🥗'),
 ];
 
+/// Les 13 allergènes de la base. Les premiers gardent leur ancien code
+/// (`nuts`…), déjà enregistré dans des profils ; les autres prennent celui de
+/// la base.
 const allergyOptions = [
   AllergyOption(value: 'gluten', label: 'Gluten', emoji: '🌾'),
   AllergyOption(value: 'lactose', label: 'Lactose', emoji: '🥛'),
-  AllergyOption(value: 'nuts', label: 'Fruits à coque', emoji: '🌰'),
-  AllergyOption(value: 'seafood', label: 'Fruits de mer', emoji: '🦐'),
   AllergyOption(value: 'eggs', label: 'Œufs', emoji: '🥚'),
-  AllergyOption(value: 'soy', label: 'Soja', emoji: '🫘'),
   AllergyOption(value: 'peanuts', label: 'Arachides', emoji: '🥜'),
+  AllergyOption(value: 'nuts', label: 'Fruits à coque', emoji: '🌰'),
+  AllergyOption(value: 'soy', label: 'Soja', emoji: '🫘'),
+  AllergyOption(value: 'sesame', label: 'Sésame', emoji: '🥯'),
+  AllergyOption(value: 'poisson', label: 'Poisson', emoji: '🐟'),
+  AllergyOption(value: 'crustaces', label: 'Crustacés', emoji: '🦐'),
+  AllergyOption(value: 'mollusques', label: 'Mollusques', emoji: '🦪'),
+  AllergyOption(value: 'celeri', label: 'Céleri', emoji: '🥬'),
+  AllergyOption(value: 'moutarde', label: 'Moutarde', emoji: '🌭'),
+  AllergyOption(value: 'sulfites', label: 'Sulfites', emoji: '🍷'),
 ];
+
+/// Codes d'allergie d'un profil, l'ancien choix « Fruits de mer » (`seafood`)
+/// remplacé par les deux allergènes qu'il couvrait.
+Set<String> allergyCodes(Iterable<String> codes) => {
+      for (final code in codes)
+        if (code == 'seafood') ...['crustaces', 'mollusques'] else code,
+    };
 
 const onboardingStepTitles = [
   'Créer un compte',

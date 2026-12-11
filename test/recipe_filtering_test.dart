@@ -1,5 +1,6 @@
 import 'package:eco_diet_v0/models/user.dart' show UserPreference;
 import 'package:eco_diet_v0/models/home_models.dart';
+import 'package:eco_diet_v0/models/recette.dart';
 import 'package:eco_diet_v0/services/recipe_filtering.dart';
 import 'package:eco_diet_v0/pages/create_account/onboarding_options.dart';
 import 'package:eco_diet_v0/services/goal_fit.dart';
@@ -9,6 +10,8 @@ import 'package:eco_diet_v0/services/carbon_calculator.dart';
 import 'package:eco_diet_v0/services/season_calendar.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'lines.dart';
+
 RecipeDisplayModel _recipe({
   String id = '1',
   String title = 'Recette',
@@ -16,16 +19,16 @@ RecipeDisplayModel _recipe({
   String ingredients = '',
   String utensils = '',
   String allergens = '',
-  String duration = '',
+  int? durationMinutes,
 }) {
   return RecipeDisplayModel(
     id: id,
     title: title,
     category: category,
-    ingredients: ingredients,
-    utensils: utensils,
-    allergens: allergens,
-    duration: duration,
+    ingredients: lines(ingredients),
+    utensils: lines(utensils),
+    allergens: lines(allergens),
+    durationMinutes: durationMinutes,
   );
 }
 
@@ -41,10 +44,6 @@ void main() {
       expect(ingredientFilterLabel('1 sachet de levure'), 'Levure');
     });
 
-    test('parseDurationMinutes lit le premier nombre', () {
-      expect(parseDurationMinutes('25 min'), 25);
-      expect(parseDurationMinutes(''), isNull);
-    });
   });
 
   group('recherche et filtres', () {
@@ -52,7 +51,7 @@ void main() {
       title: 'Curry de lentilles',
       ingredients: 'lentilles, curry, lait de coco',
       utensils: 'Casserole',
-      duration: '30 min',
+      durationMinutes: 30,
     );
     final poulet = _recipe(
       id: '2',
@@ -60,7 +59,7 @@ void main() {
       ingredients: 'poulet, beurre',
       utensils: 'Four',
       allergens: 'Lactose',
-      duration: '60 min',
+      durationMinutes: 60,
     );
 
     test('matchesSearch cherche dans titre et ingrédients', () {
@@ -112,6 +111,30 @@ void main() {
       expect(isDietRegime('Plat principal'), isFalse);
     });
 
+    test('durée : même format que la fiche, minutes pour filtres et tri', () {
+      RecipeDisplayModel of(String id, int minutes) =>
+          RecipeDisplayModel.fromPreview(RecettePreview(
+              recetteId: id,
+              titre: id,
+              photo: '',
+              dureeMinute: minutes,
+              tempsBinId: 0));
+      final long = of('long', 285);
+      final short = of('court', 30);
+
+      expect(long.duration, '4h 45min');
+      expect(long.durationMinutes, 285);
+      expect(short.duration, '30 min');
+      expect(of('inconnue', 0).duration, '');
+      expect(of('inconnue', 0).durationMinutes, isNull);
+
+      final max4h = RecipeFilters.empty()..maxTimeMinutes = 240;
+      expect(matchesFilters(long, max4h), isFalse);
+      expect(matchesFilters(short, max4h), isTrue);
+      expect(sortRecipes([long, short], RecipeSortMode.tempsAsc).map((r) => r.id),
+          ['court', 'long']);
+    });
+
     test('sortRecipes trie par temps croissant', () {
       final sorted = sortRecipes([poulet, curry], RecipeSortMode.tempsAsc);
       expect(sorted.map((r) => r.id), ['1', '2']);
@@ -123,8 +146,7 @@ void main() {
           id: id,
           title: id,
           category: 'plat',
-          ingredients: '',
-          duration: '',
+          ingredients: const [],
           carbon: carbon == null
               ? null
               : RecipeCarbon(intensity: carbon, coverage: 1),

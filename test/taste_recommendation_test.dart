@@ -4,15 +4,17 @@ import 'package:eco_diet_v0/services/taste_logic.dart';
 import 'package:eco_diet_v0/services/taste_recommendation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'lines.dart';
+
 RecipeDisplayModel _r(String id, String ingredients,
         {String category = 'plat principal', String diets = 'vegetarian'}) =>
     RecipeDisplayModel(
       id: id,
       title: 'Recette $id',
       category: category,
-      ingredients: ingredients,
+      ingredients: lines(ingredients),
       diets: diets,
-      duration: '30 min',
+      durationMinutes: 30,
     );
 
 void main() {

@@ -4,6 +4,7 @@ import '../models/home_models.dart';
 import '../models/taste_profile.dart';
 import '../utils/text_labels.dart';
 import 'recipe_filtering.dart';
+import 'recipe_text.dart' show fixMojibake, frenchRecipeText;
 
 // Les swipes (verdict, vote) sont des données stockées : ils vivent dans le
 // modèle, réexportés ici pour les pages du swipe.
@@ -126,13 +127,14 @@ String ingredientDisplayName(String raw) {
   return capitalizeFirst(s);
 }
 
-/// Ligne d'ingrédient complète pour la fiche détaillée, quantité comprise
-/// (« 2 cuillères à café d'huile d'olive »). Vide pour les fragments sans
-/// ingrédient (« si possible) », « 8 kg »), issus du découpage des données.
+/// Ligne d'ingrédient complète, quantité comprise (« 2 cuillères à café
+/// d'huile d'olive »). Vide s'il n'y a pas d'ingrédient (« 8 kg »).
 String ingredientLine(String raw) {
   if (ingredientDisplayName(raw).isEmpty) return '';
+  // Apostrophes gardées (« c'est mieux ») ; celles perdues par les données
+  // (« d huile dolive ») sont rétablies plus bas.
   var s = stripQuotesAndSpaces(raw)
-      .replaceAll(RegExp("['’`]"), ' ')
+      .replaceAll(RegExp("[’`]"), "'")
       .replaceAllMapped(RegExp("${_b}d(olive|auvergne|ail|oignon|agneau)$_e"),
           (m) => 'd ${m[1]}')
       .replaceAll(RegExp(r'\s+'), ' ')
@@ -144,12 +146,14 @@ String ingredientLine(String raw) {
   return s[0].toUpperCase() + s.substring(1);
 }
 
-/// Lignes d'ingrédients de la fiche détaillée (fragments et doublons retirés).
-List<String> recipeIngredientLines(RecipeDisplayModel recipe) {
+/// Lignes d'ingrédients affichées par la fiche et le détail du swipe :
+/// encodage réparé, apostrophes et décimales à la française, lignes vides et
+/// doublons retirés.
+List<String> recipeIngredientLines(Iterable<String> lines) {
   final seen = <String>{};
   final out = <String>[];
-  for (final raw in recipe.ingredients.split(',')) {
-    final line = ingredientLine(raw);
+  for (final raw in lines) {
+    final line = frenchRecipeText(ingredientLine(fixMojibake(raw)));
     if (line.isEmpty || !seen.add(line.toLowerCase())) continue;
     out.add(line);
   }
@@ -161,7 +165,7 @@ List<String> recipeIngredientLines(RecipeDisplayModel recipe) {
 String recipeIngredientSummary(RecipeDisplayModel recipe) {
   final seen = <String>{};
   final names = <String>[];
-  for (final raw in recipe.ingredients.split(',')) {
+  for (final raw in recipe.ingredients) {
     final name = ingredientDisplayName(raw);
     if (name.isEmpty || !seen.add(name.toLowerCase())) continue;
     names.add(name);
@@ -169,13 +173,13 @@ String recipeIngredientSummary(RecipeDisplayModel recipe) {
   return names.join(', ');
 }
 
-/// Liste lisible d'une colonne « a, b, c » des données (ustensiles,
-/// allergènes, occasions) : `fruits_a_coque` → « Fruits a coque »,
-/// « 1 hachoir » → « Hachoir ».
-List<String> recipeTagList(String raw) {
+/// Liste lisible d'une liste des données (ustensiles, allergènes,
+/// occasions) : `fruits_a_coque` → « Fruits à coque », « 1 hachoir » →
+/// « Hachoir ».
+List<String> recipeTagList(Iterable<String> raw) {
   final seen = <String>{};
   final out = <String>[];
-  for (final part in raw.split(',')) {
+  for (final part in raw) {
     var s = stripQuotesAndSpaces(part)
         .replaceAll('_', ' ')
         .replaceFirst(RegExp(r'^\d+\s+'), '')
@@ -220,8 +224,7 @@ String durationBucket(int minutes) {
   return 'long';
 }
 
-List<String> _splitTags(String raw) => raw
-    .split(',')
+List<String> _tagKeys(Iterable<String> raw) => raw
     .map((e) => asciiFilterLabel(e).toLowerCase())
     .where((e) => e.isNotEmpty)
     .toSet()
@@ -239,12 +242,12 @@ Map<String, double> tasteFeatures(RecipeDisplayModel recipe) {
 
   features['regime:${recipeDietLevel(recipe).name}'] = 1.0;
 
-  final minutes = parseDurationMinutes(recipe.duration);
+  final minutes = recipe.durationMinutes;
   if (minutes != null && minutes > 0) {
     features['duree:${durationBucket(minutes)}'] = 0.6;
   }
 
-  for (final occasion in _splitTags(recipe.occasions)) {
+  for (final occasion in _tagKeys(recipe.occasions)) {
     features['occ:$occasion'] = 0.5;
   }
 
@@ -260,7 +263,7 @@ Map<String, double> tasteFeatures(RecipeDisplayModel recipe) {
 /// clé vers le libellé lisible : `{'huile d olive': "Huile d'olive"}`.
 Map<String, String> tasteIngredients(RecipeDisplayModel recipe) {
   final out = <String, String>{};
-  for (final raw in recipe.ingredients.split(',')) {
+  for (final raw in recipe.ingredients) {
     final key = ingredientKey(raw);
     if (key.isEmpty || _staples.contains(key) || out.containsKey(key)) continue;
     out[key] = ingredientDisplayName(raw);

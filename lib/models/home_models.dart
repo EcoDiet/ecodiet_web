@@ -4,7 +4,7 @@ import 'recette.dart';
 import '../services/carbon_calculator.dart';
 import '../services/nutrition_calculator.dart';
 import '../services/ecodiet_api.dart';
-import '../services/favorites_service.dart';
+import '../services/recipe_text.dart' show formatDuration;
 import '../services/season_calendar.dart';
 import '../utils/text_labels.dart';
 
@@ -14,12 +14,21 @@ class RecipeDisplayModel {
   final String id;
   final String title;
   final String category;
-  final String ingredients;
-  final String utensils;
+
+  /// Listes telles que la base les donne, une ligne par élément : une ligne
+  /// peut contenir une virgule (« 2 oignons, émincés »).
+  final List<String> ingredients;
+  final List<String> utensils;
   final String diets;
-  final String allergens;
-  final String occasions;
-  final String duration;
+  final List<String> allergens;
+  final List<String> occasions;
+
+  /// Durée en minutes, ou `null` si inconnue.
+  final int? durationMinutes;
+
+  /// Durée affichée, au même format que la fiche (« 45 min », « 4h 45min »).
+  String get duration =>
+      durationMinutes == null ? '' : formatDuration(durationMinutes!);
   final String? imageUrl;
 
   /// Saisonnalité au mois courant ; `null` sans produit frais significatif.
@@ -59,11 +68,11 @@ class RecipeDisplayModel {
     required this.title,
     required this.category,
     required this.ingredients,
-    this.utensils = '',
+    this.utensils = const [],
     this.diets = '',
-    this.allergens = '',
-    this.occasions = '',
-    required this.duration,
+    this.allergens = const [],
+    this.occasions = const [],
+    this.durationMinutes,
     this.imageUrl,
     this.season,
     this.carbon,
@@ -91,12 +100,12 @@ class RecipeDisplayModel {
       id: recette.recetteId,
       title: recette.titre,
       category: category,
-      ingredients: recette.ingredients.join(', '),
-      utensils: recette.equipements.join(', '),
+      ingredients: recette.ingredients,
+      utensils: recette.equipements,
       diets: diets,
-      allergens: recette.allergenes.join(', '),
-      occasions: recette.occasions.join(', '),
-      duration: recette.dureeMinute > 0 ? "${recette.dureeMinute} min" : '',
+      allergens: recette.allergenes,
+      occasions: recette.occasions,
+      durationMinutes: recette.dureeMinute > 0 ? recette.dureeMinute : null,
       imageUrl:
           recette.photo.isNotEmpty ? recetteImageUrl(recette.photo) : null,
       season: SeasonCalendar.instance
@@ -113,15 +122,6 @@ class RecipeDisplayModel {
       authorPhoto: recette.auteurPhoto,
     );
   }
-
-  /// Vignette gardée dans les favoris.
-  FavoriteRecipe toFavorite() => FavoriteRecipe(
-        id: id,
-        title: title,
-        category: category,
-        duration: duration,
-        imageUrl: imageUrl,
-      );
 }
 
 /// Quiz tel que la carte de l'accueil l'affiche (avec icône).

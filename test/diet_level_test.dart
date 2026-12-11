@@ -3,15 +3,16 @@ import 'package:eco_diet_v0/models/home_models.dart';
 import 'package:eco_diet_v0/services/recipe_filtering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'lines.dart';
+
 RecipeDisplayModel _r(String id,
         {String diets = '', String ingredients = ''}) =>
     RecipeDisplayModel(
       id: id,
       title: 'Recette $id',
       category: 'plat principal',
-      ingredients: ingredients,
+      ingredients: lines(ingredients),
       diets: diets,
-      duration: '',
     );
 
 bool _diet(RecipeDisplayModel r, String filter) =>
@@ -102,6 +103,58 @@ void main() {
         '1 kg de calamar',
         '1 filet de haddock',
         '500 g de steak de thon',
+      ]) {
+        expect(infer(i), DietLevel.pescetarian, reason: i);
+      }
+    });
+
+    // Fixe chaque mot de la liste des poissons et fruits de mer, partagée
+    // avec les allergènes « Poisson », « Crustacés » et « Mollusques ».
+    test('chaque mot de la liste des poissons est reconnu', () {
+      for (final i in [
+        'poisson blanc',
+        '2 pavés de saumon',
+        '1 boîte de thon',
+        'cabillaud',
+        '1 colin',
+        'filet de lieu',
+        'merlu',
+        'morue',
+        'haddock',
+        '2 truites',
+        '1 sole',
+        'dorade',
+        'daurade',
+        '2 maquereaux',
+        'sardines',
+        'anchois',
+        'harengs',
+        '1 raie',
+        'lotte',
+        'rascasse',
+        'congre',
+        'grondin',
+        'saint-pierre',
+        'crevettes',
+        'langoustines',
+        'homard',
+        'crabe',
+        'moules',
+        'coques',
+        'tellines',
+        'bulots',
+        'huîtres',
+        'noix de saint jacques',
+        'st jacques',
+        'calamars',
+        'encornets',
+        'seiche',
+        'poulpe',
+        'surimi',
+        'fruits de mer',
+        'vongole',
+        'fumet de poisson',
+        'cigale de mer',
       ]) {
         expect(infer(i), DietLevel.pescetarian, reason: i);
       }

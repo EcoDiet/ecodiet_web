@@ -325,6 +325,7 @@ void main() {
       () async {
     final api = _FakeApi([_preview(1), _preview(2)])
       ..loggedIn = true
+      ..syncSucceeds = true
       ..taste = const TasteProfile(
         weights: {'type:plat principal': 1.0},
         pendingFavoriteIds: {'r2'},
@@ -337,6 +338,21 @@ void main() {
     expect(FavoritesService().isFavorite('r2'), isTrue);
     expect(api.savedTaste!.pendingFavoriteIds, isEmpty);
     expect(api.savedTaste!.weights, {'type:plat principal': 1.0});
+  });
+
+  test('coup de cœur refusé par le serveur : ni affiché, ni perdu', () async {
+    final api = _FakeApi([_preview(1), _preview(2)])
+      ..loggedIn = true
+      ..taste = const TasteProfile(
+        weights: {'type:plat principal': 1.0},
+        pendingFavoriteIds: {'r2'},
+      );
+
+    await HomeController(api: api).load();
+
+    expect(api.toggled, ['r2']);
+    expect(FavoritesService().isFavorite('r2'), isFalse);
+    expect(api.savedTaste!.pendingFavoriteIds, {'r2'});
   });
 
   test('hors session, les coups de cœur restent en attente', () async {

@@ -69,7 +69,6 @@ class RecipeCard extends StatelessWidget {
             'id': recipe.id,
             'title': recipe.title,
             'description': recipe.category,
-            'duration': recipe.duration,
           },
         ),
         borderRadius: BorderRadius.circular(12),

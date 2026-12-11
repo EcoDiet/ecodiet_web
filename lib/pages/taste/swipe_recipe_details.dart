@@ -48,12 +48,12 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
   @override
   Widget build(BuildContext context) {
     final r = widget.recipe;
-    final ingredients = recipeIngredientLines(r);
+    final ingredients = recipeIngredientLines(r.ingredients);
     final utensils = recipeTagList(r.utensils);
     final allergens = recipeTagList(r.allergens);
     final occasions = recipeTagList(r.occasions);
-    final minutes = parseDurationMinutes(r.duration);
-    final category = recipeTagList(r.category).join();
+    final minutes = r.durationMinutes;
+    final category = recipeTagList([r.category]).join();
     final diet = tasteFeatureLabel('regime:${recipeDietLevel(r).name}');
 
     return Container(

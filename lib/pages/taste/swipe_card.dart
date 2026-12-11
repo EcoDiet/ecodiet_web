@@ -33,7 +33,7 @@ class SwipeRecipeCard extends StatelessWidget {
     final dietLabel =
         tasteFeatureLabel('regime:${recipeDietLevel(recipe).name}');
     // Libellé accentué (« entree » → « Entrée »), comme dans la fiche.
-    final category = recipeTagList(recipe.category).join();
+    final category = recipeTagList([recipe.category]).join();
     final ingredients = tasteIngredients(recipe).values.take(3).join(' · ');
 
     return Container(

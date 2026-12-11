@@ -66,13 +66,11 @@ Future<TasteProfile> saveSwipeResult(
     },
   );
   if (api.isLoggedIn && email == null) {
-    final byId = {for (final r in catalog) r.id: r};
-    for (final id in session.pendingFavoriteIds) {
-      final recipe = byId[id];
-      if (recipe == null || FavoritesService().isFavorite(id)) continue;
-      await FavoritesService().setFavorite(recipe.toFavorite(), true, api);
-    }
-    toSave = toSave.copyWith(pendingFavoriteIds: const {});
+    final known = {for (final r in catalog) r.id};
+    // Refusés par le serveur : gardés en attente, réessayés plus tard.
+    final failed = await FavoritesService().addFavorites(
+        session.pendingFavoriteIds.where(known.contains), api);
+    toSave = toSave.copyWith(pendingFavoriteIds: failed);
   }
   return api.saveTasteProfile(toSave,
       email: email, userId: userId, source: source);
