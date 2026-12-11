@@ -563,7 +563,8 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
         _buildMobileInfoRow(),
         const SizedBox(height: 16),
         // Empreinte carbone
-        CarbonFootprintCard(carbon: _carbon()),
+        CarbonFootprintCard(
+                      carbon: _carbon(), portions: recette?.portions),
         const SizedBox(height: 12),
         HealthScoreCard(nutrition: _nutrition(), portions: recette?.portions),
         const SizedBox(height: 12),
@@ -806,7 +807,8 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                   const SizedBox(height: 20),
                   _buildInfoCards(),
                   const SizedBox(height: 16),
-                  CarbonFootprintCard(carbon: _carbon()),
+                  CarbonFootprintCard(
+                      carbon: _carbon(), portions: recette?.portions),
                   const SizedBox(height: 12),
                   HealthScoreCard(
                       nutrition: _nutrition(), portions: recette?.portions),

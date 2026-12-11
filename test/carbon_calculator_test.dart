@@ -199,4 +199,29 @@ void main() {
     await tester.pump();
     expect(find.text('Détail par étape'), findsNothing);
   });
+
+  testWidgets('la carte affiche le CO2 par portion, ou de la recette entière',
+      (tester) async {
+    Future<void> pump(RecipeCarbon carbon, int? portions) =>
+        tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: CarbonFootprintCard(carbon: carbon, portions: portions)),
+        ));
+    const carbon = RecipeCarbon(intensity: 2.4, coverage: 1, totalKg: 3.4);
+
+    await pump(carbon, 4);
+    expect(find.text('Par portion : 850 g CO2e'), findsOneWidget);
+    await pump(carbon, 2);
+    expect(find.text('Par portion : 1,7 kg CO2e'), findsOneWidget);
+    await pump(carbon, null);
+    expect(find.text('Recette entière : 3,4 kg CO2e'), findsOneWidget);
+    // 999,6 g : pas « 1000 g ».
+    await pump(
+        const RecipeCarbon(intensity: 2, coverage: 1, totalKg: 0.9996), null);
+    expect(find.text('Recette entière : 1,0 kg CO2e'), findsOneWidget);
+
+    await pump(const RecipeCarbon(intensity: 2.4, coverage: 1), 4);
+    expect(find.textContaining('Par portion'), findsNothing);
+    expect(find.textContaining('Recette entière'), findsNothing);
+  });
 }

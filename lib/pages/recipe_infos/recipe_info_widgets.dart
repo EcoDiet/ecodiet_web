@@ -292,7 +292,25 @@ class InfoCard extends StatelessWidget {
 class CarbonFootprintCard extends StatefulWidget {
   final RecipeCarbon? carbon;
 
-  const CarbonFootprintCard({super.key, this.carbon});
+  /// Nombre de portions, si la recette le donne : sinon la carte affiche le CO2
+  /// de la recette entière.
+  final int? portions;
+
+  const CarbonFootprintCard({super.key, this.carbon, this.portions});
+
+  /// « Par portion : 850 g CO2e », ou `null` si la masse est inconnue.
+  String? get _amount {
+    final total = carbon?.totalKg ?? 0;
+    if (total <= 0) return null;
+    final portion = carbon!.perPortion(portions);
+    final kg = portion ?? total;
+    final grams = (kg * 1000).round();
+    final value = grams < 1000
+        ? '$grams g'
+        : '${kg.toStringAsFixed(1).replaceAll('.', ',')} kg';
+    return '${portion != null ? 'Par portion' : 'Recette entière'} : $value CO2e';
+  }
+
 
   @override
   State<CarbonFootprintCard> createState() => _CarbonFootprintCardState();
@@ -327,6 +345,13 @@ class _CarbonFootprintCardState extends State<CarbonFootprintCard> {
             borderRadius: BorderRadius.circular(8),
             child: _summary(carbon, grade, hasDetail: hasDetail),
           ),
+          if (widget._amount case final amount?) ...[
+            const SizedBox(height: 8),
+            Text(
+              amount,
+              style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+            ),
+          ],
           if (hasDetail && _open) ...[
             const SizedBox(height: 14),
             CarbonStagesBreakdown(carbon: carbon),
