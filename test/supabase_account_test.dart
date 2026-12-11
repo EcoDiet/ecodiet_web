@@ -218,8 +218,8 @@ void main() {
     test('préférences lues dans le profil', () async {
       await signIn();
       final prefs = await api.getUserPreferences();
-      expect(prefs.map((p) => '${p.label}=${p.value}'),
-          containsAll(['Régime=vegetarian', 'Allergènes=gluten,lactose']));
+      expect(prefs.regime, 'vegetarian');
+      expect(prefs.allergies, {'gluten', 'lactose'});
     });
 
     test('favori ajouté : document envoyé à user_state', () async {
@@ -337,8 +337,7 @@ void main() {
         'favorites': ['r1']
       });
       final prefs = await api.getUserPreferences();
-      expect(prefs.map((p) => '${p.label}=${p.value}'),
-          contains('Régime=vegetarian'),
+      expect(prefs.regime, 'vegetarian',
           reason: 'la base fait foi une fois la reprise faite');
     });
 

@@ -159,19 +159,14 @@ mixin _SessionApi on _ApiCore {
     return 'Réinitialisation indisponible pour le moment.';
   }
 
-  /// Profil Supabase au format de getUserPreferences (allergies séparées par
-  /// des virgules).
+  /// Ligne du profil Supabase, objectif compris.
   Future<Map<String, dynamic>?> _supabasePreferencesRow() async {
     final row = await _readProfileRow();
     if (row == null) return null;
     // Même ligne que l'objectif : inutile de la relire pour lui.
     currentGoal.value = UserGoal.fromCode(row['objectif']?.toString());
     _goalLoadedFor = supabaseUserId;
-    final allergies = row['allergies'];
-    return {
-      ...row,
-      'allergies': allergies is List ? allergies.join(',') : allergies ?? '',
-    };
+    return row;
   }
 
   /// Recopie une modification du profil dans la table `utilisateurs`.
@@ -355,48 +350,34 @@ mixin _SessionApi on _ApiCore {
     return ApiResult.success(updated);
   }
 
-  Future<List<UserPreference>> getUserPreferences() async {
-    var regime = '';
-    var allergies = '';
-    var intolerances = '';
-    var rowRead = false;
+  /// Régime et allergies du profil. Source unique : `utilisateurs` ; la
+  /// copie de l'appareil ne sert que si la base est injoignable (hors
+  /// connexion).
+  Future<UserPreferences> getUserPreferences() async {
     try {
       final row = usesSupabaseAccounts ? await _supabasePreferencesRow() : null;
       if (row != null) {
-        rowRead = true;
-        String readFirstNonEmpty(List<String> keys) {
-          for (final k in keys) {
-            final v = (row[k] ?? '').toString().trim();
-            if (v.isNotEmpty) return v;
-          }
-          return '';
-        }
-
-        regime = readFirstNonEmpty(['regime_alimentaire', 'regime', 'diet']);
-        allergies = readFirstNonEmpty(['allergies', 'allergenes']);
-        intolerances = readFirstNonEmpty(['intolerances', 'intolerance']);
+        return _preferencesOf(row['regime'], row['allergies']);
       }
     } catch (error, stack) {
       _logIgnored('getUserPreferences', error, stack);
     }
+    final local = await _readLocalPreferences();
+    if (local == null) return const UserPreferences();
+    return _preferencesOf(local.regime, local.allergies);
+  }
 
-    // Source unique : `utilisateurs`. La copie de l'appareil ne sert que si
-    // la base est injoignable (hors connexion).
-    if (!rowRead) {
-      final local = await _readLocalPreferences();
-      if (local != null) {
-        regime = local.regime ?? '';
-        allergies = local.allergies.join(',');
-      }
-    }
-
-    return [
-      if (regime.isNotEmpty) UserPreference(label: 'Régime', value: regime),
-      if (intolerances.isNotEmpty)
-        UserPreference(label: 'Intolérances', value: intolerances),
-      if (allergies.isNotEmpty)
-        UserPreference(label: 'Allergènes', value: allergies),
-    ];
+  /// Allergies en liste (`text[]`) ou en chaîne « a,b » : les deux formes
+  /// existent dans les données.
+  static UserPreferences _preferencesOf(Object? regime, Object? allergies) {
+    final parts = allergies is List ? allergies : [allergies ?? ''];
+    final codes = {
+      for (final part in parts)
+        for (final code in '$part'.split(RegExp(r'[,;/|]')))
+          if (code.trim().isNotEmpty) code.trim(),
+    };
+    final r = (regime ?? '').toString().trim();
+    return UserPreferences(regime: r.isEmpty ? null : r, allergies: codes);
   }
 
   /// Enregistre le régime et les allergies (codes des options d'inscription,

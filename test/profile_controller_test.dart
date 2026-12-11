@@ -38,22 +38,16 @@ class _FakeApi implements EcoDietApi {
     return List.of(folders);
   }
 
-  List<UserPreference> prefs = [
-    UserPreference(label: 'Régime', value: 'Végétarien'),
-  ];
+  UserPreferences prefs = const UserPreferences(regime: 'Végétarien');
 
   @override
-  Future<List<UserPreference>> getUserPreferences() async => List.of(prefs);
+  Future<UserPreferences> getUserPreferences() async => prefs;
 
   @override
   Future<bool> saveUserPreferences(
       {required String? regime, required Set<String> allergies}) async {
     calls.add('prefs $regime ${(allergies.toList()..sort()).join(',')}');
-    prefs = [
-      if (regime != null) UserPreference(label: 'Régime', value: regime),
-      if (allergies.isNotEmpty)
-        UserPreference(label: 'Allergènes', value: allergies.join(',')),
-    ];
+    prefs = UserPreferences(regime: regime, allergies: allergies);
     return user != null;
   }
 
@@ -310,10 +304,8 @@ void main() {
   group('modification du profil', () {
     test('codes affichés avec leurs libellés', () async {
       final api = _FakeApi(user: User(email: 'ana@b.fr'))
-        ..prefs = [
-          UserPreference(label: 'Régime', value: 'vegetarian'),
-          UserPreference(label: 'Allergènes', value: 'gluten,nuts'),
-        ];
+        ..prefs = const UserPreferences(
+            regime: 'vegetarian', allergies: {'gluten', 'nuts'});
       final c = ProfileController(api: api);
       await c.load();
 
@@ -327,7 +319,7 @@ void main() {
 
     test('ancien choix « Fruits de mer » : crustacés et mollusques', () async {
       final api = _FakeApi(user: User(email: 'ana@b.fr'))
-        ..prefs = [UserPreference(label: 'Allergènes', value: 'seafood,soy')];
+        ..prefs = const UserPreferences(allergies: {'seafood', 'soy'});
       final c = ProfileController(api: api);
       await c.load();
 

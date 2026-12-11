@@ -1,4 +1,4 @@
-import 'package:eco_diet_v0/models/user.dart' show UserPreference;
+import 'package:eco_diet_v0/models/user.dart' show UserPreferences;
 import 'package:eco_diet_v0/models/home_models.dart';
 import 'package:eco_diet_v0/services/recipe_filtering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -182,7 +182,7 @@ void main() {
 
     List<String> recos(String regime) => buildRecommendedRecipes(
           all,
-          [UserPreference(label: 'Régime', value: regime)],
+          UserPreferences(regime: regime),
         ).map((r) => r.id).toList();
 
     test('végétarien', () => expect(recos('vegetarian'), ['o', 'v']));

@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../models/recette.dart';
 import '../../models/taste_profile.dart';
-import '../../models/user.dart' show UserPreference;
+import '../../models/user.dart' show UserPreferences;
 import '../../services/ecodiet_api.dart';
 import '../../services/favorites_service.dart';
 import '../../services/goal_fit.dart';
@@ -19,7 +19,7 @@ import '../../services/recipe_filtering.dart';
 class _HomeDataCache {
   final DateTime fetchedAt;
   final List quizzes;
-  final List<UserPreference> userPreferences;
+  final UserPreferences userPreferences;
 
   /// Compte à qui appartiennent ces préférences (null hors session) : le
   /// cache ne sert jamais à un autre compte, pour ne pas lui prêter les
@@ -273,7 +273,7 @@ class HomeController extends ChangeNotifier {
           : _HomeDataCache(
               fetchedAt: DateTime.now(),
               quizzes: results[3] as List,
-              userPreferences: results[4] as List<UserPreference>,
+              userPreferences: results[4] as UserPreferences,
               owner: owner,
             );
       _memoryCache = data;

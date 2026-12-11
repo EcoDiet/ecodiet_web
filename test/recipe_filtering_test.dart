@@ -1,4 +1,4 @@
-import 'package:eco_diet_v0/models/user.dart' show UserPreference;
+import 'package:eco_diet_v0/models/user.dart' show UserPreferences;
 import 'package:eco_diet_v0/models/home_models.dart';
 import 'package:eco_diet_v0/models/recette.dart';
 import 'package:eco_diet_v0/services/recipe_filtering.dart';
@@ -187,7 +187,7 @@ void main() {
     test('le régime du profil écarte les recettes incompatibles', () {
       final result = buildRecommendedRecipes(
         [salade, steak],
-        [UserPreference(label: 'Régime', value: 'Végétarien')],
+        const UserPreferences(regime: 'Végétarien'),
       );
       expect(result.map((r) => r.id), ['a']);
     });
@@ -196,19 +196,19 @@ void main() {
         () {
       final result = buildRecommendedRecipes(
         [steak],
-        [UserPreference(label: 'Régime', value: 'Végan')],
+        const UserPreferences(regime: 'Végan'),
       );
       expect(result, isEmpty);
       final cake = _recipe(id: 'c', ingredients: '200 g de farine, sucre');
       expect(
           buildRecommendedRecipes(
-              [cake], [UserPreference(label: 'Allergènes', value: 'gluten')]),
+              [cake], const UserPreferences(allergies: {'gluten'})),
           isEmpty);
     });
 
     test('régime choisi dans les filtres : appliqué s\'il reste des recettes',
         () {
-      final prefs = <UserPreference>[];
+      const prefs = UserPreferences();
       expect(
           buildRecommendedRecipes([salade, steak], prefs,
                   selectedDietFilters: {'Végétarien'})

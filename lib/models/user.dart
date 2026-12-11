@@ -66,13 +66,14 @@ class UserFolder {
   }
 }
 
-/// Préférence utilisateur
-class UserPreference {
-  final String label;
-  final String value;
+/// Préférences alimentaires du profil (table `utilisateurs`), en codes de
+/// l'inscription : régime (`vegetarian`…) et allergies (`gluten`, `nuts`…).
+class UserPreferences {
+  /// Régime, ou `null` sans contrainte.
+  final String? regime;
+  final Set<String> allergies;
 
-  UserPreference({
-    required this.label,
-    required this.value,
-  });
+  const UserPreferences({this.regime, this.allergies = const {}});
+
+  bool get isEmpty => regime == null && allergies.isEmpty;
 }

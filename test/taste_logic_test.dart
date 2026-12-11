@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:eco_diet_v0/models/taste_profile.dart';
-import 'package:eco_diet_v0/models/user.dart' show UserPreference;
+import 'package:eco_diet_v0/models/user.dart' show UserPreferences;
 import 'package:eco_diet_v0/models/home_models.dart';
 import 'package:eco_diet_v0/services/recipe_filtering.dart';
 import 'package:eco_diet_v0/services/taste_logic.dart';
@@ -161,10 +161,8 @@ void main() {
     });
 
     test('lues depuis les préférences du profil', () {
-      final c = constraintsFromPreferences([
-        UserPreference(label: 'Régime', value: 'vegan'),
-        UserPreference(label: 'Allergènes', value: 'lactose,soy'),
-      ]);
+      final c = constraintsFromPreferences(
+          const UserPreferences(regime: 'vegan', allergies: {'lactose', 'soy'}));
       expect(c.minDiet, DietLevel.vegan);
       expect(c.blockedKeywords, containsAll(['lait', 'tofu']));
     });

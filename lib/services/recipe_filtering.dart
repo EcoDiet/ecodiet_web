@@ -1,5 +1,5 @@
 import '../models/home_models.dart';
-import '../models/user.dart' show UserPreference;
+import '../models/user.dart' show UserPreferences;
 import '../utils/text_labels.dart';
 import 'goal_fit.dart';
 import 'ingredient_text.dart' show removeAccents;
@@ -739,24 +739,12 @@ bool _mentionsAny(String text, Set<String> keywords) {
       .hasMatch(text);
 }
 
-/// Lit les préférences du profil (« Régime », « Allergènes »…).
-SwipeConstraints constraintsFromPreferences(List<UserPreference> prefs) {
-  final allergies = <String>[];
-  final diets = <String>[];
-  for (final p in prefs) {
-    final label = normalizeAscii(p.label).toLowerCase();
-    final values = p.value.split(RegExp(r'[,;/|]'));
-    if (label.contains('allerg') || label.contains('intoler')) {
-      allergies.addAll(values);
-    } else if (label.contains('regime')) {
-      diets.addAll(values);
-    }
-  }
-  return SwipeConstraints(
-    blockedKeywords: allergyKeywords(allergies),
-    minDiet: requiredDietLevel(diets),
-  );
-}
+/// Contraintes strictes tirées des préférences du profil.
+SwipeConstraints constraintsFromPreferences(UserPreferences prefs) =>
+    SwipeConstraints(
+      blockedKeywords: allergyKeywords(prefs.allergies),
+      minDiet: requiredDietLevel([if (prefs.regime != null) prefs.regime!]),
+    );
 
 /// Faux amis réduits à leur plante avant de chercher les allergènes : « lait
 /// de soja » n'est pas du lactose mais reste du soja, « noix de coco » n'est
@@ -793,7 +781,7 @@ bool isRecipeAllowed(RecipeDisplayModel recipe, SwipeConstraints constraints) {
 /// (`selectedDietFilters`) s'il en reste.
 List<RecipeDisplayModel> buildRecommendedRecipes(
   List<RecipeDisplayModel> source,
-  List<UserPreference> prefs, {
+  UserPreferences prefs, {
   Set<String> selectedDietFilters = const {},
 }) {
   final constraints = constraintsFromPreferences(prefs);

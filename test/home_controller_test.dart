@@ -25,7 +25,7 @@ class _FakeApi implements EcoDietApi {
   final List<String> toggled = [];
   TasteProfile? taste;
   TasteProfile? savedTaste;
-  List<models.UserPreference> prefs = [];
+  models.UserPreferences prefs = const models.UserPreferences();
 
   @override
   bool get isLoggedIn => loggedIn;
@@ -48,7 +48,7 @@ class _FakeApi implements EcoDietApi {
   @override
   Future<List<Ingredient>> getAllIngredients() async => [];
   @override
-  Future<List<models.UserPreference>> getUserPreferences() async {
+  Future<models.UserPreferences> getUserPreferences() async {
     prefsCalls++;
     return prefs;
   }
@@ -236,7 +236,7 @@ void main() {
       ),
       _preview(2),
     ])
-      ..prefs = [models.UserPreference(label: 'Allergènes', value: 'lactose')];
+      ..prefs = const models.UserPreferences(allergies: {'lactose'});
     final c = HomeController(api: api);
     await c.load();
 
@@ -261,14 +261,14 @@ void main() {
     final api = _FakeApi([mac, _preview(2)])
       ..loggedIn = true
       ..user = models.User(userId: 'a', email: 'a@b.fr')
-      ..prefs = [models.UserPreference(label: 'Allergènes', value: 'lactose')];
+      ..prefs = const models.UserPreferences(allergies: {'lactose'});
     await HomeController(api: api).load();
 
     // Déconnexion puis connexion d'un autre compte, sans allergie, dans les
     // 3 minutes du cache.
     api
       ..user = models.User(userId: 'b', email: 'b@b.fr')
-      ..prefs = [];
+      ..prefs = const models.UserPreferences();
     final c = HomeController(api: api);
     await c.load();
 

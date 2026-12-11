@@ -1,5 +1,5 @@
 import 'package:eco_diet_v0/models/home_models.dart';
-import 'package:eco_diet_v0/models/user.dart' show UserPreference;
+import 'package:eco_diet_v0/models/user.dart' show UserPreferences;
 import 'package:eco_diet_v0/pages/create_account/onboarding_options.dart';
 import 'package:eco_diet_v0/services/recipe_filtering.dart';
 import 'package:flutter/foundation.dart' show setEquals;
@@ -160,8 +160,8 @@ void main() {
   });
 
   test('les préférences du profil passent par la même règle', () {
-    final c = constraintsFromPreferences(
-        [UserPreference(label: 'Allergènes', value: 'eggs')]);
+    final c =
+        constraintsFromPreferences(const UserPreferences(allergies: {'eggs'}));
     expect(isRecipeAllowed(_r('500 g de bœuf'), c), isTrue);
     expect(isRecipeAllowed(_r('2 œufs'), c), isFalse);
   });

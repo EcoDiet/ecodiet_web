@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../models/user.dart';
-import 'profile_controller.dart' show countLabel, isFavoritesFolder;
+import 'profile_controller.dart'
+    show PreferenceRow, countLabel, isFavoritesFolder;
 import '../../utils/app_colors.dart';
 
 /// Ouvre la page du dossier ; le Future se termine au retour sur le profil.
@@ -499,7 +500,7 @@ class DesktopPreferencesSection extends StatelessWidget {
       required this.onEdit,
       this.extra});
 
-  final List<UserPreference> preferences;
+  final List<PreferenceRow> preferences;
   final VoidCallback onLogout;
   final VoidCallback onEdit;
 
@@ -565,7 +566,7 @@ class DesktopPrefRow extends StatelessWidget {
       required this.index,
       required this.onTap});
 
-  final UserPreference pref;
+  final PreferenceRow pref;
   final int index;
   final VoidCallback onTap;
 
@@ -692,7 +693,7 @@ class MobilePreferencesSection extends StatelessWidget {
       required this.onLogout,
       this.extra});
 
-  final List<UserPreference> preferences;
+  final List<PreferenceRow> preferences;
   final VoidCallback onEdit;
 
   /// Sur téléphone, pas de menu latéral : la déconnexion est ici.
@@ -869,7 +870,7 @@ class FolderItem extends StatelessWidget {
 class PreferenceItem extends StatelessWidget {
   const PreferenceItem({super.key, required this.pref, required this.onTap});
 
-  final UserPreference pref;
+  final PreferenceRow pref;
   final VoidCallback onTap;
 
   @override

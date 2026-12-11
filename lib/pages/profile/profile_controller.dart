@@ -34,31 +34,28 @@ bool isFavoritesFolder(UserFolder folder) =>
 String countLabel(int count, String noun) =>
     '$count $noun${count > 1 ? 's' : ''}';
 
-/// Libellé d'un code de régime ou d'allergie des options d'inscription
-/// (`vegetarian` → « Végétarien ») ; le texte brut sinon.
-String preferenceValueLabel(UserPreference pref) {
-  final label = pref.label.toLowerCase();
-  final codes = allergyCodes(pref.value
-      .split(RegExp(r'[,;/|]'))
-      .map((v) => v.trim())
-      .where((v) => v.isNotEmpty));
-  String labelOf(String code) {
-    for (final o in dietOptions) {
-      if (o.value == code) return o.label;
-    }
-    for (final o in allergyOptions) {
-      if (o.value == code) return o.label;
-    }
-    return code;
+/// Libellé d'un code de régime des options d'inscription (`vegetarian` →
+/// « Végétarien ») ; le texte brut sinon.
+String dietCodeLabel(String code) {
+  for (final o in dietOptions) {
+    if (o.value == code) return o.label;
   }
-
-  if (label.contains('régime') ||
-      label.contains('regime') ||
-      label.contains('allerg')) {
-    return codes.map(labelOf).join(', ');
-  }
-  return pref.value;
+  return code;
 }
+
+/// Libellés des allergies d'un profil (`gluten`, `nuts` → « Gluten, Fruits à
+/// coque ») ; le texte brut d'un code inconnu.
+String allergyCodesLabel(Iterable<String> codes) => [
+      for (final code in allergyCodes(codes))
+        allergyOptions
+                .where((o) => o.value == code)
+                .map((o) => o.label)
+                .firstOrNull ??
+            code,
+    ].join(', ');
+
+/// Ligne affichée dans « Mes préférences ».
+typedef PreferenceRow = ({String label, String value});
 
 /// Saisie de la boîte « Modifier le profil ».
 typedef ProfileEdit = ({
@@ -76,12 +73,11 @@ class ProfileController extends ChangeNotifier {
   bool _disposed = false;
 
   List<UserFolder> _folders = [];
-  List<UserPreference> _preferences = [];
+  UserPreferences _preferences = const UserPreferences();
   int _favoriteCount = 0;
   bool _hasTasteProfile = false;
 
   List<UserFolder> get folders => _folders;
-  List<UserPreference> get preferences => _preferences;
   int get favoriteCount => _favoriteCount;
 
   /// L'utilisateur a déjà fait le swipe de goûts.
@@ -90,38 +86,30 @@ class ProfileController extends ChangeNotifier {
   String get displayName => profileDisplayName(_api.currentUser);
   String get displayEmail => profileDisplayEmail(_api.currentUser);
   String get avatar => avatarLetter(displayName);
-  String get profileTag => _preferences.isNotEmpty
-      ? preferenceValueLabel(_preferences.first)
-      : 'Aucune préférence';
+  String get profileTag {
+    final rows = displayPreferences;
+    return rows.isEmpty ? 'Aucune préférence' : rows.first.value;
+  }
 
   /// Préférences avec des libellés lisibles (« Végétarien », « Gluten »).
-  List<UserPreference> get displayPreferences => [
-        for (final p in _preferences)
-          UserPreference(label: p.label, value: preferenceValueLabel(p)),
+  List<PreferenceRow> get displayPreferences => [
+        if (_preferences.regime case final regime?)
+          (label: 'Régime', value: dietCodeLabel(regime)),
+        if (_preferences.allergies.isNotEmpty)
+          (
+            label: 'Allergènes',
+            value: allergyCodesLabel(_preferences.allergies)
+          ),
       ];
 
   /// Valeurs actuelles, pour pré-remplir la boîte de modification.
   ProfileEdit get currentEdit {
-    String? regime;
-    final allergies = <String>{};
-    for (final p in _preferences) {
-      final label = p.label.toLowerCase();
-      final values = p.value
-          .split(RegExp(r'[,;/|]'))
-          .map((v) => v.trim())
-          .where((v) => v.isNotEmpty);
-      if (label.contains('allerg')) {
-        allergies.addAll(allergyCodes(values));
-      } else if (label.contains('régime') || label.contains('regime')) {
-        regime ??= values.isEmpty ? null : values.first;
-      }
-    }
     final user = _api.currentUser;
     return (
       prenom: (user?.prenom ?? '').trim(),
       nom: (user?.nom ?? '').trim(),
-      regime: regime,
-      allergies: allergies,
+      regime: _preferences.regime,
+      allergies: allergyCodes(_preferences.allergies),
     );
   }
 
