@@ -53,8 +53,7 @@ class _FakeApi implements EcoDietApi {
   }
 
   @override
-  Future<ApiResult<User>> updateProfile(
-      {String? nom, String? prenom}) async {
+  Future<ApiResult<User>> updateProfile({String? nom, String? prenom}) async {
     calls.add('name $prenom $nom');
     user = User(email: user!.email, prenom: prenom, nom: nom);
     return ApiResult.success(user!);
@@ -188,7 +187,8 @@ void main() {
     expect(await c.createFolder('Desserts', Colors.pink.toARGB32()), isTrue);
     expect(c.folders.map((f) => f.label), contains('Desserts'));
 
-    expect(await c.updateFolder(c.folders[1], 'Express', Colors.green.toARGB32()),
+    expect(
+        await c.updateFolder(c.folders[1], 'Express', Colors.green.toARGB32()),
         isTrue);
     expect(await c.deleteFolder(c.folders[1]), isTrue);
 
@@ -204,7 +204,8 @@ void main() {
     await c.load();
 
     expect(await c.createFolder('Desserts', Colors.pink.toARGB32()), isFalse);
-    expect(await c.updateFolder(c.folders[1], 'Express', Colors.green.toARGB32()),
+    expect(
+        await c.updateFolder(c.folders[1], 'Express', Colors.green.toARGB32()),
         isFalse);
     expect(await c.deleteFolder(c.folders[1]), isFalse);
     expect(api.loads, 4);
@@ -238,7 +239,8 @@ void main() {
       expect(find.text('5 favoris'), findsOneWidget);
       expect(find.text('2 dossiers'), findsOneWidget);
       expect(find.text('0 recette'), findsOneWidget,
-          reason: 'le dossier « Favoris » compte ses recettes, pas les favoris');
+          reason:
+              'le dossier « Favoris » compte ses recettes, pas les favoris');
       expect(find.text('5 recettes'), findsNothing);
       expect(find.text('3 recettes'), findsOneWidget);
       expect(find.text('Régime'), findsOneWidget);

@@ -39,8 +39,8 @@ class UserFolder {
       userId: map['user_id'].toString(),
       label: map['label'] as String,
       color: Color(map['color'] as int),
-      createdAt: map['created_at'] != null 
-          ? DateTime.parse(map['created_at'] as String) 
+      createdAt: map['created_at'] != null
+          ? DateTime.parse(map['created_at'] as String)
           : null,
       recipeCount: map['recipe_count'] as int? ?? 0,
     );

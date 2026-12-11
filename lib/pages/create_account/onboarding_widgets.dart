@@ -202,8 +202,7 @@ class GenderChip extends StatelessWidget {
             decoration: BoxDecoration(
               color: selected ? AppColors.green : Colors.white,
               border: Border.all(
-                color:
-                    selected ? AppColors.green : Colors.grey.shade300,
+                color: selected ? AppColors.green : Colors.grey.shade300,
               ),
               borderRadius: BorderRadius.circular(24),
             ),
@@ -211,8 +210,7 @@ class GenderChip extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(icon,
-                    size: 16,
-                    color: selected ? Colors.white : AppColors.text),
+                    size: 16, color: selected ? Colors.white : AppColors.text),
                 const SizedBox(width: 5),
                 Text(
                   label,
@@ -288,9 +286,7 @@ class GoalCard extends StatelessWidget {
                 child: Icon(
                   option.icon,
                   size: 22,
-                  color: selected
-                      ? AppColors.green
-                      : AppColors.lightGreen,
+                  color: selected ? AppColors.green : AppColors.lightGreen,
                 ),
               ),
               const SizedBox(width: 14),
@@ -407,8 +403,8 @@ class _EmojiChoiceChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(30),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.symmetric(
-              horizontal: horizontalPadding, vertical: 12),
+          padding:
+              EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 12),
           decoration: BoxDecoration(
             color: selected ? AppColors.green : Colors.white,
             border: Border.all(

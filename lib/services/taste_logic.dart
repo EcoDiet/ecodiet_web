@@ -101,8 +101,8 @@ String ingredientDisplayName(String raw) {
   var s = stripQuotesAndSpaces(raw)
       .toLowerCase()
       .replaceAll(RegExp("['’`]"), ' ')
-      .replaceAllMapped(
-          RegExp("${_b}d(olive|auvergne|ail|oignon|agneau)$_e"), (m) => 'd ${m[1]}')
+      .replaceAllMapped(RegExp("${_b}d(olive|auvergne|ail|oignon|agneau)$_e"),
+          (m) => 'd ${m[1]}')
       .replaceAll(RegExp("${_b}denviron$_e"), 'environ')
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
@@ -186,22 +186,18 @@ String ingredientKey(String raw) {
   final display = ingredientDisplayName(raw);
   if (display.isEmpty) return '';
   final ascii = normalizeAscii(display.toLowerCase()).replaceAll("'", ' ');
-  return ascii
-      .split(RegExp(r'\s+'))
-      .where((w) => w.isNotEmpty)
-      .map((w) {
-        if (w.length > 3 && w.endsWith('eaux')) return w.substring(0, w.length - 1);
-        if (_invariable.contains(w)) return w;
-        if (w.length > 3 &&
-            w.endsWith('s') &&
-            !w.endsWith('ss') &&
-            !w.endsWith('is') &&
-            !w.endsWith('us')) {
-          return w.substring(0, w.length - 1);
-        }
-        return w;
-      })
-      .join(' ');
+  return ascii.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).map((w) {
+    if (w.length > 3 && w.endsWith('eaux')) return w.substring(0, w.length - 1);
+    if (_invariable.contains(w)) return w;
+    if (w.length > 3 &&
+        w.endsWith('s') &&
+        !w.endsWith('ss') &&
+        !w.endsWith('is') &&
+        !w.endsWith('us')) {
+      return w.substring(0, w.length - 1);
+    }
+    return w;
+  }).join(' ');
 }
 
 /// Tranche de durée : `rapide` (≤ 20 min), `moyen` (≤ 45 min) ou `long`.
@@ -323,7 +319,8 @@ TasteProfile buildTasteProfile(
     final recipe = byId[vote.recipeId];
     if (recipe == null) continue;
     if (vote.verdict == SwipeVerdict.superLike) superLikes.add(recipe.id);
-    tasteIngredients(recipe).forEach((key, label) => labels['ing:$key'] = label);
+    tasteIngredients(recipe)
+        .forEach((key, label) => labels['ing:$key'] = label);
     tasteFeatures(recipe).forEach((key, w) {
       raw[key] = (raw[key] ?? 0) + w * vote.verdict.weight;
     });

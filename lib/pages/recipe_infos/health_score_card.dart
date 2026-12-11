@@ -129,7 +129,10 @@ class _HealthScoreCardState extends State<HealthScoreCard> {
 
   Widget _table(NutritionFacts per100g, NutritionFacts? portion) {
     TableRow row(String label, double Function(NutritionFacts) value,
-        {String unit = 'g', int decimals = 1, bool sub = false, bool head = false}) {
+        {String unit = 'g',
+        int decimals = 1,
+        bool sub = false,
+        bool head = false}) {
       final style = TextStyle(
         fontSize: 13,
         fontWeight: head ? FontWeight.w600 : FontWeight.normal,

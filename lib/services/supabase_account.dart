@@ -76,7 +76,8 @@ class SupabaseAccount {
   }
 
   /// Connecte la personne et renvoie son identifiant.
-  Future<String> signIn({required String email, required String password}) async {
+  Future<String> signIn(
+      {required String email, required String password}) async {
     try {
       final response =
           await _auth.signInWithPassword(email: email, password: password);
@@ -87,8 +88,8 @@ class SupabaseAccount {
       }
       return id;
     } on AuthException catch (e) {
-      throw AccountException(_message(
-          e, 'Erreur lors de la connexion : identifiants invalides.'));
+      throw AccountException(
+          _message(e, 'Erreur lors de la connexion : identifiants invalides.'));
     }
   }
 
@@ -241,8 +242,8 @@ class SupabaseAccount {
     if (e is AuthRetryableFetchException) {
       // Erreur 500 : Supabase ne transmet pas de code, seulement le texte.
       if (e.message.contains('Database error saving new user')) {
-        return _message(const AuthException('', code: 'unexpected_failure'),
-            fallback);
+        return _message(
+            const AuthException('', code: 'unexpected_failure'), fallback);
       }
       return 'Service injoignable : vérifie ta connexion.';
     }

@@ -32,7 +32,8 @@ enum CarbonGrade {
 /// Étape du cycle de vie d'un aliment, dans l'ordre d'Agribalyse.
 enum CarbonStage {
   agriculture('Agriculture', Icons.agriculture, AppColors.green),
-  transformation('Transformation', Icons.factory_outlined, AppColors.lightGreen),
+  transformation(
+      'Transformation', Icons.factory_outlined, AppColors.lightGreen),
   packaging('Emballage', Icons.inventory_2_outlined, AppColors.paleGreen),
   transport('Transport', Icons.local_shipping_outlined, AppColors.orange),
   retail('Supermarché et distribution', Icons.storefront_outlined,

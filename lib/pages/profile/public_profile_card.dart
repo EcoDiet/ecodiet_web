@@ -58,8 +58,7 @@ class _PublicProfileCardState extends State<PublicProfileCard> {
     }
   }
 
-  Future<void> _edit() =>
-      showPublicProfileEditor(context, current: _profile);
+  Future<void> _edit() => showPublicProfileEditor(context, current: _profile);
 
   @override
   Widget build(BuildContext context) {
@@ -134,7 +133,9 @@ class _PublicProfileCardState extends State<PublicProfileCard> {
             children: [
               Text('@${p.pseudo}',
                   style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 17, color: _green)),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 17,
+                      color: _green)),
               const SizedBox(height: 2),
               Text(
                 '${plural(p.recipeCount, 'recette')} · '

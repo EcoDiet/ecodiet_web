@@ -204,7 +204,8 @@ class _PublicProfileEditorState extends State<_PublicProfileEditor> {
                     TextButton.icon(
                       onPressed: _saving ? null : _pickPhoto,
                       icon: const Icon(Icons.photo_camera_outlined, size: 18),
-                      label: Text(hasPhoto ? 'Changer la photo' : 'Ajouter une photo'),
+                      label: Text(
+                          hasPhoto ? 'Changer la photo' : 'Ajouter une photo'),
                     ),
                     if (hasPhoto)
                       TextButton(

@@ -19,8 +19,8 @@ mixin _SessionApi on _ApiCore {
   /// temps l'objectif et les préférences, une seule requête part.
   Future<Map<String, dynamic>?>? _profileRequest;
 
-  Future<Map<String, dynamic>?> _readProfileRow() => _profileRequest ??=
-      _supabaseAccount!.profile().then((row) async {
+  Future<Map<String, dynamic>?> _readProfileRow() =>
+      _profileRequest ??= _supabaseAccount!.profile().then((row) async {
         if (row != null) await _applyProfileNames(row);
         return row;
       }).whenComplete(() => _profileRequest = null);

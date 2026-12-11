@@ -49,7 +49,8 @@ void main() {
       }
     }
     // Quelques libellés atypiques restent tolérés, pas plus de 2 %.
-    expect(bad.length, lessThan(raws.length * 0.02), reason: bad.take(30).join('\n'));
+    expect(bad.length, lessThan(raws.length * 0.02),
+        reason: bad.take(30).join('\n'));
     expect(empty, lessThan(raws.length * 0.02),
         reason: emptied.take(60).join(' | '));
   }, skip: _available ? false : 'BDD/ absent');

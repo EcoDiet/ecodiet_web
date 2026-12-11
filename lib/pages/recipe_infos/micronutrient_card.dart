@@ -89,7 +89,8 @@ class _MicronutrientCardState extends State<MicronutrientCard> {
                     color: _green.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.spa_outlined, color: _green, size: 24),
+                  child:
+                      const Icon(Icons.spa_outlined, color: _green, size: 24),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

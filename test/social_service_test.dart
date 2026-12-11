@@ -5,7 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('pseudo : même règle que la base', () {
-    for (final ok in ['chef_test', 'Marie.L', 'abc', 'a' * 30, 'cuisine_2026']) {
+    for (final ok in [
+      'chef_test',
+      'Marie.L',
+      'abc',
+      'a' * 30,
+      'cuisine_2026'
+    ]) {
       expect(pseudoFormatError(ok), isNull, reason: ok);
       expect(pseudoPattern.hasMatch(ok), isTrue, reason: ok);
     }
@@ -71,7 +77,6 @@ void main() {
       auteurId: 'abc',
       auteurPseudo: 'chef_test',
     );
-    expect(RecipeDisplayModel.fromPreview(preview).authorPseudo,
-        'chef_test');
+    expect(RecipeDisplayModel.fromPreview(preview).authorPseudo, 'chef_test');
   });
 }

@@ -163,8 +163,7 @@ void main() {
     test('le filtre « Huile d\'olive » trouve les deux écritures', () {
       final filters = RecipeFilters.empty()..ingredients = {"Huile d'olive"};
       for (final raw in ['huile dolive', "huile d'olive"]) {
-        expect(matchesFilters(_recipe(raw, ingredients: raw), filters),
-            isTrue,
+        expect(matchesFilters(_recipe(raw, ingredients: raw), filters), isTrue,
             reason: raw);
       }
     });

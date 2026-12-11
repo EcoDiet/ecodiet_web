@@ -28,9 +28,12 @@ void main() {
     test('masse, volume et cuillères', () {
       expect(composeIngredientLine(200, IngredientUnit.gram, 'farine'),
           '200 g de farine');
-      expect(composeIngredientLine(1.5, IngredientUnit.kilogram, 'pommes de terre'),
+      expect(
+          composeIngredientLine(
+              1.5, IngredientUnit.kilogram, 'pommes de terre'),
           '1,5 kg de pommes de terre');
-      expect(composeIngredientLine(2, IngredientUnit.tablespoon, 'huile d\'olive'),
+      expect(
+          composeIngredientLine(2, IngredientUnit.tablespoon, 'huile d\'olive'),
           "2 cuillères à soupe d'huile d'olive");
       expect(composeIngredientLine(1, IngredientUnit.teaspoon, 'sel'),
           '1 cuillère à café de sel');
@@ -41,15 +44,19 @@ void main() {
     });
 
     test('pièces : le premier mot passe au pluriel', () {
-      expect(composeIngredientLine(3, IngredientUnit.piece, 'tomate'), '3 tomates');
+      expect(composeIngredientLine(3, IngredientUnit.piece, 'tomate'),
+          '3 tomates');
       expect(composeIngredientLine(2, IngredientUnit.piece, "gousse d'ail"),
           "2 gousses d'ail");
-      expect(composeIngredientLine(1, IngredientUnit.piece, 'oignon'), '1 oignon');
-      expect(composeIngredientLine(4, IngredientUnit.piece, 'poireaux'), '4 poireaux');
+      expect(
+          composeIngredientLine(1, IngredientUnit.piece, 'oignon'), '1 oignon');
+      expect(composeIngredientLine(4, IngredientUnit.piece, 'poireaux'),
+          '4 poireaux');
     });
 
     test('sans quantité ou sans nom', () {
-      expect(composeIngredientLine(null, IngredientUnit.gram, '  sel  '), 'sel');
+      expect(
+          composeIngredientLine(null, IngredientUnit.gram, '  sel  '), 'sel');
       expect(composeIngredientLine(200, IngredientUnit.gram, '   '), '');
     });
   });
@@ -69,7 +76,8 @@ void main() {
         LineStatus.recognized);
     expect(lineStatus('1 pincée de sel', calculator: calculator),
         LineStatus.negligible);
-    expect(lineStatus('3 zorglubs', calculator: calculator), LineStatus.unknown);
+    expect(
+        lineStatus('3 zorglubs', calculator: calculator), LineStatus.unknown);
   });
 
   test('scores du brouillon : même calcul que le catalogue', () {
@@ -109,8 +117,8 @@ void main() {
   });
 
   test('productName extrait le produit d\'une ligne du catalogue', () {
-    expect(productName('3 cuillères à soupe de sauce nuoc mam'),
-        'sauce nuoc mam');
+    expect(
+        productName('3 cuillères à soupe de sauce nuoc mam'), 'sauce nuoc mam');
     expect(productName("2 gousses d'ail"), 'ail');
     expect(productName('500 g de pâtes'), 'pâtes');
     expect(productName('1 tablette de bouillon de boeuf'), 'bouillon de boeuf');
@@ -143,7 +151,8 @@ void main() {
   });
 
   test('type de photo reconnu à ses premiers octets', () {
-    Uint8List bytes(List<int> b) => Uint8List.fromList([...b, ...List.filled(16, 0)]);
+    Uint8List bytes(List<int> b) =>
+        Uint8List.fromList([...b, ...List.filled(16, 0)]);
     expect(PhotoStorage.imageContentType(bytes([0xFF, 0xD8, 0xFF, 0xE0])),
         'image/jpeg');
     expect(PhotoStorage.imageContentType(bytes([0x89, 0x50, 0x4E, 0x47])),
@@ -153,8 +162,8 @@ void main() {
           0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50, //
         ])),
         'image/webp');
-    expect(PhotoStorage.imageContentType(bytes([0x47, 0x49, 0x46, 0x38])),
-        isNull);
+    expect(
+        PhotoStorage.imageContentType(bytes([0x47, 0x49, 0x46, 0x38])), isNull);
     expect(PhotoStorage.imageContentType(Uint8List(0)), isNull);
   });
 }

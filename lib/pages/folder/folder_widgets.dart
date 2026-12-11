@@ -40,8 +40,7 @@ class FolderDesktopHeader extends StatelessWidget {
               onPressed: () => Navigator.pop(context),
               icon: const Icon(Icons.arrow_back, size: 20),
               label: const Text('Retour'),
-              style: TextButton.styleFrom(
-                  foregroundColor: AppColors.green),
+              style: TextButton.styleFrom(foregroundColor: AppColors.green),
             ),
             const SizedBox(width: 8),
           ],
@@ -496,8 +495,7 @@ class MobileFolderCard extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(
-                                  color: AppColors.green
-                                      .withValues(alpha: 0.1),
+                                  color: AppColors.green.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(

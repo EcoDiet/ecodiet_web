@@ -81,8 +81,7 @@ class AuthorLink extends StatelessWidget {
               Text.rich(
                 TextSpan(children: [
                   TextSpan(
-                      text: 'par ',
-                      style: TextStyle(color: Colors.grey[700])),
+                      text: 'par ', style: TextStyle(color: Colors.grey[700])),
                   TextSpan(
                     text: '@$p',
                     style: const TextStyle(

@@ -361,7 +361,8 @@ mixin _LibraryApi on _ApiCore {
       _localFolders.add(localFolder);
     });
     if (!saved) {
-      return ApiResult.error('Dossier non enregistré. Réessaie dans un instant.');
+      return ApiResult.error(
+          'Dossier non enregistré. Réessaie dans un instant.');
     }
     return ApiResult.success(UserFolder.fromMap(localFolder));
   }

@@ -150,8 +150,7 @@ class AppFrame extends StatelessWidget {
             : !_pagesWithoutNavigation.contains(page);
         if (!visible) return pages;
         if (!isDesktop(context)) return _withBottomBar(context, pages);
-        final wide =
-            MediaQuery.sizeOf(context).width >= kWideSidebarBreakpoint;
+        final wide = MediaQuery.sizeOf(context).width >= kWideSidebarBreakpoint;
         return Row(
           children: [
             AppSidebar(wide: wide),
@@ -283,7 +282,8 @@ class _PillItem extends StatelessWidget {
                 child: Icon(
                   selected ? tab.selectedIcon : tab.icon,
                   key: ValueKey(selected),
-                  color: selected ? AppColors.orangeDark : const Color(0xFFB0B0B0),
+                  color:
+                      selected ? AppColors.orangeDark : const Color(0xFFB0B0B0),
                   size: 24,
                 ),
               ),

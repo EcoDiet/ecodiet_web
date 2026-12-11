@@ -4,8 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   int? width(double w, double h, double ratio) =>
-      CoverNetworkImage.cacheWidthFor(
-          BoxConstraints.tight(Size(w, h)), ratio);
+      CoverNetworkImage.cacheWidthFor(BoxConstraints.tight(Size(w, h)), ratio);
 
   test('carte paysage : largeur affichée × densité, arrondie au palier', () {
     expect(width(250, 150, 2), 512);
@@ -17,8 +16,7 @@ void main() {
 
   test('contraintes infinies : pas de redimensionnement', () {
     expect(
-        CoverNetworkImage.cacheWidthFor(
-            const BoxConstraints(maxWidth: 300), 2),
+        CoverNetworkImage.cacheWidthFor(const BoxConstraints(maxWidth: 300), 2),
         isNull);
   });
 }

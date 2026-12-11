@@ -127,12 +127,11 @@ class SwipeRecipeCard extends StatelessWidget {
                         recipe.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style:
-                            Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.text,
-                                ),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontSize: 19,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.text,
+                            ),
                       ),
                     ),
                     if (onShowDetails != null) ...[
@@ -205,7 +204,6 @@ class SwipeRecipeCard extends StatelessWidget {
       ),
     );
   }
-
 }
 
 class _DurationBadge extends StatelessWidget {

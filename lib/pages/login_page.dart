@@ -84,14 +84,16 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 48),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 10),
                       decoration: BoxDecoration(
                         border: Border.all(color: AppColors.sidebarDivider),
                         borderRadius: BorderRadius.circular(24),
                       ),
                       child: const Text(
                         'Des recettes saines pour la planète',
-                        style: TextStyle(color: AppColors.paleGreen, fontSize: 13),
+                        style:
+                            TextStyle(color: AppColors.paleGreen, fontSize: 13),
                       ),
                     ),
                   ],
@@ -136,7 +138,9 @@ class _LoginPageState extends State<LoginPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (!desktop) ...[
-          Center(child: Image.asset('lib/assets/logo/EcoDiet-Logo.png', height: 200, semanticLabel: 'Logo EcoDiet')),
+          Center(
+              child: Image.asset('lib/assets/logo/EcoDiet-Logo.png',
+                  height: 200, semanticLabel: 'Logo EcoDiet')),
           const SizedBox(height: 10),
         ],
 
@@ -210,7 +214,9 @@ class _LoginPageState extends State<LoginPage> {
               borderSide: const BorderSide(color: Colors.grey),
             ),
             suffixIcon: Tooltip(
-              message: _obscurePassword ? 'Afficher le mot de passe' : 'Masquer le mot de passe',
+              message: _obscurePassword
+                  ? 'Afficher le mot de passe'
+                  : 'Masquer le mot de passe',
               child: TextButton(
                 onPressed: () {
                   setState(() {

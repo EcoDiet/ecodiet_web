@@ -50,9 +50,8 @@ class RatingSummary {
   final int commentCount;
 
   /// Moyenne arrondie au dixième, comme dans les vues ; `null` sans note.
-  double? get average => ratingCount == 0
-      ? null
-      : (ratingSum * 10 / ratingCount).round() / 10;
+  double? get average =>
+      ratingCount == 0 ? null : (ratingSum * 10 / ratingCount).round() / 10;
 }
 
 /// Un commentaire, avec le pseudo et la photo de son auteur.
@@ -150,8 +149,10 @@ class ReviewService {
 
   /// Donne une note de 1 à 5, ou retire la sienne avec `null`.
   Future<void> rate(String recetteId, int? note) async {
-    await _call('Note impossible', () => _client.rpc('noter_recette',
-        params: {'p_recette_id': recetteId, 'p_note': note}));
+    await _call(
+        'Note impossible',
+        () => _client.rpc('noter_recette',
+            params: {'p_recette_id': recetteId, 'p_note': note}));
     changes.value++;
   }
 
@@ -174,9 +175,10 @@ class ReviewService {
 
   /// Publie un commentaire ; renvoie son identifiant.
   Future<int> addComment(String recetteId, String text) async {
-    final id = await _call('Commentaire impossible', () => _client.rpc(
-        'commenter',
-        params: {'p_recette_id': recetteId, 'p_texte': text}));
+    final id = await _call(
+        'Commentaire impossible',
+        () => _client.rpc('commenter',
+            params: {'p_recette_id': recetteId, 'p_texte': text}));
     changes.value++;
     return (id as num).toInt();
   }
@@ -229,10 +231,9 @@ class ReviewService {
     try {
       return await run();
     } on PostgrestException catch (e) {
-      throw ReviewException(
-          const {'42501', '22023', '54000'}.contains(e.code)
-              ? e.message
-              : '$failure pour le moment.');
+      throw ReviewException(const {'42501', '22023', '54000'}.contains(e.code)
+          ? e.message
+          : '$failure pour le moment.');
     } catch (_) {
       throw ReviewException('$failure : vérifie ta connexion.');
     }

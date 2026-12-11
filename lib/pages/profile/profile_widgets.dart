@@ -202,8 +202,7 @@ class ProfileDesktopBanner extends StatelessWidget {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    border:
-                        Border.all(color: AppColors.beige, width: 4),
+                    border: Border.all(color: AppColors.beige, width: 4),
                     boxShadow: [
                       BoxShadow(
                         color: AppColors.green.withValues(alpha: 0.3),
@@ -254,8 +253,8 @@ class ProfileDesktopBanner extends StatelessWidget {
                               Icons.folder_rounded,
                               countLabel(folderCount, 'dossier'),
                               AppColors.orange),
-                          StatChip(Icons.eco_rounded, profileTag,
-                              AppColors.green),
+                          StatChip(
+                              Icons.eco_rounded, profileTag, AppColors.green),
                         ],
                       ),
                     ],
@@ -269,8 +268,7 @@ class ProfileDesktopBanner extends StatelessWidget {
                   label: const Text('Modifier mes infos'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.green,
-                    side:
-                        const BorderSide(color: AppColors.green, width: 1.5),
+                    side: const BorderSide(color: AppColors.green, width: 1.5),
                     padding: const EdgeInsets.symmetric(
                         horizontal: 20, vertical: 12),
                     shape: RoundedRectangleBorder(

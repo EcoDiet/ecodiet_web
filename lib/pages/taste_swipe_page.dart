@@ -27,9 +27,8 @@ Future<SwipeSession> loadSwipeSession(
   Set<String> alreadySwiped = const {},
 }) async {
   final previews = await api.getAllRecettesPreview();
-  final catalog = previews
-      .map((p) => RecipeDisplayModel.fromPreview(p))
-      .toList();
+  final catalog =
+      previews.map((p) => RecipeDisplayModel.fromPreview(p)).toList();
   var deck = selectSwipeDeck(
     catalog.where((r) => !alreadySwiped.contains(r.id)).toList(),
     constraints: constraints,
@@ -68,8 +67,8 @@ Future<TasteProfile> saveSwipeResult(
   if (api.isLoggedIn && email == null) {
     final known = {for (final r in catalog) r.id};
     // Refusés par le serveur : gardés en attente, réessayés plus tard.
-    final failed = await FavoritesService().addFavorites(
-        session.pendingFavoriteIds.where(known.contains), api);
+    final failed = await FavoritesService()
+        .addFavorites(session.pendingFavoriteIds.where(known.contains), api);
     toSave = toSave.copyWith(pendingFavoriteIds: failed);
   }
   return api.saveTasteProfile(toSave,

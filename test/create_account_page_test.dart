@@ -13,8 +13,8 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: CreateAccountPage()));
     await tester.pump();
 
-    final email = find.byWidgetPredicate((w) =>
-        w is TextField && w.keyboardType == TextInputType.emailAddress);
+    final email = find.byWidgetPredicate(
+        (w) => w is TextField && w.keyboardType == TextInputType.emailAddress);
     await tester.enterText(email, 'deja.inscrit@exemple.fr');
     await tester.pump(const Duration(seconds: 1));
 

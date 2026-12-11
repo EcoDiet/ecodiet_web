@@ -93,8 +93,8 @@ class SupabaseCatalog {
     String view,
     Map<String, String> query,
   ) async {
-    final uri = Uri.parse('$_baseUrl/rest/v1/$view')
-        .replace(queryParameters: query);
+    final uri =
+        Uri.parse('$_baseUrl/rest/v1/$view').replace(queryParameters: query);
     final response = await _http.get(uri, headers: {
       'apikey': _anonKey,
       'Accept': 'application/json',
@@ -103,7 +103,8 @@ class SupabaseCatalog {
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! List) return null;
     return [
-      for (final row in decoded.whereType<Map>()) Map<String, dynamic>.from(row),
+      for (final row in decoded.whereType<Map>())
+        Map<String, dynamic>.from(row),
     ];
   }
 }

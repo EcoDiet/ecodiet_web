@@ -48,6 +48,7 @@ class TasteSwipeDeckState extends State<TasteSwipeDeck>
   Offset _drag = Offset.zero;
   final List<SwipeVote> _votes = [];
   final FocusNode _focusNode = FocusNode(debugLabel: 'swipe-deck');
+
   /// Taille de la pile, mesurée au rendu (distance de sortie des cartes).
   Size _cardSize = const Size(400, 520);
 
@@ -199,8 +200,8 @@ class TasteSwipeDeckState extends State<TasteSwipeDeck>
                       value: value,
                       minHeight: 7,
                       backgroundColor: const Color(0xFFE3D8C2),
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                          AppColors.green),
+                      valueColor:
+                          const AlwaysStoppedAnimation<Color>(AppColors.green),
                       semanticsLabel: 'Progression du swipe',
                     ),
                   ),
@@ -245,9 +246,8 @@ class TasteSwipeDeckState extends State<TasteSwipeDeck>
                             key: ValueKey('details-${widget.deck[_index].id}'),
                             recipe: widget.deck[_index],
                             loadSteps: widget.loadSteps,
-                            availableHeight: box.hasBoundedHeight
-                                ? box.maxHeight
-                                : 560,
+                            availableHeight:
+                                box.hasBoundedHeight ? box.maxHeight : 560,
                             onCollapse: () => _setExpanded(false),
                           ),
                         ),
@@ -332,7 +332,8 @@ class TasteSwipeDeckState extends State<TasteSwipeDeck>
           offset: Offset(0, 14 * (1 - progress)),
           child: Transform.scale(
             scale: scale,
-            child: SwipeRecipeCard(key: ValueKey('next-${recipe.id}'), recipe: recipe),
+            child: SwipeRecipeCard(
+                key: ValueKey('next-${recipe.id}'), recipe: recipe),
           ),
         ),
       ),

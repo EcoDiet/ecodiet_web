@@ -53,8 +53,8 @@ void main() {
         'Œuf': 'OEuf',
         'plain text': 'plain text',
       };
-      kept.forEach((raw, ascii) => expect(normalizeAscii(raw), ascii,
-          reason: raw));
+      kept.forEach(
+          (raw, ascii) => expect(normalizeAscii(raw), ascii, reason: raw));
     });
 
     test('mojibake complet réparé, comme à l\'affichage', () {
@@ -64,8 +64,8 @@ void main() {
         'cafÃƒÂ©': 'cafe',
         'cÅ\u0093ur': 'coeur',
       };
-      fixed.forEach((raw, ascii) => expect(normalizeAscii(raw), ascii,
-          reason: raw));
+      fixed.forEach(
+          (raw, ascii) => expect(normalizeAscii(raw), ascii, reason: raw));
     });
 
     test('ponctuation typographique ramenée à sa forme simple', () {
@@ -84,7 +84,6 @@ void main() {
       expect(ingredientFilterLabel('2 œufs'), 'Oeuf');
       expect(ingredientFilterLabel('1 sachet de levure'), 'Levure');
     });
-
   });
 
   group('recherche et filtres', () {
@@ -172,7 +171,8 @@ void main() {
       final max4h = RecipeFilters.empty()..maxTimeMinutes = 240;
       expect(matchesFilters(long, max4h), isFalse);
       expect(matchesFilters(short, max4h), isTrue);
-      expect(sortRecipes([long, short], RecipeSortMode.tempsAsc).map((r) => r.id),
+      expect(
+          sortRecipes([long, short], RecipeSortMode.tempsAsc).map((r) => r.id),
           ['court', 'long']);
     });
 
@@ -252,13 +252,11 @@ void main() {
       const prefs = UserPreferences();
       expect(
           buildRecommendedRecipes([salade, steak], prefs,
-                  selectedDietFilters: {'Végétarien'})
-              .map((r) => r.id),
+              selectedDietFilters: {'Végétarien'}).map((r) => r.id),
           ['a']);
       expect(
           buildRecommendedRecipes([steak], prefs,
-                  selectedDietFilters: {'Végan'})
-              .map((r) => r.id),
+              selectedDietFilters: {'Végan'}).map((r) => r.id),
           ['b']);
     });
   });
@@ -306,8 +304,8 @@ void main() {
     });
 
     test('objectifs de l\'inscription tirés de UserGoal', () {
-      expect(goalOptions.map((o) => o.label),
-          UserGoal.values.map((g) => g.label));
+      expect(
+          goalOptions.map((o) => o.label), UserGoal.values.map((g) => g.label));
       expect(dietOptions.firstWhere((d) => d.value == 'vegan').label, 'Végan');
     });
   });

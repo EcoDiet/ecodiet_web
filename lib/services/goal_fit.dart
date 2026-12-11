@@ -102,7 +102,8 @@ GoalFit? evaluateGoalFit(
     if (p != 0) {
       add(p, 'Impact carbone ${grade.label.toLowerCase()} (${grade.letter})');
     } else {
-      reasons.add(const GoalReason('Impact carbone moyen (C)', positive: false));
+      reasons
+          .add(const GoalReason('Impact carbone moyen (C)', positive: false));
     }
     if (inSeason) add(1, 'Produits frais de saison');
     return GoalFit(goal, points, reasons);
@@ -112,9 +113,8 @@ GoalFit? evaluateGoalFit(
   final f = nutrition.per100g;
   final density = f.kcal;
   final proteinShare = density > 0 ? f.proteins * 4 / density * 100 : 0.0;
-  final portion = portions != null && portions > 0
-      ? nutrition.perPortion(portions)
-      : null;
+  final portion =
+      portions != null && portions > 0 ? nutrition.perPortion(portions) : null;
   final grade = nutrition.grade;
 
   switch (goal) {

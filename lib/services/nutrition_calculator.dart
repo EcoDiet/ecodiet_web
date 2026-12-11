@@ -49,7 +49,15 @@ class NutritionFacts {
     this.salt = 0,
   });
 
-  final double kj, kcal, proteins, carbs, fat, sugars, fiber, saturatedFat, salt;
+  final double kj,
+      kcal,
+      proteins,
+      carbs,
+      fat,
+      sugars,
+      fiber,
+      saturatedFat,
+      salt;
 
   NutritionFacts operator +(NutritionFacts o) => NutritionFacts(
         kj: kj + o.kj,
@@ -100,11 +108,12 @@ class HealthScore {
 
   /// Barèmes 2023 des aliments en général, pour 100 g.
   factory HealthScore.of(NutritionFacts per100g, double fruitVegPercent) {
-    final energy = _points(per100g.kj, [for (var i = 1; i <= 10; i++) 335.0 * i]);
+    final energy =
+        _points(per100g.kj, [for (var i = 1; i <= 10; i++) 335.0 * i]);
     final sugars = _points(per100g.sugars,
         const [3.4, 6.8, 10, 14, 17, 20, 24, 27, 31, 34, 37, 41, 44, 48, 51]);
-    final saturated = _points(per100g.saturatedFat,
-        const [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    final saturated =
+        _points(per100g.saturatedFat, const [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     final salt = _points(per100g.salt, [for (var i = 1; i <= 20; i++) 0.2 * i]);
     final proteins =
         _points(per100g.proteins, const [2.4, 4.8, 7.2, 9.6, 12, 14, 17]);
@@ -255,8 +264,7 @@ class NutritionCalculator {
   NutritionCalculator._(
       this._foods, this._extras, this._replacements, this._ceilings);
 
-  NutritionCalculator.empty()
-      : this._(const {}, const [], const [], const {});
+  NutritionCalculator.empty() : this._(const {}, const [], const [], const {});
 
   final Map<String, _Food> _foods;
   final List<_Extra> _extras;
@@ -299,9 +307,9 @@ class NutritionCalculator {
             ),
             e.value['fll'] == true,
             {
-              for (final m in (e.value['micro'] as Map<String, dynamic>? ??
-                      const {})
-                  .entries)
+              for (final m
+                  in (e.value['micro'] as Map<String, dynamic>? ?? const {})
+                      .entries)
                 if (Micronutrient.fromKey(m.key) case final n?)
                   n: number(m.value),
             },
@@ -352,7 +360,9 @@ class NutritionCalculator {
             grams = stated * (count > 1 ? count : 1);
           }
         }
-        return _foods.containsKey(code) ? IngredientNutrition(code, grams) : null;
+        return _foods.containsKey(code)
+            ? IngredientNutrition(code, grams)
+            : null;
       }
       final text = mainClause(normalizeIngredient(ingredient));
       for (final extra in _extras) {

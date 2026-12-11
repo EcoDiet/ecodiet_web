@@ -18,10 +18,12 @@ RecipeDisplayModel _r(String id, String ingredients,
     );
 
 void main() {
-  final dhal = _r('dhal', '200 g de lentilles, 1 boîte de lait de coco, 1 oignon');
+  final dhal =
+      _r('dhal', '200 g de lentilles, 1 boîte de lait de coco, 1 oignon');
   final soupe = _r('soupe', '150 g de lentilles, 2 carottes, 1 oignon');
   final curry = _r('curry', '1 boîte de pois chiches, 1 boîte de lait de coco');
-  final gratin = _r('gratin', '200 g de fromage, 1 kg de pommes de terre, 1 oignon');
+  final gratin =
+      _r('gratin', '200 g de fromage, 1 kg de pommes de terre, 1 oignon');
   final salade = _r('salade', '1 concombre, 2 tomates');
   final catalog = [dhal, soupe, curry, gratin, salade];
   final byId = {for (final r in catalog) r.id: r};
@@ -103,14 +105,14 @@ void main() {
       );
       // Curry (lait de coco) et soupe (lentilles) avant salade ; gratin,
       // rejeté, en dernier.
-      expect(ranked.recipes.take(2).map((r) => r.id).toSet(),
-          {'curry', 'soupe'});
+      expect(
+          ranked.recipes.take(2).map((r) => r.id).toSet(), {'curry', 'soupe'});
       expect(ranked.recipes.last.id, 'gratin');
     });
 
     test('donne la raison de chaque recommandation', () {
-      final ranked = rankRecommendations([curry, salade], profile,
-          catalog: catalog);
+      final ranked =
+          rankRecommendations([curry, salade], profile, catalog: catalog);
       expect(recommendationReason(ranked.reasons['curry']), 'Lait de coco');
       expect(ranked.reasons['salade'], isNull);
       expect(ranked.preferences, isNotEmpty);
@@ -203,7 +205,9 @@ void main() {
     });
 
     test('profil : votes horodatés, à synchroniser, aller-retour JSON', () {
-      final p = buildTasteProfile([dhal], const [
+      final p = buildTasteProfile([
+        dhal
+      ], const [
         SwipeVote('dhal', SwipeVerdict.like),
       ], now: DateTime.utc(2026, 11, 18));
       expect(p.votes.single.votedAt, DateTime.utc(2026, 11, 18));

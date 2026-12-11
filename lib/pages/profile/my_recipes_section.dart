@@ -100,7 +100,9 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
             const Expanded(
               child: Text('Mes recettes',
                   style: TextStyle(
-                      fontSize: 20, fontWeight: FontWeight.bold, color: _green)),
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: _green)),
             ),
             FilledButton.icon(
               style: FilledButton.styleFrom(backgroundColor: _green),

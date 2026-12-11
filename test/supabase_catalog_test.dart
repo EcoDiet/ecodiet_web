@@ -197,8 +197,8 @@ void main() {
     expect(complete!.recette.titre, 'Épinards crémeux');
     expect(complete.recette.etapes, "['Laver', 'Cuire']");
     expect(complete.tempsBin?.libelle, '<30min');
-    expect(complete.ingredients.map((i) => i.nomIngredient),
-        ['crème', 'épinard']);
+    expect(
+        complete.ingredients.map((i) => i.nomIngredient), ['crème', 'épinard']);
     expect(complete.equipements.single.nomEquipement, 'Poêle');
     expect(complete.allergenes.single.libelle, 'lactose');
     expect(complete.regime?.libelle, 'vegetarian');
@@ -295,8 +295,7 @@ void main() {
           client: MockClient((r) async => reply(r)),
         );
 
-    test('erreur du serveur : null (l\'app affiche son message)',
-        () async {
+    test('erreur du serveur : null (l\'app affiche son message)', () async {
       final c = catalog((_) => _json(500, {'message': 'panne'}));
       expect(await c.previewRows(), isNull);
       expect(await c.recetteRow('r1'), isNull);

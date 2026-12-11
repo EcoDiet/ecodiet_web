@@ -30,7 +30,8 @@ class _AllRecipesPageState extends State<AllRecipesPage> {
         leading: desktop
             ? TextButton.icon(
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.arrow_back, color: AppColors.green, size: 18),
+                icon: const Icon(Icons.arrow_back,
+                    color: AppColors.green, size: 18),
                 label: const Text(
                   'Retour',
                   style: TextStyle(color: AppColors.green, fontSize: 14),
@@ -38,7 +39,8 @@ class _AllRecipesPageState extends State<AllRecipesPage> {
               )
             : IconButton(
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.green),
+                icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                    color: AppColors.green),
                 tooltip: 'Retour',
               ),
         leadingWidth: desktop ? 100 : 56,
@@ -68,7 +70,8 @@ class _AllRecipesPageState extends State<AllRecipesPage> {
                 ? 2
                 : 1;
     return GridView.builder(
-      padding: EdgeInsets.fromLTRB(desktop ? 32 : 16, 16, desktop ? 32 : 16, 32),
+      padding:
+          EdgeInsets.fromLTRB(desktop ? 32 : 16, 16, desktop ? 32 : 16, 32),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: crossAxisCount,
         crossAxisSpacing: 12,

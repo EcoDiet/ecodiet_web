@@ -52,8 +52,7 @@ class _QuizPageState extends State<QuizPage> {
   @override
   void initState() {
     super.initState();
-    final quizId =
-        widget.id != null ? int.tryParse(widget.id!) : null;
+    final quizId = widget.id != null ? int.tryParse(widget.id!) : null;
     if (quizId == null) {
       // No valid quiz id: nothing to load, show empty state immediately.
       isLoading = false;
@@ -296,12 +295,10 @@ class _QuizPageState extends State<QuizPage> {
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: AppColors.green
-                                  .withValues(alpha: 0.1),
+                              color: AppColors.green.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: AppColors.green
-                                    .withValues(alpha: 0.3),
+                                color: AppColors.green.withValues(alpha: 0.3),
                               ),
                             ),
                             child: Row(
@@ -493,9 +490,8 @@ class _QuizPageState extends State<QuizPage> {
               if (icon != null)
                 Icon(
                   icon,
-                  color: icon == Icons.check_circle
-                      ? AppColors.green
-                      : Colors.red,
+                  color:
+                      icon == Icons.check_circle ? AppColors.green : Colors.red,
                   size: 24,
                 ),
             ],
@@ -596,8 +592,7 @@ class _QuizPageState extends State<QuizPage> {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.green,
                               foregroundColor: Colors.white,
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 16),
+                              padding: const EdgeInsets.symmetric(vertical: 16),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(25),
                               ),
@@ -617,10 +612,8 @@ class _QuizPageState extends State<QuizPage> {
                             onPressed: () => Navigator.pop(context),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.green,
-                              side: const BorderSide(
-                                  color: AppColors.green),
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 16),
+                              side: const BorderSide(color: AppColors.green),
+                              padding: const EdgeInsets.symmetric(vertical: 16),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(25),
                               ),

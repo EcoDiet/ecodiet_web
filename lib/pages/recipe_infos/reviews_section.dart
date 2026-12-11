@@ -12,7 +12,8 @@ const _dark = AppColors.text;
 const _star = Color(0xFFE0A526);
 
 /// « 4,5 » : moyenne à la française.
-String formatRating(double value) => value.toStringAsFixed(1).replaceAll('.', ',');
+String formatRating(double value) =>
+    value.toStringAsFixed(1).replaceAll('.', ',');
 
 /// Étoiles pleines, demi et vides pour une moyenne de 0 à 5.
 class RatingStars extends StatelessWidget {
@@ -364,9 +365,8 @@ class _RecipeReviewsSectionState extends State<RecipeReviewsSection> {
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2))
               : Icon(Icons.send_rounded,
-                  color: _input.text.trim().isEmpty
-                      ? Colors.grey[400]
-                      : _green),
+                  color:
+                      _input.text.trim().isEmpty ? Colors.grey[400] : _green),
         ),
       ),
     );

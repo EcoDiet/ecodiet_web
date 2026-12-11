@@ -8,7 +8,8 @@ Widget _wrap(Widget child) =>
     MaterialApp(home: Scaffold(body: Center(child: child)));
 
 void main() {
-  final quiz = QuizPreview(id: '1', title: 'Les légumes', description: 'Saison');
+  final quiz =
+      QuizPreview(id: '1', title: 'Les légumes', description: 'Saison');
 
   for (final desktop in [true, false]) {
     testWidgets('QuizCard affiche titre et bouton (desktop: $desktop)',
@@ -73,7 +74,8 @@ void main() {
     }
   });
 
-  testWidgets('titre sur deux lignes réservées : photos alignées, rien ne déborde',
+  testWidgets(
+      'titre sur deux lignes réservées : photos alignées, rien ne déborde',
       (tester) async {
     RecipeDisplayModel recipe(String title) => RecipeDisplayModel(
           id: title,

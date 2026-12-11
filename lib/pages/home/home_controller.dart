@@ -318,8 +318,8 @@ class HomeController extends ChangeNotifier {
     }
     final known = {for (final r in _recipeSource) r.id};
     // Refusés par le serveur : gardés en attente, réessayés plus tard.
-    final failed = await FavoritesService().addFavorites(
-        profile.pendingFavoriteIds.where(known.contains), _api);
+    final failed = await FavoritesService()
+        .addFavorites(profile.pendingFavoriteIds.where(known.contains), _api);
     _tasteProfile = await _api
         .saveTasteProfile(profile.copyWith(pendingFavoriteIds: failed));
     _notify();
@@ -327,9 +327,8 @@ class HomeController extends ChangeNotifier {
 
   void _apply(List<RecettePreview> previews, List<Ingredient> ingredientRefs,
       _HomeDataCache data, Set<String> favoriteIds) {
-    final models = previews
-        .map((r) => RecipeDisplayModel.fromPreview(r))
-        .toList();
+    final models =
+        previews.map((r) => RecipeDisplayModel.fromPreview(r)).toList();
 
     FavoritesService().replaceAll(favoriteIds);
 

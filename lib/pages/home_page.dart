@@ -230,8 +230,7 @@ class _HomePageState extends State<HomePage> {
                                             fontWeight: FontWeight.w600),
                                       ),
                                       style: TextButton.styleFrom(
-                                        foregroundColor:
-                                            AppColors.green,
+                                        foregroundColor: AppColors.green,
                                         minimumSize: const Size(44, 36),
                                       ),
                                     )
@@ -537,9 +536,7 @@ class _HomePageState extends State<HomePage> {
                 height: 44,
                 child: Icon(
                   Icons.tune_rounded,
-                  color: _c.hasActiveFilters
-                      ? Colors.white
-                      : AppColors.green,
+                  color: _c.hasActiveFilters ? Colors.white : AppColors.green,
                 ),
               ),
             ),
@@ -630,9 +627,7 @@ class _HomePageState extends State<HomePage> {
                         fontSize: 14,
                         fontWeight:
                             m == mode ? FontWeight.w600 : FontWeight.w400,
-                        color: m == mode
-                            ? AppColors.deepGreen
-                            : AppColors.text,
+                        color: m == mode ? AppColors.deepGreen : AppColors.text,
                       ),
                     ),
                   ),

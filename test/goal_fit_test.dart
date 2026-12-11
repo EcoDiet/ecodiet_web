@@ -34,8 +34,7 @@ List<String> texts(GoalFit fit) => [for (final r in fit.reasons) r.text];
 
 void main() {
   test("mêmes codes que les choix de l'inscription", () {
-    expect(goalOptions.map((o) => o.value),
-        UserGoal.values.map((g) => g.code));
+    expect(goalOptions.map((o) => o.value), UserGoal.values.map((g) => g.code));
     expect(UserGoal.fromCode('gain_muscle'), UserGoal.gainMuscle);
     expect(UserGoal.fromCode('inconnu'), isNull);
     expect(UserGoal.fromCode(null), isNull);
@@ -55,8 +54,8 @@ void main() {
 
     test('dessert très calorique et mal noté : peu adapté', () {
       final fit = evaluateGoalFit(UserGoal.loseWeight,
-          nutrition: dish(
-              kcal: 420, proteins: 5, sugars: 35, saturatedFat: 12))!;
+          nutrition:
+              dish(kcal: 420, proteins: 5, sugars: 35, saturatedFat: 12))!;
       expect(fit.level, GoalFitLevel.poor);
       expect(texts(fit), contains('Très calorique : 420 kcal pour 100 g'));
       expect(texts(fit), contains('Score santé E'));
@@ -77,8 +76,7 @@ void main() {
     test('plat riche en protéines, protéines par portion', () {
       // 25 g de protéines pour 100 g sur 160 kcal : 63 % des calories.
       final fit = evaluateGoalFit(UserGoal.gainMuscle,
-          nutrition: dish(kcal: 160, proteins: 25, grams: 800),
-          portions: 4)!;
+          nutrition: dish(kcal: 160, proteins: 25, grams: 800), portions: 4)!;
       expect(fit.level, GoalFitLevel.good);
       expect(fit.points, 4);
       expect(texts(fit), contains('50 g de protéines par portion'));
@@ -112,7 +110,8 @@ void main() {
     final good =
         evaluateGoalFit(UserGoal.reduceCarbon, carbon: low, inSeason: true)!;
     expect(good.points, 3);
-    expect(texts(good), ['Impact carbone très faible (A)', 'Produits frais de saison']);
+    expect(texts(good),
+        ['Impact carbone très faible (A)', 'Produits frais de saison']);
     expect(evaluateGoalFit(UserGoal.reduceCarbon, carbon: high)!.level,
         GoalFitLevel.poor);
   });

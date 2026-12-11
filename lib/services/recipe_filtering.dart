@@ -796,8 +796,7 @@ List<RecipeDisplayModel> buildRecommendedRecipes(
   final allowed = source.where((r) => isRecipeAllowed(r, constraints)).toList();
   final selected = requiredDietLevel(selectedDietFilters);
   if (selected == null) return allowed;
-  final withFilters = allowed
-      .where((r) => recipeDietLevel(r).index >= selected.index)
-      .toList();
+  final withFilters =
+      allowed.where((r) => recipeDietLevel(r).index >= selected.index).toList();
   return withFilters.isNotEmpty ? withFilters : allowed;
 }

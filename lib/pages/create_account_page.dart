@@ -16,7 +16,6 @@ import 'taste/taste_swipe_deck.dart';
 import 'taste_swipe_page.dart';
 import '../utils/app_colors.dart';
 
-
 class CreateAccountPage extends StatefulWidget {
   const CreateAccountPage({super.key});
 
@@ -378,7 +377,8 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
               ),
               Expanded(
                 child: GestureDetector(
-                  onTap: () => Navigator.pushReplacementNamed(context, '/login'),
+                  onTap: () =>
+                      Navigator.pushReplacementNamed(context, '/login'),
                   child: Image.asset(
                     'lib/assets/logo/EcoDiet-Logo.png',
                     height: 36,
@@ -397,8 +397,8 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
               child: LinearProgressIndicator(
                 value: (_currentStep + 1) / onboardingStepTitles.length,
                 backgroundColor: Colors.grey[200],
-                valueColor: const AlwaysStoppedAnimation<Color>(
-                    AppColors.green),
+                valueColor:
+                    const AlwaysStoppedAnimation<Color>(AppColors.green),
                 minHeight: 7,
               ),
             ),
@@ -460,8 +460,8 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                     child: LinearProgressIndicator(
                       value: (_currentStep + 1) / onboardingStepTitles.length,
                       backgroundColor: Colors.grey[200],
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                          AppColors.green),
+                      valueColor:
+                          const AlwaysStoppedAnimation<Color>(AppColors.green),
                       minHeight: 8,
                     ),
                   ),
@@ -470,8 +470,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                     alignment: Alignment.centerRight,
                     child: Text(
                       'Étape ${_currentStep + 1} sur ${onboardingStepTitles.length}',
-                      style:
-                          TextStyle(fontSize: 11, color: Colors.grey[700]),
+                      style: TextStyle(fontSize: 11, color: Colors.grey[700]),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -550,8 +549,8 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
             controller: _emailController,
             decoration: onboardingFieldDecoration(
               'jean@exemple.com',
-              prefixIcon: Icon(Icons.mail_outline,
-                  size: 18, color: Colors.grey[400]),
+              prefixIcon:
+                  Icon(Icons.mail_outline, size: 18, color: Colors.grey[400]),
             ),
             keyboardType: TextInputType.emailAddress,
           ),
@@ -601,8 +600,8 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
             obscureText: _obscurePassword,
             decoration: onboardingFieldDecoration(
               '8 caractères minimum',
-              prefixIcon: Icon(Icons.lock_outline,
-                  size: 18, color: Colors.grey[400]),
+              prefixIcon:
+                  Icon(Icons.lock_outline, size: 18, color: Colors.grey[400]),
               suffixIcon: IconButton(
                 onPressed: () =>
                     setState(() => _obscurePassword = !_obscurePassword),
@@ -645,7 +644,8 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
           _buildPasswordStrength(),
           const SizedBox(height: 24),
 
-          OnboardingPrimaryButton(label: 'Continuer', onPressed: () => _validateStep1()),
+          OnboardingPrimaryButton(
+              label: 'Continuer', onPressed: () => _validateStep1()),
           const SizedBox(height: 16),
 
           Row(
@@ -654,8 +654,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
               Text('Déjà un compte ? ',
                   style: TextStyle(color: Colors.grey[600], fontSize: 13)),
               InkWell(
-                onTap: () =>
-                    Navigator.pushReplacementNamed(context, '/login'),
+                onTap: () => Navigator.pushReplacementNamed(context, '/login'),
                 borderRadius: BorderRadius.circular(4),
                 child: const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
@@ -694,7 +693,6 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
             style: TextStyle(fontSize: 13, color: Colors.grey[600]),
           ),
           const SizedBox(height: 20),
-
           const OnboardingLabel(text: 'Genre'),
           Row(
             children: [
@@ -706,7 +704,6 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
             ],
           ),
           const SizedBox(height: 16),
-
           const OnboardingLabel(text: 'Date de naissance'),
           Semantics(
             label: _birthDate != null
@@ -717,39 +714,37 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
               onTap: _pickBirthDate,
               borderRadius: BorderRadius.circular(8),
               child: Container(
-              height: 50,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.calendar_today_outlined,
-                      size: 18, color: Colors.grey[700]),
-                  const SizedBox(width: 10),
-                  Text(
-                    _birthDate != null
-                        ? '${_birthDate!.day.toString().padLeft(2, '0')}/${_birthDate!.month.toString().padLeft(2, '0')}/${_birthDate!.year}'
-                        : 'JJ/MM/AAAA',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: _birthDate != null
-                          ? AppColors.text
-                          : Colors.grey[400],
+                height: 50,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.calendar_today_outlined,
+                        size: 18, color: Colors.grey[700]),
+                    const SizedBox(width: 10),
+                    Text(
+                      _birthDate != null
+                          ? '${_birthDate!.day.toString().padLeft(2, '0')}/${_birthDate!.month.toString().padLeft(2, '0')}/${_birthDate!.year}'
+                          : 'JJ/MM/AAAA',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: _birthDate != null
+                            ? AppColors.text
+                            : Colors.grey[400],
+                      ),
                     ),
-                  ),
-                  const Spacer(),
-                  Icon(Icons.keyboard_arrow_down,
-                      color: Colors.grey[400]),
-                ],
+                    const Spacer(),
+                    Icon(Icons.keyboard_arrow_down, color: Colors.grey[400]),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
           const SizedBox(height: 16),
-
           Row(
             children: [
               Expanded(
@@ -761,9 +756,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                       controller: _heightController,
                       decoration: onboardingFieldDecoration('Ex : 170'),
                       keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly
-                      ],
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     ),
                   ],
                 ),
@@ -777,8 +770,8 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                     TextField(
                       controller: _weightController,
                       decoration: onboardingFieldDecoration('Ex : 68'),
-                      keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true),
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
                     ),
                   ],
                 ),
@@ -786,17 +779,15 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
             ],
           ),
           const SizedBox(height: 14),
-
           const OnboardingLabel(text: 'Poids cible (kg)'),
           TextField(
             controller: _targetWeightController,
             decoration: onboardingFieldDecoration('Ex : 65'),
-            keyboardType:
-                const TextInputType.numberWithOptions(decimal: true),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
           ),
           const SizedBox(height: 28),
-
-          OnboardingPrimaryButton(label: 'Continuer', onPressed: () => _goToStep(2)),
+          OnboardingPrimaryButton(
+              label: 'Continuer', onPressed: () => _goToStep(2)),
         ],
       ),
     );
@@ -867,8 +858,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
           Wrap(
             spacing: 10,
             runSpacing: 10,
-            children:
-                dietOptions
+            children: dietOptions
                 .map(
                   (option) => DietChip(
                     option: option,
@@ -909,8 +899,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
           Wrap(
             spacing: 10,
             runSpacing: 10,
-            children:
-                allergyOptions
+            children: allergyOptions
                 .map(
                   (option) => AllergyChip(
                     option: option,
@@ -962,8 +951,8 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
       body = SingleChildScrollView(
         child: TasteSummary(
           profile: buildTasteProfile(deck, votes),
-          ingredients: topIngredients(ingredientPreferences(
-              votes, {for (final r in deck) r.id: r})),
+          ingredients: topIngredients(
+              ingredientPreferences(votes, {for (final r in deck) r.id: r})),
           note: superLikeNote(
             votes.where((v) => v.verdict == SwipeVerdict.superLike).length,
             pending: true,

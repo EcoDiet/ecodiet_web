@@ -152,8 +152,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
               )
             else
               ..._folders.map((folder) => ListTile(
-                    leading:
-                        const Icon(Icons.folder, color: AppColors.green),
+                    leading: const Icon(Icons.folder, color: AppColors.green),
                     title: Text(folder.label),
                     onTap: () async {
                       final messenger = ScaffoldMessenger.of(context);
@@ -284,6 +283,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
       ),
     );
   }
+
   String get _recipeTitle =>
       recette?.recette.titre ?? widget.title ?? 'Titre de la recette';
 
@@ -371,8 +371,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
 
   Widget _buildMobileScaffold() {
     if (isLoading) {
-      return const Scaffold(
-          body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
@@ -522,8 +521,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
         if (category != null && category.isNotEmpty) ...[
           const SizedBox(height: 8),
           Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(
               color: AppColors.green.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(20),
@@ -631,11 +629,9 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
       ),
       child: Row(
         children: [
-          InfoStat(
-              Icons.access_time_rounded, 'Temps', durationStr),
+          InfoStat(Icons.access_time_rounded, 'Temps', durationStr),
           const InfoDivider(),
-          InfoStat(Icons.signal_cellular_alt_rounded, 'Difficulté',
-              difficulty),
+          InfoStat(Icons.signal_cellular_alt_rounded, 'Difficulté', difficulty),
         ],
       ),
     );
@@ -847,5 +843,4 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
       ],
     );
   }
-
 }

@@ -76,7 +76,8 @@ String pluralizeFirstWord(String name) {
 
 /// Ligne d'ingrédient telle qu'elle sera publiée et affichée :
 /// « 200 g de farine », « 2 cuillères à soupe d'huile », « 3 tomates », « sel ».
-String composeIngredientLine(double? quantity, IngredientUnit unit, String name) {
+String composeIngredientLine(
+    double? quantity, IngredientUnit unit, String name) {
   final n = name.trim().replaceAll(RegExp(r'\s+'), ' ');
   if (n.isEmpty) return '';
   if (quantity == null) return n;
@@ -186,9 +187,9 @@ final _leadingUnit = RegExp(
   r'zestes?|traits?|filets?|noix|noisettes?)\s+',
   caseSensitive: false,
 );
-final _leadingArticle =
-    RegExp(r'''^(?:de\s+|d['’]\s*|des\s+|du\s+|de\s+la\s+|la\s+|le\s+|les\s+)''',
-        caseSensitive: false);
+final _leadingArticle = RegExp(
+    r'''^(?:de\s+|d['’]\s*|des\s+|du\s+|de\s+la\s+|la\s+|le\s+|les\s+)''',
+    caseSensitive: false);
 // Fin du nom : ponctuation, alternative (« ou »), usage (« pour »), ou une
 // nouvelle quantité (« courge butternut de 1 kg »).
 final _cut = RegExp(

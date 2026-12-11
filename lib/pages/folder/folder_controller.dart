@@ -127,8 +127,8 @@ class FolderController extends ChangeNotifier {
     if (_isLoading) return;
     final favorites = FavoritesService();
     final before = _recipes.length;
-    _recipes.removeWhere((r) =>
-        !favorites.isFavorite(r.id) && !_removedAt.containsKey(r.id));
+    _recipes.removeWhere(
+        (r) => !favorites.isFavorite(r.id) && !_removedAt.containsKey(r.id));
     final added = favorites.ids.any((id) =>
         !_recipes.any((r) => r.id == id) && !_removedAt.containsKey(id));
     if (added) {

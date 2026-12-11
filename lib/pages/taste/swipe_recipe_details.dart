@@ -89,12 +89,11 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
                       header: true,
                       child: Text(
                         r.title,
-                        style:
-                            Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.text,
-                                ),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.text,
+                            ),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -105,10 +104,9 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
                         if (category.isNotEmpty && category != 'Recette')
                           _Tag(category, AppColors.greenTint,
                               AppColors.darkGreen),
-                        _Tag(diet, AppColors.orangeTint,
-                            AppColors.orangeText),
-                        ...occasions.map((o) => _Tag(
-                            o, const Color(0xFFF1ECE1), AppColors.muted)),
+                        _Tag(diet, AppColors.orangeTint, AppColors.orangeText),
+                        ...occasions.map((o) =>
+                            _Tag(o, const Color(0xFFF1ECE1), AppColors.muted)),
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -120,12 +118,16 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
                       ),
                       child: Row(
                         children: [
-                          InfoStat(Icons.timer_outlined, 'Temps',
+                          InfoStat(
+                              Icons.timer_outlined,
+                              'Temps',
                               minutes != null && minutes > 0
                                   ? formatDuration(minutes)
                                   : '—'),
                           const InfoDivider(),
-                          InfoStat(Icons.trending_up_rounded, 'Difficulté',
+                          InfoStat(
+                              Icons.trending_up_rounded,
+                              'Difficulté',
                               minutes != null && minutes > 0
                                   ? difficultyLabel(minutes)
                                   : '—'),
@@ -152,14 +154,12 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
                                   width: 16,
                                   height: 16,
                                   child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: AppColors.green),
+                                      strokeWidth: 2, color: AppColors.green),
                                 ),
                                 SizedBox(width: 10),
                                 Text('Chargement des étapes…',
                                     style: TextStyle(
-                                        fontSize: 13,
-                                        color: AppColors.muted)),
+                                        fontSize: 13, color: AppColors.muted)),
                               ],
                             ),
                           );
@@ -168,8 +168,8 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
                         if (steps.isEmpty) {
                           return const Text(
                             'Les étapes ne sont pas disponibles pour cette recette.',
-                            style: TextStyle(
-                                fontSize: 13, color: AppColors.muted),
+                            style:
+                                TextStyle(fontSize: 13, color: AppColors.muted),
                           );
                         }
                         return Column(
@@ -187,8 +187,8 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
                         spacing: 6,
                         runSpacing: 6,
                         children: utensils
-                            .map((u) => _Tag(u, const Color(0xFFF1ECE1),
-                                AppColors.text))
+                            .map((u) => _Tag(
+                                u, const Color(0xFFF1ECE1), AppColors.text))
                             .toList(),
                       ),
                     ],
@@ -196,8 +196,7 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
                     if (allergens.isEmpty)
                       const Text(
                         'Aucun allergène majeur signalé.',
-                        style:
-                            TextStyle(fontSize: 13, color: AppColors.muted),
+                        style: TextStyle(fontSize: 13, color: AppColors.muted),
                       )
                     else
                       Wrap(

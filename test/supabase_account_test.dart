@@ -23,9 +23,15 @@ String _jwt() {
       })}.signature';
 }
 
-Map<String, dynamic> _user({List<Object> identities = const [
-  {'id': _uid, 'user_id': _uid, 'identity_id': 'i1', 'provider': 'email'}
-]}) =>
+Map<String, dynamic> _user(
+        {List<Object> identities = const [
+          {
+            'id': _uid,
+            'user_id': _uid,
+            'identity_id': 'i1',
+            'provider': 'email'
+          }
+        ]}) =>
     {
       'id': _uid,
       'aud': 'authenticated',
@@ -239,13 +245,13 @@ void main() {
     });
 
     Map<String, dynamic> lastState() => jsonDecode(requests
-        .lastWhere((r) =>
-            r.method == 'POST' && r.url.path == '/rest/v1/user_state')
+        .lastWhere(
+            (r) => r.method == 'POST' && r.url.path == '/rest/v1/user_state')
         .body)['state'] as Map<String, dynamic>;
 
     List<Map<String, dynamic>> profilePatches() => requests
-        .where((r) =>
-            r.method == 'PATCH' && r.url.path == '/rest/v1/utilisateurs')
+        .where(
+            (r) => r.method == 'PATCH' && r.url.path == '/rest/v1/utilisateurs')
         .map((r) => Map<String, dynamic>.from(jsonDecode(r.body) as Map))
         .toList();
 
@@ -257,14 +263,14 @@ void main() {
 
       expect((await api.createFolder(label: 'Midis')).isSuccess, isFalse);
       expect(await api.addRecipeToFolder(folder.folderId!, 'r3'), isFalse);
-      expect(await api.removeRecipeFromFolder(folder.folderId!, 'r2'),
-          isFalse);
-      expect(await api.updateFolder(folder.folderId!, newLabel: 'Midis'),
-          isFalse);
+      expect(await api.removeRecipeFromFolder(folder.folderId!, 'r2'), isFalse);
+      expect(
+          await api.updateFolder(folder.folderId!, newLabel: 'Midis'), isFalse);
       expect(await api.deleteFolder(folder.folderId!), isFalse);
     });
 
-    test('favori refusé : rien ne reste sur l\'appareil, la lecture n\'envoie '
+    test(
+        'favori refusé : rien ne reste sur l\'appareil, la lecture n\'envoie '
         'rien', () async {
       await signIn();
       expect(await api.addToFavorites('r1'), isTrue);
@@ -277,8 +283,8 @@ void main() {
       expect(await api.getFavoriteIds(), {'r1'},
           reason: 'l\'écran a dit « Pas enregistré »');
       await api.getFavorites();
-      expect(requests.where((r) => r.url.path == '/rest/v1/user_state'),
-          isEmpty,
+      expect(
+          requests.where((r) => r.url.path == '/rest/v1/user_state'), isEmpty,
           reason: 'une lecture n\'écrit rien');
 
       // Relance de l'app : l'appareil n'a pas gardé r2.
@@ -334,8 +340,8 @@ void main() {
       requests.clear();
 
       expect(
-          await api.saveUserPreferences(
-              regime: 'vegetarian', allergies: {'gluten'}),
+          await api
+              .saveUserPreferences(regime: 'vegetarian', allergies: {'gluten'}),
           isTrue);
       final result = await api.updateProfile(prenom: 'Anna', nom: 'L');
       expect(result.isSuccess, isTrue);
@@ -349,8 +355,8 @@ void main() {
         {'nom': 'L', 'prenom': 'Anna'},
       ]);
       // Plus de copie dans user_state.
-      expect(requests.where((r) => r.url.path == '/rest/v1/user_state'),
-          isEmpty);
+      expect(
+          requests.where((r) => r.url.path == '/rest/v1/user_state'), isEmpty);
     });
 
     test('profil refusé par Supabase : l\'app le dit au lieu de « enregistré »',
@@ -359,8 +365,7 @@ void main() {
       routes['PATCH /rest/v1/utilisateurs'] =
           (_) => _json(500, {'message': 'panne'});
 
-      expect(
-          await api.saveUserPreferences(regime: 'vegan', allergies: {}),
+      expect(await api.saveUserPreferences(regime: 'vegan', allergies: {}),
           isFalse);
       final result = await api.updateProfile(prenom: 'Zoé');
       expect(result.isSuccess, isFalse);
@@ -422,7 +427,8 @@ void main() {
           hasLength(1));
     });
 
-    test('compte vide sur le serveur : les données de l\'appareil y sont '
+    test(
+        'compte vide sur le serveur : les données de l\'appareil y sont '
         'envoyées', () async {
       await signIn();
       await api.addToFavorites('r3');
@@ -431,8 +437,10 @@ void main() {
 
       await signIn();
 
-      expect(jsonDecode(only('POST', '/rest/v1/user_state').body)['state']
-          ['favorites'], ['r3']);
+      expect(
+          jsonDecode(only('POST', '/rest/v1/user_state').body)['state']
+              ['favorites'],
+          ['r3']);
     });
 
     test('données du compte illisibles : la connexion réussit quand même',
@@ -480,8 +488,8 @@ void main() {
       await api.logout();
       expect(api.isLoggedIn, isFalse);
       expect(client.auth.currentSession, isNull);
-      expect(requests.where((r) => r.url.path == '/auth/v1/logout'),
-          isNotEmpty);
+      expect(
+          requests.where((r) => r.url.path == '/auth/v1/logout'), isNotEmpty);
     });
 
     test('reprise de session refusée si la session Supabase a disparu',
@@ -514,8 +522,7 @@ void main() {
 
       expect(api.currentUser!.prenom, 'Zoé');
       expect(api.currentUser!.nom, 'Martin');
-      expect(
-          requests.where((r) => r.url.path == '/rest/v1/utilisateurs'),
+      expect(requests.where((r) => r.url.path == '/rest/v1/utilisateurs'),
           hasLength(1));
       // La copie de l'appareil suit : une relance hors connexion garde Zoé.
       expect(await api.restoreSession(), isTrue);
@@ -525,8 +532,9 @@ void main() {
     test('profil sans nom (lecture partielle) : le nom connu est gardé',
         () async {
       await signIn();
-      routes['GET /rest/v1/utilisateurs'] =
-          (_) => _json(200, [{'regime': 'vegan'}]);
+      routes['GET /rest/v1/utilisateurs'] = (_) => _json(200, [
+            {'regime': 'vegan'}
+          ]);
       await api.loadGoal(force: true);
       expect(api.currentUser!.prenom, 'Ana');
     });
@@ -554,17 +562,19 @@ void main() {
       SwipeVote('r2', SwipeVerdict.dislike, votedAt: at),
     ]);
 
-    test('votes de l\'inscription : gardés sur l\'appareil, envoyés à la '
+    test(
+        'votes de l\'inscription : gardés sur l\'appareil, envoyés à la '
         'première connexion', () async {
       // Inscription : pas encore de session, rien ne part.
       final saved = await api.saveTasteProfile(onboarding,
           email: 'ana@exemple.fr', userId: _uid, source: 'onboarding');
       expect(saved.needsSync, isTrue);
-      expect(requests.where((r) => r.url.path == '/rest/v1/user_swipe'),
-          isEmpty);
+      expect(
+          requests.where((r) => r.url.path == '/rest/v1/user_swipe'), isEmpty);
 
       await signIn();
-      routes['GET /rest/v1/v_user_swipe_courant'] = (_) => _json(200, <Object>[]);
+      routes['GET /rest/v1/v_user_swipe_courant'] =
+          (_) => _json(200, <Object>[]);
       routes['POST /rest/v1/user_swipe'] = (_) => http.Response('', 201);
 
       final profile = await api.getTasteProfile();
@@ -612,8 +622,8 @@ void main() {
       expect(profile.needsSync, isFalse);
       final read = only('GET', '/rest/v1/v_user_swipe_courant');
       expect(read.url.queryParameters['user_id'], 'eq.$_uid');
-      expect(requests.where((r) => r.url.path == '/rest/v1/user_swipe'),
-          isEmpty);
+      expect(
+          requests.where((r) => r.url.path == '/rest/v1/user_swipe'), isEmpty);
     });
 
     test('plus de 1000 votes sur le serveur : tous relus', () async {
@@ -654,8 +664,7 @@ void main() {
       await signIn();
       routes['POST /rest/v1/user_swipe'] = (_) => http.Response('', 201);
 
-      final saved =
-          await api.saveTasteProfile(onboarding, source: 'swipe');
+      final saved = await api.saveTasteProfile(onboarding, source: 'swipe');
 
       expect(saved.needsSync, isFalse);
       final rows = jsonDecode(only('POST', '/rest/v1/user_swipe').body) as List;
@@ -708,8 +717,8 @@ void main() {
       routes['POST /auth/v1/verify'] = (_) => _json(200, _session());
       routes['PUT /auth/v1/user'] = (_) => _json(200, _user());
 
-      expect(await api.confirmPasswordReset('hash-du-lien', 'nouveau123'),
-          isNull);
+      expect(
+          await api.confirmPasswordReset('hash-du-lien', 'nouveau123'), isNull);
 
       final verify = jsonDecode(only('POST', '/auth/v1/verify').body) as Map;
       expect(verify['type'], 'recovery');

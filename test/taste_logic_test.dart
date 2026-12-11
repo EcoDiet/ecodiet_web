@@ -98,7 +98,8 @@ void main() {
           '350 g de poulet coupé en dés');
       expect(ingredientLine('(fraîches ou en boîte'), '');
       expect(ingredientLine('8 kg'), '');
-      expect(ingredientLine('100 g de coulis (maison'), '100 g de coulis (maison)');
+      expect(ingredientLine('100 g de coulis (maison'),
+          '100 g de coulis (maison)');
     });
 
     test('lignes de la fiche sans fragments ni doublons', () {
@@ -153,7 +154,8 @@ void main() {
     });
 
     test('la clé ignore accents, pluriels et quantités', () {
-      expect(ingredientKey('4 gousses d ail'), ingredientKey('1 gousse d ail hachée'));
+      expect(ingredientKey('4 gousses d ail'),
+          ingredientKey('1 gousse d ail hachée'));
       expect(ingredientKey('3 tomates'), 'tomate');
       expect(ingredientKey('Crème fraîche'), 'creme fraiche');
       expect(ingredientKey('pois chiches'), 'pois chiche');
@@ -168,8 +170,8 @@ void main() {
     });
 
     test('lues depuis les préférences du profil', () {
-      final c = constraintsFromPreferences(
-          const UserPreferences(regime: 'vegan', allergies: {'lactose', 'soy'}));
+      final c = constraintsFromPreferences(const UserPreferences(
+          regime: 'vegan', allergies: {'lactose', 'soy'}));
       expect(c.minDiet, DietLevel.vegan);
       expect(c.blockedKeywords, containsAll(['lait', 'tofu']));
     });
@@ -226,8 +228,8 @@ void main() {
   });
 
   group('profil', () {
-    final dhal = _r('dhal',
-        ingredients: 'lentilles, lait de coco', diets: 'vegan');
+    final dhal =
+        _r('dhal', ingredients: 'lentilles, lait de coco', diets: 'vegan');
     final poulet = _r('poulet',
         ingredients: 'poulet, thym', durationMinutes: 75, diets: 'carnivore');
     final buddha =

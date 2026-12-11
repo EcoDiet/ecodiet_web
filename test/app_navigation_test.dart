@@ -33,7 +33,8 @@ void main() {
     appPageTracker.reset();
   });
 
-  testWidgets("ordinateur : une seule barre, qui reste pendant qu'on change "
+  testWidgets(
+      "ordinateur : une seule barre, qui reste pendant qu'on change "
       'de page', (tester) async {
     await _start(tester, const Size(1280, 800));
     expect(find.byType(AppSidebar), findsOneWidget);
@@ -58,8 +59,7 @@ void main() {
     final clip = find.ancestor(
         of: find.byType(Navigator), matching: find.byType(ClipRect));
     expect(clip, findsWidgets);
-    expect(
-        find.descendant(of: clip.first, matching: find.byType(AppSidebar)),
+    expect(find.descendant(of: clip.first, matching: find.byType(AppSidebar)),
         findsNothing);
     // Et la page commence bien à droite de la barre.
     expect(tester.getTopLeft(clip.first).dx,

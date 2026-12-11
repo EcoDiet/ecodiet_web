@@ -21,10 +21,12 @@ void main() {
       nutrition.analyse(line, carbon: carbon);
 
   test('chaque produit reconnu par le score carbone a ses valeurs', () {
-    final carbone = jsonDecode(File('assets/data/carbone.json').readAsStringSync())
-        as Map<String, dynamic>;
-    final valeurs = jsonDecode(File('assets/data/nutrition.json').readAsStringSync())
-        as Map<String, dynamic>;
+    final carbone =
+        jsonDecode(File('assets/data/carbone.json').readAsStringSync())
+            as Map<String, dynamic>;
+    final valeurs =
+        jsonDecode(File('assets/data/nutrition.json').readAsStringSync())
+            as Map<String, dynamic>;
     final produits = valeurs['produits'] as Map<String, dynamic>;
     for (final code in (carbone['produits'] as Map<String, dynamic>).keys) {
       expect(produits.containsKey(code), isTrue, reason: code);
@@ -67,7 +69,8 @@ void main() {
 
     test('plat trop riche : les protéines ne rattrapent rien', () {
       final s = HealthScore.of(
-        const NutritionFacts(kj: 1500, saturatedFat: 8, salt: 1.5, proteins: 20),
+        const NutritionFacts(
+            kj: 1500, saturatedFat: 8, salt: 1.5, proteins: 20),
         0,
       );
       expect(s.negativePoints, greaterThanOrEqualTo(11));
@@ -130,8 +133,12 @@ void main() {
     test('ingrédient principal inconnu mais pesé : pas de note', () {
       // (Le rosbif, exemple d'origine, est désormais reconnu.)
       expect(
-          evaluate(
-              ['1 rôti d\'autruche d\'1 kg', '40 g de beurre', 'sel', 'poivre']),
+          evaluate([
+            '1 rôti d\'autruche d\'1 kg',
+            '40 g de beurre',
+            'sel',
+            'poivre'
+          ]),
           isNull);
     });
   });
@@ -177,7 +184,8 @@ void main() {
     });
 
     test('valeurs par portion', () {
-      final n = evaluate(['400 g de pâtes', '200 g de lardons', '20 cl de crème fraîche'])!;
+      final n = evaluate(
+          ['400 g de pâtes', '200 g de lardons', '20 cl de crème fraîche'])!;
       final portion = n.perPortion(4);
       expect(portion.kcal * 4, closeTo(n.total.kcal, 1e-6));
       expect(n.totalGrams, greaterThan(700));

@@ -66,8 +66,7 @@ Future<FolderInput?> showFolderDialog(
                         color: color,
                         shape: BoxShape.circle,
                         border: isSelected
-                            ? Border.all(
-                                color: AppColors.text, width: 3)
+                            ? Border.all(color: AppColors.text, width: 3)
                             : null,
                       ),
                       child: isSelected

@@ -26,12 +26,12 @@ void main() {
     final watch = Stopwatch()..start();
     final differences = [
       for (final MapEntry(key: name, value: expected) in season!.entries)
-        if (calendar.productsOf(name).join(',') !=
-            (expected as List).join(','))
+        if (calendar.productsOf(name).join(',') != (expected as List).join(','))
           '$name : ${calendar.productsOf(name)} au lieu de $expected',
     ];
     // ignore: avoid_print
-    print('saison : ${season.length} lignes en ${watch.elapsedMilliseconds} ms');
+    print(
+        'saison : ${season.length} lignes en ${watch.elapsedMilliseconds} ms');
     expect(differences, isEmpty);
   }, skip: season == null ? 'BDD/ absent' : false);
 
@@ -57,7 +57,8 @@ void main() {
       }
     }
     // ignore: avoid_print
-    print('carbone : ${carbon.length} lignes en ${watch.elapsedMilliseconds} ms');
+    print(
+        'carbone : ${carbon.length} lignes en ${watch.elapsedMilliseconds} ms');
     expect(differences, isEmpty);
   }, skip: carbon == null ? 'BDD/ absent' : false);
 }

@@ -114,7 +114,10 @@ void main() {
           onFinished: (v) => result = v,
           loadSteps: (id) async {
             loaded.add(id);
-            return ['Rincer les lentilles.', 'Cuire 20 min dans le lait de coco.'];
+            return [
+              'Rincer les lentilles.',
+              'Cuire 20 min dans le lait de coco.'
+            ];
           },
         ),
       ),

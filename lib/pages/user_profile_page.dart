@@ -30,6 +30,7 @@ class UserProfilePage extends StatefulWidget {
 class _UserProfilePageState extends State<UserProfilePage> {
   final _api = EcoDietApi();
   PublicProfile? _profile;
+
   /// Recettes du profil, prêtes pour les cartes de l'accueil (scores calculés
   /// une fois au chargement).
   List<RecipeDisplayModel> _recipes = const [];
@@ -466,8 +467,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
       children: [
         const Text(
           'Recettes',
-          style: TextStyle(
-              fontSize: 20, fontWeight: FontWeight.bold, color: _ink),
+          style:
+              TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: _ink),
         ),
         const SizedBox(width: 8),
         Container(
@@ -595,13 +596,14 @@ class _ProfileListSheet extends StatelessWidget {
                     itemBuilder: (context, i) {
                       final p = list[i];
                       return ListTile(
-                        leading: ProfileAvatar(pseudo: p.pseudo, photo: p.photo),
+                        leading:
+                            ProfileAvatar(pseudo: p.pseudo, photo: p.photo),
                         title: Text('@${p.pseudo}'),
                         onTap: () {
                           final navigator = Navigator.of(context);
                           navigator.pop();
-                          navigator.pushNamed('/user',
-                              arguments: {'id': p.userId});
+                          navigator
+                              .pushNamed('/user', arguments: {'id': p.userId});
                         },
                       );
                     },

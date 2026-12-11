@@ -22,14 +22,12 @@ const _elidedWords = 'eau|huile|ail|oignons?|olives?|ancienne|agneau|oeufs?|'
 
 /// « deau » → « d'eau », « lancienne » → « l'ancienne ». Avec une espace, seul
 /// « d » est corrigé : « 1 l huile » est un litre, pas « l'huile ».
-final _lostApostrophe =
-    RegExp('\\b(?:([dDlL])|([dD]) )($_elidedWords)\\b');
+final _lostApostrophe = RegExp('\\b(?:([dDlL])|([dD]) )($_elidedWords)\\b');
 
 /// Texte d'une recette à la française : apostrophes perdues remises et
 /// virgule décimale (« 1.5 kg » → « 1,5 kg »).
 String frenchRecipeText(String text) => text
-    .replaceAllMapped(
-        _lostApostrophe, (m) => "${m[1] ?? m[2]}'${m[3]}")
+    .replaceAllMapped(_lostApostrophe, (m) => "${m[1] ?? m[2]}'${m[3]}")
     .replaceAllMapped(RegExp(r'(\d)\.(\d)'), (m) => '${m[1]},${m[2]}');
 
 /// Libellé affichable : accents conservés, mojibake corrigé, guillemets et

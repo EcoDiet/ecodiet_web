@@ -33,8 +33,8 @@ void main() {
       String text(Micronutrient n, MicronutrientLevel l) =>
           MicronutrientHighlight(n, l, 0).text;
       expect(text(Micronutrient.fer, MicronutrientLevel.rich), 'Riche en fer');
-      expect(text(Micronutrient.iode, MicronutrientLevel.source),
-          "Source d'iode");
+      expect(
+          text(Micronutrient.iode, MicronutrientLevel.source), "Source d'iode");
       expect(text(Micronutrient.calcium, MicronutrientLevel.source),
           'Source de calcium');
       expect(text(Micronutrient.vitamineC, MicronutrientLevel.rich),
@@ -58,9 +58,9 @@ void main() {
     });
 
     test('chaque clé de nutrition.json est connue de l\'appli', () {
-      final produits = (jsonDecode(
-              File('assets/data/nutrition.json').readAsStringSync())
-          as Map<String, dynamic>)['produits'] as Map<String, dynamic>;
+      final produits =
+          (jsonDecode(File('assets/data/nutrition.json').readAsStringSync())
+              as Map<String, dynamic>)['produits'] as Map<String, dynamic>;
       for (final p in produits.values) {
         for (final key in (p['micro'] as Map<String, dynamic>).keys) {
           expect(Micronutrient.fromKey(key), isNotNull, reason: key);
@@ -90,8 +90,8 @@ void main() {
 
     test('un ingrédient sans donnée compte 0, si 90 % de la masse est connue',
         () {
-      final n = fake.evaluate(['900 g de farine', '100 g de sucre'],
-          carbon: carbon)!;
+      final n =
+          fake.evaluate(['900 g de farine', '100 g de sucre'], carbon: carbon)!;
       // 900 g × 1,4 mg / 100 g = 12,6 mg pour 1 000 g.
       expect(n.micro100g[Micronutrient.fer], closeTo(1.26, 1e-9));
       expect(n.micro100g[Micronutrient.calcium], closeTo(18.1, 1e-9));
@@ -99,8 +99,8 @@ void main() {
     });
 
     test('pas de valeur si moins de 90 % de la masse est connue', () {
-      final n = fake.evaluate(['800 g de farine', '200 g de sucre'],
-          carbon: carbon)!;
+      final n =
+          fake.evaluate(['800 g de farine', '200 g de sucre'], carbon: carbon)!;
       expect(n.micro100g.containsKey(Micronutrient.fer), isFalse);
       expect(n.micro100g.containsKey(Micronutrient.calcium), isTrue);
     });
@@ -123,8 +123,8 @@ void main() {
 
     test('vraies données Ciqual : des lentilles sont riches en fer', () {
       final n = nutrition.evaluate(['200 g de lentilles'], carbon: carbon)!;
-      final fer = n.microHighlights
-          .firstWhere((h) => h.nutrient == Micronutrient.fer);
+      final fer =
+          n.microHighlights.firstWhere((h) => h.nutrient == Micronutrient.fer);
       expect(fer.level, MicronutrientLevel.rich);
     });
   });

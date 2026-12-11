@@ -113,8 +113,7 @@ void main() {
     expect(api.calls, hasLength(3));
   });
 
-  test('favoris : la liste suit un favori retiré ou ajouté ailleurs',
-      () async {
+  test('favoris : la liste suit un favori retiré ou ajouté ailleurs', () async {
     final api = _FakeApi();
     final c = FolderController(folderId: favoritesFolderId, api: api);
     await c.load();

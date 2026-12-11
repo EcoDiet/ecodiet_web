@@ -104,13 +104,15 @@ class RecipePublisher {
   }
 
   /// Supprime une de ses recettes, puis sa photo.
-  Future<void> delete({required String recetteId, required String photo}) async {
+  Future<void> delete(
+      {required String recetteId, required String photo}) async {
     final userId = _client.signedInUserId;
     if (userId == null) {
       throw const PublishException('Connecte-toi pour supprimer une recette.');
     }
     try {
-      await _client.rpc('supprimer_recette', params: {'p_recette_id': recetteId});
+      await _client
+          .rpc('supprimer_recette', params: {'p_recette_id': recetteId});
     } on PostgrestException catch (e) {
       throw PublishException(e.message);
     } catch (_) {
