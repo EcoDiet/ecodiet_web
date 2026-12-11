@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'recipe_publisher.dart';
+import 'photo_storage.dart';
 import 'supabase_client_x.dart';
 
 /// Même règle que la base (migration 20261209180000) : 3 à 30 caractères,
@@ -131,23 +131,10 @@ class SocialService {
     String? photo = removePhoto ? null : currentPhoto;
     String? uploaded;
     if (newPhoto != null) {
-      final type = RecipePublisher.imageContentType(newPhoto);
-      if (type == null) {
-        throw const SocialException(
-            'Format de photo non pris en charge : choisis une photo JPEG, PNG ou WebP.');
-      }
-      if (newPhoto.length > RecipePublisher.maxPhotoBytes) {
-        throw const SocialException('Photo trop lourde : 5 Mo au plus.');
-      }
-      uploaded = 'utilisateurs/$id/profil/'
-          '${RecipePublisher.randomFileName()}.${RecipePublisher.imageExtensions[type]}';
+      final problem = PhotoStorage.problem(newPhoto);
+      if (problem != null) throw SocialException(problem);
       try {
-        await _client.storage.from(RecipePublisher.bucket).uploadBinary(
-              uploaded,
-              newPhoto,
-              fileOptions:
-                  FileOptions(contentType: type, cacheControl: '2592000'),
-            );
+        uploaded = await _photos.upload(newPhoto, subfolder: 'profil/');
       } catch (_) {
         throw const SocialException(
             'Envoi de la photo impossible : vérifie ta connexion.');
@@ -162,11 +149,11 @@ class SocialService {
         'p_photo': photo,
       });
     } on PostgrestException catch (e) {
-      if (uploaded != null) await _removeQuietly(uploaded);
+      if (uploaded != null) await _photos.removeQuietly(uploaded);
       // Les messages de definir_profil sont écrits pour être affichés.
       throw SocialException(e.message);
     } catch (_) {
-      if (uploaded != null) await _removeQuietly(uploaded);
+      if (uploaded != null) await _photos.removeQuietly(uploaded);
       throw const SocialException(
           'Enregistrement impossible : vérifie ta connexion.');
     }
@@ -175,7 +162,7 @@ class SocialService {
     if (currentPhoto != null &&
         currentPhoto != photo &&
         currentPhoto.startsWith('utilisateurs/$id/profil/')) {
-      await _removeQuietly(currentPhoto);
+      await _photos.removeQuietly(currentPhoto);
     }
     changes.value++;
   }
@@ -262,9 +249,5 @@ class SocialService {
     }
   }
 
-  Future<void> _removeQuietly(String path) async {
-    try {
-      await _client.storage.from(RecipePublisher.bucket).remove([path]);
-    } catch (_) {}
-  }
+  PhotoStorage get _photos => PhotoStorage(_client);
 }

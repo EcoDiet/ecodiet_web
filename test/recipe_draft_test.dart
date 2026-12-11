@@ -4,8 +4,8 @@ import 'dart:typed_data';
 
 import 'package:eco_diet_v0/services/carbon_calculator.dart';
 import 'package:eco_diet_v0/services/nutrition_calculator.dart';
+import 'package:eco_diet_v0/services/photo_storage.dart';
 import 'package:eco_diet_v0/services/recipe_draft.dart';
-import 'package:eco_diet_v0/services/recipe_publisher.dart';
 import 'package:eco_diet_v0/services/season_calendar.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -144,17 +144,17 @@ void main() {
 
   test('type de photo reconnu à ses premiers octets', () {
     Uint8List bytes(List<int> b) => Uint8List.fromList([...b, ...List.filled(16, 0)]);
-    expect(RecipePublisher.imageContentType(bytes([0xFF, 0xD8, 0xFF, 0xE0])),
+    expect(PhotoStorage.imageContentType(bytes([0xFF, 0xD8, 0xFF, 0xE0])),
         'image/jpeg');
-    expect(RecipePublisher.imageContentType(bytes([0x89, 0x50, 0x4E, 0x47])),
+    expect(PhotoStorage.imageContentType(bytes([0x89, 0x50, 0x4E, 0x47])),
         'image/png');
     expect(
-        RecipePublisher.imageContentType(Uint8List.fromList([
+        PhotoStorage.imageContentType(Uint8List.fromList([
           0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50, //
         ])),
         'image/webp');
-    expect(RecipePublisher.imageContentType(bytes([0x47, 0x49, 0x46, 0x38])),
+    expect(PhotoStorage.imageContentType(bytes([0x47, 0x49, 0x46, 0x38])),
         isNull);
-    expect(RecipePublisher.imageContentType(Uint8List(0)), isNull);
+    expect(PhotoStorage.imageContentType(Uint8List(0)), isNull);
   });
 }
