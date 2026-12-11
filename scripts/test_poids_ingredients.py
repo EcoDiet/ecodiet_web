@@ -3,11 +3,13 @@
 Usage : python3 -m unittest discover -s scripts -p 'test_poids_ingredients.py'
 """
 
+import json
 import re
 import tempfile
 import unittest
 from pathlib import Path
 
+import carbone_mapping
 from poids_ingredients import TABLE, lire_table
 
 ENTETE = 'ingredient;piece;expressions;poids_brut_g;poids_net_g;source;statut'
@@ -75,6 +77,25 @@ class LireTable(unittest.TestCase):
         table = lire_table(TABLE)
         cuisse = next(p for p in table if re.fullmatch(p.motif, 'cuisses de lapin'))
         self.assertEqual((cuisse.brut, cuisse.net), (225, 195))
+
+
+class ChoisirLePoids(unittest.TestCase):
+    def test_cas_communs(self):
+        # Les mêmes cas que l'app (test/ingredient_weight_test.dart).
+        cas = json.loads((carbone_mapping.ROOT / 'test' / 'fixtures' / 'poids_cas.json')
+                         .read_text(encoding='utf-8'))
+        for ligne, brut, net in cas:
+            with self.subTest(ligne):
+                resultat = carbone_mapping.analyser(ligne)
+                if brut is None:
+                    self.assertEqual(resultat, 'poids_inconnu')
+                else:
+                    self.assertAlmostEqual(resultat[1], brut, delta=0.01)
+                    self.assertAlmostEqual(resultat[2], net, delta=0.01)
+
+    def test_negligeable_et_inconnu(self):
+        self.assertEqual(carbone_mapping.analyser('1 pincée de sel'), 0)
+        self.assertIsNone(carbone_mapping.analyser('un ingrédient mystère'))
 
 
 if __name__ == '__main__':

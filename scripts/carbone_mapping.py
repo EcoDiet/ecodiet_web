@@ -34,6 +34,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from poids_ingredients import ANIMAUX, FILET, MORCEAUX, SANS_OS, TABLE, lire_table, peser
 from texte_ingredient import norm, principal
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -351,41 +352,16 @@ def etapes(agb: dict, code: str) -> list:
 
 
 def produit(texte: str):
-    """(code, grammes par pièce) de la règle trouvée le plus tôt, puis la plus longue."""
+    """(code, grammes par pièce, texte reconnu) de la règle trouvée le plus tôt, puis la plus longue."""
     meilleur = None
     for motif, code, piece in REGLES:
         m = re.search(motif, texte)
         if m and (meilleur is None or (m.start(), -(m.end() - m.start())) < meilleur[0]):
-            meilleur = ((m.start(), -(m.end() - m.start())), code, piece)
-    return None if meilleur is None else (meilleur[1], meilleur[2])
+            meilleur = ((m.start(), -(m.end() - m.start())), code, piece, m.group())
+    return None if meilleur is None else meilleur[1:]
 
 
-NOMBRE = re.compile(r'^(\d+(?:[.,]\d+)?)(?:\s*/\s*(\d+))?\s*')
-
-
-def masse(texte: str, piece: int, epice: bool = False) -> float:
-    """Masse estimée en grammes de la ligne (texte normalisé)."""
-    t = texte
-    n = None
-    m = NOMBRE.match(t)
-    if m:
-        n = float(m.group(1).replace(',', '.'))
-        if m.group(2):
-            n /= float(m.group(2))
-        t = t[m.end():]
-    elif re.match(r'(un|une) ', t):
-        n, t = 1.0, t.split(' ', 1)[1]
-    elif re.match(r'(demi|une demie?) ', t):
-        n, t = 0.5, t.split(' ', 1)[1]
-    if t.startswith('demi ') or t.startswith('demie '):
-        n, t = (n or 1) * 0.5, t.split(' ', 1)[1]
-    t = re.sub(r'^(petite?s?|grosse?s?|belles?|bonnes?|bon|beau|gros) ', '', t)
-    for motif, grammes in UNITES:
-        if re.match(r'(' + motif + r')\b', t):
-            return (n if n is not None else 1) * grammes
-    if not piece:
-        piece = PIECE_EPICE if epice else (PIECE_DEFAUT if n is not None else VRAC)
-    return (n if n is not None else 1) * piece
+POIDS = lire_table(TABLE)
 
 
 def _position(texte: str, code: str) -> int:
@@ -394,6 +370,7 @@ def _position(texte: str, code: str) -> int:
 
 
 def analyser(nom: str):
+    """None (produit inconnu), 0 (négligeable), 'poids_inconnu' ou (code, brut, net)."""
     t = norm(nom)
     p = principal(t)
     # « 1 bouillon de poule » : le mot négligeable vient avant le produit, la ligne l'est.
@@ -403,9 +380,14 @@ def analyser(nom: str):
         return 0
     if trouve is None:
         return None
-    code, piece = trouve
-    g = masse(p, piece, epice=code.startswith(PREFIXE_EPICE))
-    return code, min(g, PLAFONDS.get(code, g))
+    code, piece, regle = trouve
+    epice = code.startswith(PREFIXE_EPICE)
+    poids = peser(t, regle, piece, PIECE_EPICE if epice else PIECE_DEFAUT,
+                  PIECE_EPICE if epice else VRAC, POIDS)
+    if poids is None:
+        return 'poids_inconnu'
+    plafond = PLAFONDS.get(code, float('inf'))
+    return code, min(poids[0], plafond), min(poids[1], plafond)
 
 
 def main() -> None:
@@ -425,6 +407,9 @@ def main() -> None:
         'unites': [[motif, grammes] for motif, grammes in UNITES],
         'piece_defaut': PIECE_DEFAUT, 'piece_epice': PIECE_EPICE, 'vrac': VRAC,
         'prefixe_epice': PREFIXE_EPICE, 'plafonds': PLAFONDS,
+        # Table des poids (data/poids_ingredients.csv) : [motif, longueur, brut, net, entier, mesure].
+        'poids': [list(p) for p in POIDS],
+        'filet': list(FILET), 'morceaux': MORCEAUX, 'animaux': ANIMAUX, 'sans_os': SANS_OS,
     }, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print(f'{sortie.relative_to(ROOT)} : {len(REGLES)} règles, {len(UNITES)} unités')
 
@@ -438,7 +423,7 @@ def main() -> None:
     attendu, inconnus = {}, Counter()
     for row in lignes:
         res = analyser(row['nom_ingredient'])
-        if res is None:
+        if res is None or res == 'poids_inconnu':
             inconnus[row['nom_ingredient']] += usage[row['ingredient_id']]
             attendu[row['nom_ingredient']] = None
         else:
