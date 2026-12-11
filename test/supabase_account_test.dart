@@ -445,6 +445,38 @@ void main() {
       expect(api.currentUser!.userId, _uid);
     });
 
+    test('nom changé sur un autre appareil : repris à la relecture du profil',
+        () async {
+      await signIn();
+      routes['GET /rest/v1/utilisateurs'] = (_) => _json(200, [
+            {'nom': 'Martin', 'prenom': 'Zoé', 'regime': 'vegetarian'}
+          ]);
+
+      // Relance de l'app : identité lue sur l'appareil, puis profil relu
+      // (préférences de l'accueil), sans requête de plus.
+      expect(await api.restoreSession(), isTrue);
+      requests.clear();
+      await api.getUserPreferences();
+
+      expect(api.currentUser!.prenom, 'Zoé');
+      expect(api.currentUser!.nom, 'Martin');
+      expect(
+          requests.where((r) => r.url.path == '/rest/v1/utilisateurs'),
+          hasLength(1));
+      // La copie de l'appareil suit : une relance hors connexion garde Zoé.
+      expect(await api.restoreSession(), isTrue);
+      expect(api.currentUser!.prenom, 'Zoé');
+    });
+
+    test('profil sans nom (lecture partielle) : le nom connu est gardé',
+        () async {
+      await signIn();
+      routes['GET /rest/v1/utilisateurs'] =
+          (_) => _json(200, [{'regime': 'vegan'}]);
+      await api.loadGoal(force: true);
+      expect(api.currentUser!.prenom, 'Ana');
+    });
+
     test('plus de déconnexion après 2 heures : la session Supabase fait foi',
         () async {
       await signIn();

@@ -20,7 +20,36 @@ mixin _SessionApi on _ApiCore {
   Future<Map<String, dynamic>?>? _profileRequest;
 
   Future<Map<String, dynamic>?> _readProfileRow() => _profileRequest ??=
-      _supabaseAccount!.profile().whenComplete(() => _profileRequest = null);
+      _supabaseAccount!.profile().then((row) async {
+        if (row != null) await _applyProfileNames(row);
+        return row;
+      }).whenComplete(() => _profileRequest = null);
+
+  /// Nom et prénom : la ligne `utilisateurs` fait foi. Chaque relecture du
+  /// profil (objectif, préférences) les reporte sur la personne connectée
+  /// et sur sa copie de l'appareil, qui ne sert qu'hors connexion : un nom
+  /// changé ailleurs s'affiche sans se reconnecter. Une colonne absente de
+  /// la ligne ne change rien.
+  Future<void> _applyProfileNames(Map<String, dynamic> row) async {
+    final user = _currentUser;
+    if (user == null || user.userId != supabaseUserId) return;
+    String? text(String key) {
+      if (!row.containsKey(key)) return key == 'nom' ? user.nom : user.prenom;
+      final value = row[key]?.toString().trim() ?? '';
+      return value.isEmpty ? null : value;
+    }
+
+    final nom = text('nom');
+    final prenom = text('prenom');
+    if (nom == user.nom && prenom == user.prenom) return;
+    _currentUser = app_models.User(
+      userId: user.userId,
+      email: user.email,
+      nom: nom,
+      prenom: prenom,
+    );
+    await _saveSession(_currentUser!);
+  }
 
   /// Vrai si l'on peut choisir son objectif (compte Supabase connecté).
   bool get canSetGoal => supabaseUserId != null;
