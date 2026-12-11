@@ -182,11 +182,6 @@ void main() {
       expect(jsonDecode(only('POST', '/rest/v1/rpc/pseudo_disponible').body),
           {'p_pseudo': 'ana'});
     });
-
-    test('e-mail : jamais vérifié à l\'avance', () async {
-      expect(await api.isEmailAvailable('ana@exemple.fr'), isTrue);
-      expect(requests, isEmpty);
-    });
   });
 
   group('connexion', () {
@@ -253,6 +248,29 @@ void main() {
             r.method == 'PATCH' && r.url.path == '/rest/v1/utilisateurs')
         .map((r) => Map<String, dynamic>.from(jsonDecode(r.body) as Map))
         .toList();
+
+    test('dossiers : un envoi refusé par le serveur est signalé', () async {
+      await signIn();
+      final folder = (await api.createFolder(label: 'Soirs')).data!;
+      routes['POST /rest/v1/user_state'] = (_) => http.Response('panne', 503);
+
+      expect(await api.addRecipeToFolder(folder.folderId!, 'r2'), isFalse);
+      expect(await api.removeRecipeFromFolder(folder.folderId!, 'r2'),
+          isFalse);
+      expect(await api.updateFolder(folder.folderId!, newLabel: 'Midis'),
+          isFalse);
+      expect(await api.deleteFolder(folder.folderId!), isFalse);
+    });
+
+    test('dossiers : un envoi accepté est confirmé', () async {
+      await signIn();
+      final folder = (await api.createFolder(label: 'Soirs')).data!;
+
+      expect(await api.addRecipeToFolder(folder.folderId!, 'r2'), isTrue);
+      expect(lastState()['folder_recipes'], {
+        '${folder.folderId}': ['r2']
+      });
+    });
 
     test('préférences et nom : une seule source, la table utilisateurs',
         () async {

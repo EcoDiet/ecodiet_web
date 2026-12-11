@@ -206,33 +206,6 @@ void main() {
     expect(api.prefsCalls, 2);
   });
 
-  test('favori hors session : bascule locale et invitation à se connecter',
-      () async {
-    final api = _FakeApi([_preview(1)]);
-    final c = HomeController(api: api);
-    await c.load();
-    final recipe = c.visibleRecipes.single;
-
-    final hint = await c.toggleFavorite(recipe);
-
-    expect(hint, isTrue);
-    expect(FavoritesService().isFavorite('r1'), isTrue);
-    expect(api.toggled, ['r1']);
-
-    final hintOnRemove = await c.toggleFavorite(recipe);
-    expect(hintOnRemove, isFalse);
-    expect(FavoritesService().isFavorite('r1'), isFalse);
-  });
-
-  test('favori avec session : pas d invitation même si la synchro échoue',
-      () async {
-    final api = _FakeApi([_preview(1)])..loggedIn = true;
-    final c = HomeController(api: api);
-    await c.load();
-
-    expect(await c.toggleFavorite(c.visibleRecipes.single), isFalse);
-  });
-
   test('le profil de goûts trie « Juste pour toi »', () async {
     final api = _FakeApi([
       _preview(1, type: 'Plat principal'),
@@ -270,6 +243,70 @@ void main() {
     expect(c.recommendedRecipes.map((r) => r.id), ['r2']);
     // La recette reste visible dans « Nos recettes » (navigation libre).
     expect(c.visibleRecipes.map((r) => r.id), contains('mac'));
+  });
+
+  test(
+      'changement de compte : les allergies du compte précédent ne sont pas reprises du cache',
+      () async {
+    final mac = RecettePreview(
+      recetteId: 'mac',
+      titre: 'Mac and cheese',
+      photo: '',
+      dureeMinute: 15,
+      tempsBinId: 0,
+      typePlatLibelle: 'Plat principal',
+      regimeLibelle: 'vegetarian',
+      ingredients: const ['300 g de macaroni', '150 g de cheddar'],
+    );
+    final api = _FakeApi([mac, _preview(2)])
+      ..loggedIn = true
+      ..user = models.User(userId: 'a', email: 'a@b.fr')
+      ..prefs = [models.UserPreference(label: 'Allergènes', value: 'lactose')];
+    await HomeController(api: api).load();
+
+    // Déconnexion puis connexion d'un autre compte, sans allergie, dans les
+    // 3 minutes du cache.
+    api
+      ..user = models.User(userId: 'b', email: 'b@b.fr')
+      ..prefs = [];
+    final c = HomeController(api: api);
+    await c.load();
+
+    expect(api.prefsCalls, 2);
+    expect(c.recommendedRecipes.map((r) => r.id), contains('mac'));
+  });
+
+  test(
+      'rechargement pendant un filtre de régime : les recommandations redeviennent complètes une fois le filtre retiré',
+      () async {
+    final vegan = RecettePreview(
+      recetteId: 'vegan',
+      titre: 'Salade',
+      photo: '',
+      dureeMinute: 10,
+      tempsBinId: 0,
+      typePlatLibelle: 'Plat principal',
+      regimeLibelle: 'vegan',
+      ingredients: const ['laitue'],
+    );
+    final c = HomeController(api: _FakeApi([vegan, _preview(2)]));
+    await c.load();
+    c.applyFilters(RecipeFilters.empty()..diets = {'Végan'});
+    // Une note publiée relance le chargement, filtre toujours actif.
+    await c.load(forceRefresh: true);
+    c.applyFilters(RecipeFilters.empty());
+
+    expect(c.recommendedRecipes.map((r) => r.id), ['vegan', 'r2']);
+  });
+
+  test('même compte : quiz et préférences restent en cache', () async {
+    final api = _FakeApi([_preview(1)])
+      ..loggedIn = true
+      ..user = models.User(userId: 'a', email: 'a@b.fr');
+    await HomeController(api: api).load();
+    await HomeController(api: api).load();
+
+    expect(api.prefsCalls, 1);
   });
 
   test('sans profil de goûts, l ordre des recommandations est inchangé',

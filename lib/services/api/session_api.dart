@@ -461,13 +461,4 @@ mixin _SessionApi on _ApiCore {
     // Sans comptes Supabase, pas d'inscription possible : rien à vérifier.
     return true;
   }
-
-  Future<bool> isEmailAvailable(String email) async {
-    final normalized = email.trim().toLowerCase();
-    if (normalized.isEmpty) return false;
-
-    // Supabase ne dit pas qui a un compte (sinon n'importe qui pourrait le
-    // vérifier) : l'inscription tranchera.
-    return true;
-  }
 }

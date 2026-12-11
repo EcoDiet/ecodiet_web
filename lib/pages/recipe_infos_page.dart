@@ -107,21 +107,18 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
 
     final r = recette!.recette;
 
-    // Bascule locale immédiate (le cœur suit FavoritesService), puis
-    // enregistrement au mieux.
-    final success = await FavoritesService()
-        .setFavorite(favoriteRecipeFrom(r), !isFavorite, _api);
-    if (!mounted) return;
-    if (isFavorite && !success && !_api.isLoggedIn) {
+    if (!_api.isLoggedIn) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Favori enregistré sur cet appareil. Connecte-toi pour le synchroniser.',
-          ),
+          content: Text('Connecte-toi pour enregistrer tes favoris.'),
           duration: Duration(seconds: 3),
         ),
       );
+      return;
     }
+    // Bascule immédiate (le cœur suit FavoritesService), puis enregistrement.
+    await FavoritesService()
+        .setFavorite(favoriteRecipeFrom(r), !isFavorite, _api);
   }
 
   void _addToFolder() {

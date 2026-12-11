@@ -340,13 +340,16 @@ mixin _LibraryApi on _ApiCore {
     return folders;
   }
 
+  // Comme pour les favoris : vrai seulement si le serveur a pris la
+  // modification. Sinon elle reste sur l'appareil, mais la prochaine
+  // connexion la remplacera par l'état du serveur.
+
   Future<bool> deleteFolder(int folderId) async {
     if (_currentUser == null) return false;
     await _ensureLocalStateLoaded();
     _localFolders.removeWhere((f) => _toInt(f['folder_id']) == folderId);
     _localFolderRecipes.remove(folderId);
-    await _saveLocalState();
-    return true;
+    return _saveLocalState();
   }
 
   Future<bool> updateFolder(
@@ -365,8 +368,7 @@ mixin _LibraryApi on _ApiCore {
         break;
       }
     }
-    await _saveLocalState();
-    return true;
+    return _saveLocalState();
   }
 
   Future<bool> addRecipeToFolder(int folderId, String recetteId) async {
@@ -378,16 +380,14 @@ mixin _LibraryApi on _ApiCore {
       return false;
     }
     (_localFolderRecipes[folderId] ??= <String>{}).add(recetteId);
-    await _saveLocalState();
-    return true;
+    return _saveLocalState();
   }
 
   Future<bool> removeRecipeFromFolder(int folderId, String recetteId) async {
     if (_currentUser == null) return false;
     await _ensureLocalStateLoaded();
     _localFolderRecipes[folderId]?.remove(recetteId);
-    await _saveLocalState();
-    return true;
+    return _saveLocalState();
   }
 
   Future<List<Recette>> getRecipesInFolder(int folderId) async {

@@ -21,10 +21,16 @@ class _HomeDataCache {
   final List quizzes;
   final List<UserPreference> userPreferences;
 
+  /// Compte à qui appartiennent ces préférences (null hors session) : le
+  /// cache ne sert jamais à un autre compte, pour ne pas lui prêter les
+  /// allergies ou le régime du précédent.
+  final String? owner;
+
   _HomeDataCache({
     required this.fetchedAt,
     required this.quizzes,
     required this.userPreferences,
+    required this.owner,
   });
 
   /// Même contenu, horodaté maintenant (renouvelé à chaque affichage).
@@ -32,6 +38,7 @@ class _HomeDataCache {
         fetchedAt: DateTime.now(),
         quizzes: quizzes,
         userPreferences: userPreferences,
+        owner: owner,
       );
 }
 
@@ -228,18 +235,6 @@ class HomeController extends ChangeNotifier {
     _recompute();
   }
 
-  /// Bascule le favori localement tout de suite, puis synchronise au mieux.
-  /// Retourne `true` si le favori n'a pu être enregistré que sur l'appareil
-  /// faute de session (l'UI peut alors inviter à se connecter).
-  Future<bool> toggleFavorite(RecipeDisplayModel recipe) async {
-    final nowFavorite = !FavoritesService().isFavorite(recipe.id);
-    final saving =
-        FavoritesService().setFavorite(recipe.toFavorite(), nowFavorite, _api);
-    _notify();
-    final success = await saving;
-    return nowFavorite && !success && !_api.isLoggedIn;
-  }
-
   Future<void> load({bool forceRefresh = false}) async {
     // Lecture locale peu coûteuse : relue à chaque affichage pour prendre en
     // compte un swipe fait entre-temps, même quand les recettes sont en cache.
@@ -250,9 +245,11 @@ class HomeController extends ChangeNotifier {
     // cartes : lu une fois par compte, sans retarder l'accueil.
     unawaited(_api.loadGoal());
 
+    final owner = _cacheOwner;
     final cache = _memoryCache;
     final cached = !forceRefresh &&
         cache != null &&
+        cache.owner == owner &&
         DateTime.now().difference(cache.fetchedAt) < _memoryCacheTtl;
     if (forceRefresh) _api.invalidateCatalogCache();
     if (!cached) {
@@ -277,6 +274,7 @@ class HomeController extends ChangeNotifier {
               fetchedAt: DateTime.now(),
               quizzes: results[3] as List,
               userPreferences: results[4] as List<UserPreference>,
+              owner: owner,
             );
       _memoryCache = data;
       _apply(
@@ -297,6 +295,12 @@ class HomeController extends ChangeNotifier {
   }
 
   // ── Interne ────────────────────────────────────────────────────────────────
+
+  /// Identifiant du compte connecté pour le cache (null hors session).
+  String? get _cacheOwner {
+    final user = _api.currentUser;
+    return user == null ? null : (user.userId ?? user.email);
+  }
 
   Future<TasteProfile?> _loadTasteProfile() async {
     try {
@@ -358,14 +362,12 @@ class HomeController extends ChangeNotifier {
           ...models.map((m) => dietDisplayLabel(m.diets)),
         ].where((v) => v.isNotEmpty),
         const []);
-    // Filtres stricts (allergies, régime) d'abord, puis classement selon les
-    // swipes : pourcentages par ingrédient + type, régime, durée.
+    // Filtres stricts (allergies, régime du profil) d'abord, puis classement
+    // selon les swipes : pourcentages par ingrédient + type, régime, durée.
+    // Sans les filtres du panneau : les recommandations sont masquées tant
+    // qu'un filtre est actif, et doivent être complètes une fois retiré.
     final recommendations = rankRecommendations(
-      buildRecommendedRecipes(
-        models,
-        data.userPreferences,
-        selectedDietFilters: _filters.diets,
-      ),
+      buildRecommendedRecipes(models, data.userPreferences),
       _tasteProfile,
       catalog: models,
     );

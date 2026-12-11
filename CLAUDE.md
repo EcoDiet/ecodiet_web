@@ -1,0 +1,58 @@
+# EcoDiet : consignes de travail
+
+Application web Flutter (paquet `eco_diet_v0`, Flutter 3.44.0) et Supabase. Présentation, déploiement et structure : [README.md](README.md). Bêta : [BETA.md](BETA.md).
+
+## Commandes
+
+Flutter n'est pas dans le PATH : utiliser le chemin complet.
+
+```bash
+~/development/flutter/bin/flutter analyze   # doit répondre « No issues found! »
+~/development/flutter/bin/flutter test      # tout doit passer ; 5 tests ignorés sans le dossier BDD/
+```
+
+Lancer l'app en local sur la bêta (`.claude/launch.json`, compilation release d'environ une minute, sans rechargement à chaud : relancer après une modification) :
+
+| Configuration | Adresse | Usage |
+|---|---|---|
+| `ecodiet-beta` | http://localhost:8099 | Session de l'utilisateur : le compte officiel « Ecodiet » y est connecté. **Lecture seule** : aucune note, aucun commentaire, aucune publication, aucune suppression, aucun changement de favoris ou de profil. Seule adresse acceptée par les liens des e-mails. |
+| `ecodiet-beta-test` | http://127.0.0.1:8100 | Session séparée (autre adresse, donc autre stockage) pour le compte de test : c'est ici qu'on essaie les actions connectées. |
+
+Les deux lisent l'adresse, la clé publique et le compte de test dans `.claude/beta.env`, non versionné ; ne jamais recopier le mot de passe dans une réponse. Elles passent `--dart-define=APP_LOG=true` : les journaux de `appLog` (dont les erreurs ignorées `_logIgnored`) s'affichent dans la console du navigateur, alors que le mode release les tait d'habitude. Le mode debug ne sert pas : il reste bloqué sur une page blanche dans le navigateur intégré. Après une relance, le service worker de Flutter peut encore servir l'ancienne version : vider le cache de l'onglet (`caches` et `navigator.serviceWorker`) puis recharger avant de vérifier quoi que ce soit.
+
+## Règles
+
+- **Git** : pas de commit ni d'envoi sans demande explicite. Travailler sur `beta` ; `main` est le site public.
+- **Opérations distantes** (Supabase, Vercel, GitHub, Google) : seulement avec l'accord explicite de l'utilisateur.
+- **Migrations** : ne jamais modifier une migration déjà appliquée, même un commentaire. Pour changer la base, ajouter une migration dans `supabase/migrations/`, appliquée d'abord à la bêta.
+- **Clés** : jamais de clé secrète (`sb_secret_…`, `service_role`) dans le code, un fichier d'environnement ou Git. L'app n'utilise que la clé publique (`sb_publishable_…`).
+- **Clés de stockage** `bridge_local_…`, `bridge_session_…` et `taste_profile_…` : ne pas les renommer, sinon les appareils perdent session, favoris et dossiers.
+- **Comportement et design** : ne pas les changer sans accord. Pour fusionner deux versions d'une même règle, écrire d'abord un test qui fixe le résultat actuel.
+- **Tests** : toute correction de défaut vient avec un test. Ne retirer un test que s'il protège du code supprimé, et le dire.
+
+## Où est quoi
+
+| Sujet | Référence |
+|---|---|
+| Accès aux données | `EcoDietApi()` (`lib/services/ecodiet_api.dart`), découpé par domaine dans `lib/services/api/` (fichiers `part`). Les tests le remplacent par `_FakeApi implements EcoDietApi` : retirer une méthode de l'API oblige à mettre à jour ces fausses API. |
+| Allergies, régimes, filtres, tri | `lib/services/recipe_filtering.dart` (`isRecipeAllowed`, `allergyKeywords`, `DietLevel`) |
+| Goûts et recommandations | `lib/services/taste_logic.dart`, `lib/services/taste_recommendation.dart` |
+| Scores | `carbon_calculator`, `season_calendar`, `nutrition_calculator`, `micronutrients`, `goal_fit` dans `lib/services/` ; données dans `assets/data/`, générées par `scripts/*_mapping.py` |
+| Normalisation des ingrédients pour les scores | `lib/services/ingredient_text.dart`, copie de `scripts/texte_ingredient.py` : modifier les deux côtés |
+| Libellés affichés | `lib/utils/text_labels.dart` (« Végan » partout) |
+| Couleurs | `lib/utils/app_colors.dart` |
+| Modèle d'une carte de recette | `RecipeDisplayModel` (`lib/models/home_models.dart`) |
+| Favoris affichés | `FavoritesService` ; enregistrement par `EcoDietApi.toggleFavorite` (appareil et table `user_state`) |
+| Préférences (régime, allergies), nom, objectif | table `utilisateurs` |
+| Schéma de la base | `supabase/migrations/` (RLS partout) |
+
+## Données
+
+- Catalogue de la bêta : environ 300 recettes, publiques, lues par les vues `v_recette_preview` et `v_recette_complete`.
+- Les inscriptions de la bêta sont fermées : les comptes sont créés à la main dans Supabase.
+
+## Historique
+
+- `CLEANUP.md` : journal du nettoyage du 11/12/2026, chantiers C1 à C8.
+- `MIGRATION_SUPABASE.md` : historique du passage à Supabase.
+- Ce sont des archives : les règles utiles sont ici.

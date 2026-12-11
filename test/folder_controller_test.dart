@@ -15,6 +15,10 @@ Recette _r(String id, {int minutes = 20, String photo = ''}) => Recette(
 
 /// Fausse API : seules les méthodes utilisées par la page dossier sont simulées.
 class _FakeApi implements EcoDietApi {
+  // La page des dossiers n'existe que pour un compte connecté.
+  @override
+  bool get isLoggedIn => true;
+
   _FakeApi({this.failLoad = false});
 
   final bool failLoad;

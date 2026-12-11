@@ -52,10 +52,12 @@ class FavoritesService extends ChangeNotifier {
   }
 
   /// Ajoute ou retire un favori : l'écran change tout de suite, puis l'API
-  /// l'enregistre (appareil et compte). Retourne la réponse de l'API (`false`
-  /// sans session : le favori reste alors sur cet appareil).
+  /// l'enregistre (appareil et compte). Retourne la réponse de l'API.
+  /// Sans session, rien ne change et `false` est renvoyé : un favori n'est
+  /// gardé nulle part hors compte.
   Future<bool> setFavorite(
-      FavoriteRecipe recipe, bool favorite, EcoDietApi api) {
+      FavoriteRecipe recipe, bool favorite, EcoDietApi api) async {
+    if (!api.isLoggedIn) return false;
     if (favorite) {
       addFavorite(recipe);
     } else {

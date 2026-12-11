@@ -47,6 +47,9 @@ app.*.map.json
 /BDD
 .env
 
+# Lancement local : clé publique et compte de test de la bêta (voir CLAUDE.md).
+/.claude/beta.env
+
 # Aperçu Vercel : Flutter téléchargé pendant la compilation (scripts/vercel_build.sh).
 /.vercel-flutter/
 .vercel

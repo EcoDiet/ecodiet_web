@@ -41,13 +41,9 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   Timer? _pseudoDebounce;
-  Timer? _emailDebounce;
   bool _isCheckingPseudo = false;
   bool? _isPseudoAvailable;
   String? _pseudoCheckMessage;
-  bool _isCheckingEmail = false;
-  bool? _isEmailAvailable;
-  String? _emailCheckMessage;
 
   // Étape 2 — Profil
   String? _gender;
@@ -77,7 +73,6 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   void initState() {
     super.initState();
     _pseudoController.addListener(_onPseudoChanged);
-    _emailController.addListener(_onEmailChanged);
   }
 
   @override
@@ -93,7 +88,6 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
     _weightController.dispose();
     _targetWeightController.dispose();
     _pseudoDebounce?.cancel();
-    _emailDebounce?.cancel();
     super.dispose();
   }
 
@@ -123,36 +117,6 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
         _isPseudoAvailable = available;
         _pseudoCheckMessage =
             available ? 'Pseudo disponible' : 'Pseudo déjà utilisé';
-      });
-    });
-  }
-
-  void _onEmailChanged() {
-    _emailDebounce?.cancel();
-    final raw = _emailController.text.trim();
-    if (raw.isEmpty) {
-      if (!mounted) return;
-      setState(() {
-        _isCheckingEmail = false;
-        _isEmailAvailable = null;
-        _emailCheckMessage = null;
-      });
-      return;
-    }
-
-    _emailDebounce = Timer(const Duration(milliseconds: 450), () async {
-      if (!mounted) return;
-      setState(() {
-        _isCheckingEmail = true;
-        _emailCheckMessage = null;
-      });
-      final available = await _api.isEmailAvailable(raw);
-      if (!mounted) return;
-      setState(() {
-        _isCheckingEmail = false;
-        _isEmailAvailable = available;
-        _emailCheckMessage =
-            available ? 'E-mail disponible' : 'E-mail déjà utilisé';
       });
     });
   }
@@ -309,17 +273,9 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
       _showError(problems.join('\n'));
       return;
     }
-    if (_isCheckingEmail || _isCheckingPseudo) {
+    if (_isCheckingPseudo) {
       _showError('Vérification en cours, réessaie dans un instant.');
       return;
-    }
-    if (_isEmailAvailable == null) {
-      final available = await _api.isEmailAvailable(_emailController.text.trim());
-      if (!mounted) return;
-      setState(() {
-        _isEmailAvailable = available;
-        _emailCheckMessage = available ? 'E-mail disponible' : 'E-mail déjà utilisé';
-      });
     }
     if (_isPseudoAvailable == null) {
       final available =
@@ -331,12 +287,10 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
             available ? 'Pseudo disponible' : 'Pseudo déjà utilisé';
       });
     }
-    final taken = [
-      if (_isEmailAvailable == false) 'Cet e-mail est déjà inscrit.',
-      if (_isPseudoAvailable == false) 'Ce pseudo est déjà pris.',
-    ];
-    if (taken.isNotEmpty) {
-      _showError(taken.join('\n'));
+    // L'e-mail ne peut pas être vérifié à l'avance (Supabase ne dit pas qui
+    // a un compte) : un e-mail déjà inscrit est signalé à l'inscription.
+    if (_isPseudoAvailable == false) {
+      _showError('Ce pseudo est déjà pris.');
       return;
     }
     _goToStep(1);
@@ -601,33 +555,6 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
             ),
             keyboardType: TextInputType.emailAddress,
           ),
-          if (_isCheckingEmail || _emailCheckMessage != null) ...[
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                if (_isCheckingEmail)
-                  const SizedBox(
-                    width: 12,
-                    height: 12,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                if (_isCheckingEmail) const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    _isCheckingEmail
-                        ? 'Verification de l email...'
-                        : (_emailCheckMessage ?? ''),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: (_isEmailAvailable ?? false)
-                          ? AppColors.green
-                          : const Color(0xFFB3261E),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
           const SizedBox(height: 12),
 
           const OnboardingLabel(text: 'Pseudo'),
