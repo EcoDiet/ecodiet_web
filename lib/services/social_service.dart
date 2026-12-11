@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'photo_storage.dart';
+import 'supabase_catalog.dart' show supabaseMaxRows;
 import 'supabase_client_x.dart';
 
 /// Même règle que la base (migration 20261209180000) : 3 à 30 caractères,
@@ -208,15 +209,21 @@ class SocialService {
     }
   }
 
-  /// Identifiants des comptes que [id] suit (sans les profils).
+  /// Identifiants des comptes que [id] suit (sans les profils). Lus par
+  /// pages : Supabase ne renvoie jamais plus de [supabaseMaxRows] lignes.
   Future<Set<String>> followingIds(String id) async {
     try {
-      final rows = await _client
-          .from('abonnements')
-          .select('suivi_id')
-          .eq('abonne_id', id)
-          .limit(2000);
-      return {for (final row in rows) '${row['suivi_id']}'};
+      final ids = <String>{};
+      for (var offset = 0;; offset += supabaseMaxRows) {
+        final rows = await _client
+            .from('abonnements')
+            .select('suivi_id')
+            .eq('abonne_id', id)
+            .order('suivi_id', ascending: true)
+            .range(offset, offset + supabaseMaxRows - 1);
+        ids.addAll([for (final row in rows) '${row['suivi_id']}']);
+        if (rows.length < supabaseMaxRows) return ids;
+      }
     } catch (_) {
       throw const SocialException('Fil indisponible : vérifie ta connexion.');
     }
