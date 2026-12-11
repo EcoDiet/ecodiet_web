@@ -444,7 +444,7 @@ bool matchesFilters(RecipeDisplayModel recipe, RecipeFilters filters,
 /// aussi végétarienne et pescétarienne).
 enum DietLevel { carnivore, pescetarian, vegetarian, vegan }
 
-/// Vrai pour un régime (« Végétarien », « Vegan », « Sans gluten »…), faux
+/// Vrai pour un régime (« Végétarien », « Végan », « Sans gluten »…), faux
 /// pour un type de plat (« Entrée », « Dessert »…) : le panneau de filtres
 /// les sépare.
 bool isDietRegime(String label) =>

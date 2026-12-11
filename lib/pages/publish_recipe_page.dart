@@ -28,7 +28,7 @@ const _regimes = [
   (1, 'Avec viande'),
   (2, 'Avec poisson, sans viande'),
   (4, 'Végétarien'),
-  (3, 'Vegan'),
+  (3, 'Végan'),
 ];
 const _allergenes = [
   (5, 'Gluten'),

@@ -52,9 +52,15 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('régimes affichés avec les libellés de l\'app', (tester) async {
+    await _pump(tester, const Size(1300, 1000));
+    expect(find.text('Végan'), findsOneWidget);
+    expect(find.text('Vegan'), findsNothing);
+  });
+
   testWidgets('type de plat et régime : un seul choix chacun', (tester) async {
     await _pump(tester, const Size(1300, 1000));
-    await tester.tap(find.text('Vegan'));
+    await tester.tap(find.text('Végan'));
     await tester.tap(find.text('Végétarien'));
     await tester.tap(find.text('Plat principal'));
     await tester.pump();
