@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/user.dart';
-import 'profile_controller.dart' show PreferenceRow, isFavoritesFolder;
+import 'profile_controller.dart' show PreferenceRow;
 import '../../utils/app_colors.dart';
 import '../../utils/text_labels.dart' show countLabel;
 
@@ -325,13 +325,11 @@ class DesktopFoldersSection extends StatelessWidget {
   const DesktopFoldersSection(
       {super.key,
       required this.folders,
-      required this.countOf,
       required this.onCreate,
       required this.onEdit,
       required this.onOpen});
 
   final List<UserFolder> folders;
-  final int Function(UserFolder) countOf;
   final VoidCallback onCreate;
   final ValueChanged<UserFolder> onEdit;
   final ValueChanged<UserFolder> onOpen;
@@ -390,7 +388,6 @@ class DesktopFoldersSection extends StatelessWidget {
               key: ValueKey(folders[i].folderId),
               child: DesktopFolderTile(
                 folder: folders[i],
-                count: countOf(folders[i]),
                 onEdit: () => onEdit(folders[i]),
                 onOpen: () => onOpen(folders[i]),
               ),
@@ -405,19 +402,15 @@ class DesktopFolderTile extends StatelessWidget {
   const DesktopFolderTile(
       {super.key,
       required this.folder,
-      required this.count,
       required this.onEdit,
       required this.onOpen});
 
   final UserFolder folder;
-  final int count;
   final VoidCallback onEdit;
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final isFavorites = isFavoritesFolder(folder);
-
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(16),
@@ -445,23 +438,20 @@ class DesktopFolderTile extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
-                      isFavorites
-                          ? Icons.favorite_rounded
-                          : Icons.folder_rounded,
+                      Icons.folder_rounded,
                       color: folder.color,
                       size: 20,
                     ),
                   ),
-                  if (!isFavorites)
-                    InkWell(
-                      onTap: onEdit,
-                      borderRadius: BorderRadius.circular(8),
-                      child: Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: Icon(Icons.more_horiz,
-                            color: Colors.grey[400], size: 18),
-                      ),
+                  InkWell(
+                    onTap: onEdit,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Icon(Icons.more_horiz,
+                          color: Colors.grey[400], size: 18),
                     ),
+                  ),
                 ],
               ),
               Column(
@@ -479,7 +469,7 @@ class DesktopFolderTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    countLabel(count, 'recette'),
+                    countLabel(folder.recipeCount, 'recette'),
                     style: TextStyle(fontSize: 11, color: Colors.grey[700]),
                   ),
                 ],
@@ -626,14 +616,12 @@ class MobileFoldersSection extends StatelessWidget {
   const MobileFoldersSection(
       {super.key,
       required this.folders,
-      required this.countOf,
       required this.onCreate,
       required this.onEdit,
       required this.onOpen,
       required this.onDelete});
 
   final List<UserFolder> folders;
-  final int Function(UserFolder) countOf;
   final VoidCallback onCreate;
   final ValueChanged<UserFolder> onEdit;
   final ValueChanged<UserFolder> onOpen;
@@ -674,7 +662,6 @@ class MobileFoldersSection extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 8),
               child: FolderItem(
                 folder: folder,
-                count: countOf(folder),
                 onEdit: () => onEdit(folder),
                 onOpen: () => onOpen(folder),
                 onDelete: () => onDelete(folder),
@@ -750,21 +737,17 @@ class FolderItem extends StatelessWidget {
   const FolderItem(
       {super.key,
       required this.folder,
-      required this.count,
       required this.onEdit,
       required this.onOpen,
       required this.onDelete});
 
   final UserFolder folder;
-  final int count;
   final VoidCallback onEdit;
   final VoidCallback onOpen;
   final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
-    final isFavorites = isFavoritesFolder(folder);
-
     return Container(
       margin: const EdgeInsets.only(bottom: 2),
       decoration: BoxDecoration(
@@ -795,7 +778,7 @@ class FolderItem extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
-                    isFavorites ? Icons.favorite : Icons.folder,
+                    Icons.folder,
                     color: folder.color,
                     size: 20,
                   ),
@@ -815,49 +798,46 @@ class FolderItem extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        countLabel(count, 'recette'),
+                        countLabel(folder.recipeCount, 'recette'),
                         style: TextStyle(fontSize: 13, color: Colors.grey[700]),
                       ),
                     ],
                   ),
                 ),
-                if (!isFavorites)
-                  PopupMenuButton<String>(
-                    icon: Icon(Icons.more_horiz,
-                        color: Colors.grey[400], size: 22),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                    itemBuilder: (_) => [
-                      const PopupMenuItem(
-                        value: 'edit',
-                        child: Row(
-                          children: [
-                            Icon(Icons.edit_outlined, size: 18),
-                            SizedBox(width: 10),
-                            Text('Modifier'),
-                          ],
-                        ),
+                PopupMenuButton<String>(
+                  icon:
+                      Icon(Icons.more_horiz, color: Colors.grey[400], size: 22),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                  itemBuilder: (_) => [
+                    const PopupMenuItem(
+                      value: 'edit',
+                      child: Row(
+                        children: [
+                          Icon(Icons.edit_outlined, size: 18),
+                          SizedBox(width: 10),
+                          Text('Modifier'),
+                        ],
                       ),
-                      PopupMenuItem(
-                        value: 'delete',
-                        child: Row(
-                          children: [
-                            Icon(Icons.delete_outline,
-                                color: Colors.red[400], size: 18),
-                            const SizedBox(width: 10),
-                            Text('Supprimer',
-                                style: TextStyle(color: Colors.red[400])),
-                          ],
-                        ),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Row(
+                        children: [
+                          Icon(Icons.delete_outline,
+                              color: Colors.red[400], size: 18),
+                          const SizedBox(width: 10),
+                          Text('Supprimer',
+                              style: TextStyle(color: Colors.red[400])),
+                        ],
                       ),
-                    ],
-                    onSelected: (value) {
-                      if (value == 'edit') onEdit();
-                      if (value == 'delete') onDelete();
-                    },
-                  )
-                else
-                  Icon(Icons.chevron_right, color: Colors.grey[400], size: 22),
+                    ),
+                  ],
+                  onSelected: (value) {
+                    if (value == 'edit') onEdit();
+                    if (value == 'delete') onDelete();
+                  },
+                ),
               ],
             ),
           ),
@@ -904,8 +884,8 @@ class PreferenceItem extends StatelessWidget {
                     color: AppColors.orange.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.tune,
-                      color: AppColors.orange, size: 18),
+                  child:
+                      const Icon(Icons.tune, color: AppColors.orange, size: 18),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -1000,8 +980,7 @@ class EmptyFoldersHint extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.folder,
-              color: AppColors.orange.withValues(alpha: 0.6)),
+          Icon(Icons.folder, color: AppColors.orange.withValues(alpha: 0.6)),
           const SizedBox(width: 12),
           Expanded(
             child: Text(

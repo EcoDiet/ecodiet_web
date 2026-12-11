@@ -176,7 +176,6 @@ class _ProfilePageState extends State<ProfilePage> {
               const SizedBox(height: 24),
               MobileFoldersSection(
                 folders: _c.folders,
-                countOf: _c.recipeCountOf,
                 onCreate: _createFolder,
                 onEdit: _editFolder,
                 onOpen: _openFolder,
@@ -222,7 +221,6 @@ class _ProfilePageState extends State<ProfilePage> {
               flex: 5,
               child: DesktopFoldersSection(
                 folders: _c.folders,
-                countOf: _c.recipeCountOf,
                 onCreate: _createFolder,
                 onEdit: _editFolder,
                 onOpen: _openFolder,

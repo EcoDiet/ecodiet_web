@@ -146,9 +146,9 @@ void main() {
     expect(c.profileTag, 'Végétarien');
     expect(c.displayName, 'ana');
     expect(c.avatar, 'A');
-    // Le dossier Favoris affiche le nombre de favoris.
-    expect(c.recipeCountOf(c.folders[0]), 5);
-    expect(c.recipeCountOf(c.folders[1]), 3);
+    // Un dossier nommé « Favoris » est un dossier comme un autre : il
+    // compte ses propres recettes, pas les favoris.
+    expect(c.folders.map((f) => f.recipeCount), [0, 3]);
     c.dispose();
   });
 
@@ -237,7 +237,9 @@ void main() {
       expect(find.text('Ana'), findsOneWidget);
       expect(find.text('5 favoris'), findsOneWidget);
       expect(find.text('2 dossiers'), findsOneWidget);
-      expect(find.text('5 recettes'), findsOneWidget);
+      expect(find.text('0 recette'), findsOneWidget,
+          reason: 'le dossier « Favoris » compte ses recettes, pas les favoris');
+      expect(find.text('5 recettes'), findsNothing);
       expect(find.text('3 recettes'), findsOneWidget);
       expect(find.text('Régime'), findsOneWidget);
     });
@@ -265,7 +267,7 @@ void main() {
         (tester) async {
       final api = await pumpPage(tester, const Size(400, 900));
 
-      await tester.tap(find.byIcon(Icons.more_horiz));
+      await tester.tap(find.byIcon(Icons.more_horiz).last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Supprimer'));
       await tester.pumpAndSettle();
@@ -274,6 +276,23 @@ void main() {
 
       expect(api.calls, ['delete 2']);
       expect(find.text('Rapides'), findsNothing);
+    });
+
+    testWidgets('un dossier nommé « Favoris » se supprime comme les autres',
+        (tester) async {
+      final api = await pumpPage(tester, const Size(400, 900));
+
+      expect(find.byIcon(Icons.more_horiz), findsNWidgets(2));
+      expect(find.byIcon(Icons.favorite), findsNothing,
+          reason: 'icône de dossier, pas de cœur');
+      await tester.tap(find.byIcon(Icons.more_horiz).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Supprimer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Supprimer').last);
+      await tester.pumpAndSettle();
+
+      expect(api.calls, ['delete 1']);
     });
 
     testWidgets('retour d un dossier : compteurs rechargés', (tester) async {
@@ -287,7 +306,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('1 favori'), findsOneWidget);
-      expect(find.text('1 recette'), findsOneWidget);
     });
 
     testWidgets('déconnexion puis retour à la page de connexion',

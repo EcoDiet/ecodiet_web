@@ -27,9 +27,6 @@ String avatarLetter(String displayName) {
   return name.isEmpty ? 'U' : name.substring(0, 1).toUpperCase();
 }
 
-bool isFavoritesFolder(UserFolder folder) =>
-    folder.label.toLowerCase() == 'favoris';
-
 /// Libellé d'un code de régime des options d'inscription (`vegetarian` →
 /// « Végétarien ») ; le texte brut sinon.
 String dietCodeLabel(String code) {
@@ -126,10 +123,6 @@ class ProfileController extends ChangeNotifier {
     await load();
     return saved;
   }
-
-  /// Le dossier « Favoris » affiche le nombre de favoris, pas son compteur.
-  int recipeCountOf(UserFolder folder) =>
-      isFavoritesFolder(folder) ? _favoriteCount : folder.recipeCount;
 
   Future<void> load() async {
     try {
