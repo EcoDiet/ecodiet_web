@@ -211,8 +211,39 @@ mixin _LibraryApi on _ApiCore {
     }
   }
 
+  /// Modifie les données du compte avec [change], puis les enregistre sur
+  /// l'appareil et le serveur. Refusée par le serveur, la modification est
+  /// défaite, sur l'appareil aussi : la lecture suivante montre ce que
+  /// l'écran a montré (« Pas enregistré »), et rien ne part plus tard à
+  /// l'insu de la personne. Vrai si le serveur l'a prise.
+  Future<bool> _commit(void Function() change) async {
+    await _ensureLocalStateLoaded();
+    final favorites = {..._localFavoriteIds};
+    final folders = [
+      for (final f in _localFolders) Map<String, dynamic>.from(f),
+    ];
+    final folderRecipes = {
+      for (final e in _localFolderRecipes.entries) e.key: {...e.value},
+    };
+    final nextFolderId = _localNextFolderId;
+    change();
+    if (await _saveLocalState()) return true;
+    _localFavoriteIds = favorites;
+    _localFolders = folders;
+    _localFolderRecipes = folderRecipes;
+    _localNextFolderId = nextFolderId;
+    await _writeLocalState();
+    return false;
+  }
+
   /// Vrai si l'appareil et le serveur sont à jour.
   Future<bool> _saveLocalState() async {
+    if (!await _writeLocalState()) return false;
+    return _pushServerState();
+  }
+
+  /// Copie des données du compte sur l'appareil. Faux si elle a échoué.
+  Future<bool> _writeLocalState() async {
     try {
       await _storage.write(
         key: _storageKey('favorites'),
@@ -230,9 +261,9 @@ mixin _LibraryApi on _ApiCore {
         key: _storageKey('folder_recipes'),
         value: jsonEncode(serializable),
       );
-      return await _pushServerState();
+      return true;
     } catch (error, stack) {
-      _logIgnored('_saveLocalState', error, stack);
+      _logIgnored('_writeLocalState', error, stack);
       return false;
     }
   }
@@ -251,10 +282,7 @@ mixin _LibraryApi on _ApiCore {
   Future<Set<String>> getFavoriteIds() async {
     if (_currentUser == null) return {};
     await _ensureLocalStateLoaded();
-    final ids = <String>{..._localFavoriteIds};
-    _localFavoriteIds = ids;
-    await _saveLocalState();
-    return ids;
+    return {..._localFavoriteIds};
   }
 
   // ============================================================================
@@ -269,16 +297,12 @@ mixin _LibraryApi on _ApiCore {
 
   Future<bool> addToFavorites(String recetteId) async {
     if (_currentUser == null) return false;
-    await _ensureLocalStateLoaded();
-    _localFavoriteIds.add(recetteId);
-    return _saveLocalState();
+    return _commit(() => _localFavoriteIds.add(recetteId));
   }
 
   Future<bool> removeFromFavorites(String recetteId) async {
     if (_currentUser == null) return false;
-    await _ensureLocalStateLoaded();
-    _localFavoriteIds.remove(recetteId);
-    return _saveLocalState();
+    return _commit(() => _localFavoriteIds.remove(recetteId));
   }
 
   /// Bascule le favori. [favorite] : état voulu, quand l'appelant le connaît
@@ -295,7 +319,6 @@ mixin _LibraryApi on _ApiCore {
   Future<List<RecettePreview>> getFavorites() async {
     if (_currentUser == null) return [];
     await _ensureLocalStateLoaded();
-    await _saveLocalState();
     if (_localFavoriteIds.isEmpty) return [];
     try {
       return await _recettesByIds(_localFavoriteIds);
@@ -314,17 +337,19 @@ mixin _LibraryApi on _ApiCore {
     int colorValue = 0xFFF4A259,
   }) async {
     if (_currentUser == null) return ApiResult.error('Non connecté');
-    await _ensureLocalStateLoaded();
-    final localFolder = <String, dynamic>{
-      'folder_id': _localNextFolderId++,
-      'user_id': _currentUser!.userId ?? _currentUser!.email,
-      'label': label,
-      'color': colorValue,
-      'recipe_count': 0,
-    };
-    _localFolders.add(localFolder);
+    late final Map<String, dynamic> localFolder;
     // Comme les autres actions : réussi seulement si le serveur l'a pris.
-    if (!await _saveLocalState()) {
+    final saved = await _commit(() {
+      localFolder = {
+        'folder_id': _localNextFolderId++,
+        'user_id': _currentUser!.userId ?? _currentUser!.email,
+        'label': label,
+        'color': colorValue,
+        'recipe_count': 0,
+      };
+      _localFolders.add(localFolder);
+    });
+    if (!saved) {
       return ApiResult.error('Dossier non enregistré. Réessaie dans un instant.');
     }
     return ApiResult.success(UserFolder.fromMap(localFolder));
@@ -343,15 +368,14 @@ mixin _LibraryApi on _ApiCore {
   }
 
   // Comme pour les favoris : vrai seulement si le serveur a pris la
-  // modification. Sinon elle reste sur l'appareil, mais la prochaine
-  // connexion la remplacera par l'état du serveur.
+  // modification ; sinon elle est défaite ([_commit]).
 
   Future<bool> deleteFolder(int folderId) async {
     if (_currentUser == null) return false;
-    await _ensureLocalStateLoaded();
-    _localFolders.removeWhere((f) => _toInt(f['folder_id']) == folderId);
-    _localFolderRecipes.remove(folderId);
-    return _saveLocalState();
+    return _commit(() {
+      _localFolders.removeWhere((f) => _toInt(f['folder_id']) == folderId);
+      _localFolderRecipes.remove(folderId);
+    });
   }
 
   Future<bool> updateFolder(
@@ -362,15 +386,15 @@ mixin _LibraryApi on _ApiCore {
     if (_currentUser == null) return false;
     if (newLabel == null && colorValue == null) return true;
 
-    await _ensureLocalStateLoaded();
-    for (final f in _localFolders) {
-      if (_toInt(f['folder_id']) == folderId) {
-        if (newLabel != null) f['label'] = newLabel;
-        if (colorValue != null) f['color'] = colorValue;
-        break;
+    return _commit(() {
+      for (final f in _localFolders) {
+        if (_toInt(f['folder_id']) == folderId) {
+          if (newLabel != null) f['label'] = newLabel;
+          if (colorValue != null) f['color'] = colorValue;
+          break;
+        }
       }
-    }
-    return _saveLocalState();
+    });
   }
 
   Future<bool> addRecipeToFolder(int folderId, String recetteId) async {
@@ -381,15 +405,13 @@ mixin _LibraryApi on _ApiCore {
     if (!folderExists) {
       return false;
     }
-    (_localFolderRecipes[folderId] ??= <String>{}).add(recetteId);
-    return _saveLocalState();
+    return _commit(
+        () => (_localFolderRecipes[folderId] ??= <String>{}).add(recetteId));
   }
 
   Future<bool> removeRecipeFromFolder(int folderId, String recetteId) async {
     if (_currentUser == null) return false;
-    await _ensureLocalStateLoaded();
-    _localFolderRecipes[folderId]?.remove(recetteId);
-    return _saveLocalState();
+    return _commit(() => _localFolderRecipes[folderId]?.remove(recetteId));
   }
 
   Future<List<RecettePreview>> getRecipesInFolder(int folderId) async {

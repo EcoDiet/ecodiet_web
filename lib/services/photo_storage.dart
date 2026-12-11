@@ -54,8 +54,9 @@ class PhotoStorage {
       return 'Format de photo non pris en charge : choisis une photo JPEG, '
           'PNG ou WebP.';
     }
-    if (bytes.length > maxPhotoBytes)
+    if (bytes.length > maxPhotoBytes) {
       return 'Photo trop lourde : 5 Mo au plus.';
+    }
     return null;
   }
 

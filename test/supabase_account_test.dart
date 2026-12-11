@@ -252,15 +252,54 @@ void main() {
     test('dossiers : un envoi refusé par le serveur est signalé', () async {
       await signIn();
       final folder = (await api.createFolder(label: 'Soirs')).data!;
+      expect(await api.addRecipeToFolder(folder.folderId!, 'r2'), isTrue);
       routes['POST /rest/v1/user_state'] = (_) => http.Response('panne', 503);
 
       expect((await api.createFolder(label: 'Midis')).isSuccess, isFalse);
-      expect(await api.addRecipeToFolder(folder.folderId!, 'r2'), isFalse);
+      expect(await api.addRecipeToFolder(folder.folderId!, 'r3'), isFalse);
       expect(await api.removeRecipeFromFolder(folder.folderId!, 'r2'),
           isFalse);
       expect(await api.updateFolder(folder.folderId!, newLabel: 'Midis'),
           isFalse);
       expect(await api.deleteFolder(folder.folderId!), isFalse);
+    });
+
+    test('favori refusé : rien ne reste sur l\'appareil, la lecture n\'envoie '
+        'rien', () async {
+      await signIn();
+      expect(await api.addToFavorites('r1'), isTrue);
+      routes['POST /rest/v1/user_state'] = (_) => http.Response('panne', 503);
+      expect(await api.addToFavorites('r2'), isFalse);
+      expect(await api.removeFromFavorites('r1'), isFalse);
+      routes['POST /rest/v1/user_state'] = (_) => http.Response('', 201);
+      requests.clear();
+
+      expect(await api.getFavoriteIds(), {'r1'},
+          reason: 'l\'écran a dit « Pas enregistré »');
+      await api.getFavorites();
+      expect(requests.where((r) => r.url.path == '/rest/v1/user_state'),
+          isEmpty,
+          reason: 'une lecture n\'écrit rien');
+
+      // Relance de l'app : l'appareil n'a pas gardé r2.
+      expect(await api.restoreSession(), isTrue);
+      expect(await api.getFavoriteIds(), {'r1'});
+    });
+
+    test('dossiers refusés : la liste reste celle du serveur', () async {
+      await signIn();
+      final folder = (await api.createFolder(label: 'Soirs')).data!;
+      routes['POST /rest/v1/user_state'] = (_) => http.Response('panne', 503);
+      await api.createFolder(label: 'Midis');
+      await api.addRecipeToFolder(folder.folderId!, 'r2');
+      await api.updateFolder(folder.folderId!, newLabel: 'Matins');
+      await api.deleteFolder(folder.folderId!);
+      routes['POST /rest/v1/user_state'] = (_) => http.Response('', 201);
+
+      expect((await api.getFolders()).map((f) => f.label), ['Soirs']);
+      expect(await api.addToFavorites('r9'), isTrue);
+      expect(lastState()['folders'], hasLength(1));
+      expect(lastState()['folder_recipes'] ?? const {}, isEmpty);
     });
 
     test('dossiers : un envoi accepté est confirmé', () async {
