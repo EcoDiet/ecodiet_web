@@ -1,0 +1,35 @@
+KCAL PIPELINE HANDOFF — 2026-12-11
+
+Scope: whole-recipe estimates, NOT per portion. No LLM required.
+Sources: Marmiton recipe export; ANSES Ciqual 2025 workbook included.
+Quantity defaults, edible yields and near-food matches are project hypotheses.
+
+Current snapshot: 1016 recipes, 9485 ingredient lines; 551 recipes have a
+complete estimated total under current rules, 599 lines unresolved.
+Complete does NOT mean nutritionally verified.
+Unknown energy is null, never a generic 150 kcal/100g or silently zero.
+Blank kcal_total_estime means incomplete. kcal_sous_total_estime is only
+known energy, NOT a valid complete total for calorie-based recommendations.
+Missing principal ingredients and per-person quantities also block totals.
+
+Open first: ai_kcal_verification.csv (recipe-level).
+Then: ai_kcal_ingredients_verification.csv (Ciqual codes/names, assumptions).
+Review queue: ai_estimations_a_revoir.csv (unknowns).
+Audit warnings: ai_kcal_audit.csv. Changes: ai_kcal_changements.csv.
+Composite ingredient details remain in composants_json/details_json.
+
+Reproduce from repository root (Python 3, standard library only):
+python3 scripts/estimate_marmiton_kcal.py --data-dir data/kcal_handoff --output data/kcal_handoff/new_estimates.csv
+Estimator refuses to overwrite an existing report. Review the candidate before
+replacing ai_kcal_estimates_1000_complet.csv, then run:
+python3 scripts/export_kcal_review.py --data-dir data/kcal_handoff
+Exporter overwrites the generated verification/review/audit CSVs.
+
+Focused tests:
+python3 -m unittest discover -s scripts -p 'test_estimate_marmiton_kcal.py'
+python3 -m unittest discover -s scripts -p 'test_export_kcal_review.py'
+
+Next: resolve unknowns by food family with explicit Ciqual codes; review
+large masses, anatomy, edible yields and missing source ingredients.
+Do not silently impute calories for unidentified foods. No production
+Flutter/carbon pipeline integration is included in this handoff.
