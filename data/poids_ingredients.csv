@@ -40,6 +40,14 @@ bœuf;langue;langue de bœuf;1600;1600;https://cdn.api.groupe-pomona.fr/public/p
 bœuf;joue;joue de bœuf;500;500;https://cdn.api.groupe-pomona.fr/public/products/0000507/branch/pf/medias/noix-de-joue-de-boeuf-entiere-300-700-g_0000507_pf_technical.pdf;source
 bœuf;queue;queue de bœuf;1300;910;estimation sans source;a_verifier
 bœuf;rôti;rôti de bœuf|rosbif;1000;1000;valeur actuelle de l'app;estime
+bœuf;pavé;pavé de bœuf;150;150;branche kcal-pipeline-handoff;a_verifier
+bœuf;cœur;cœur de bœuf;1500;1500;estimation sans source;a_verifier
+veau;queue;queue de veau;800;560;estimation sans source;a_verifier
+porc;foie;foie de porc;1000;1000;branche kcal-pipeline-handoff;a_verifier
+porc;rognon;rognon de porc;100;100;branche kcal-pipeline-handoff;a_verifier
+porc;filet;filet de porc;150;150;branche kcal-pipeline-handoff;a_verifier
+porc;langue;langue de porc;250;250;estimation sans source;a_verifier
+ananas;rondelle;rondelle d'ananas|tranche d'ananas;40;40;estimation sans source;a_verifier
 œuf;entier;œuf;55;55;valeur actuelle de l'app;estime
 œuf;jaune;jaune d'œuf;17;17;branche kcal-pipeline-handoff;a_verifier
 œuf;blanc;blanc d'œuf;33;33;estimation sans source;a_verifier

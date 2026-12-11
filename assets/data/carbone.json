@@ -3877,6 +3877,13 @@
    false
   ],
   [
+   "rondelle[sx]? d ananas[sx]?\\b",
+   40.0,
+   40.0,
+   false,
+   false
+  ],
+  [
    "carre[sx]? de chocolat[sx]?\\b",
    5.0,
    5.0,
@@ -3894,6 +3901,13 @@
    "cuisse[sx]? de canard[sx]?\\b",
    325.0,
    227.5,
+   false,
+   false
+  ],
+  [
+   "tranche[sx]? d ananas[sx]?\\b",
+   40.0,
+   40.0,
    false,
    false
   ],
@@ -4024,6 +4038,27 @@
    false
   ],
   [
+   "coeur[sx]? de boeuf[sx]?\\b",
+   1500.0,
+   1500.0,
+   false,
+   false
+  ],
+  [
+   "rognon[sx]? de porc[sx]?\\b",
+   100.0,
+   100.0,
+   false,
+   false
+  ],
+  [
+   "langue[sx]? de porc[sx]?\\b",
+   250.0,
+   250.0,
+   false,
+   false
+  ],
+  [
    "pomme[sx]? de terre[sx]?\\b",
    150.0,
    150.0,
@@ -4055,6 +4090,27 @@
    "roti[sx]? de boeuf[sx]?\\b",
    1000.0,
    1000.0,
+   false,
+   false
+  ],
+  [
+   "pave[sx]? de boeuf[sx]?\\b",
+   150.0,
+   150.0,
+   false,
+   false
+  ],
+  [
+   "queue[sx]? de veau[sx]?\\b",
+   800.0,
+   560.0,
+   false,
+   false
+  ],
+  [
+   "filet[sx]? de porc[sx]?\\b",
+   150.0,
+   150.0,
    false,
    false
   ],
@@ -4118,6 +4174,13 @@
    "pied[sx]? de veau[sx]?\\b",
    800.0,
    560.0,
+   false,
+   false
+  ],
+  [
+   "foie[sx]? de porc[sx]?\\b",
+   1000.0,
+   1000.0,
    false,
    false
   ],

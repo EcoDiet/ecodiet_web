@@ -99,6 +99,21 @@ Au demarrage, `main.dart` lit `GCP_BRIDGE_URL` (via `--dart-define`, sinon `asse
 
 Les erreurs reseau recuperees (fallbacks) sont journalisees via `logger` et visibles dans la console en mode debug.
 
+### Poids des ingrédients
+
+Pour un ingrédient sans poids en grammes (« 4 cuisses de lapin »), l'app utilise la table [data/poids_ingredients.csv](data/poids_ingredients.csv) : poids brut (avec os) pour le CO2, poids net (sans os) pour les macros. Un poids écrit dans la recette (« 1 poulet de 2 kg ») passe avant la table. Un morceau de viande absent de la table rend l'estimation indisponible.
+
+Pour corriger ou ajouter un poids :
+
+1. Modifier le CSV (il s'ouvre dans Excel). Plusieurs textes reconnus se séparent par `|`, les pluriels sont automatiques. Statut : `source` (fiche fournisseur), `estime` (valeur reprise de l'app) ou `a_verifier`.
+2. Vérifier la table et la recopier dans l'app, puis lancer les tests :
+
+```bash
+python3 scripts/carbone_mapping.py
+python3 -m unittest discover -s scripts -p 'test_poids_ingredients.py'
+flutter test
+```
+
 ### Gestion des favoris
 
 `FavoritesService` est un singleton `ChangeNotifier` centralise. Toutes les pages lisent `FavoritesService().isFavorite(id)` directement dans `build()` et s'abonnent via `addListener`.
