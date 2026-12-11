@@ -19,6 +19,8 @@ class _LoginPageState extends State<LoginPage> {
   String? _errorMessage;
 
   Future<void> _login() async {
+    // Entrée pressée deux fois : une seule connexion.
+    if (_isLoading) return;
     final email = _emailController.text.trim();
     final password = _passwordController.text;
 
@@ -188,6 +190,11 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ),
           keyboardType: TextInputType.emailAddress,
+          // Entrée passe au mot de passe, ou connecte s'il est déjà rempli.
+          textInputAction: TextInputAction.next,
+          onFieldSubmitted: (_) {
+            if (_passwordController.text.isNotEmpty) _login();
+          },
         ),
         const SizedBox(height: 15),
 
@@ -195,6 +202,8 @@ class _LoginPageState extends State<LoginPage> {
         TextFormField(
           controller: _passwordController,
           obscureText: _obscurePassword,
+          textInputAction: TextInputAction.done,
+          onFieldSubmitted: (_) => _login(),
           decoration: InputDecoration(
             labelText: 'Mot de passe',
             hintText: 'Ton mot de passe',
