@@ -95,7 +95,9 @@ if (isDesktop(context)) {
 
 ### Source de donnees
 
-Au demarrage, `main.dart` lit `GCP_BRIDGE_URL` (via `--dart-define`, sinon `assets/env.development` en debug / `assets/env.production` en release sur le web). **Cette variable est obligatoire** : sans elle l'application affiche une erreur de configuration. Le mode est donc toujours `gcp_bridge` ; Supabase n'est pas initialise.
+Au demarrage, `main.dart` lit `GCP_BRIDGE_URL` (via `--dart-define`, sinon `assets/env.development` en debug / `assets/env.production` en release sur le web). **Cette variable est obligatoire** : sans elle l'application affiche une erreur de configuration. Avec `DATA_PROVIDER=supabase`, `SUPABASE_URL` et `SUPABASE_ANON_KEY`, le catalogue et les comptes viennent de Supabase ; gouts et quiz passent encore par le bridge. Si l'un des trois manque, tout passe par le bridge.
+
+En local, `assets/env.development` contient deja ces valeurs : `flutter run -d chrome` suffit. Attention, c'est la base de production : les comptes et recettes crees en local sont reels.
 
 Les erreurs reseau recuperees (fallbacks) sont journalisees via `logger` et visibles dans la console en mode debug.
 
@@ -196,7 +198,9 @@ Renseigner les fichiers `assets/env.development` et `assets/env.production` (ou 
 
 - `GCP_BRIDGE_URL=https://<votre-service>.a.run.app` (obligatoire)
 - `GCP_BRIDGE_API_KEY=<cle_api_optionnelle>`
-- `DATA_PROVIDER=gcp_bridge` (informatif : le mode est determine par la presence de `GCP_BRIDGE_URL`)
+- `DATA_PROVIDER=supabase` (ou `gcp_bridge` pour tout faire passer par le bridge)
+- `SUPABASE_URL=https://<ref>.supabase.co`
+- `SUPABASE_ANON_KEY=sb_publishable_...` (cle publique uniquement)
 
 Ces fichiers sont embarques dans le build web : ils ne doivent contenir **aucun secret serveur**.
 
@@ -220,9 +224,9 @@ Compatibilite endpoint unique : si le service expose uniquement `GET /` avec un 
 
 En-tete transmis par le front vers le bridge : `x-api-key` (si configure).
 
-### Supabase (branche dormante)
+### Supabase
 
-Le code Supabase (`supabase_flutter`, scripts `database/`) est toujours present mais n'est pas active par `main.dart`. Pour la reactiver il faudrait initialiser Supabase au demarrage. Dans tous les cas, ne jamais mettre `SUPABASE_SERVICE_KEY` dans Flutter, dans un fichier `env`, dans l'hebergeur ou dans Git : cette cle donne des droits serveur.
+Active par `DATA_PROVIDER=supabase` (voir ci-dessus). Ne jamais mettre `SUPABASE_SERVICE_KEY` dans Flutter, dans un fichier `env`, dans l'hebergeur ou dans Git : cette cle donne des droits serveur.
 
 Import des donnees DIM/FACT dans Supabase : executer `database/supabase_schema.sql` puis `database/supabase_seed_data.sql`. Pour regenerer le seed depuis les CSV (Windows) :
 
