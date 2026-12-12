@@ -60,13 +60,22 @@ class _PublicProfileCardState extends State<PublicProfileCard> {
     }
   }
 
+  void _retry() {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    _load();
+  }
+
   Future<void> _edit() => showPublicProfileEditor(context, current: _profile);
 
   @override
   Widget build(BuildContext context) {
     if (_social == null) return const SizedBox.shrink();
     if (_error case final error?) {
-      return AppEmptyState(icon: Icons.cloud_off_rounded, title: error);
+      return AppEmptyState(
+          icon: Icons.cloud_off_rounded, title: error, onRetry: _retry);
     }
     final profile = _profile;
     return SizedBox(

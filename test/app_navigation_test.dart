@@ -156,4 +156,41 @@ void main() {
     expect(find.text('onglet 1'), findsOneWidget);
     expect(currentTab.value, 1);
   });
+
+  for (final (w, h) in [(780.0, 360.0), (844.0, 390.0), (1280.0, 400.0)]) {
+    testWidgets('téléphone couché, $w × $h : tout le menu est visible',
+        (tester) async {
+      await _start(tester, Size(w, h));
+      expect(tester.takeException(), isNull);
+      for (final label in [
+        for (final tab in appTabs) tab.label,
+        w < kWideSidebarBreakpoint ? 'Quitter' : 'Déconnexion',
+      ]) {
+        final text = tester.getRect(find.text(label));
+        expect(text.top, greaterThanOrEqualTo(0), reason: label);
+        expect(text.bottom, lessThanOrEqualTo(h), reason: label);
+      }
+    });
+  }
+
+  testWidgets('texte agrandi : le menu se resserre avant de défiler',
+      (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _start(tester, const Size(800, 465));
+    expect(
+        tester.getRect(find.text('Quitter')).bottom, lessThanOrEqualTo(465.0));
+  });
+
+  testWidgets('menu plus haut que l écran : il défile jusqu en bas',
+      (tester) async {
+    await _start(tester, const Size(800, 220));
+    expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(find.text('Quitter'), 50,
+        scrollable: find.descendant(
+            of: find.byType(AppSidebar), matching: find.byType(Scrollable)));
+    await tester.pumpAndSettle();
+    expect(
+        tester.getRect(find.text('Quitter')).bottom, lessThanOrEqualTo(220.0));
+  });
 }

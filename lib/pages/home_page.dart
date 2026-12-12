@@ -89,7 +89,10 @@ class _HomePageState extends State<HomePage> {
       ),
       builder: (_) => FractionallySizedBox(
         heightFactor: 0.9,
-        child: SafeArea(top: false, child: _filterPanel()),
+        child: SafeArea(
+          top: false,
+          child: _filterPanel(close: () => Navigator.of(context).maybePop()),
+        ),
       ),
     );
   }
@@ -170,12 +173,15 @@ class _HomePageState extends State<HomePage> {
       return Scaffold(
         backgroundColor: AppColors.beige,
         body: Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.l),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: AppSizes.dialogWidth),
               child: AppEmptyState(
-                  icon: Icons.cloud_off_rounded, title: _c.loadWarning!),
+                icon: Icons.cloud_off_rounded,
+                title: _c.loadWarning!,
+                onRetry: () => _c.load(forceRefresh: true),
+              ),
             ),
           ),
         ),
@@ -195,7 +201,13 @@ class _HomePageState extends State<HomePage> {
               shape: const RoundedRectangleBorder(
                 borderRadius: BorderRadius.horizontal(left: AppRadius.sheet),
               ),
-              child: SafeArea(child: _filterPanel()),
+              child: SafeArea(
+                child: _filterPanel(
+                  // Par le tiroir lui-même : après un changement de largeur,
+                  // le navigateur ne sait plus qu'il est ouvert.
+                  close: () => _scaffoldKey.currentState?.closeEndDrawer(),
+                ),
+              ),
             )
           : null,
       body: SafeArea(
@@ -244,7 +256,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _filterPanel() {
+  Widget _filterPanel({required VoidCallback close}) {
     return FilterPanel(
       initialFilters: _c.filters,
       ingredientOptions: _c.ingredientOptions,
@@ -254,9 +266,9 @@ class _HomePageState extends State<HomePage> {
       countFor: _c.countMatching,
       onApply: (filters) {
         _c.applyFilters(filters);
-        Navigator.of(context).maybePop();
+        close();
       },
-      onClose: () => Navigator.of(context).maybePop(),
+      onClose: close,
     );
   }
 

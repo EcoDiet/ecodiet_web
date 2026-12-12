@@ -1,6 +1,7 @@
 import 'package:eco_diet_v0/models/user.dart';
 import 'package:eco_diet_v0/pages/profile/folders_section.dart';
 import 'package:eco_diet_v0/pages/profile/my_recipes_section.dart';
+import 'package:eco_diet_v0/pages/profile/preferences_section.dart';
 import 'package:eco_diet_v0/pages/profile_page.dart';
 import 'package:eco_diet_v0/services/goal_fit.dart';
 import 'package:eco_diet_v0/utils/text_labels.dart';
@@ -168,6 +169,21 @@ void main() {
         expect(find.text('Mes dossiers'), findsOneWidget);
       });
 
+      testWidgets('profil public illisible : « Réessayer » le relit',
+          (tester) async {
+        final account = _fullAccount()..publicProfileReadable = false;
+        await _open(tester, account, size);
+        await _tap(tester, find.text('Réessayer'));
+        expect(find.text('Profil indisponible : vérifie ta connexion.'),
+            findsOneWidget,
+            reason: 'toujours en panne');
+
+        account.publicProfileReadable = true;
+        await _tap(tester, find.text('Réessayer'));
+        expect(find.text('@camille'), findsOneWidget);
+        expect(find.text('Réessayer'), findsNothing);
+      });
+
       testWidgets('mes recettes : publier, ouvrir', (tester) async {
         await _open(tester, _fullAccount(), size);
         // La plus récente d'abord.
@@ -277,10 +293,42 @@ void main() {
       testWidgets('préférences illisibles : dit, sans régime ni allergènes',
           (tester) async {
         await _open(tester, _fullAccount()..preferencesReadable = false, size);
-        expect(find.text(preferencesUnavailableMessage), findsOneWidget);
+        // Ordinateur : aussi dans la pastille du haut.
+        expect(
+            find.descendant(
+                of: find.byType(PreferencesSection),
+                matching: find.text(preferencesUnavailableMessage)),
+            findsOneWidget);
         expect(find.text('Régime'), findsNothing);
         expect(find.text('Allergènes'), findsNothing);
         expect(find.text('Apéros'), findsOneWidget);
+      });
+
+      testWidgets('supprimer un dossier : confirmation avec son nom',
+          (tester) async {
+        final account = _fullAccount();
+        await _open(tester, account..recipes = [], size);
+        await _tap(tester, find.byIcon(Icons.more_horiz).first);
+        await _tap(tester, find.text('Supprimer'));
+        expect(
+            find.text('Veux-tu supprimer le dossier "Apéros" ? '
+                'Cette action est irréversible.'),
+            findsOneWidget);
+        await _tap(tester, find.text('Annuler'));
+        expect(account.writes, isEmpty);
+        expect(find.text('Apéros'), findsOneWidget);
+      });
+
+      testWidgets('modifier un dossier : sa couleur actuelle est cochée',
+          (tester) async {
+        final semantics = tester.ensureSemantics();
+        await _open(tester, _fullAccount()..recipes = [], size);
+        await _tap(tester, find.byIcon(Icons.more_horiz).first);
+        await _tap(tester, find.text('Modifier'));
+        expect(find.text('Modifier le dossier'), findsOneWidget);
+        expect(find.bySemanticsLabel('Orange, sélectionné'), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp(', sélectionné')), findsOneWidget);
+        semantics.dispose();
       });
 
       testWidgets('toucher un dossier l ouvre', (tester) async {
@@ -348,21 +396,6 @@ void main() {
     });
   }
 
-  testWidgets('téléphone : supprimer un dossier, confirmation avec son nom',
-      (tester) async {
-    final account = _fullAccount();
-    await _open(tester, account, _phone);
-    await _tap(tester, find.byIcon(Icons.more_horiz).first);
-    await _tap(tester, find.text('Supprimer'));
-    expect(
-        find.text('Veux-tu supprimer le dossier "Apéros" ? '
-            'Cette action est irréversible.'),
-        findsOneWidget);
-    await _tap(tester, find.text('Annuler'));
-    expect(account.writes, isEmpty);
-    expect(find.text('Apéros'), findsOneWidget);
-  });
-
   testWidgets('menu d un dossier renommé entre-temps : le nom à jour',
       (tester) async {
     final edited = <String>[];
@@ -382,13 +415,6 @@ void main() {
     await tester.pumpWidget(section('Express'));
     await _tap(tester, find.text('Modifier'));
     expect(edited, ['Express']);
-  });
-
-  testWidgets('ordinateur : la suppression d un dossier n est pas proposée',
-      (tester) async {
-    await _open(tester, _fullAccount()..recipes = [], _computer);
-    await _tap(tester, find.byIcon(Icons.more_horiz).first);
-    expect(find.text('Supprimer'), findsNothing);
   });
 
   testWidgets('beaucoup de recettes : seules les cartes visibles sont créées',

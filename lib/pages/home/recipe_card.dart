@@ -49,7 +49,6 @@ class RecipeCard extends StatelessWidget {
           'title': recipe.title,
           'description': recipe.category,
         });
-    final meta = _meta();
     return Semantics(
       label: _semanticsLabel,
       button: true,
@@ -71,10 +70,8 @@ class RecipeCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _title(),
-                  if (meta != null) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    meta,
-                  ],
+                  const SizedBox(height: AppSpacing.xs),
+                  _reserved('', AppTextStyles.label, _meta()),
                 ],
               ),
             ),
@@ -140,6 +137,20 @@ class RecipeCard extends StatelessWidget {
   /// Deux lignes toujours réservées (98 % des titres tiennent en entier) :
   /// photos et « @auteur · note » restent alignés d'une carte à l'autre.
   Widget _title() {
+    return _reserved(
+      '\n',
+      AppTextStyles.bodyStrong,
+      Text(
+        recipe.title,
+        style: AppTextStyles.bodyStrong,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+
+  /// [child], avec au moins la hauteur de [lines] écrit en [style].
+  static Widget _reserved(String lines, TextStyle style, Widget child) {
     return Stack(
       children: [
         Visibility(
@@ -147,23 +158,17 @@ class RecipeCard extends StatelessWidget {
           maintainSize: true,
           maintainAnimation: true,
           maintainState: true,
-          child: Text('\n', style: AppTextStyles.bodyStrong),
+          child: Text(lines, style: style),
         ),
-        Text(
-          recipe.title,
-          style: AppTextStyles.bodyStrong,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
+        child,
       ],
     );
   }
 
-  /// « @Ecodiet ✓ · ★ 5,0 (1) », ou `null` sans auteur ni note.
-  Widget? _meta() {
+  /// « @Ecodiet ✓ · ★ 5,0 (1) » ; vide sans auteur ni note.
+  Widget _meta() {
     final author = _author;
     final rating = recipe.rating;
-    if (author == null && rating == null) return null;
     return Row(
       children: [
         if (author != null) ...[

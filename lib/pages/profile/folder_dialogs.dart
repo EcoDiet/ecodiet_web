@@ -31,7 +31,9 @@ Future<FolderInput?> showFolderDialog(
   String? hint,
 }) {
   final controller = TextEditingController(text: initialLabel);
-  var selected = initialColor;
+  // Comparées par valeur : la couleur relue d'un dossier est une `Color`,
+  // celles proposées des `MaterialColor`.
+  var selected = initialColor.toARGB32();
 
   return showDialog<FolderInput>(
     context: context,
@@ -59,8 +61,9 @@ Future<FolderInput?> showFolderDialog(
                   _ColorChoice(
                     color: color,
                     name: name,
-                    selected: selected == color,
-                    onTap: () => setDialogState(() => selected = color),
+                    selected: selected == color.toARGB32(),
+                    onTap: () =>
+                        setDialogState(() => selected = color.toARGB32()),
                   ),
               ],
             ),
@@ -74,7 +77,7 @@ Future<FolderInput?> showFolderDialog(
             onPressed: () {
               final label = controller.text.trim();
               if (label.isEmpty) return;
-              Navigator.pop(context, (label: label, color: selected));
+              Navigator.pop(context, (label: label, color: Color(selected)));
             },
           ),
         ],

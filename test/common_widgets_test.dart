@@ -199,6 +199,23 @@ void main() {
     expect(tester.getSize(find.byType(AppCard)).width, 400);
   });
 
+  testWidgets('AppEmptyState : « Réessayer » si on peut recommencer',
+      (tester) async {
+    var retries = 0;
+    await _pump(
+        tester,
+        AppEmptyState(
+            icon: Icons.cloud_off,
+            title: 'Illisible',
+            onRetry: () => retries++));
+    await tester.tap(find.text('Réessayer'));
+    expect(retries, 1);
+
+    await _pump(
+        tester, const AppEmptyState(icon: Icons.cloud_off, title: 'Illisible'));
+    expect(find.text('Réessayer'), findsNothing);
+  });
+
   testWidgets('AppEmptyState : sa propre hauteur, même seule sur la page',
       (tester) async {
     await _pump(

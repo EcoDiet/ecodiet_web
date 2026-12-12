@@ -2,17 +2,23 @@ import 'package:flutter/material.dart';
 
 import '../utils/app_colors.dart';
 import '../utils/app_style.dart';
+import 'app_button.dart';
 import 'app_card.dart';
 
 /// Carte affichée à la place d'un contenu vide ou illisible : ce qui se passe,
-/// puis quoi faire.
+/// puis quoi faire. [onRetry] : bouton « Réessayer », après un échec.
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState(
-      {super.key, required this.icon, required this.title, this.message});
+      {super.key,
+      required this.icon,
+      required this.title,
+      this.message,
+      this.onRetry});
 
   final IconData icon;
   final String title;
   final String? message;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +37,13 @@ class AppEmptyState extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(message,
                   textAlign: TextAlign.center, style: AppTextStyles.detail),
+            ],
+            if (onRetry case final onRetry?) ...[
+              const SizedBox(height: AppSpacing.l),
+              AppButton.secondary(
+                  label: 'Réessayer',
+                  icon: Icons.refresh_rounded,
+                  onPressed: onRetry),
             ],
           ],
         ),

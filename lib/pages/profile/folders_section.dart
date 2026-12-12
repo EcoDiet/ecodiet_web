@@ -26,7 +26,7 @@ class FoldersSection extends StatelessWidget {
     required this.onCreate,
     required this.onEdit,
     required this.onOpen,
-    this.onDelete,
+    required this.onDelete,
     this.compact = false,
   });
 
@@ -34,9 +34,7 @@ class FoldersSection extends StatelessWidget {
   final VoidCallback onCreate;
   final ValueChanged<UserFolder> onEdit;
   final ValueChanged<UserFolder> onOpen;
-
-  /// `null` : la suppression n'est pas proposée, « … » ouvre la modification.
-  final ValueChanged<UserFolder>? onDelete;
+  final ValueChanged<UserFolder> onDelete;
 
   /// Téléphone : un « + » à la place de « Nouveau dossier ».
   final bool compact;
@@ -112,7 +110,7 @@ class FoldersSection extends StatelessWidget {
         folder: folder,
         onOpen: () => onOpen(folder),
         onEdit: () => onEdit(folder),
-        onDelete: onDelete == null ? null : () => onDelete!(folder),
+        onDelete: () => onDelete(folder),
       );
 }
 
@@ -125,15 +123,13 @@ class FolderTile extends StatelessWidget {
     required this.folder,
     required this.onOpen,
     required this.onEdit,
-    this.onDelete,
+    required this.onDelete,
   });
 
   final UserFolder folder;
   final VoidCallback onOpen;
   final VoidCallback onEdit;
-
-  /// Voir [FoldersSection.onDelete].
-  final VoidCallback? onDelete;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -148,14 +144,7 @@ class FolderTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Icon(Icons.folder_rounded, size: 28, color: folder.color),
-              if (onDelete == null)
-                AppIconButton(
-                  icon: Icons.more_horiz,
-                  tooltip: 'Modifier le dossier ${folder.label}',
-                  onPressed: onEdit,
-                )
-              else
-                _menu(onDelete!),
+              _menu(),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -178,7 +167,7 @@ class FolderTile extends StatelessWidget {
     );
   }
 
-  Widget _menu(VoidCallback onDelete) {
+  Widget _menu() {
     return PopupMenuButton<_FolderAction>(
       tooltip: 'Options du dossier ${folder.label}',
       icon: const Icon(Icons.more_horiz, color: AppColors.muted),

@@ -318,7 +318,8 @@ class _PillItem extends StatelessWidget {
 /// Barre verte de navigation : logo, Accueil, Fil, Favoris, Profil et
 /// déconnexion en bas. Large : nom à côté de l'icône ; repliée : nom en
 /// petit sous l'icône. L'onglet en cours (ou d'où l'on vient) est en
-/// surbrillance.
+/// surbrillance. Elle se resserre sur un écran bas (téléphone couché), puis
+/// défile si cela ne suffit pas.
 class AppSidebar extends StatelessWidget {
   const AppSidebar({super.key, required this.wide});
 
@@ -326,6 +327,9 @@ class AppSidebar extends StatelessWidget {
 
   static const wideWidth = 220.0;
   static const compactWidth = 84.0;
+
+  /// Hauteur qu'il faut pour tout montrer sans se resserrer.
+  static const _roomyHeight = 460.0;
 
   Future<void> _logout() async {
     await EcoDietApi().logout();
@@ -342,47 +346,88 @@ class AppSidebar extends StatelessWidget {
         width: wide ? wideWidth : compactWidth,
         child: SafeArea(
           right: false,
-          child: Column(
-            children: [
-              _logo(),
-              const Divider(color: AppColors.sidebarDivider, height: 1),
-              SizedBox(height: wide ? 16 : 12),
-              ValueListenableBuilder<int>(
-                valueListenable: currentTab,
-                builder: (context, selected, _) => Column(
-                  children: [
-                    for (var i = 0; i < appTabs.length; i++)
-                      _SidebarItem(
-                        icon: selected == i
-                            ? appTabs[i].selectedIcon
-                            : appTabs[i].icon,
-                        label: appTabs[i].label,
-                        selected: selected == i,
-                        wide: wide,
-                        onTap: () => goToTab(i),
-                      ),
-                  ],
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final height = constraints.maxHeight;
+              final tight =
+                  height < MediaQuery.textScalerOf(context).scale(_roomyHeight);
+              return SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: height),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [_tabs(tight: tight), _bottom(tight: tight)],
+                  ),
                 ),
-              ),
-              const Spacer(),
-              const Divider(color: AppColors.sidebarDivider, height: 1),
-              const SizedBox(height: 8),
-              _SidebarItem(
-                icon: Icons.logout,
-                label: wide ? 'Déconnexion' : 'Quitter',
-                semanticLabel: 'Déconnexion',
-                wide: wide,
-                onTap: _logout,
-              ),
-              SizedBox(height: wide ? 16 : 12),
-            ],
+              );
+            },
           ),
         ),
       ),
     );
   }
 
-  Widget _logo() {
+  /// En haut : le logo et les onglets.
+  Widget _tabs({required bool tight}) {
+    return Column(
+      children: [
+        _logo(tight: tight),
+        const Divider(color: AppColors.sidebarDivider, height: 1),
+        SizedBox(height: _gap(tight: tight)),
+        ValueListenableBuilder<int>(
+          valueListenable: currentTab,
+          builder: (context, selected, _) => Column(
+            children: [
+              for (var i = 0; i < appTabs.length; i++)
+                _SidebarItem(
+                  icon:
+                      selected == i ? appTabs[i].selectedIcon : appTabs[i].icon,
+                  label: appTabs[i].label,
+                  selected: selected == i,
+                  wide: wide,
+                  tight: tight,
+                  onTap: () => goToTab(i),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// En bas : la déconnexion.
+  Widget _bottom({required bool tight}) {
+    return Column(
+      children: [
+        const Divider(color: AppColors.sidebarDivider, height: 1),
+        SizedBox(height: tight ? 4 : 8),
+        _SidebarItem(
+          icon: Icons.logout,
+          label: wide ? 'Déconnexion' : 'Quitter',
+          semanticLabel: 'Déconnexion',
+          wide: wide,
+          tight: tight,
+          onTap: _logout,
+        ),
+        SizedBox(height: _gap(tight: tight)),
+      ],
+    );
+  }
+
+  double _gap({required bool tight}) => tight
+      ? 4
+      : wide
+          ? 16
+          : 12;
+
+  EdgeInsets _logoPadding({required bool tight}) {
+    if (tight) return const EdgeInsets.fromLTRB(12, 8, 12, 6);
+    return wide
+        ? const EdgeInsets.fromLTRB(20, 32, 20, 24)
+        : const EdgeInsets.fromLTRB(12, 22, 12, 18);
+  }
+
+  Widget _logo({required bool tight}) {
     return Semantics(
       button: true,
       label: "Logo EcoDiet, retour à l'accueil",
@@ -390,16 +435,14 @@ class AppSidebar extends StatelessWidget {
       child: InkWell(
         onTap: () => goToTab(0),
         child: Padding(
-          padding: wide
-              ? const EdgeInsets.fromLTRB(20, 32, 20, 24)
-              : const EdgeInsets.fromLTRB(12, 22, 12, 18),
+          padding: _logoPadding(tight: tight),
           child: Column(
             children: [
               Image.asset(
                 'lib/assets/logo/EcoDiet-Logo-beige.png',
-                height: wide ? 52 : 38,
+                height: wide && !tight ? 52 : 38,
               ),
-              if (wide) ...[
+              if (wide && !tight) ...[
                 const SizedBox(height: 10),
                 const Text(
                   'Mangez naturellement',
@@ -420,6 +463,7 @@ class _SidebarItem extends StatelessWidget {
     required this.label,
     required this.onTap,
     required this.wide,
+    required this.tight,
     this.selected = false,
     this.semanticLabel,
   });
@@ -428,6 +472,9 @@ class _SidebarItem extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
   final bool wide;
+
+  /// Écran bas : moins d'espace autour de l'icône et du nom.
+  final bool tight;
   final bool selected;
   final String? semanticLabel;
 
@@ -452,15 +499,16 @@ class _SidebarItem extends StatelessWidget {
       label: semanticLabel ?? label,
       excludeSemantics: true,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: wide ? 12 : 10, vertical: 3),
+        padding: EdgeInsets.symmetric(
+            horizontal: wide ? 12 : 10, vertical: tight ? 1 : 3),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(wide ? 10 : 12),
           child: Container(
             width: double.infinity,
             padding: wide
-                ? const EdgeInsets.symmetric(horizontal: 16, vertical: 12)
-                : const EdgeInsets.symmetric(vertical: 10),
+                ? EdgeInsets.symmetric(horizontal: 16, vertical: tight ? 8 : 12)
+                : EdgeInsets.symmetric(vertical: tight ? 4 : 10),
             decoration: BoxDecoration(
               color: selected
                   ? Colors.white.withValues(alpha: wide ? 0.10 : 0.12)
@@ -475,7 +523,7 @@ class _SidebarItem extends StatelessWidget {
                   ])
                 : Column(children: [
                     iconWidget,
-                    const SizedBox(height: 4),
+                    SizedBox(height: tight ? 2 : 4),
                     text,
                   ]),
           ),

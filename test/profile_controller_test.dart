@@ -326,13 +326,8 @@ void main() {
         final api = await pumpPage(tester, size);
         await tester.tap(find.byIcon(Icons.more_horiz).first);
         await tester.pumpAndSettle();
-        if (phone) {
-          // Téléphone : un menu. Ordinateur : la boîte directement.
-          await tester.tap(find.text('Modifier'));
-          await tester.pumpAndSettle();
-        } else {
-          expect(find.text('Supprimer'), findsNothing);
-        }
+        await tester.tap(find.text('Modifier'));
+        await tester.pumpAndSettle();
         expect(find.text('Modifier le dossier'), findsOneWidget);
         expect(find.widgetWithText(TextField, 'Favoris'), findsOneWidget);
         expect(find.bySemanticsLabel('Rouge, sélectionné'), findsOneWidget);
@@ -605,8 +600,9 @@ void main() {
         ));
         await tester.pumpAndSettle();
 
+        // Dans « Mes préférences » ; sur ordinateur, aussi en haut.
         expect(find.text('Préférences indisponibles pour le moment'),
-            findsOneWidget);
+            findsNWidgets(size.width < 768 ? 1 : 2));
         expect(find.text('Aucune préférence'), findsNothing);
         expect(tester.takeException(), isNull);
       });

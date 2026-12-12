@@ -160,7 +160,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   onDelete: _deleteFolder,
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                _preferences(unavailable: _c.preferencesUnavailable),
+                _preferences(),
               ],
             ),
           ),
@@ -210,14 +210,11 @@ class _ProfilePageState extends State<ProfilePage> {
                         onCreate: _createFolder,
                         onEdit: _editFolder,
                         onOpen: _openFolder,
+                        onDelete: _deleteFolder,
                       ),
                     ),
                     const SizedBox(width: AppSpacing.xl),
-                    Expanded(
-                      flex: 4,
-                      // Préférences illisibles : dit par la pastille du haut.
-                      child: _preferences(unavailable: false),
-                    ),
+                    Expanded(flex: 4, child: _preferences()),
                   ],
                 ),
               ],
@@ -228,10 +225,10 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Widget _preferences({required bool unavailable}) {
+  Widget _preferences() {
     return PreferencesSection(
       preferences: _c.displayPreferences,
-      unavailable: unavailable,
+      unavailable: _c.preferencesUnavailable,
       onEdit: _editProfile,
       onLogout: _logout,
       extra: [

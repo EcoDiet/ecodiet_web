@@ -224,7 +224,69 @@ void main() {
             findsOneWidget);
         expect(find.byType(RecipeCard), findsNothing);
       });
+
+      testWidgets('catalogue illisible : « Réessayer » le relit',
+          (tester) async {
+        final account = _account()..recipesReadable = false;
+        await _open(tester, account, size);
+        await _tap(tester, find.text('Réessayer'));
+        expect(
+            find.textContaining('n\'ont pas pu être chargées'), findsOneWidget,
+            reason: 'toujours en panne');
+
+        account.recipesReadable = true;
+        await _tap(tester, find.text('Réessayer'));
+        expect(find.text('Nos recettes (3)'), findsOneWidget);
+        expect(find.text('Réessayer'), findsNothing);
+      });
     });
+  }
+
+  testWidgets(
+      'catalogue illisible, écran bas et texte agrandi : « Réessayer » '
+      'reste accessible', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _open(
+        tester, _account()..recipesReadable = false, const Size(667, 251));
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('Réessayer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Réessayer').hitTestable(), findsOneWidget);
+  });
+
+  /// Change la largeur de la fenêtre, page ouverte.
+  Future<void> resize(WidgetTester tester, Size size) async {
+    tester.view.physicalSize = size;
+    await tester.pumpAndSettle();
+  }
+
+  for (final (name, start, changes) in [
+    ('ordinateur, téléphone, ordinateur', _computer, [_phone, _computer]),
+    ('téléphone, ordinateur', _phone, [_computer]),
+    ('téléphone, ordinateur, téléphone', _phone, [_computer, _phone]),
+  ]) {
+    testWidgets('filtres ouverts, $name : leurs boutons les ferment',
+        (tester) async {
+      await _open(tester, _account(), start);
+      for (final close in [
+        find.byTooltip('Fermer'),
+        find.text('Voir 3 recettes'),
+      ]) {
+        await resize(tester, start);
+        await _tap(tester, find.byTooltip('Ouvrir les filtres'));
+        for (final size in changes) {
+          await resize(tester, size);
+        }
+        expect(find.text('Filtres'), findsOneWidget);
+        await _tap(tester, close);
+        expect(find.text('Filtres'), findsNothing);
+        expect(find.text('Nos recettes (3)'), findsOneWidget,
+            reason: 'l accueil reste ouvert');
+      }
+      // Au doigt, Flutter se rattrape au toucher : le défaut ne se voyait que
+      // sur ordinateur.
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
   }
 
   for (final (name, size, scale) in [
