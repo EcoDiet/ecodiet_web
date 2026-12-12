@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../models/user.dart';
-import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
 import '../../utils/text_labels.dart' show countLabel;
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_empty_state.dart';
+import '../../widgets/app_menu_button.dart';
 import '../../widgets/section_title.dart';
 
 /// Ouvre la page du dossier ; le Future se termine au retour sur le profil.
@@ -168,37 +168,23 @@ class FolderTile extends StatelessWidget {
   }
 
   Widget _menu() {
-    return PopupMenuButton<_FolderAction>(
+    return AppMenuButton<_FolderAction>(
       tooltip: 'Options du dossier ${folder.label}',
-      icon: const Icon(Icons.more_horiz, color: AppColors.muted),
-      iconSize: AppSizes.icon,
-      color: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.field),
-      // Lu au moment du choix : le dossier a pu être renommé, menu ouvert.
       onSelected: (action) => switch (action) {
         _FolderAction.edit => onEdit(),
         _FolderAction.delete => onDelete(),
       },
-      itemBuilder: (_) => [
-        _menuItem(_FolderAction.edit, Icons.edit_outlined, 'Modifier',
-            AppColors.text),
-        _menuItem(_FolderAction.delete, Icons.delete_outline, 'Supprimer',
-            AppColors.error),
+      items: const [
+        AppMenuItem(
+            value: _FolderAction.edit,
+            icon: Icons.edit_outlined,
+            label: 'Modifier'),
+        AppMenuItem(
+            value: _FolderAction.delete,
+            icon: Icons.delete_outline,
+            label: 'Supprimer',
+            danger: true),
       ],
-    );
-  }
-
-  static PopupMenuItem<_FolderAction> _menuItem(
-      _FolderAction action, IconData icon, String label, Color color) {
-    return PopupMenuItem(
-      value: action,
-      child: Row(
-        children: [
-          Icon(icon, size: AppSizes.smallIcon, color: color),
-          const SizedBox(width: AppSpacing.m),
-          Text(label, style: AppTextStyles.body.copyWith(color: color)),
-        ],
-      ),
     );
   }
 }

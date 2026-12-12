@@ -5,9 +5,12 @@ import 'package:eco_diet_v0/widgets/app_card.dart';
 import 'package:eco_diet_v0/widgets/app_dialog.dart';
 import 'package:eco_diet_v0/widgets/app_empty_state.dart';
 import 'package:eco_diet_v0/widgets/app_list_card.dart';
+import 'package:eco_diet_v0/widgets/app_menu_button.dart';
 import 'package:eco_diet_v0/widgets/app_message.dart';
+import 'package:eco_diet_v0/widgets/app_message_field.dart';
 import 'package:eco_diet_v0/widgets/app_pill.dart';
 import 'package:eco_diet_v0/widgets/app_search_field.dart';
+import 'package:eco_diet_v0/widgets/app_sheet.dart';
 import 'package:eco_diet_v0/widgets/app_text_field.dart';
 import 'package:eco_diet_v0/widgets/card_carousel.dart';
 import 'package:eco_diet_v0/widgets/removable_chip.dart';
@@ -175,6 +178,118 @@ void main() {
         SectionTitle('Mes dossiers',
             action: AppButton.primary(label: 'Nouveau', onPressed: () {})));
     expect(tester.getSize(find.byType(SectionTitle)).height, alone);
+  });
+
+  testWidgets('SectionTitle : le nombre à côté du titre, pas au bout',
+      (tester) async {
+    await _pump(tester, const SectionTitle('Étapes', count: 12));
+    final title = tester.getRect(find.text('Étapes'));
+    expect(tester.getRect(find.byType(AppPill)).left,
+        closeTo(title.right + AppSpacing.s, 1));
+
+    await _pump(
+        tester, const SectionTitle('Un titre vraiment très long', count: 12),
+        width: 160, textScale: 2);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('AppPill : sans icône, le texte seul', (tester) async {
+    await _pump(tester, const AppPill(label: 'Dessert'));
+    expect(find.byType(Icon), findsNothing);
+    expect(find.text('Dessert'), findsOneWidget);
+  });
+
+  testWidgets('AppMenuButton : choisir une action, pas une inactive',
+      (tester) async {
+    final chosen = <int>[];
+    await _pump(
+        tester,
+        AppMenuButton<int>(
+          tooltip: 'Options',
+          onSelected: chosen.add,
+          items: const [
+            AppMenuItem(value: 1, icon: Icons.edit, label: 'Modifier'),
+            AppMenuItem(
+                value: 2, icon: Icons.flag, label: 'Signalé', enabled: false),
+          ],
+        ));
+    await tester.tap(find.byTooltip('Options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Signalé'));
+    await tester.pumpAndSettle();
+    expect(chosen, isEmpty);
+    await tester.tap(find.text('Modifier'));
+    await tester.pumpAndSettle();
+    expect(chosen, [1]);
+    expect(find.text('Modifier'), findsNothing);
+  });
+
+  testWidgets('showAppSheet : défile, et rend ce qu on y choisit',
+      (tester) async {
+    String? choice;
+    await _pump(
+        tester,
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => choice = await showAppSheet<String>(
+              context,
+              title: 'Choisir',
+              builder: (context) => Column(children: [
+                for (var i = 0; i < 40; i++)
+                  TextButton(
+                      onPressed: () => Navigator.pop(context, '$i'),
+                      child: Text('Choix $i')),
+              ]),
+            ),
+            child: const Text('ouvrir'),
+          ),
+        ));
+    await tester.tap(find.text('ouvrir'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choisir'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('Choix 39'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Choix 39'));
+    await tester.pumpAndSettle();
+    expect(choice, '39');
+    expect(find.text('Choisir'), findsNothing);
+  });
+
+  testWidgets('AppMessageField : le bouton attend un texte, puis l envoi',
+      (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    var sent = 0;
+    Widget field({bool busy = false}) => AppMessageField(
+        controller: controller,
+        hint: 'Ton avis',
+        sendTooltip: 'Publier',
+        maxLength: 50,
+        busy: busy,
+        onSend: () => sent++);
+    await _pump(tester, field());
+    await tester.tap(find.byTooltip('Publier'));
+    final icon = find.byIcon(Icons.send_rounded);
+    expect(IconTheme.of(tester.element(icon)).color,
+        AppColors.green.withValues(alpha: 0.38),
+        reason: 'inactif : pâle, pas noir');
+    await tester.enterText(find.byType(TextField), '   ');
+    await tester.pump();
+    await tester.tap(find.byTooltip('Publier'));
+    expect(sent, 0, reason: 'rien à envoyer');
+
+    await tester.enterText(find.byType(TextField), 'Très bon');
+    await tester.pump();
+    await tester.tap(find.byTooltip('Publier'));
+    expect(sent, 1);
+    expect(controller.text, 'Très bon', reason: 'gardé tant que non envoyé');
+
+    await tester
+        .pumpWidget(MaterialApp(home: Scaffold(body: field(busy: true))));
+    await tester.tap(find.byTooltip('Publier'));
+    expect(sent, 1, reason: 'envoi en cours');
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
   testWidgets('AppPill : un texte long passe à la ligne', (tester) async {
@@ -386,6 +501,8 @@ void main() {
       (AppColors.muted, AppColors.beige),
       (AppColors.deepGreen, AppColors.greenTint),
       (AppColors.orangeText, AppColors.orangeTint),
+      (AppColors.redText, AppColors.redTint),
+      (AppColors.text, AppColors.sand),
     ]) {
       expect(contrast(text, background), greaterThanOrEqualTo(4.5),
           reason: '$text sur $background');

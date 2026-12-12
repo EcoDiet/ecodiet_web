@@ -77,4 +77,10 @@ abstract final class AppColors {
 
   /// Rouge des erreurs.
   static const error = Color(0xFFC0392B);
+
+  /// Fond rouge léger (allergènes).
+  static const redTint = Color(0xFFFCE8E6);
+
+  /// Texte rouge foncé sur fond rouge léger.
+  static const redText = Color(0xFF8C2A1E);
 }

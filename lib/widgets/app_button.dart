@@ -143,6 +143,8 @@ class AppIconButton extends StatelessWidget {
       tooltip: tooltip,
       style: IconButton.styleFrom(
         foregroundColor: color,
+        // Fixée ici : dans un champ de texte, Flutter la dessinerait noire.
+        disabledForegroundColor: color.withValues(alpha: 0.38),
         backgroundColor: background,
         disabledBackgroundColor: background,
         fixedSize: const Size.square(AppSizes.touchTarget),

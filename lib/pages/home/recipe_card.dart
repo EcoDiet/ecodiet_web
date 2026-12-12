@@ -6,7 +6,6 @@ import '../../widgets/health_badge.dart';
 import '../../services/goal_fit.dart';
 import '../../services/recipe_filtering.dart' show recipeGoalFit;
 import '../../widgets/season_badge.dart';
-import '../recipe_infos/reviews_section.dart' show formatRating;
 import '../../models/home_models.dart';
 import '../../widgets/cover_network_image.dart';
 import '../../widgets/profile_avatar.dart' show OfficialBadge;

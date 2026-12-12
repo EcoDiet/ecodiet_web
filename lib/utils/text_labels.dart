@@ -136,3 +136,7 @@ String countLabel(int count, String noun) =>
 String joinFrench(List<String> items) => items.length < 2
     ? items.join()
     : '${items.sublist(0, items.length - 1).join(', ')} et ${items.last}';
+
+/// « 4,5 » : moyenne des notes à la française.
+String formatRating(double value) =>
+    value.toStringAsFixed(1).replaceAll('.', ',');

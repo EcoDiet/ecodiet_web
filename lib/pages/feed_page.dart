@@ -14,7 +14,6 @@ import '../widgets/profile_avatar.dart';
 import '../widgets/season_badge.dart';
 import '../models/home_models.dart';
 import 'home/recipe_card.dart' show GoalFitPill;
-import 'recipe_infos/reviews_section.dart' show formatRating;
 import '../utils/text_labels.dart';
 import '../utils/app_colors.dart';
 

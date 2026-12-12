@@ -1,189 +1,126 @@
 import 'package:flutter/material.dart';
 
 import '../../services/carbon_calculator.dart';
-import '../../services/ecodiet_api.dart';
 import '../../services/goal_fit.dart';
 import '../../services/nutrition_calculator.dart';
-import '../profile/goal_picker.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_card.dart';
+import '../../widgets/app_pill.dart';
+import 'score_card.dart';
 
-const _green = AppColors.green;
-const _dark = AppColors.text;
-
-/// « Pour ton objectif » sur la fiche : verdict et raisons, calculés pour la
-/// personne qui regarde. Rien sans compte Supabase.
-class GoalFitCard extends StatefulWidget {
+/// « Pour ton objectif » : verdict et raisons, calculés pour la personne qui
+/// regarde, ou une invitation à choisir son objectif.
+class GoalFitCard extends StatelessWidget {
   const GoalFitCard({
     super.key,
+    required this.goal,
+    required this.onChoose,
     this.nutrition,
     this.portions,
     this.carbon,
     this.inSeason = false,
   });
 
+  /// `null` si la personne n'en a pas encore choisi.
+  final UserGoal? goal;
+  final VoidCallback onChoose;
   final RecipeNutrition? nutrition;
   final int? portions;
   final RecipeCarbon? carbon;
   final bool inSeason;
 
-  @override
-  State<GoalFitCard> createState() => _GoalFitCardState();
-}
-
-class _GoalFitCardState extends State<GoalFitCard> {
-  @override
-  void initState() {
-    super.initState();
-    // Fiche ouverte sans passer par l'accueil (lien direct) : on lit l'objectif.
-    EcoDietApi().loadGoal();
-  }
+  static const _icon =
+      Icon(Icons.flag_outlined, color: AppColors.green, size: AppSizes.icon);
 
   @override
   Widget build(BuildContext context) {
-    if (!EcoDietApi().canSetGoal) return const SizedBox.shrink();
-    return ValueListenableBuilder<UserGoal?>(
-      valueListenable: currentGoal,
-      builder: (context, goal, _) => Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: goal == null ? _noGoal() : _verdict(goal),
-      ),
-    );
+    final goal = this.goal;
+    return AppCard(child: goal == null ? _invitation() : _verdict(goal));
   }
 
-  Widget _icon() => Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: _green.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: const Icon(Icons.flag_outlined, color: _green, size: 24),
-      );
-
-  Widget _noGoal() {
+  Widget _invitation() {
     return Row(children: [
-      _icon(),
-      const SizedBox(width: 12),
-      const Expanded(
+      _icon,
+      const SizedBox(width: AppSpacing.m),
+      Expanded(
         child: Text(
           'Choisis ton objectif pour savoir si cette recette te convient.',
-          style: TextStyle(fontSize: 13, color: _dark),
+          style: AppTextStyles.body,
         ),
       ),
-      TextButton(
-        onPressed: () => chooseGoal(context),
-        child: const Text('Choisir'),
-      ),
+      AppButton.quiet(label: 'Choisir', onPressed: onChoose),
     ]);
   }
 
   Widget _verdict(UserGoal goal) {
     final fit = evaluateGoalFit(
       goal,
-      nutrition: widget.nutrition,
-      portions: widget.portions,
-      carbon: widget.carbon,
-      inSeason: widget.inSeason,
+      nutrition: nutrition,
+      portions: portions,
+      carbon: carbon,
+      inSeason: inSeason,
     );
-    final level = fit?.level;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.s,
       children: [
         Row(children: [
-          _icon(),
-          const SizedBox(width: 12),
+          _icon,
+          const SizedBox(width: AppSpacing.m),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Pour ton objectif',
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: _dark)),
-                Text(goal.label,
-                    style: TextStyle(fontSize: 12, color: Colors.grey[700])),
-              ],
-            ),
+            child: ScoreCardTitle(
+                title: 'Pour ton objectif', subtitle: goal.label),
           ),
-          IconButton(
+          AppIconButton(
+            icon: Icons.edit_outlined,
             tooltip: "Changer d'objectif",
-            visualDensity: VisualDensity.compact,
-            onPressed: () => chooseGoal(context),
-            icon: Icon(Icons.edit_outlined, size: 18, color: Colors.grey[600]),
+            onPressed: onChoose,
           ),
         ]),
-        const SizedBox(height: 8),
-        if (level != null) ...[
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: level.color.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(level.label,
-                style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: level.color)),
-          ),
-          const SizedBox(height: 8),
-        ],
         if (fit == null)
-          Text(
-            'Pas assez d\'ingrédients reconnus pour en juger.',
-            style: TextStyle(fontSize: 13, color: Colors.grey[700]),
-          )
+          Text('Pas assez d\'ingrédients reconnus pour en juger.',
+              style: AppTextStyles.body)
         else ...[
-          for (final r in fit.reasons)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 3),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    r.positive
-                        ? Icons.check_circle_outline
-                        : Icons.remove_circle_outline,
-                    size: 16,
-                    color: r.positive ? _green : AppColors.orangeDark,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                      child: Text(r.text,
-                          style: const TextStyle(fontSize: 13, color: _dark))),
-                ],
-              ),
-            ),
+          _level(fit.level),
+          for (final reason in fit.reasons) _reason(reason),
           if (fit.reasons.isEmpty)
-            Text(
-              'Ni particulièrement adaptée, ni à éviter pour cet objectif.',
-              style: TextStyle(fontSize: 13, color: Colors.grey[700]),
-            ),
-          if (widget.nutrition != null && goal != UserGoal.reduceCarbon)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(_landmarks(widget.nutrition!),
-                  style: TextStyle(fontSize: 12, color: Colors.grey[700])),
-            ),
+            Text('Ni particulièrement adaptée, ni à éviter pour cet objectif.',
+                style: AppTextStyles.body),
+          if (nutrition case final nutrition?
+              when goal != UserGoal.reduceCarbon)
+            Text(_landmarks(nutrition), style: AppTextStyles.detail),
         ],
-        const SizedBox(height: 6),
         Text(
           'Indication calculée à partir des ingrédients, pas un conseil '
           'médical. Pour un suivi adapté à ta santé, parles-en à un médecin '
           'ou à un diététicien.',
-          style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+          style: AppTextStyles.detail,
         ),
+      ],
+    );
+  }
+
+  Widget _level(GoalFitLevel level) => switch (level) {
+        GoalFitLevel.good => AppPill(label: level.label),
+        GoalFitLevel.fair => AppPill.neutral(label: level.label),
+        GoalFitLevel.poor => AppPill.orange(label: level.label),
+      };
+
+  Widget _reason(GoalReason reason) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          reason.positive
+              ? Icons.check_circle_outline
+              : Icons.remove_circle_outline,
+          size: AppSizes.smallIcon,
+          color: reason.positive ? AppColors.green : AppColors.heart,
+        ),
+        const SizedBox(width: AppSpacing.s),
+        Expanded(child: Text(reason.text, style: AppTextStyles.body)),
       ],
     );
   }
@@ -191,7 +128,7 @@ class _GoalFitCardState extends State<GoalFitCard> {
   /// « 185 kcal et 6 g de protéines pour 100 g ; 450 kcal par portion. »
   String _landmarks(RecipeNutrition n) {
     final f = n.per100g;
-    final portions = widget.portions;
+    final portions = this.portions;
     final portion =
         portions != null && portions > 0 ? n.perPortion(portions) : null;
     return 'Repères : ${f.kcal.round()} kcal et ${f.proteins.round()} g de '

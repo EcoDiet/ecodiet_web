@@ -13,7 +13,7 @@ const fakeAccountId = '11111111-2222-3333-4444-555555555555';
 
 /// Compte connecté à un faux Supabase, sans réseau : pour tester une page
 /// entière, avec les parties qui lisent elles-mêmes `EcoDietApi()` (profil
-/// public, « Mes recettes », objectif). Personne et données inventées.
+/// public, « Mes recettes », objectif, avis). Personne et données inventées.
 ///
 /// Lecture seulement pour les dossiers et favoris : `EcoDietApi()` enchaîne
 /// leurs enregistrements dans une file gardée d'un test à l'autre, qu'un
@@ -51,6 +51,24 @@ class FakeAccount {
 
   /// Faux si `v_recette_preview` ne répond plus.
   bool recipesReadable = true;
+
+  /// Lignes de `v_recette_complete`.
+  List<Map<String, dynamic>> recipeDetails = [];
+
+  /// Avis de la recette ouverte : ligne de `recette_stats`, sa propre note
+  /// et lignes de `commentaires`.
+  Map<String, dynamic>? ratingStats;
+  int? myRating;
+  List<Map<String, dynamic>> comments = [];
+
+  /// Commentaires déjà signalés par cette personne.
+  Set<int> reported = {};
+
+  /// Faux si les avis ne répondent plus.
+  bool reviewsReadable = true;
+
+  /// Message du refus d'une note, d'un commentaire ou d'un signalement.
+  String? reviewRefusal;
 
   /// Message du refus de `supprimer_recette`, ou `null` si elle accepte.
   String? deleteRefusal;
@@ -105,6 +123,23 @@ class FakeAccount {
         final id = (jsonDecode(request.body) as Map)['p_recette_id'];
         recipes.removeWhere((r) => r['recette_id'] == id);
       }
+      if (const {'noter_recette', 'commenter', 'signaler_commentaire'}
+          .contains(path)) {
+        final refusal = reviewRefusal;
+        if (refusal != null) {
+          return _json(400, {'message': refusal, 'code': '42501'});
+        }
+        return _json(200, _review(path, jsonDecode(request.body) as Map));
+      }
+      if (path == 'commentaires') {
+        final id = int.parse(
+            request.url.queryParameters['commentaire_id']!.substring(3));
+        final before = comments.length;
+        comments.removeWhere((c) => c['commentaire_id'] == id);
+        return _json(200, [
+          if (comments.length < before) {'commentaire_id': id},
+        ]);
+      }
       if (path == 'utilisateurs') {
         user.addAll(jsonDecode(request.body) as Map<String, dynamic>);
         return _json(200, [user]);
@@ -124,9 +159,53 @@ class FakeAccount {
       'v_recette_preview' when !recipesReadable =>
         _json(500, {'message': 'panne'}),
       'v_recette_preview' => _json(200, recipes),
+      'v_recette_complete' when !recipesReadable =>
+        _json(500, {'message': 'panne'}),
+      'v_recette_complete' => _json(200, recipeDetails),
+      'recette_stats' ||
+      'notes_recette' ||
+      'commentaires' ||
+      'signalements' when !reviewsReadable =>
+        _json(500, {'message': 'panne'}),
+      'recette_stats' => _json(200, [if (ratingStats != null) ratingStats]),
+      'notes_recette' => _json(200, [
+          if (myRating != null) {'note': myRating},
+        ]),
+      'commentaires' => _json(200, comments),
+      'signalements' => _json(200, [
+          for (final id in reported) {'commentaire_id': id},
+        ]),
       'quiz' => _json(200, quizzes),
       _ => _json(200, <Object>[]),
     };
+  }
+
+  /// Note, commente ou signale, comme les fonctions de la base.
+  Object? _review(String function, Map<dynamic, dynamic> params) {
+    switch (function) {
+      case 'noter_recette':
+        final stats = ratingStats ?? {'nb_notes': 0, 'somme_notes': 0};
+        final rating = params['p_note'] as int?;
+        ratingStats = {
+          'nb_notes': (stats['nb_notes'] as int) +
+              (rating == null ? 0 : 1) -
+              (myRating == null ? 0 : 1),
+          'somme_notes':
+              (stats['somme_notes'] as int) + (rating ?? 0) - (myRating ?? 0),
+        };
+        myRating = rating;
+        return null;
+      case 'commenter':
+        final id = comments.length + 100;
+        comments.insert(
+            0,
+            fakeComment(id, params['p_texte'] as String,
+                author: fakeAccountId, pseudo: 'camille'));
+        return id;
+      default:
+        reported.add(params['p_commentaire_id'] as int);
+        return null;
+    }
   }
 
   /// Connecte `EcoDietApi()` à ce compte, jusqu'à la fin du test.
@@ -194,3 +273,41 @@ Map<String, dynamic> fakeRecipeRow(String id, String title,
 /// Dossier tel qu'il est gardé dans `user_state`.
 Map<String, dynamic> fakeFolder(int id, String label, int color) =>
     {'folder_id': id, 'user_id': fakeAccountId, 'label': label, 'color': color};
+
+/// Commentaire tel que la table `commentaires` le donne.
+Map<String, dynamic> fakeComment(int id, String text,
+        {String author = 'lea', String pseudo = 'lea', bool hidden = false}) =>
+    {
+      'commentaire_id': id,
+      'recette_id': 'r1',
+      'auteur_id': author,
+      'texte': text,
+      'cree_le': '2026-11-03T10:00:00Z',
+      'masque': hidden,
+      'profils': {'pseudo': pseudo, 'photo': null},
+    };
+
+/// Fiche complète telle que la vue `v_recette_complete` la donne.
+Map<String, dynamic> fakeRecipeDetailsRow({String? author = 'eco'}) => {
+      'recette_id': 'r1',
+      'titre': 'Nouilles sautées',
+      'photo': '',
+      'etapes': "['Cuire', 'Servir']",
+      'duree_minute': 20,
+      'temps_bin_id': 1,
+      'ingredients': [
+        {'ingredient_id': 1, 'nom_ingredient': '200 g de lentilles'},
+        {'ingredient_id': 2, 'nom_ingredient': '2 carottes'},
+      ],
+      'equipements': <Object>[],
+      'allergenes': [
+        {'allergene_id': 1, 'libelle': 'gluten'},
+      ],
+      'occasions': <Object>[],
+      'regime': {'regime_id': 4, 'libelle': 'vegetarian'},
+      'type_plat': {'type_plat_id': 1, 'libelle': 'plat_principal'},
+      'auteur_id': author,
+      'auteur_pseudo': 'Ecodiet',
+      'auteur_officiel': true,
+      'portions': 2,
+    };

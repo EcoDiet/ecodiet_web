@@ -1,845 +1,280 @@
 import 'package:flutter/material.dart';
-import '../services/carbon_calculator.dart';
-import '../services/nutrition_calculator.dart';
-import '../services/season_calendar.dart';
-import '../services/ecodiet_api.dart';
-import '../services/favorites_service.dart';
-import '../models/recipe.dart';
-import '../models/user.dart';
+
+import '../services/goal_fit.dart';
+import '../utils/app_colors.dart';
+import '../utils/app_style.dart';
 import '../utils/responsive.dart';
+import '../utils/text_labels.dart' show notSavedMessage;
+import '../widgets/app_button.dart';
+import '../widgets/app_empty_state.dart';
+import '../widgets/app_message.dart';
+import 'profile/folder_dialogs.dart';
+import 'profile/goal_picker.dart';
+import 'recipe_infos/carbon_footprint_card.dart';
+import 'recipe_infos/folder_sheet.dart';
 import 'recipe_infos/goal_fit_card.dart';
 import 'recipe_infos/health_score_card.dart';
 import 'recipe_infos/micronutrient_card.dart';
-import 'recipe_infos/recipe_info_widgets.dart';
-import '../services/recipe_text.dart';
+import 'recipe_infos/recipe_content.dart';
+import 'recipe_infos/recipe_infos_controller.dart';
+import 'recipe_infos/recipe_infos_widgets.dart';
 import 'recipe_infos/reviews_section.dart';
-import '../services/taste_logic.dart' show recipeIngredientLines;
-import '../widgets/profile_avatar.dart';
-import '../widgets/cover_network_image.dart';
-import '../utils/text_labels.dart';
-import '../utils/app_colors.dart';
 
+/// Fiche complète d'une recette.
 class RecipeInfosPage extends StatefulWidget {
+  const RecipeInfosPage(
+      {super.key, this.id, this.description, this.controller});
+
   final String? id;
-  final String? title;
+
+  /// Type de plat donné par la carte d'où l'on vient.
   final String? description;
 
-  const RecipeInfosPage({
-    super.key,
-    this.id,
-    this.title,
-    this.description,
-  });
+  /// Injectable pour les tests ; sinon créé et libéré par la page.
+  final RecipeInfosController? controller;
 
   @override
   State<RecipeInfosPage> createState() => _RecipeInfosPageState();
 }
 
 class _RecipeInfosPageState extends State<RecipeInfosPage> {
-  final EcoDietApi _api = EcoDietApi();
-  late final VoidCallback _favoritesListener;
+  late final RecipeInfosController _c = widget.controller ??
+      RecipeInfosController(
+          recipeId: widget.id, fallbackType: widget.description);
 
-  bool isFavorite = false;
-  bool isLoading = true;
-  RecipeDetails? details;
-  List<UserFolder> _folders = [];
-
-  bool get _isFavorite => isFavorite;
+  static const double _maxWidth = 900;
+  static const double _photoHeight = 260;
 
   @override
   void initState() {
     super.initState();
-    _favoritesListener = () {
-      final id = details?.recipe.recipeId ?? widget.id;
-      if (id == null || !mounted) return;
-      final next = FavoritesService().isFavorite(id);
-      if (next != isFavorite) {
-        setState(() => isFavorite = next);
-      }
-    };
-    FavoritesService().addListener(_favoritesListener);
-    _loadRecipeDetails();
+    _c.addListener(_onChanged);
+    _c.load();
   }
 
   @override
   void dispose() {
-    FavoritesService().removeListener(_favoritesListener);
+    _c.removeListener(_onChanged);
+    if (widget.controller == null) _c.dispose();
     super.dispose();
   }
 
-  Future<void> _loadRecipeDetails() async {
-    if (widget.id == null) {
-      setState(() => isLoading = false);
-      return;
-    }
-
-    final recipeId = widget.id!;
-    // Fiche, favori et dossiers en parallèle plutôt qu'en série.
-    final (result, _, foldersResult) = await (
-      _api.getRecipeDetails(recipeId),
-      // Fiche ouverte directement (lien) : les favoris du compte ne sont
-      // peut-être pas encore lus.
-      FavoritesService().ensureLoaded(_api),
-      _api.getFolders(),
-    ).wait;
-    if (!mounted) return;
-
-    if (result != null) {
-      setState(() {
-        details = result;
-        isFavorite = FavoritesService().isFavorite(recipeId);
-        _folders = foldersResult;
-        isLoading = false;
-      });
-    } else {
-      setState(() => isLoading = false);
-    }
+  void _onChanged() {
+    if (mounted) setState(() {});
   }
+
+  void _back() => Navigator.pop(context);
 
   Future<void> _toggleFavorite() async {
-    if (details == null) return;
-
-    final r = details!.recipe;
-
-    if (!_api.isLoggedIn) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Connecte-toi pour enregistrer tes favoris.'),
-          duration: Duration(seconds: 3),
-        ),
-      );
-      return;
+    // Pris avant l'envoi : un refus se dit même après « Retour ».
+    final say = appMessenger(context);
+    if (!_c.isLoggedIn) {
+      return say('Connecte-toi pour enregistrer tes favoris.');
     }
-    // Bascule immédiate (le cœur suit FavoritesService), puis enregistrement.
-    final messenger = ScaffoldMessenger.of(context);
-    final saved =
-        await FavoritesService().setFavorite(r.recipeId, !isFavorite, _api);
-    if (!saved) {
-      messenger.showSnackBar(const SnackBar(content: Text(notSavedMessage)));
-    }
+    if (!await _c.toggleFavorite()) say(notSavedMessage);
   }
 
-  void _addToFolder() {
-    showModalBottomSheet<void>(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Ajouter à un dossier',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            if (_folders.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 20),
-                child: Center(child: Text('Aucun dossier créé')),
-              )
-            else
-              ..._folders.map((folder) => ListTile(
-                    leading: const Icon(Icons.folder, color: AppColors.green),
-                    title: Text(folder.label),
-                    onTap: () async {
-                      final messenger = ScaffoldMessenger.of(context);
-                      Navigator.pop(context);
-                      if (details != null && folder.folderId != null) {
-                        final success = await _api.addRecipeToFolder(
-                          folder.folderId!,
-                          details!.recipe.recipeId,
-                        );
-                        messenger.showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              success
-                                  ? 'Ajouté à "${folder.label}"'
-                                  : 'Erreur lors de l\'ajout',
-                            ),
-                          ),
-                        );
-                      }
-                    },
-                  )),
-            const SizedBox(height: 8),
-            Center(
-              child: TextButton.icon(
-                icon: const Icon(Icons.add),
-                label: const Text('Nouveau dossier'),
-                onPressed: () {
-                  Navigator.pop(context);
-                  _showCreateFolderDialog();
-                },
-              ),
-            ),
-            const SizedBox(height: 16),
-          ],
-        ),
-      ),
+  Future<void> _addToFolder() async {
+    final say = appMessenger(context);
+    final choice = await showFolderSheet(context, _c.folders);
+    if (choice == null || !mounted) return;
+    final folder = choice.folder;
+    if (folder == null) return _createFolder();
+    final added = await _c.addToFolder(folder);
+    say(added ? 'Ajouté à "${folder.label}"' : _notAdded);
+  }
+
+  static const _notAdded = 'Erreur lors de l\'ajout';
+
+  Future<void> _createFolder() async {
+    final say = appMessenger(context);
+    await showFolderDialog(
+      context,
+      title: 'Nouveau dossier',
+      confirmLabel: 'Créer',
+      onSubmit: (input) async {
+        if (!_c.isLoggedIn) return 'Connecte-toi pour créer un dossier.';
+        final result =
+            await _c.createFolder(input.label, input.color.toARGB32());
+        if (result == FolderCreation.refused) return notSavedMessage;
+        if (result == FolderCreation.recipeNotAdded) say(_notAdded);
+        return null;
+      },
     );
   }
-
-  void _showCreateFolderDialog() {
-    final controller = TextEditingController();
-    Color selectedColor = Colors.blue;
-    showDialog<void>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Nouveau dossier'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: controller,
-                decoration: const InputDecoration(
-                  labelText: 'Nom du dossier',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text('Couleur du dossier', style: TextStyle(fontSize: 12)),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 10,
-                children: [
-                  Colors.red,
-                  Colors.orange,
-                  Colors.amber,
-                  Colors.green,
-                  Colors.blue,
-                  const Color(0xFF87CEEB),
-                  Colors.purple,
-                  Colors.pink,
-                ].map((color) {
-                  return InkWell(
-                    onTap: () => setDialogState(() => selectedColor = color),
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: color,
-                        shape: BoxShape.circle,
-                        border: selectedColor == color
-                            ? Border.all(
-                                color: AppColors.text,
-                                width: 2.5,
-                              )
-                            : null,
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Annuler'),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                if (controller.text.trim().isNotEmpty) {
-                  final result = await _api.createFolder(
-                    label: controller.text.trim(),
-                    colorValue: selectedColor.toARGB32(),
-                  );
-                  if (result.isSuccess) {
-                    final createdFolder = result.data;
-                    final recipeId = details?.recipe.recipeId;
-                    if (createdFolder?.folderId != null &&
-                        recipeId != null &&
-                        recipeId.isNotEmpty) {
-                      await _api.addRecipeToFolder(
-                        createdFolder!.folderId!,
-                        recipeId,
-                      );
-                    }
-                    final foldersResult = await _api.getFolders();
-                    setState(() => _folders = foldersResult);
-                  }
-                  if (context.mounted) Navigator.pop(context);
-                }
-              },
-              child: const Text('Cr\u00e9er'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String get _recipeTitle =>
-      details?.recipe.title ?? widget.title ?? 'Titre de la recette';
-
-  /// Type de plat en français (« Plat principal »), sinon le régime
-  /// (« Végétarien »), sinon `null`.
-  String? get _recipeCategory {
-    final type = typeDisplayLabel(
-        displayLabel(details?.dishType?.label ?? widget.description ?? ''));
-    if (type.isNotEmpty) return type;
-    final diet = dietDisplayLabel(details?.diet?.label ?? '');
-    return diet.isEmpty ? null : diet;
-  }
-
-  /// Lignes avec quantités, même règle que le détail du swipe.
-  List<String> _ingredientLabels() => recipeIngredientLines(
-      details?.ingredients.map((i) => i.name) ?? const []);
-
-  /// Valeurs nutritionnelles et score santé (Ciqual), ou `null` sans
-  /// estimation fiable.
-  RecipeNutrition? _nutrition() => details == null
-      ? null
-      : NutritionCalculator.instance
-          .evaluate(details!.ingredients.map((i) => i.name));
-
-  /// Impact carbone estimé (Agribalyse), ou `null` sans estimation fiable.
-  RecipeCarbon? _carbon() => details == null
-      ? null
-      : CarbonCalculator.instance
-          .evaluate(details!.ingredients.map((i) => i.name));
-
-  List<String> _utensilLabels() =>
-      details?.utensils.map((e) => displayLabel(e.name)).toList() ?? [];
-
-  List<String> _occasionLabels() =>
-      details?.occasions.map((o) => displayLabel(o.label)).toList() ?? [];
-
-  List<String> _stepLabels() =>
-      parseSteps(details?.recipe.steps ?? '').map(frenchRecipeText).toList();
-
-  Widget _actionButtons(bool desktop) => RecipeActionButtons(
-        desktop: desktop,
-        isFavorite: _isFavorite,
-        onToggleFavorite: _toggleFavorite,
-        onAddToFolder: _addToFolder,
-      );
 
   @override
   Widget build(BuildContext context) {
     final desktop = isDesktop(context);
-
-    if (!desktop) {
-      return _buildMobileScaffold();
-    }
-
-    // ── Desktop layout ──────────────────────────────────────────────────────
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 900),
-            child: Column(
-              children: [
-                _buildDesktopHeader(),
-                Expanded(
-                  child: isLoading
-                      ? const Center(child: CircularProgressIndicator())
-                      : SingleChildScrollView(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 32, vertical: 16),
-                          child: _buildDesktopContent(),
-                        ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ── Mobile ─────────────────────────────────────────────────────────────────
-
-  Widget _buildMobileScaffold() {
-    if (isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-
+    final content = _c.content;
     return Scaffold(
       backgroundColor: AppColors.beige,
-      body: CustomScrollView(
-        slivers: [
-          _buildMobileSliverAppBar(),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                _buildMobileContent(),
-              ]),
-            ),
-          ),
-        ],
-      ),
+      body: content != null && !_c.isLoading
+          ? (desktop ? _desktopLayout(content) : _mobileLayout(content))
+          : _withBackButton(_c.isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : _unavailable()),
     );
   }
 
-  Widget _buildMobileSliverAppBar() {
-    final photo = details?.recipe.photo;
-    return SliverAppBar(
-      expandedHeight: 260,
-      pinned: true,
-      elevation: 0,
-      backgroundColor: AppColors.darkGreen,
-      leading: Padding(
-        padding: const EdgeInsets.all(8),
-        child: Material(
-          color: Colors.black26,
-          shape: const CircleBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                color: Colors.white, size: 18),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ),
-      ),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.all(8),
-          child: Material(
-            color: Colors.black26,
-            shape: const CircleBorder(),
-            clipBehavior: Clip.antiAlias,
-            child: IconButton(
-              icon: Icon(
-                _isFavorite
-                    ? Icons.favorite_rounded
-                    : Icons.favorite_border_rounded,
-                color: _isFavorite ? Colors.red[300] : Colors.white,
-                size: 22,
-              ),
-              tooltip:
-                  _isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris',
-              onPressed: _toggleFavorite,
-            ),
-          ),
-        ),
-        const SizedBox(width: 4),
-      ],
-      flexibleSpace: FlexibleSpaceBar(
-        centerTitle: true,
-        titlePadding: const EdgeInsets.fromLTRB(60, 0, 60, 14),
-        title: Text(
-          widget.title ?? '',
-          style: const TextStyle(
-              fontSize: 14, color: Colors.white, fontWeight: FontWeight.w600),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        background: Stack(
-          fit: StackFit.expand,
-          children: [
-            Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppColors.darkGreen, AppColors.green],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-              child: Center(
-                child: Icon(Icons.eco_rounded,
-                    size: 80, color: Colors.white.withValues(alpha: 0.12)),
-              ),
-            ),
-            if (photo != null && photo.isNotEmpty)
-              CoverNetworkImage(imageUrl: recipeImageUrl(photo)),
-            // Bottom scrim
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Container(
-                height: 100,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.bottomCenter,
-                    end: Alignment.topCenter,
-                    colors: [
-                      Colors.black.withValues(alpha: 0.55),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
+  /// L'API ne dit pas si la recette n'existe plus ou si la lecture a échoué.
+  Widget _unavailable() {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.l),
+        child: AppEmptyState(
+          icon: Icons.cloud_off_rounded,
+          title: 'Recette indisponible',
+          message: 'Vérifie ta connexion. La recette a peut-être aussi été '
+              'retirée par son auteur.',
+          onRetry: _c.load,
         ),
       ),
     );
   }
 
-  Widget _buildMobileContent() {
-    final ingredients = _ingredientLabels();
-    final utensils = _utensilLabels();
-    final occasions = _occasionLabels();
-    final steps = _stepLabels();
-    final category = _recipeCategory;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Titre
-        Text(
-          _recipeTitle,
-          style: const TextStyle(
-            fontSize: 26,
-            fontWeight: FontWeight.bold,
-            color: AppColors.text,
-            height: 1.2,
+  /// « Retour » en haut, puis [child] sur le reste de la page.
+  Widget _withBackButton(Widget child) {
+    return SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _maxWidth),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.s),
+                child: AppButton.quiet(
+                    label: 'Retour', icon: Icons.arrow_back, onPressed: _back),
+              ),
+              Expanded(child: child),
+            ],
           ),
         ),
-        if (details?.authorId case final authorId?) ...[
-          const SizedBox(height: 8),
-          AuthorLink(
-            userId: authorId,
-            pseudo: details?.authorPseudo,
-            photo: details?.authorPhoto,
-            official: details?.authorOfficial ?? false,
+      ),
+    );
+  }
+
+  Widget _mobileLayout(RecipeContent content) {
+    return CustomScrollView(
+      slivers: [
+        RecipePhotoBar(
+          title: content.title,
+          photo: content.photo,
+          isFavorite: _c.isFavorite,
+          onBack: _back,
+          onToggleFavorite: _toggleFavorite,
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+              AppSpacing.l, AppSpacing.xl, AppSpacing.l, AppSpacing.xxl),
+          sliver: SliverToBoxAdapter(
+            child: _parts([
+              RecipeHeading(content),
+              _scores(content),
+              if (RecipeTags.hasAny(content)) RecipeTags(content),
+              ..._recipe(content),
+              _actions(),
+              _reviews(content),
+            ]),
           ),
-        ],
-        // Catégorie pill
-        if (category != null && category.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-            decoration: BoxDecoration(
-              color: AppColors.green.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              category,
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.green,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ],
-        const SizedBox(height: 20),
-        // Info stats
-        _buildMobileInfoRow(),
-        const SizedBox(height: 16),
-        // Empreinte carbone
-        CarbonFootprintCard(carbon: _carbon()),
-        const SizedBox(height: 12),
-        HealthScoreCard(nutrition: _nutrition(), portions: details?.portions),
-        const SizedBox(height: 12),
-        MicronutrientCard(nutrition: _nutrition(), portions: details?.portions),
-        ..._goalFit(),
-
-        if (_hasMetaInlineData(occasions)) ...[
-          const SizedBox(height: 20),
-          _buildMetaInlineBar(occasions),
-        ],
-        if (ingredients.isNotEmpty) ...[
-          const SizedBox(height: 28),
-          RecipeListSection('Ingr\u00e9dients', ingredients),
-        ],
-
-        if (utensils.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          RecipeListSection('Équipements', utensils),
-        ],
-
-        if (steps.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          RecipeListSection('Étapes', steps, numbered: true),
-        ],
-
-        const SizedBox(height: 32),
-        // Boutons
-        _actionButtons(false),
-        ..._reviews(desktop: false),
+        ),
       ],
     );
   }
 
-  /// « Pour ton objectif », une fois la recette chargée.
-  List<Widget> _goalFit() {
-    final r = details;
-    if (r == null) return const [];
-    final lines = r.ingredients.map((i) => i.name).toList();
-    return [
-      const SizedBox(height: 12),
-      GoalFitCard(
-        nutrition: _nutrition(),
-        portions: r.portions,
-        carbon: _carbon(),
-        inSeason: SeasonCalendar.instance
-                .evaluate(lines, DateTime.now().month)
-                ?.inSeason ??
-            false,
-      ),
-    ];
-  }
-
-  /// Notes et commentaires, une fois la recette chargée.
-  List<Widget> _reviews({required bool desktop}) {
-    final r = details;
-    if (r == null) return const [];
-    return [
-      SizedBox(height: desktop ? 8 : 32),
-      RecipeReviewsSection(
-        key: ValueKey(r.recipe.recipeId),
-        recipeId: r.recipe.recipeId,
-        authorId: r.authorId,
-        desktop: desktop,
-      ),
-      const SizedBox(height: 24),
-    ];
-  }
-
-  Widget _buildMobileInfoRow() {
-    final durationStr = formatDuration(details?.recipe.durationMinutes ?? 0);
-    final difficulty = difficultyLabel(details?.recipe.durationMinutes ?? 0);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          InfoStat(Icons.access_time_rounded, 'Temps', durationStr),
-          const InfoDivider(),
-          InfoStat(Icons.signal_cellular_alt_rounded, 'Difficulté', difficulty),
-        ],
-      ),
-    );
-  }
-
-  bool _hasMetaInlineData(List<String> occasions) {
-    final hasAllergens = details != null && details!.allergens.isNotEmpty;
-    final hasType = details?.dishType?.label.trim().isNotEmpty ?? false;
-    final hasDiet = details?.diet?.label.trim().isNotEmpty ?? false;
-    return hasAllergens || hasType || hasDiet || occasions.isNotEmpty;
-  }
-
-  /// [wrap] : les pastilles passent à la ligne (colonne de l'ordinateur) au
-  /// lieu de défiler à l'horizontale (téléphone).
-  Widget _buildMetaInlineBar(List<String> occasions, {bool wrap = false}) {
-    final chips = <Widget>[];
-
-    // Une pastille par allergène : n'en montrer qu'un ferait croire à une
-    // personne allergique que la recette ne contient pas les autres.
-    final allergens = {
-      for (final a in details?.allergens ?? const <Allergen>[])
-        allergenDisplayLabel(a.label),
-    }..remove('');
-    for (final allergen in allergens) {
-      chips.add(MetaChip('Allergène', allergen, const Color(0xFFD94F3D)));
-    }
-    final typeRaw = details?.dishType?.label.trim() ?? '';
-    final type = typeDisplayLabel(displayLabel(typeRaw));
-    if (type.isNotEmpty) {
-      chips.add(MetaChip('Type', type, const Color(0xFF3F6FC6)));
-    }
-    final diet = dietDisplayLabel(details?.diet?.label ?? '');
-    if (diet.isNotEmpty) {
-      chips.add(MetaChip('Régime', diet, const Color(0xFF4F8D4F)));
-    }
-    if (occasions.isNotEmpty) {
-      final occasion = occasions.first;
-      chips.add(MetaChip(
-        'Occasion',
-        occasion.isEmpty
-            ? occasion
-            : occasion[0].toUpperCase() + occasion.substring(1),
-        const Color(0xFFCF8748),
-      ));
-    }
-
-    if (wrap) return Wrap(runSpacing: 8, children: chips);
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(children: chips),
-    );
-  }
-
-  // ── Desktop ────────────────────────────────────────────────────────────────
-
-  Widget _buildDesktopHeader() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      child: Row(
-        children: [
-          TextButton.icon(
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.arrow_back, size: 20),
-            label: const Text('Retour'),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.green,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDesktopContent() {
-    final ingredients = _ingredientLabels();
-    final utensils = _utensilLabels();
-    final occasions = _occasionLabels();
-    final steps = _stepLabels();
-    final category = _recipeCategory;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Photo puis la recette elle-même (ingrédients, étapes) à gauche ;
-        // titre, scores et actions à droite. Avant, ingrédients et étapes
-        // ne commençaient qu'après la colonne de droite, plus haute : un
-        // grand vide restait sous la photo.
+  /// La recette elle-même à gauche ; titre, scores et actions à droite. Les
+  /// avis prennent toute la largeur en dessous.
+  Widget _desktopLayout(RecipeContent content) {
+    return _withBackButton(SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xl, AppSpacing.s, AppSpacing.xl, AppSpacing.xxl),
+      child: _parts([
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.xl,
           children: [
             Expanded(
               flex: 5,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  RecipeImage(photo: details?.recipe.photo, height: 260),
-                  if (_hasMetaInlineData(occasions)) ...[
-                    const SizedBox(height: 16),
-                    _buildMetaInlineBar(occasions, wrap: true),
-                  ],
-                  if (ingredients.isNotEmpty || utensils.isNotEmpty) ...[
-                    const SizedBox(height: 24),
-                    _desktopPanel([
-                      if (ingredients.isNotEmpty)
-                        RecipeListSection('Ingrédients', ingredients),
-                      if (ingredients.isNotEmpty && utensils.isNotEmpty)
-                        const SizedBox(height: 24),
-                      if (utensils.isNotEmpty)
-                        RecipeListSection('Équipements', utensils),
-                    ]),
-                  ],
-                  if (steps.isNotEmpty) ...[
-                    const SizedBox(height: 24),
-                    _desktopPanel([
-                      RecipeListSection('Étapes', steps, numbered: true),
-                    ]),
-                  ],
-                ],
-              ),
+              child: _parts([
+                ClipRRect(
+                  borderRadius: AppRadius.card,
+                  child: SizedBox(
+                    height: _photoHeight,
+                    child: RecipePhoto(photo: content.photo),
+                  ),
+                ),
+                if (RecipeTags.hasAny(content)) RecipeTags(content, wrap: true),
+                ..._recipe(content),
+              ]),
             ),
-            const SizedBox(width: 24),
             Expanded(
               flex: 4,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _recipeTitle,
-                    style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.text,
-                    ),
-                  ),
-                  if (details?.authorId case final authorId?) ...[
-                    const SizedBox(height: 8),
-                    AuthorLink(
-                      userId: authorId,
-                      pseudo: details?.authorPseudo,
-                      photo: details?.authorPhoto,
-                      official: details?.authorOfficial ?? false,
-                    ),
-                  ],
-                  const SizedBox(height: 8),
-                  Text(
-                    category ?? 'D\u00e9tail de la recette',
-                    style: TextStyle(fontSize: 15, color: Colors.grey[600]),
-                  ),
-                  const SizedBox(height: 20),
-                  _buildInfoCards(),
-                  const SizedBox(height: 16),
-                  CarbonFootprintCard(carbon: _carbon()),
-                  const SizedBox(height: 12),
-                  HealthScoreCard(
-                      nutrition: _nutrition(), portions: details?.portions),
-                  const SizedBox(height: 12),
-                  MicronutrientCard(
-                      nutrition: _nutrition(), portions: details?.portions),
-                  ..._goalFit(),
-                  const SizedBox(height: 20),
-                  _actionButtons(true),
-                ],
-              ),
+              child: _parts([
+                RecipeHeading(content, noCategory: 'Détail de la recette'),
+                _scores(content),
+                _actions(),
+              ]),
             ),
           ],
         ),
-        const SizedBox(height: 24),
-        ..._reviews(desktop: true),
-      ],
+        _reviews(content),
+      ]),
+    ));
+  }
+
+  /// Parties les unes sous les autres, bien séparées.
+  Widget _parts(List<Widget> children) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xl,
+      children: children,
     );
   }
 
-  /// Carte blanche des listes de la fiche sur ordinateur (rien si vide).
-  Widget _desktopPanel(List<Widget> children) {
-    if (children.isEmpty) return const SizedBox.shrink();
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: children,
-      ),
-    );
-  }
-
-  // ── Shared helpers ─────────────────────────────────────────────────────────
-
-  Widget _buildInfoCards() {
-    final durationStr = formatDuration(details?.recipe.durationMinutes ?? 0);
-    final difficulty = difficultyLabel(details?.recipe.durationMinutes ?? 0);
-
-    return Row(
+  Widget _scores(RecipeContent content) {
+    final (nutrition, portions) = (content.nutrition, content.portions);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.m,
       children: [
-        InfoCard(
-          icon: Icons.access_time,
-          label: 'Temps',
-          value: durationStr,
-          color: AppColors.green,
-        ),
-        const SizedBox(width: 12),
-        InfoCard(
-          icon: Icons.trending_up,
-          label: 'Difficulté',
-          value: difficulty,
-          color: AppColors.green,
-        ),
+        RecipeStats(content),
+        CarbonFootprintCard(carbon: content.carbon),
+        HealthScoreCard(nutrition: nutrition, portions: portions),
+        MicronutrientCard(nutrition: nutrition, portions: portions),
+        if (_c.canSetGoal)
+          ValueListenableBuilder(
+            valueListenable: currentGoal,
+            builder: (context, goal, _) => GoalFitCard(
+              goal: goal,
+              onChoose: () => chooseGoal(context),
+              nutrition: nutrition,
+              portions: portions,
+              carbon: content.carbon,
+              inSeason: content.inSeason,
+            ),
+          ),
       ],
     );
+  }
+
+  /// Ingrédients, équipements et étapes ; rien à la place d'une liste vide.
+  List<Widget> _recipe(RecipeContent content) => [
+        if (content.ingredients.isNotEmpty || content.utensils.isNotEmpty)
+          RecipeIngredientsCard(content),
+        if (content.steps.isNotEmpty) RecipeStepsCard(content),
+      ];
+
+  Widget _actions() {
+    return RecipeActions(
+      isFavorite: _c.isFavorite,
+      onToggleFavorite: _toggleFavorite,
+      onAddToFolder: _addToFolder,
+    );
+  }
+
+  Widget _reviews(RecipeContent content) {
+    return RecipeReviewsSection(
+        recipeId: content.id, authorId: content.details.authorId);
   }
 }

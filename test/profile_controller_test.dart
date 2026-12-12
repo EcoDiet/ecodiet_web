@@ -8,6 +8,7 @@ import 'package:eco_diet_v0/services/supabase_account.dart'
     show AccountException;
 import 'package:eco_diet_v0/utils/text_labels.dart'
     show countLabel, notSavedMessage;
+import 'package:eco_diet_v0/widgets/app_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -274,7 +275,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Créer'));
       await tester.pumpAndSettle();
-      expect(find.text('Créer un nouveau dossier'), findsOneWidget,
+      expect(find.widgetWithText(AppDialog, 'Nouveau dossier'), findsOneWidget,
           reason: 'nom vide : la boîte reste ouverte');
 
       await tester.enterText(find.byType(TextField), 'Desserts');
@@ -297,7 +298,8 @@ void main() {
             ? find.byTooltip('Créer un dossier')
             : find.text('Nouveau dossier'));
         await tester.pumpAndSettle();
-        expect(find.text('Créer un nouveau dossier'), findsOneWidget);
+        expect(
+            find.widgetWithText(AppDialog, 'Nouveau dossier'), findsOneWidget);
       }
 
       testWidgets('$device : créer un dossier, nom et couleur', (tester) async {

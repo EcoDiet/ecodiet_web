@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../services/ecodiet_api.dart';
 import '../../models/home_models.dart';
 import '../../services/recipe_filtering.dart';
-import '../recipe_infos/recipe_info_widgets.dart' show InfoDivider, InfoStat;
 import '../../services/recipe_text.dart';
 import '../../services/taste_logic.dart';
 import '../../widgets/cover_network_image.dart';
@@ -125,21 +124,21 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
                       ),
                       child: Row(
                         children: [
-                          InfoStat(
+                          _InfoStat(
                               Icons.timer_outlined,
                               'Temps',
                               minutes != null && minutes > 0
                                   ? formatDuration(minutes)
                                   : '—'),
-                          const InfoDivider(),
-                          InfoStat(
+                          const _InfoDivider(),
+                          _InfoStat(
                               Icons.trending_up_rounded,
                               'Difficulté',
                               minutes != null && minutes > 0
                                   ? difficultyLabel(minutes)
                                   : '—'),
-                          const InfoDivider(),
-                          InfoStat(Icons.shopping_basket_outlined,
+                          const _InfoDivider(),
+                          _InfoStat(Icons.shopping_basket_outlined,
                               'Ingrédients', '${ingredients.length}'),
                         ],
                       ),
@@ -288,6 +287,50 @@ class _Header extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Statistique (icône, valeur, libellé) de la ligne de chiffres.
+class _InfoStat extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  const _InfoStat(this.icon, this.label, this.value);
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        children: [
+          Icon(icon, color: AppColors.green, size: 22),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+              color: AppColors.text,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: Colors.grey),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Séparateur vertical entre deux `_InfoStat`.
+class _InfoDivider extends StatelessWidget {
+  const _InfoDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(width: 1, height: 40, color: const Color(0xFFEEEEEE));
   }
 }
 

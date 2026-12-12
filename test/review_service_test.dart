@@ -1,9 +1,8 @@
 import 'dart:io';
 
-import 'package:eco_diet_v0/pages/recipe_infos/reviews_section.dart'
-    show formatRating;
 import 'package:eco_diet_v0/services/review_service.dart';
 import 'package:eco_diet_v0/utils/relative_date.dart';
+import 'package:eco_diet_v0/utils/text_labels.dart' show formatRating;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

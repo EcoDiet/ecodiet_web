@@ -59,7 +59,7 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _createFolder() async {
     final input = await showFolderDialog(
       context,
-      title: 'Créer un nouveau dossier',
+      title: 'Nouveau dossier',
       confirmLabel: 'Créer',
       hint: 'Ex: Mes recettes rapides',
     );

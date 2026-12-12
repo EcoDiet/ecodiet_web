@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/ecodiet_api.dart' show recipeImageUrl;
 import '../utils/app_colors.dart';
+import '../utils/app_style.dart';
 
 const _green = AppColors.green;
 
@@ -62,31 +63,27 @@ class AuthorLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = pseudo;
     if (p == null) {
-      return Text("Recette d'un membre",
-          style: TextStyle(fontSize: 13, color: Colors.grey[700]));
+      return Text("Recette d'un membre", style: AppTextStyles.detail);
     }
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: AppRadius.field,
         onTap: () =>
             Navigator.pushNamed(context, '/user', arguments: {'id': userId}),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               ProfileAvatar(pseudo: p, photo: photo, radius: 14),
-              const SizedBox(width: 8),
-              Text.rich(
-                TextSpan(children: [
+              const SizedBox(width: AppSpacing.s),
+              Flexible(
+                child: Text.rich(TextSpan(children: [
+                  TextSpan(text: 'par ', style: AppTextStyles.detail),
                   TextSpan(
-                      text: 'par ', style: TextStyle(color: Colors.grey[700])),
-                  TextSpan(
-                    text: '@$p',
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w600, color: _green),
-                  ),
+                      text: '@$p',
+                      style: AppTextStyles.bodyStrong.copyWith(color: _green)),
                   if (official) ...[
                     const TextSpan(text: ' '),
                     const WidgetSpan(
@@ -94,8 +91,7 @@ class AuthorLink extends StatelessWidget {
                       child: OfficialBadge(),
                     ),
                   ],
-                ]),
-                style: const TextStyle(fontSize: 14),
+                ])),
               ),
             ],
           ),

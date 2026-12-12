@@ -67,6 +67,9 @@ abstract final class AppRadius {
   /// Champs, messages brefs et menus.
   static const field = BorderRadius.all(Radius.circular(14));
 
+  /// Barres de part ou de progression.
+  static const bar = BorderRadius.all(Radius.circular(4));
+
   /// Bord d'un panneau qui s'ouvre sur la page (filtres).
   static const sheet = Radius.circular(24);
 }
@@ -88,6 +91,9 @@ abstract final class AppSizes {
   static const double field = 48;
   static const double smallIcon = 18;
   static const double icon = 22;
+
+  /// Hauteur d'une barre de part ou de progression.
+  static const double bar = 8;
 
   /// Icône d'un écran vide.
   static const double largeIcon = 34;

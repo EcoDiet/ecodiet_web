@@ -1,19 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../services/nutrition_calculator.dart';
-import '../../widgets/health_badge.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import 'score_card.dart';
 
-const _green = AppColors.green;
-const _dark = AppColors.text;
-
-/// « 12,5 » : nombre à la française.
-String _fr(double value, {int decimals = 1}) =>
-    value.toStringAsFixed(decimals).replaceAll('.', ',');
-
-/// Score santé sur la fiche recette : la note, puis, en dépliant, les valeurs
-/// nutritionnelles pour 100 g et par portion.
-class HealthScoreCard extends StatefulWidget {
+/// Score santé : la note et les calories. Déplié : les valeurs nutritionnelles
+/// pour 100 g et par portion.
+class HealthScoreCard extends StatelessWidget {
   const HealthScoreCard({super.key, this.nutrition, this.portions});
 
   /// `null` si trop d'ingrédients sont inconnus.
@@ -23,153 +17,101 @@ class HealthScoreCard extends StatefulWidget {
   final int? portions;
 
   @override
-  State<HealthScoreCard> createState() => _HealthScoreCardState();
-}
-
-class _HealthScoreCardState extends State<HealthScoreCard> {
-  bool _open = false;
-
-  @override
   Widget build(BuildContext context) {
-    final n = widget.nutrition;
-    final portions = widget.portions;
-    final grade = n?.grade;
-    final portion = n != null && portions != null && portions > 0
-        ? n.perPortion(portions)
-        : null;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
+    final (n, portions) = (nutrition, this.portions);
+    const icon = Icons.favorite_outline_rounded;
+    const title = 'Score santé';
+    if (n == null) {
+      return const ScoreCard(
+          icon: icon, title: title, subtitle: 'Estimation indisponible');
+    }
+    final grade = n.grade;
+    final portion =
+        portions != null && portions > 0 ? n.perPortion(portions) : null;
+    return ScoreCard(
+      icon: icon,
+      title: title,
+      subtitle: '${grade.label} · méthode Nutri-Score',
+      value: '${(portion ?? n.per100g).kcal.round()} kcal',
+      unit: portion != null ? 'par portion' : 'pour 100 g',
+      grade: (letter: grade.letter, color: grade.color),
+      details: (_) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          InkWell(
-            onTap: n == null ? null : () => setState(() => _open = !_open),
-            borderRadius: BorderRadius.circular(8),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: _green.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(Icons.favorite_outline_rounded,
-                      color: _green, size: 24),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Score santé',
-                          style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: _dark)),
-                      Text(
-                        grade == null
-                            ? 'Estimation indisponible'
-                            : '${grade.label} · méthode Nutri-Score',
-                        style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-                      ),
-                    ],
-                  ),
-                ),
-                if (n != null) ...[
-                  const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        '${(portion ?? n.per100g).kcal.round()} kcal',
-                        style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: _green),
-                      ),
-                      Text(portion != null ? 'par portion' : 'pour 100 g',
-                          style:
-                              TextStyle(fontSize: 12, color: Colors.grey[700])),
-                    ],
-                  ),
-                  const SizedBox(width: 10),
-                  GradeDot(letter: grade!.letter, color: grade.color),
-                  Icon(_open ? Icons.expand_less : Icons.expand_more,
-                      color: Colors.grey[600]),
-                ],
-              ],
-            ),
+          _NutritionTable(per100g: n.per100g, portion: portion),
+          const SizedBox(height: AppSpacing.m),
+          Text(
+            'Estimation à partir des ingrédients crus (table Ciqual de '
+            "l'ANSES), avec la méthode de calcul du Nutri-Score 2023. "
+            "Ce n'est pas le logo officiel, et pas un conseil médical.",
+            style: AppTextStyles.detail,
           ),
-          if (n != null && _open) ...[
-            const SizedBox(height: 12),
-            _table(n.per100g, portion),
-            const SizedBox(height: 10),
-            Text(
-              'Estimation à partir des ingrédients crus (table Ciqual de '
-              "l'ANSES), avec la méthode de calcul du Nutri-Score 2023. "
-              "Ce n'est pas le logo officiel, et pas un conseil médical.",
-              style: TextStyle(fontSize: 11, color: Colors.grey[600]),
-            ),
-          ],
         ],
       ),
     );
   }
+}
 
-  Widget _table(NutritionFacts per100g, NutritionFacts? portion) {
-    TableRow row(String label, double Function(NutritionFacts) value,
-        {String unit = 'g',
-        int decimals = 1,
-        bool sub = false,
-        bool head = false}) {
-      final style = TextStyle(
-        fontSize: 13,
-        fontWeight: head ? FontWeight.w600 : FontWeight.normal,
-        color: sub ? Colors.grey[700] : _dark,
-      );
-      String cell(NutritionFacts f) =>
-          '${_fr(value(f), decimals: decimals)} $unit';
-      return TableRow(children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(sub ? 12 : 0, 3, 8, 3),
-          child: Text(label, style: style),
-        ),
-        Text(cell(per100g), style: style, textAlign: TextAlign.right),
-        if (portion != null)
-          Text(cell(portion), style: style, textAlign: TextAlign.right),
-      ]);
-    }
+class _NutritionTable extends StatelessWidget {
+  const _NutritionTable({required this.per100g, required this.portion});
 
-    final header = TextStyle(fontSize: 12, color: Colors.grey[700]);
+  final NutritionFacts per100g;
+  final NutritionFacts? portion;
+
+  @override
+  Widget build(BuildContext context) {
     return Table(
       columnWidths: const {0: FlexColumnWidth(2)},
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       children: [
-        TableRow(children: [
-          const SizedBox(),
-          Text('Pour 100 g', style: header, textAlign: TextAlign.right),
-          if (portion != null)
-            Text('Par portion', style: header, textAlign: TextAlign.right),
-        ]),
-        row('Énergie', (f) => f.kcal, unit: 'kcal', decimals: 0, head: true),
-        row('Protéines', (f) => f.proteins),
-        row('Glucides', (f) => f.carbs),
-        row('dont sucres', (f) => f.sugars, sub: true),
-        row('Lipides', (f) => f.fat),
-        row('dont acides gras saturés', (f) => f.saturatedFat, sub: true),
-        row('Fibres', (f) => f.fiber),
-        row('Sel', (f) => f.salt, decimals: 2),
+        _row(
+            '',
+            [
+              'Pour 100 g',
+              if (portion != null) 'Par portion',
+            ],
+            AppTextStyles.detail),
+        _values('Énergie', (f) => f.kcal,
+            unit: 'kcal', decimals: 0, style: AppTextStyles.label),
+        _values('Protéines', (f) => f.proteins),
+        _values('Glucides', (f) => f.carbs),
+        _values('dont sucres', (f) => f.sugars, sub: true),
+        _values('Lipides', (f) => f.fat),
+        _values('dont acides gras saturés', (f) => f.saturatedFat, sub: true),
+        _values('Fibres', (f) => f.fiber),
+        _values('Sel', (f) => f.salt, decimals: 2),
       ],
     );
+  }
+
+  /// [sub] : détail de la ligne du dessus, en retrait.
+  TableRow _values(String label, double Function(NutritionFacts) value,
+      {String unit = 'g',
+      int decimals = 1,
+      bool sub = false,
+      TextStyle? style}) {
+    String cell(NutritionFacts facts) =>
+        '${value(facts).toStringAsFixed(decimals).replaceAll('.', ',')} $unit';
+    return _row(
+        label,
+        [cell(per100g), if (portion case final portion?) cell(portion)],
+        style ??
+            (sub
+                ? AppTextStyles.detail
+                : AppTextStyles.detail.copyWith(color: AppColors.text)),
+        indent: sub ? AppSpacing.m : 0);
+  }
+
+  TableRow _row(String label, List<String> cells, TextStyle style,
+      {double indent = 0}) {
+    return TableRow(children: [
+      Padding(
+        padding: EdgeInsets.fromLTRB(
+            indent, AppSpacing.xs, AppSpacing.s, AppSpacing.xs),
+        child: Text(label, style: style),
+      ),
+      for (final cell in cells)
+        Text(cell, style: style, textAlign: TextAlign.right),
+    ]);
   }
 }
