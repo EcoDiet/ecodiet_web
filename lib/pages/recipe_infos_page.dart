@@ -649,12 +649,14 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   Widget _buildMetaInlineBar(List<String> occasions, {bool wrap = false}) {
     final chips = <Widget>[];
 
-    if (recette != null && recette!.allergenes.isNotEmpty) {
-      chips.add(MetaChip(
-        'Allergène',
-        allergenDisplayLabel(recette!.allergenes.first.libelle),
-        const Color(0xFFD94F3D),
-      ));
+    // Une pastille par allergène : n'en montrer qu'un ferait croire à une
+    // personne allergique que la recette ne contient pas les autres.
+    final allergens = {
+      for (final a in recette?.allergenes ?? const <Allergene>[])
+        allergenDisplayLabel(a.libelle),
+    }..remove('');
+    for (final allergen in allergens) {
+      chips.add(MetaChip('Allergène', allergen, const Color(0xFFD94F3D)));
     }
     final typeRaw = recette?.typePlat?.libelle.trim() ?? '';
     final type = typeDisplayLabel(displayLabel(typeRaw));
