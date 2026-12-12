@@ -1,4 +1,4 @@
-import 'package:eco_diet_v0/pages/create_account/onboarding_widgets.dart';
+import 'package:eco_diet_v0/pages/create_account/password_strength.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

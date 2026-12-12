@@ -3,87 +3,35 @@ import 'package:flutter/material.dart';
 import 'onboarding_options.dart';
 import '../../utils/app_colors.dart';
 
-/// Panneau gauche (desktop) : logo, accroche et indicateur d'étapes.
-class OnboardingBrandingPanel extends StatelessWidget {
-  final int currentStep;
-  final VoidCallback onLogoTap;
+/// Cadre des étapes 1 à 5 : contenu défilant, aligné à gauche.
+class OnboardingStepBody extends StatelessWidget {
+  final List<Widget> children;
 
-  const OnboardingBrandingPanel({
-    super.key,
-    required this.currentStep,
-    required this.onLogoTap,
-  });
+  const OnboardingStepBody({super.key, required this.children});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: AppColors.darkGreen,
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          GestureDetector(
-            onTap: onLogoTap,
-            child: Image.asset('lib/assets/logo/EcoDiet-Logo-beige.png',
-                height: 200, semanticLabel: 'Logo EcoDiet'),
-          ),
-          const SizedBox(height: 20),
-          const Text(
-            'Mangez sainement, naturellement.',
-            style: TextStyle(color: AppColors.paleGreen, fontSize: 16),
-          ),
-          const SizedBox(height: 48),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            decoration: BoxDecoration(
-              border: Border.all(color: AppColors.sidebarDivider),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: const Text(
-              'Des recettes saines pour la planète',
-              style: TextStyle(color: AppColors.paleGreen, fontSize: 13),
-            ),
-          ),
-          const SizedBox(height: 48),
-          // Indicateur d'étapes animé
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(onboardingStepTitles.length, (i) {
-              final isActive = i == currentStep;
-              final isDone = i < currentStep;
-              return Row(
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeInOut,
-                    width: isActive ? 28 : 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: isDone
-                          ? AppColors.lightGreen
-                          : isActive
-                              ? AppColors.paleGreen
-                              : AppColors.sidebarDivider,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                  if (i < onboardingStepTitles.length - 1)
-                    const SizedBox(width: 6),
-                ],
-              );
-            }),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Étape ${currentStep + 1} sur ${onboardingStepTitles.length}',
-            style: const TextStyle(
-              color: AppColors.paleGreen,
-              fontSize: 12,
-            ),
-          ),
-        ],
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
       ),
     );
   }
+}
+
+/// Question ou explication en haut d'une étape.
+class OnboardingIntro extends StatelessWidget {
+  final String text;
+
+  const OnboardingIntro({super.key, required this.text});
+
+  @override
+  Widget build(BuildContext context) => Text(
+        text,
+        style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+      );
 }
 
 /// Libellé de champ du formulaire.
@@ -436,87 +384,6 @@ class _EmojiChoiceChip extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Score de robustesse de 0 à 4 : longueur ≥ 8, majuscule, chiffre, symbole.
-int passwordStrength(String pwd) {
-  int strength = 0;
-  if (pwd.length >= 8) strength++;
-  if (pwd.contains(RegExp(r'[A-Z]'))) strength++;
-  if (pwd.contains(RegExp(r'[0-9]'))) strength++;
-  if (pwd.contains(RegExp(r'[!@#\$%^&*(),.?":{}|<>]'))) strength++;
-  return strength;
-}
-
-class PasswordStrengthIndicator extends StatefulWidget {
-  final TextEditingController controller;
-
-  const PasswordStrengthIndicator({super.key, required this.controller});
-
-  @override
-  State<PasswordStrengthIndicator> createState() =>
-      PasswordStrengthIndicatorState();
-}
-
-class PasswordStrengthIndicatorState extends State<PasswordStrengthIndicator> {
-  @override
-  void initState() {
-    super.initState();
-    widget.controller.addListener(_rebuild);
-  }
-
-  @override
-  void dispose() {
-    widget.controller.removeListener(_rebuild);
-    super.dispose();
-  }
-
-  void _rebuild() {
-    if (mounted) setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final pwd = widget.controller.text;
-    if (pwd.isEmpty) return const SizedBox.shrink();
-
-    final strength = passwordStrength(pwd);
-
-    final colors = [
-      Colors.red[400]!,
-      Colors.orange[400]!,
-      AppColors.lightGreen,
-      AppColors.green,
-    ];
-    final labels = ['Faible', 'Moyen', 'Bon', 'Excellent'];
-
-    return Row(
-      children: [
-        ...List.generate(
-          4,
-          (i) => Expanded(
-            child: Container(
-              height: 4,
-              margin: EdgeInsets.only(right: i < 3 ? 4 : 0),
-              decoration: BoxDecoration(
-                color: i < strength ? colors[strength - 1] : Colors.grey[200],
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Text(
-          strength > 0 ? labels[strength - 1] : '',
-          style: TextStyle(
-            fontSize: 11,
-            color: strength > 0 ? colors[strength - 1] : Colors.transparent,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
     );
   }
 }
