@@ -35,6 +35,12 @@ abstract final class AppColors {
   /// Bordure beige.
   static const beigeBorder = Color(0xFFD9CFBB);
 
+  /// Bordure des champs de saisie.
+  static const fieldBorder = Color(0xFFB8C9B6);
+
+  /// Trait entre deux lignes d'une même carte.
+  static const cardDivider = Color(0xFFEEE8DA);
+
   /// Texte principal.
   static const text = Color(0xFF1F2E1F);
 

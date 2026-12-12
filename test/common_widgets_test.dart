@@ -1,0 +1,290 @@
+import 'package:eco_diet_v0/utils/app_colors.dart';
+import 'package:eco_diet_v0/utils/app_style.dart';
+import 'package:eco_diet_v0/widgets/app_button.dart';
+import 'package:eco_diet_v0/widgets/app_card.dart';
+import 'package:eco_diet_v0/widgets/app_dialog.dart';
+import 'package:eco_diet_v0/widgets/app_empty_state.dart';
+import 'package:eco_diet_v0/widgets/app_list_card.dart';
+import 'package:eco_diet_v0/widgets/app_message.dart';
+import 'package:eco_diet_v0/widgets/app_pill.dart';
+import 'package:eco_diet_v0/widgets/app_text_field.dart';
+import 'package:eco_diet_v0/widgets/section_title.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+// Pièces communes du style « Doux » : ce que toutes les pages attendent
+// d'elles (action, zone à toucher, lecteurs d'écran, textes longs).
+
+Future<void> _pump(WidgetTester tester, Widget child,
+    {double width = 400, double textScale = 1}) async {
+  tester.view.physicalSize = Size(width, 800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(MaterialApp(
+    // Ordinateur : là où Material rétrécit ses boutons.
+    theme: ThemeData(visualDensity: VisualDensity.compact),
+    builder: (context, page) => MediaQuery(
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.linear(textScale)),
+      child: page!,
+    ),
+    home: Scaffold(body: Align(alignment: Alignment.topLeft, child: child)),
+  ));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  group('AppButton', () {
+    final buttons = <String, AppButton Function(VoidCallback?)>{
+      'principal': (f) =>
+          AppButton.primary(label: 'Aller', icon: Icons.add, onPressed: f),
+      'secondaire': (f) => AppButton.secondary(label: 'Aller', onPressed: f),
+      'discret': (f) => AppButton.quiet(label: 'Aller', onPressed: f),
+      'dangereux': (f) => AppButton.danger(label: 'Aller', onPressed: f),
+    };
+    for (final MapEntry(key: name, value: build) in buttons.entries) {
+      testWidgets('$name : 44 px au moins, rond, une action', (tester) async {
+        var taps = 0;
+        await _pump(tester, build(() => taps++));
+        expect(tester.getSize(find.byType(AppButton)).height,
+            greaterThanOrEqualTo(AppSizes.touchTarget));
+        final style = tester
+            .widget<ButtonStyleButton>(find.bySubtype<ButtonStyleButton>())
+            .style!;
+        expect(style.shape!.resolve({}), isA<StadiumBorder>());
+        await tester.tap(find.text('Aller'));
+        expect(taps, 1);
+        final semantics = tester.getSemantics(find.text('Aller'));
+        expect(semantics, isSemantics(isButton: true, label: 'Aller'));
+      });
+
+      testWidgets('$name : inactif sans action', (tester) async {
+        await _pump(tester, build(null));
+        expect(
+            tester.getSemantics(find.text('Aller')),
+            isSemantics(
+                isButton: true, isEnabled: false, hasEnabledState: true));
+      });
+    }
+
+    testWidgets('texte long et agrandi : passe à la ligne', (tester) async {
+      await _pump(
+          tester,
+          AppButton.primary(
+              label: 'Enregistrer toutes les modifications du dossier',
+              icon: Icons.add,
+              onPressed: () {}),
+          width: 240,
+          textScale: 2);
+      expect(tester.takeException(), isNull);
+      expect(
+          tester.getSize(find.byType(AppButton)).width, lessThanOrEqualTo(240));
+    });
+  });
+
+  group('AppIconButton', () {
+    testWidgets('44 px, nommé pour les lecteurs d écran', (tester) async {
+      var taps = 0;
+      await _pump(
+          tester,
+          AppIconButton.primary(
+              icon: Icons.add,
+              tooltip: 'Créer un dossier',
+              onPressed: () => taps++));
+      expect(tester.getSize(find.byType(IconButton)), const Size.square(44));
+      await tester.tap(find.byTooltip('Créer un dossier'));
+      expect(taps, 1);
+      expect(tester.getSemantics(find.byType(IconButton)),
+          isSemantics(isButton: true, tooltip: 'Créer un dossier'));
+    });
+
+    testWidgets('occupé : plus rien à toucher', (tester) async {
+      var taps = 0;
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        home: AppIconButton(
+            icon: Icons.delete_outline,
+            tooltip: 'Supprimer',
+            busy: true,
+            onPressed: () => taps++),
+      ));
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byIcon(Icons.delete_outline), findsNothing);
+      await tester.tap(find.byTooltip('Supprimer'), warnIfMissed: false);
+      expect(taps, 0);
+    });
+  });
+
+  testWidgets('AppCard : cliquable seulement avec une action', (tester) async {
+    await _pump(tester, const AppCard(child: Text('fixe')));
+    expect(find.byType(InkWell), findsNothing);
+
+    var taps = 0;
+    await _pump(
+        tester, AppCard(onTap: () => taps++, child: const Text('ouvrir')));
+    await tester.tap(find.text('ouvrir'));
+    expect(taps, 1);
+  });
+
+  testWidgets('AppListCard : une ligne est un seul bouton, lue en entier',
+      (tester) async {
+    final opened = <String>[];
+    await _pump(
+        tester,
+        AppListCard(children: [
+          AppListRow(
+              icon: Icons.restaurant,
+              title: 'Régime',
+              subtitle: 'Végétarien',
+              onTap: () => opened.add('régime')),
+          AppListRow(
+              icon: Icons.logout,
+              title: 'Déconnexion',
+              danger: true,
+              onTap: () => opened.add('déconnexion')),
+        ]));
+    expect(find.byType(Divider), findsOneWidget, reason: 'entre deux lignes');
+    expect(
+        tester.getSemantics(find.text('Régime')),
+        isSemantics(
+            isButton: true, hasTapAction: true, label: 'Régime\nVégétarien'));
+    for (final row in tester.widgetList(find.byType(AppListRow))) {
+      expect(tester.getSize(find.byWidget(row)).height,
+          greaterThanOrEqualTo(AppSizes.touchTarget));
+    }
+    await tester.tap(find.text('Végétarien'));
+    await tester.tap(find.text('Déconnexion'));
+    expect(opened, ['régime', 'déconnexion']);
+  });
+
+  testWidgets('SectionTitle : un titre, même hauteur avec ou sans action',
+      (tester) async {
+    await _pump(tester, const SectionTitle('Mes préférences'));
+    expect(tester.getSemantics(find.text('Mes préférences')),
+        isSemantics(isHeader: true));
+    final alone = tester.getSize(find.byType(SectionTitle)).height;
+
+    await _pump(
+        tester,
+        SectionTitle('Mes dossiers',
+            action: AppButton.primary(label: 'Nouveau', onPressed: () {})));
+    expect(tester.getSize(find.byType(SectionTitle)).height, alone);
+  });
+
+  testWidgets('AppPill : un texte long passe à la ligne', (tester) async {
+    await _pump(
+        tester,
+        const AppPill(
+            icon: Icons.eco, label: 'Préférences indisponibles pour le moment'),
+        width: 180);
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(AppPill)).height, greaterThan(40));
+  });
+
+  testWidgets('AppEmptyState : titre, puis quoi faire', (tester) async {
+    await _pump(
+        tester,
+        const AppEmptyState(
+            icon: Icons.folder,
+            title: 'Aucun dossier',
+            message: 'Crée-en un.'));
+    expect(tester.getTopLeft(find.text('Crée-en un.')).dy,
+        greaterThan(tester.getTopLeft(find.text('Aucun dossier')).dy));
+    expect(tester.getSize(find.byType(AppCard)).width, 400);
+  });
+
+  testWidgets('AppTextField : libellé visible et lu avec le champ',
+      (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await _pump(tester,
+        AppTextField(controller: controller, label: 'Prénom', hint: 'Ana'));
+    expect(find.text('Prénom'), findsOneWidget);
+    expect(tester.getSize(find.byType(TextField)).height,
+        greaterThanOrEqualTo(AppSizes.field));
+    expect(find.bySemanticsLabel(RegExp('Prénom')), findsOneWidget,
+        reason: 'une seule fois');
+    expect(tester.getSemantics(find.byType(EditableText)),
+        isSemantics(isTextField: true));
+    expect(tester.getSemantics(find.byType(EditableText)).label,
+        contains('Prénom'));
+    await tester.enterText(find.byType(AppTextField), 'Zoé');
+    expect(controller.text, 'Zoé');
+  });
+
+  testWidgets('AppDialog : petit écran et grand texte, tout reste accessible',
+      (tester) async {
+    await _pump(
+        tester,
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (context) => AppDialog(
+                title: 'Titre',
+                content: Text('Une longue explication. ' * 60),
+                actions: [
+                  AppButton.quiet(
+                      label: 'Annuler',
+                      onPressed: () => Navigator.pop(context)),
+                  AppButton.primary(label: 'Enregistrer', onPressed: () {}),
+                ],
+              ),
+            ),
+            child: const Text('ouvrir'),
+          ),
+        ),
+        width: 320,
+        textScale: 1.5);
+    await tester.tap(find.text('ouvrir'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(find.text('Titre'), findsNothing);
+  });
+
+  for (final width in [360.0, 1280.0]) {
+    testWidgets('message bref sur $width px : lisible, sans déborder',
+        (tester) async {
+      await _pump(
+          tester,
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showAppMessage(context, 'Profil enregistré.'),
+              child: const Text('montrer'),
+            ),
+          ),
+          width: width);
+      await tester.tap(find.text('montrer'));
+      await tester.pumpAndSettle();
+      expect(find.text('Profil enregistré.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  test('textes lisibles : contraste de 4,5 au moins', () {
+    double contrast(Color a, Color b) {
+      final l = [a.computeLuminance(), b.computeLuminance()]..sort();
+      return (l[1] + 0.05) / (l[0] + 0.05);
+    }
+
+    for (final (text, background) in [
+      (Colors.white, AppColors.green),
+      (Colors.white, AppColors.error),
+      (Colors.white, AppColors.text),
+      (AppColors.green, Colors.white),
+      (AppColors.green, AppColors.beige),
+      (AppColors.error, Colors.white),
+      (AppColors.muted, Colors.white),
+      (AppColors.muted, AppColors.beige),
+      (AppColors.deepGreen, AppColors.greenTint),
+      (AppColors.orangeText, AppColors.orangeTint),
+    ]) {
+      expect(contrast(text, background), greaterThanOrEqualTo(4.5),
+          reason: '$text sur $background');
+    }
+  });
+}
