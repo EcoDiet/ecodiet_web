@@ -139,8 +139,8 @@ void main() {
     Future<ApiResult<User>> register() => api.register(
           email: 'Ana@Exemple.fr',
           password: 'secret123',
-          nom: 'Durand',
-          prenom: 'Ana',
+          lastName: 'Durand',
+          firstName: 'Ana',
           pseudo: 'ana',
           profile: {'regime': 'vegetarian', 'allergies': 'gluten,lactose'},
         );
@@ -214,7 +214,7 @@ void main() {
       });
 
       expect(api.currentUser!.userId, _uid);
-      expect(api.currentUser!.prenom, 'Ana');
+      expect(api.currentUser!.firstName, 'Ana');
       expect(await api.getFavoriteIds(), contains('r1'));
       final token = only('POST', '/auth/v1/token');
       expect(jsonDecode(token.body)['email'], 'ana@exemple.fr');
@@ -346,9 +346,9 @@ void main() {
           await api
               .saveUserPreferences(diet: 'vegetarian', allergies: {'gluten'}),
           isTrue);
-      final result = await api.updateProfile(prenom: 'Anna', nom: 'L');
+      final result = await api.updateProfile(firstName: 'Anna', lastName: 'L');
       expect(result.isSuccess, isTrue);
-      expect(api.currentUser!.prenom, 'Anna');
+      expect(api.currentUser!.firstName, 'Anna');
 
       expect(profilePatches(), [
         {
@@ -370,9 +370,9 @@ void main() {
 
       expect(
           await api.saveUserPreferences(diet: 'vegan', allergies: {}), isFalse);
-      final result = await api.updateProfile(prenom: 'Zoé');
+      final result = await api.updateProfile(firstName: 'Zoé');
       expect(result.isSuccess, isFalse);
-      expect(api.currentUser!.prenom, 'Ana');
+      expect(api.currentUser!.firstName, 'Ana');
     });
 
     test('anciennes copies de user_state : reprises une fois dans utilisateurs',
@@ -394,7 +394,7 @@ void main() {
         },
         {'nom': 'L', 'prenom': 'Anna'},
       ]);
-      expect(api.currentUser!.prenom, 'Anna');
+      expect(api.currentUser!.firstName, 'Anna');
       expect(lastState(), {
         'favorites': ['r1']
       });
@@ -523,13 +523,13 @@ void main() {
       requests.clear();
       await api.getUserPreferences();
 
-      expect(api.currentUser!.prenom, 'Zoé');
-      expect(api.currentUser!.nom, 'Martin');
+      expect(api.currentUser!.firstName, 'Zoé');
+      expect(api.currentUser!.lastName, 'Martin');
       expect(requests.where((r) => r.url.path == '/rest/v1/utilisateurs'),
           hasLength(1));
       // La copie de l'appareil suit : une relance hors connexion garde Zoé.
       expect(await api.restoreSession(), isTrue);
-      expect(api.currentUser!.prenom, 'Zoé');
+      expect(api.currentUser!.firstName, 'Zoé');
     });
 
     test('profil sans nom (lecture partielle) : le nom connu est gardé',
@@ -539,7 +539,7 @@ void main() {
             {'regime': 'vegan'}
           ]);
       await api.loadGoal(force: true);
-      expect(api.currentUser!.prenom, 'Ana');
+      expect(api.currentUser!.firstName, 'Ana');
     });
 
     test('plus de déconnexion après 2 heures : la session Supabase fait foi',

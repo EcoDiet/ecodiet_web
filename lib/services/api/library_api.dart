@@ -127,14 +127,15 @@ mixin _LibraryApi on _ApiCore {
     final identity = state['identity'];
     final user = _currentUser;
     if (identity is Map && user != null) {
-      final nom = identity['nom']?.toString();
-      final prenom = identity['prenom']?.toString();
-      if (await _updateSupabaseProfile({'nom': nom, 'prenom': prenom})) {
+      final lastName = identity['nom']?.toString();
+      final firstName = identity['prenom']?.toString();
+      if (await _updateSupabaseProfile(
+          {'nom': lastName, 'prenom': firstName})) {
         _currentUser = app_models.User(
           userId: user.userId,
           email: user.email,
-          nom: nom,
-          prenom: prenom,
+          lastName: lastName,
+          firstName: firstName,
         );
         await _saveSession(_currentUser!);
         migrated = true;

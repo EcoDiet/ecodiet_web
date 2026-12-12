@@ -11,7 +11,7 @@ import '../../utils/text_labels.dart' show preferencesUnavailableMessage;
 String profileDisplayName(User? user) {
   if (user == null) return 'Utilisateur';
   final fullName =
-      '${(user.prenom ?? '').trim()} ${(user.nom ?? '').trim()}'.trim();
+      '${(user.firstName ?? '').trim()} ${(user.lastName ?? '').trim()}'.trim();
   if (fullName.isNotEmpty) return fullName;
   final email = user.email.trim();
   if (email.isNotEmpty) return email.split('@').first;
@@ -55,8 +55,8 @@ typedef PreferenceRow = ({String label, String value});
 /// régime et allergies n'ont pas pu être lus ; ils sont alors vides faute de
 /// mieux, et ne doivent être ni proposés ni enregistrés.
 typedef ProfileEdit = ({
-  String prenom,
-  String nom,
+  String firstName,
+  String lastName,
   String? diet,
   Set<String> allergies,
   bool preferencesKnown,
@@ -109,8 +109,8 @@ class ProfileController extends ChangeNotifier {
   ProfileEdit get currentEdit {
     final user = _api.currentUser;
     return (
-      prenom: (user?.prenom ?? '').trim(),
-      nom: (user?.nom ?? '').trim(),
+      firstName: (user?.firstName ?? '').trim(),
+      lastName: (user?.lastName ?? '').trim(),
       diet: _preferences?.diet,
       allergies: allergyCodes(_preferences?.allergies ?? const {}),
       preferencesKnown: _preferences != null,
@@ -126,9 +126,10 @@ class ProfileController extends ChangeNotifier {
   Future<bool> saveProfile(ProfileEdit edit,
       {required ProfileEdit initial}) async {
     if (_api.currentUser == null) return false;
-    if (edit.prenom != initial.prenom || edit.nom != initial.nom) {
-      final result =
-          await _api.updateProfile(prenom: edit.prenom, nom: edit.nom);
+    if (edit.firstName != initial.firstName ||
+        edit.lastName != initial.lastName) {
+      final result = await _api.updateProfile(
+          firstName: edit.firstName, lastName: edit.lastName);
       if (!result.isSuccess) return false;
     }
     final known = initial.preferencesKnown;

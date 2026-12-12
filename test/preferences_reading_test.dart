@@ -610,7 +610,7 @@ void main() {
         'regime': null,
         'allergies': ['nuts']
       });
-      expect(api.currentUser!.prenom, 'Bob');
+      expect(api.currentUser!.firstName, 'Bob');
       expect(currentGoal.value, isNull, reason: 'objectif de Bob, pas d\'Ana');
     });
 

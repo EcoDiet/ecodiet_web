@@ -299,20 +299,20 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
 
   /// Lignes avec quantités, même règle que le détail du swipe.
   List<String> _ingredientLabels() => recipeIngredientLines(
-      details?.ingredients.map((i) => i.nomIngredient) ?? const []);
+      details?.ingredients.map((i) => i.name) ?? const []);
 
   /// Valeurs nutritionnelles et score santé (Ciqual), ou `null` sans
   /// estimation fiable.
   RecipeNutrition? _nutrition() => details == null
       ? null
       : NutritionCalculator.instance
-          .evaluate(details!.ingredients.map((i) => i.nomIngredient));
+          .evaluate(details!.ingredients.map((i) => i.name));
 
   /// Impact carbone estimé (Agribalyse), ou `null` sans estimation fiable.
   RecipeCarbon? _carbon() => details == null
       ? null
       : CarbonCalculator.instance
-          .evaluate(details!.ingredients.map((i) => i.nomIngredient));
+          .evaluate(details!.ingredients.map((i) => i.name));
 
   List<String> _utensilLabels() =>
       details?.utensils.map((e) => displayLabel(e.name)).toList() ?? [];
@@ -576,7 +576,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   List<Widget> _goalFit() {
     final r = details;
     if (r == null) return const [];
-    final lines = r.ingredients.map((i) => i.nomIngredient).toList();
+    final lines = r.ingredients.map((i) => i.name).toList();
     return [
       const SizedBox(height: 12),
       GoalFitCard(

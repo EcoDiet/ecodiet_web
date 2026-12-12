@@ -124,14 +124,14 @@ class Utensil {
 /// Modèle représentant un ingrédient
 class Ingredient {
   final int ingredientId;
-  final String nomIngredient;
+  final String name;
 
-  Ingredient({required this.ingredientId, required this.nomIngredient});
+  Ingredient({required this.ingredientId, required this.name});
 
   factory Ingredient.fromMap(Map<String, dynamic> map) {
     return Ingredient(
       ingredientId: map['ingredient_id'] as int,
-      nomIngredient: map['nom_ingredient'] as String,
+      name: map['nom_ingredient'] as String,
     );
   }
 }

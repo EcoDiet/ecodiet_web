@@ -291,8 +291,8 @@ void main() {
           key: 'bridge_session_user',
           value: jsonEncode({...session, 'nom': 'Martin', 'prenom': 'Zoé'}));
       expect(await api.restoreSession(), isTrue);
-      expect(api.currentUser!.nom, 'Martin');
-      expect(api.currentUser!.prenom, 'Zoé');
+      expect(api.currentUser!.lastName, 'Martin');
+      expect(api.currentUser!.firstName, 'Zoé');
       expect(api.currentUser!.userId, _uid);
       expect(api.currentUser!.email, 'ana@exemple.fr');
     });
@@ -405,7 +405,7 @@ void main() {
         'regime': 'vegan',
         'allergies': ['nuts'],
       });
-      await api.updateProfile(nom: 'Martin', prenom: 'Zoé');
+      await api.updateProfile(lastName: 'Martin', firstName: 'Zoé');
       expect(
           bodyOf('PATCH', 'utilisateurs'), {'nom': 'Martin', 'prenom': 'Zoé'});
     });
@@ -456,7 +456,7 @@ void main() {
       expect(complete.utensils.single.utensilId, 2);
       expect(complete.utensils.single.name, 'Poêle');
       expect(complete.ingredients.single.ingredientId, 9);
-      expect(complete.ingredients.single.nomIngredient, '200 g de lentilles');
+      expect(complete.ingredients.single.name, '200 g de lentilles');
       expect(complete.occasions.single.occasionId, 4);
       expect(complete.occasions.single.libelle, 'diner');
       expect(complete.authorId, _uid);

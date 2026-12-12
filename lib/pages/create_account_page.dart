@@ -206,10 +206,10 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
     final result = await _api.register(
       email: _emailController.text.trim(),
       password: _passwordController.text,
-      nom: _lastNameController.text.trim().isNotEmpty
+      lastName: _lastNameController.text.trim().isNotEmpty
           ? _lastNameController.text.trim()
           : null,
-      prenom: _firstNameController.text.trim().isNotEmpty
+      firstName: _firstNameController.text.trim().isNotEmpty
           ? _firstNameController.text.trim()
           : null,
       pseudo: _pseudoController.text.trim().isNotEmpty

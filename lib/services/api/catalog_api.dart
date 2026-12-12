@@ -243,7 +243,7 @@ mixin _CatalogApi on _ApiCore {
       ..sort();
     return [
       for (var i = 0; i < names.length; i++)
-        Ingredient(ingredientId: i + 1, nomIngredient: names[i]),
+        Ingredient(ingredientId: i + 1, name: names[i]),
     ];
   }
 }

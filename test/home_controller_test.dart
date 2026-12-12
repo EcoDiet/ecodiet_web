@@ -562,7 +562,7 @@ void main() {
   test('salutation avec le prénom une fois connecté', () {
     final api = _FakeApi([]);
     expect(HomeController(api: api).greeting, 'Bonjour 👋');
-    api.user = models.User(email: 'ana@b.fr', prenom: ' Ana ');
+    api.user = models.User(email: 'ana@b.fr', firstName: ' Ana ');
     expect(HomeController(api: api).greeting, 'Bonjour Ana 👋');
   });
 }

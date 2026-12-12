@@ -66,9 +66,10 @@ class _FakeApi implements EcoDietApi {
   }
 
   @override
-  Future<ApiResult<User>> updateProfile({String? nom, String? prenom}) async {
-    calls.add('name $prenom $nom');
-    user = User(email: user!.email, prenom: prenom, nom: nom);
+  Future<ApiResult<User>> updateProfile(
+      {String? lastName, String? firstName}) async {
+    calls.add('name $firstName $lastName');
+    user = User(email: user!.email, firstName: firstName, lastName: lastName);
     return ApiResult.success(user!);
   }
 
@@ -130,7 +131,7 @@ void main() {
       expect(profileDisplayName(null), 'Utilisateur');
       expect(
           profileDisplayName(
-              User(email: 'a@b.fr', prenom: ' Ana ', nom: 'Lopez')),
+              User(email: 'a@b.fr', firstName: ' Ana ', lastName: 'Lopez')),
           'Ana Lopez');
       expect(profileDisplayName(User(email: 'jean.d@b.fr')), 'jean.d');
       expect(profileDisplayName(User(email: '  ')), 'Utilisateur');
@@ -230,7 +231,7 @@ void main() {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final api = _FakeApi(user: User(email: 'ana@b.fr', prenom: 'Ana'));
+      final api = _FakeApi(user: User(email: 'ana@b.fr', firstName: 'Ana'));
       await tester.pumpWidget(MaterialApp(
         home: ProfilePage(controller: ProfileController(api: api)),
         routes: {
@@ -364,13 +365,13 @@ void main() {
     });
 
     test('enregistrer : nom seulement s il change, puis préférences', () async {
-      final api = _FakeApi(user: User(email: 'ana@b.fr', prenom: 'Ana'));
+      final api = _FakeApi(user: User(email: 'ana@b.fr', firstName: 'Ana'));
       final c = ProfileController(api: api);
       await c.load();
 
       final ok = await c.saveProfile((
-        prenom: 'Ana',
-        nom: '',
+        firstName: 'Ana',
+        lastName: '',
         diet: 'vegan',
         allergies: {'soy'},
         preferencesKnown: true,
@@ -380,8 +381,8 @@ void main() {
       expect(c.displayPreferences.map((p) => p.value), ['Végan', 'Soja']);
 
       await c.saveProfile((
-        prenom: 'Anna',
-        nom: 'Lopez',
+        firstName: 'Anna',
+        lastName: 'Lopez',
         diet: null,
         allergies: <String>{},
         preferencesKnown: true,
@@ -395,15 +396,15 @@ void main() {
 
     /// [from] avec un autre prénom, comme la boîte le renvoie.
     ProfileEdit renamed(ProfileEdit from) => (
-          prenom: 'Anna',
-          nom: from.nom,
+          firstName: 'Anna',
+          lastName: from.lastName,
           diet: from.diet,
           allergies: from.allergies,
           preferencesKnown: from.preferencesKnown,
         );
 
     test('prénom seul : régime et allergies ne sont pas renvoyés', () async {
-      final api = _FakeApi(user: User(email: 'ana@b.fr', prenom: 'Ana'))
+      final api = _FakeApi(user: User(email: 'ana@b.fr', firstName: 'Ana'))
         ..prefs =
             const UserPreferences(diet: 'vegetarian', allergies: {'gluten'});
       final c = ProfileController(api: api);
@@ -416,7 +417,7 @@ void main() {
     });
 
     test('préférences illisibles : signalées, jamais enregistrées', () async {
-      final api = _FakeApi(user: User(email: 'ana@b.fr', prenom: 'Ana'))
+      final api = _FakeApi(user: User(email: 'ana@b.fr', firstName: 'Ana'))
         ..failPrefs = true;
       final c = ProfileController(api: api);
       await c.load();
@@ -438,7 +439,7 @@ void main() {
 
     test('boîte ouverte avant la fin du chargement : rien n\'est effacé',
         () async {
-      final api = _FakeApi(user: User(email: 'ana@b.fr', prenom: 'Ana'))
+      final api = _FakeApi(user: User(email: 'ana@b.fr', firstName: 'Ana'))
         ..prefs = const UserPreferences(allergies: {'gluten'});
       final c = ProfileController(api: api);
       final initial = c.currentEdit;
@@ -453,7 +454,7 @@ void main() {
 
     test('préférences changées ailleurs pendant la saisie : pas écrasées',
         () async {
-      final api = _FakeApi(user: User(email: 'ana@b.fr', prenom: 'Ana'))
+      final api = _FakeApi(user: User(email: 'ana@b.fr', firstName: 'Ana'))
         ..prefs = const UserPreferences(allergies: {'gluten'});
       final c = ProfileController(api: api);
       await c.load();
@@ -474,8 +475,8 @@ void main() {
       await c.load();
       final initial = c.currentEdit;
       ProfileEdit edit(String? diet, Set<String> allergies) => (
-            prenom: initial.prenom,
-            nom: initial.nom,
+            firstName: initial.firstName,
+            lastName: initial.lastName,
             diet: diet,
             allergies: allergies,
             preferencesKnown: true,
@@ -492,11 +493,11 @@ void main() {
 
     test('nom changé ailleurs pendant la saisie : pas remis à l\'ancien',
         () async {
-      final api = _FakeApi(user: User(email: 'ana@b.fr', prenom: 'Ana'));
+      final api = _FakeApi(user: User(email: 'ana@b.fr', firstName: 'Ana'));
       final c = ProfileController(api: api);
       await c.load();
       final initial = c.currentEdit;
-      api.user = User(email: 'ana@b.fr', prenom: 'Zoé');
+      api.user = User(email: 'ana@b.fr', firstName: 'Zoé');
       expect(await c.saveProfile(initial, initial: initial), isTrue);
       expect(api.calls, isEmpty);
       c.dispose();
@@ -520,7 +521,7 @@ void main() {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        final api = _FakeApi(user: User(email: 'ana@b.fr', prenom: 'Ana'))
+        final api = _FakeApi(user: User(email: 'ana@b.fr', firstName: 'Ana'))
           ..failPrefs = true;
         await tester.pumpWidget(MaterialApp(
           home: ProfilePage(controller: ProfileController(api: api)),
@@ -539,7 +540,7 @@ void main() {
       tester.view.physicalSize = const Size(1400, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final api = _FakeApi(user: User(email: 'ana@b.fr', prenom: 'Ana'))
+      final api = _FakeApi(user: User(email: 'ana@b.fr', firstName: 'Ana'))
         ..failPrefs = true;
       await tester.pumpWidget(MaterialApp(
         home: ProfilePage(controller: ProfileController(api: api)),
@@ -567,7 +568,7 @@ void main() {
       tester.view.physicalSize = const Size(1400, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final api = _FakeApi(user: User(email: 'ana@b.fr', prenom: 'Ana'));
+      final api = _FakeApi(user: User(email: 'ana@b.fr', firstName: 'Ana'));
       await tester.pumpWidget(MaterialApp(
         home: ProfilePage(controller: ProfileController(api: api)),
       ));

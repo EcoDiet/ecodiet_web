@@ -119,8 +119,8 @@ class HomeController extends ChangeNotifier {
 
   /// « Bonjour Ana 👋 », ou « Bonjour 👋 » hors session.
   String get greeting {
-    final prenom = (_api.currentUser?.prenom ?? '').trim();
-    return prenom.isEmpty ? 'Bonjour 👋' : 'Bonjour $prenom 👋';
+    final firstName = (_api.currentUser?.firstName ?? '').trim();
+    return firstName.isEmpty ? 'Bonjour 👋' : 'Bonjour $firstName 👋';
   }
 
   /// Vrai si l'utilisateur a déjà fait le swipe de goûts.
@@ -372,10 +372,10 @@ class HomeController extends ChangeNotifier {
     // variantes, puis réaccentués d'après les noms des recettes.
     _ingredientOptionsFromRef = withAccents(
       ingredientRefs
-          .map((i) => ingredientFilterLabel(i.nomIngredient))
+          .map((i) => ingredientFilterLabel(i.name))
           .where((v) => v.isNotEmpty),
       [
-        ...ingredientRefs.map((i) => i.nomIngredient),
+        ...ingredientRefs.map((i) => i.name),
         ..._namesOf((r) => r.ingredients),
       ],
     );

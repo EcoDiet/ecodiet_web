@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 class User {
   final String? userId;
   final String email;
-  final String? nom;
-  final String? prenom;
+  final String? lastName;
+  final String? firstName;
 
   User({
     this.userId,
     required this.email,
-    this.nom,
-    this.prenom,
+    this.lastName,
+    this.firstName,
   });
 }
 

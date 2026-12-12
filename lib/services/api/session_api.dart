@@ -80,19 +80,21 @@ mixin _SessionApi on _ApiCore {
     final user = _currentUser;
     if (user == null || user.userId != supabaseUserId) return;
     String? text(String key) {
-      if (!row.containsKey(key)) return key == 'nom' ? user.nom : user.prenom;
+      if (!row.containsKey(key)) {
+        return key == 'nom' ? user.lastName : user.firstName;
+      }
       final value = row[key]?.toString().trim() ?? '';
       return value.isEmpty ? null : value;
     }
 
-    final nom = text('nom');
-    final prenom = text('prenom');
-    if (nom == user.nom && prenom == user.prenom) return;
+    final lastName = text('nom');
+    final firstName = text('prenom');
+    if (lastName == user.lastName && firstName == user.firstName) return;
     _currentUser = app_models.User(
       userId: user.userId,
       email: user.email,
-      nom: nom,
-      prenom: prenom,
+      lastName: lastName,
+      firstName: firstName,
     );
     await _saveSession(_currentUser!);
   }
@@ -145,8 +147,8 @@ mixin _SessionApi on _ApiCore {
         value: jsonEncode({
           'user_id': user.userId,
           'email': user.email,
-          'nom': user.nom,
-          'prenom': user.prenom,
+          'nom': user.lastName,
+          'prenom': user.firstName,
         }),
       );
     } catch (error, stack) {
@@ -220,8 +222,8 @@ mixin _SessionApi on _ApiCore {
       _currentUser = app_models.User(
         userId: map['user_id']?.toString(),
         email: email,
-        nom: map['nom']?.toString(),
-        prenom: map['prenom']?.toString(),
+        lastName: map['nom']?.toString(),
+        firstName: map['prenom']?.toString(),
       );
       _resetLocalStateCache();
       await _pullServerState();
@@ -306,20 +308,20 @@ mixin _SessionApi on _ApiCore {
   Future<ApiResult<app_models.User>> register({
     required String email,
     required String password,
-    String? nom,
-    String? prenom,
+    String? lastName,
+    String? firstName,
     String? pseudo,
     Map<String, dynamic>? profile,
   }) async {
     final normalizedEmail = email.toLowerCase().trim();
-    final safeNom = (nom ?? '').trim();
-    final safePrenom = (prenom ?? '').trim();
+    final safeLastName = (lastName ?? '').trim();
+    final safeFirstName = (firstName ?? '').trim();
     final safePassword = password.trim();
     final safePseudo = (pseudo ?? '').trim();
     if (normalizedEmail.isEmpty ||
         safePassword.isEmpty ||
-        safeNom.isEmpty ||
-        safePrenom.isEmpty ||
+        safeLastName.isEmpty ||
+        safeFirstName.isEmpty ||
         safePseudo.isEmpty) {
       return ApiResult.error(
         'Nom, prénom, pseudo, e-mail et mot de passe sont requis.',
@@ -333,8 +335,8 @@ mixin _SessionApi on _ApiCore {
       password: safePassword,
       metadata: {
         if (profile != null) ...profile,
-        'nom': safeNom,
-        'prenom': safePrenom,
+        'nom': safeLastName,
+        'prenom': safeFirstName,
         'pseudo': safePseudo,
       },
     );
@@ -372,8 +374,8 @@ mixin _SessionApi on _ApiCore {
       return ApiResult.success(app_models.User(
         userId: outcome.userId,
         email: email,
-        nom: metadata['nom']?.toString(),
-        prenom: metadata['prenom']?.toString(),
+        lastName: metadata['nom']?.toString(),
+        firstName: metadata['prenom']?.toString(),
       ));
     } on AccountException catch (e) {
       return ApiResult.error(e.message);
@@ -404,8 +406,8 @@ mixin _SessionApi on _ApiCore {
       _currentUser = app_models.User(
         userId: id,
         email: account.email ?? email,
-        nom: text('nom'),
-        prenom: text('prenom'),
+        lastName: text('nom'),
+        firstName: text('prenom'),
       );
       if (previousId != id) await _forgetPreferences(previousId);
       if (profile != null) {
@@ -440,8 +442,8 @@ mixin _SessionApi on _ApiCore {
 
   /// Met à jour le profil utilisateur
   Future<ApiResult<app_models.User>> updateProfile({
-    String? nom,
-    String? prenom,
+    String? lastName,
+    String? firstName,
   }) async {
     if (_currentUser == null) {
       return ApiResult.error('Non connecté');
@@ -451,11 +453,11 @@ mixin _SessionApi on _ApiCore {
     final updated = app_models.User(
       userId: _currentUser!.userId,
       email: _currentUser!.email,
-      nom: nom ?? _currentUser!.nom,
-      prenom: prenom ?? _currentUser!.prenom,
+      lastName: lastName ?? _currentUser!.lastName,
+      firstName: firstName ?? _currentUser!.firstName,
     );
     if (!await _updateSupabaseProfile(
-        {'nom': updated.nom, 'prenom': updated.prenom})) {
+        {'nom': updated.lastName, 'prenom': updated.firstName})) {
       return ApiResult.error('Nom non enregistré. Réessaie dans un instant.');
     }
     _currentUser = updated;

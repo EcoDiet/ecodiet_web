@@ -28,22 +28,22 @@ class _ProfileEditDialog extends StatefulWidget {
 }
 
 class _ProfileEditDialogState extends State<_ProfileEditDialog> {
-  late final _prenom = TextEditingController(text: widget.initial.prenom);
-  late final _nom = TextEditingController(text: widget.initial.nom);
+  late final _firstName = TextEditingController(text: widget.initial.firstName);
+  late final _lastName = TextEditingController(text: widget.initial.lastName);
   late String? _diet = widget.initial.diet;
   late final Set<String> _allergies = {...widget.initial.allergies};
 
   @override
   void dispose() {
-    _prenom.dispose();
-    _nom.dispose();
+    _firstName.dispose();
+    _lastName.dispose();
     super.dispose();
   }
 
   void _save() {
     Navigator.pop<ProfileEdit>(context, (
-      prenom: _prenom.text.trim(),
-      nom: _nom.text.trim(),
+      firstName: _firstName.text.trim(),
+      lastName: _lastName.text.trim(),
       diet: _diet,
       allergies: _allergies,
       preferencesKnown: widget.initial.preferencesKnown,
@@ -65,7 +65,7 @@ class _ProfileEditDialogState extends State<_ProfileEditDialog> {
                 children: [
                   Expanded(
                     child: TextField(
-                      controller: _prenom,
+                      controller: _firstName,
                       decoration: const InputDecoration(labelText: 'Prénom'),
                       textCapitalization: TextCapitalization.words,
                     ),
@@ -73,7 +73,7 @@ class _ProfileEditDialogState extends State<_ProfileEditDialog> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: TextField(
-                      controller: _nom,
+                      controller: _lastName,
                       decoration: const InputDecoration(labelText: 'Nom'),
                       textCapitalization: TextCapitalization.words,
                     ),
