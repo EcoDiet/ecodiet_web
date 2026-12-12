@@ -127,3 +127,8 @@ String tagDisplayLabel(String raw) {
 /// « 1 recette », « 2 recettes ».
 String countLabel(int count, String noun) =>
     '$count $noun${count > 1 ? 's' : ''}';
+
+/// « la photo, le titre et la durée ».
+String joinFrench(List<String> items) => items.length < 2
+    ? items.join()
+    : '${items.sublist(0, items.length - 1).join(', ')} et ${items.last}';

@@ -18,4 +18,10 @@ void main() {
     expect(asciiFilterLabel(' "Crème  fraîche" '), 'Creme fraiche');
     expect(displayLabel(' "Crème  fraîche" '), 'Crème fraîche');
   });
+
+  test('joinFrench', () {
+    expect(joinFrench([]), '');
+    expect(joinFrench(['la photo']), 'la photo');
+    expect(joinFrench(['a', 'b', 'c']), 'a, b et c');
+  });
 }
