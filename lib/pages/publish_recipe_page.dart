@@ -290,7 +290,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
           number: i + 1,
           field: field,
           onTyped: _c.fieldChanged,
-          onRemove: fields.length == 1 ? null : () => _c.removeStep(i),
+          onRemove: fields.length == 1 ? null : () => _c.removeStep(field),
         ),
       AddRowButton(label: 'Ajouter une étape', onPressed: _c.addStep),
     ];

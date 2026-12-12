@@ -62,7 +62,7 @@ class PublishRecipeController extends ChangeNotifier {
   bool _tried = false;
   String? _error;
 
-  /// Une ligne vide au départ ; la page ne laisse pas retirer la dernière.
+  /// Toujours une ligne au moins, même vide.
   List<IngredientInput> get ingredients => List.unmodifiable(_ingredients);
   List<TextEditingController> get stepFields => List.unmodifiable(_stepFields);
 
@@ -221,8 +221,10 @@ class PublishRecipeController extends ChangeNotifier {
     _notify();
   }
 
+  /// Sans effet sur la dernière ligne, ou sur une ligne déjà retirée : un
+  /// second appui peut arriver avant que l'écran soit redessiné.
   void removeIngredient(IngredientInput input) {
-    _ingredients.remove(input);
+    if (_ingredients.length == 1 || !_ingredients.remove(input)) return;
     input._dispose();
     _notify();
   }
@@ -232,8 +234,10 @@ class PublishRecipeController extends ChangeNotifier {
     _notify();
   }
 
-  void removeStep(int index) {
-    _stepFields.removeAt(index).dispose();
+  /// Mêmes règles que [removeIngredient].
+  void removeStep(TextEditingController field) {
+    if (_stepFields.length == 1 || !_stepFields.remove(field)) return;
+    field.dispose();
     _notify();
   }
 
@@ -250,8 +254,10 @@ class PublishRecipeController extends ChangeNotifier {
   }
 
   /// Envoie la recette et renvoie de quoi ouvrir sa fiche ; `null` si elle
-  /// n'est pas publiée ([tried] ou [error] disent pourquoi).
+  /// n'est pas publiée ([tried] ou [error] disent pourquoi), ou si un envoi
+  /// est déjà en cours.
   Future<({String id, String title})?> publish() async {
+    if (_isSending) return null;
     if (missing.isNotEmpty) {
       _tried = true;
       _notify();

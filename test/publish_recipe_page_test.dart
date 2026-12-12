@@ -416,6 +416,26 @@ void main() {
         isNull);
   });
 
+  // Deux appuis avant que l'écran ne soit redessiné : le bouton est encore
+  // actif au second.
+  testWidgets('double appui très rapproché sur « Publier » : un seul envoi',
+      (tester) async {
+    final publisher = _Publisher();
+    final api = _Api(recipePublisher: publisher);
+    final opened = await _pumpInApp(tester, api);
+    await _fillAll(tester);
+    await tester.tap(find.text('Publier'));
+    await tester.tap(find.text('Publier'));
+    await tester.pump();
+    expect(publisher.drafts, hasLength(1));
+    expect(find.text('Publication…'), findsOneWidget);
+
+    publisher.answers.single.complete('r42');
+    await tester.pumpAndSettle();
+    expect(find.text('Fiche recette'), findsOneWidget);
+    expect(opened.first, {'id': 'r42', 'title': 'Curry de lentilles'});
+  });
+
   testWidgets('refus du serveur : message, saisie gardée, nouvel essai',
       (tester) async {
     final publisher = _Publisher();
@@ -710,6 +730,47 @@ void main() {
     await tester.tap(find.text('Publier'));
     await tester.pump();
     expect(publisher.drafts.single.steps, ['Cuire.', 'Servir']);
+  });
+
+  testWidgets('double appui très rapproché sur une croix : une seule ligne',
+      (tester) async {
+    await _pump(tester, _tall);
+    for (final (remove, add, hints) in [
+      (
+        'Retirer cette étape',
+        'Ajouter une étape',
+        ['Ex. Rincer les lentilles, puis…', 'Étape 2', 'Étape 3'],
+      ),
+      (
+        'Retirer cet ingrédient',
+        'Ajouter un ingrédient',
+        ['Ingrédient (ex. tomate)'],
+      ),
+    ]) {
+      await tester.tap(find.text(add));
+      await tester.tap(find.text(add));
+      await tester.pump();
+      List<String> texts() => [for (final h in hints) ..._texts(tester, h)];
+      for (final (i, text) in ['un', 'deux', 'trois'].indexed) {
+        final field =
+            hints.length == 1 ? _field(hints.single).at(i) : _field(hints[i]);
+        await tester.enterText(field, text);
+      }
+      await tester.pump();
+
+      await tester.tap(find.byTooltip(remove).at(0));
+      await tester.tap(find.byTooltip(remove).at(0));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(texts(), ['deux', 'trois']);
+
+      // Deux croix différentes : la dernière ligne reste.
+      await tester.tap(find.byTooltip(remove).at(0));
+      await tester.tap(find.byTooltip(remove).at(1));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(texts(), ['trois']);
+    }
   });
 
   testWidgets('saisie au milieu d\'un mot : curseur et clavier gardés',

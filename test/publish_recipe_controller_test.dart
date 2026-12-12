@@ -214,7 +214,7 @@ void main() {
       () => c.setUnit(c.ingredients.first, IngredientUnit.piece),
       () => c.removeIngredient(c.ingredients.first),
       c.addStep,
-      () => c.removeStep(0),
+      () => c.removeStep(c.stepFields.first),
       () => c.setPhoto(_photo),
       c.photoUnreadable,
     ]) {
@@ -300,6 +300,40 @@ void main() {
     c.dispose();
   });
 
+  test('second envoi ignoré tant que le premier est en cours', () async {
+    final publisher = _FakePublisher();
+    final c = PublishRecipeController(api: _FakeApi(publisher: publisher));
+    _fillAll(c);
+    final first = c.publish();
+    expect(await c.publish(), isNull);
+    expect((c.isSending, c.error), (true, null));
+    publisher.answer.complete('r42');
+    expect((await first)?.id, 'r42');
+    expect(publisher.drafts, hasLength(1));
+    c.dispose();
+  });
+
+  test('ligne déjà retirée, ou dernière : rien ne change', () {
+    final c = PublishRecipeController(api: _FakeApi());
+    c.addIngredient();
+    c.addIngredient();
+    c.addStep();
+    c.addStep();
+    final (input, field) = (c.ingredients[0], c.stepFields[0]);
+    for (var i = 0; i < 2; i++) {
+      c.removeIngredient(input);
+      c.removeStep(field);
+    }
+    expect(c.ingredients, hasLength(2));
+    expect(c.stepFields, hasLength(2));
+
+    c.ingredients.forEach(c.removeIngredient);
+    c.stepFields.forEach(c.removeStep);
+    expect(c.ingredients, hasLength(1));
+    expect(c.stepFields, hasLength(1));
+    c.dispose();
+  });
+
   test('refus du serveur : message, puis nouvel essai possible', () async {
     final publisher = _FakePublisher();
     final api = _FakeApi(publisher: publisher);
@@ -349,7 +383,7 @@ void main() {
     final (row, removedRow) = (c.ingredients[0], c.ingredients[1]);
     final (step, removedStep) = (c.stepFields[0], c.stepFields[1]);
     c.removeIngredient(removedRow);
-    c.removeStep(1);
+    c.removeStep(removedStep);
     expect(() => removedRow.name.addListener(() {}), throwsFlutterError);
     expect(() => removedStep.addListener(() {}), throwsFlutterError);
     expect(() => row.name.addListener(() {}), returnsNormally);
