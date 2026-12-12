@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../models/recette.dart';
+import '../../models/recipe.dart';
 import '../../services/ecodiet_api.dart';
 import '../../services/recipe_publisher.dart';
 import '../../widgets/cover_network_image.dart';
@@ -25,7 +25,7 @@ class MyRecipesSection extends StatefulWidget {
 
 class _MyRecipesSectionState extends State<MyRecipesSection> {
   final _api = EcoDietApi();
-  List<RecettePreview>? _recipes;
+  List<RecipePreview>? _recipes;
   final _deleting = <String>{};
 
   @override
@@ -46,7 +46,7 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
     if (mounted) await _load();
   }
 
-  Future<void> _delete(RecettePreview recipe) async {
+  Future<void> _delete(RecipePreview recipe) async {
     final publisher = _api.recipePublisher;
     if (publisher == null) return;
     final confirmed = await showDialog<bool>(
@@ -70,9 +70,9 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    setState(() => _deleting.add(recipe.recetteId));
+    setState(() => _deleting.add(recipe.recipeId));
     try {
-      await publisher.delete(recetteId: recipe.recetteId, photo: recipe.photo);
+      await publisher.delete(recipeId: recipe.recipeId, photo: recipe.photo);
       _api.invalidateCatalogCache();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -84,7 +84,7 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(e.message)));
     } finally {
-      if (mounted) setState(() => _deleting.remove(recipe.recetteId));
+      if (mounted) setState(() => _deleting.remove(recipe.recipeId));
     }
   }
 
@@ -135,8 +135,8 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
     );
   }
 
-  Widget _card(RecettePreview recipe) {
-    final busy = _deleting.contains(recipe.recetteId);
+  Widget _card(RecipePreview recipe) {
+    final busy = _deleting.contains(recipe.recipeId);
     return SizedBox(
       width: 180,
       child: Material(
@@ -145,7 +145,7 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => Navigator.pushNamed(context, '/recipe',
-              arguments: {'id': recipe.recetteId, 'title': recipe.titre}),
+              arguments: {'id': recipe.recipeId, 'title': recipe.titre}),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -155,7 +155,7 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    CoverNetworkImage(imageUrl: recetteImageUrl(recipe.photo)),
+                    CoverNetworkImage(imageUrl: recipeImageUrl(recipe.photo)),
                     Positioned(
                       top: 4,
                       right: 4,

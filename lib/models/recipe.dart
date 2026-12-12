@@ -1,14 +1,14 @@
 /// Modèle représentant une recette
-class Recette {
-  final String recetteId;
+class Recipe {
+  final String recipeId;
   final String titre;
   final String photo;
   final String etapes;
   final int dureeMinute;
   final int tempsBinId;
 
-  Recette({
-    required this.recetteId,
+  Recipe({
+    required this.recipeId,
     required this.titre,
     required this.photo,
     this.etapes = '',
@@ -16,9 +16,9 @@ class Recette {
     required this.tempsBinId,
   });
 
-  factory Recette.fromMap(Map<String, dynamic> map) {
-    return Recette(
-      recetteId: map['recette_id'] as String,
+  factory Recipe.fromMap(Map<String, dynamic> map) {
+    return Recipe(
+      recipeId: map['recette_id'] as String,
       titre: map['titre'] as String,
       photo: map['photo'] as String? ?? '',
       etapes: map['etapes'] as String? ?? '',
@@ -29,8 +29,8 @@ class Recette {
 }
 
 /// Modèle léger pour l'affichage des cartes (homepage, liste)
-class RecettePreview {
-  final String recetteId;
+class RecipePreview {
+  final String recipeId;
   final String titre;
   final String photo;
   final int dureeMinute;
@@ -65,8 +65,8 @@ class RecettePreview {
   /// Nombre de portions ; `null` pour le catalogue d'origine.
   final int? portions;
 
-  RecettePreview({
-    required this.recetteId,
+  RecipePreview({
+    required this.recipeId,
     required this.titre,
     required this.photo,
     required this.dureeMinute,
@@ -206,8 +206,8 @@ class TempsBin {
 }
 
 /// Modèle représentant une recette complète avec toutes ses relations
-class RecetteComplete {
-  final Recette recette;
+class RecipeDetails {
+  final Recipe recipe;
   final TempsBin? tempsBin;
   final List<Allergene> allergenes;
   final List<Equipement> equipements;
@@ -235,8 +235,8 @@ class RecetteComplete {
   final int nbNotes;
   final int nbCommentaires;
 
-  RecetteComplete({
-    required this.recette,
+  RecipeDetails({
+    required this.recipe,
     this.tempsBin,
     this.allergenes = const [],
     this.equipements = const [],

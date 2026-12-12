@@ -253,10 +253,10 @@ class IngredientShareBar extends StatelessWidget {
 /// Phrase sur les coups de cœur ajoutés (ou à ajouter) aux favoris.
 String? superLikeNote(int count, {required bool pending}) {
   if (count == 0) return null;
-  final recettes = count == 1 ? '1 recette' : '$count recettes';
+  final recipes = count == 1 ? '1 recette' : '$count recettes';
   final plural = count == 1 ? '' : 's';
   return pending
-      ? '$recettes coup de cœur ${count == 1 ? 'rejoindra' : 'rejoindront'} '
+      ? '$recipes coup de cœur ${count == 1 ? 'rejoindra' : 'rejoindront'} '
           'tes favoris à ta première connexion.'
-      : '$recettes coup de cœur ajoutée$plural à tes favoris.';
+      : '$recipes coup de cœur ajoutée$plural à tes favoris.';
 }

@@ -1,4 +1,4 @@
-import 'package:eco_diet_v0/models/recette.dart';
+import 'package:eco_diet_v0/models/recipe.dart';
 import 'package:eco_diet_v0/models/taste_profile.dart';
 import 'package:eco_diet_v0/models/user.dart';
 import 'package:eco_diet_v0/pages/profile/profile_controller.dart';
@@ -76,10 +76,10 @@ class _FakeApi implements EcoDietApi {
   bool saves = true;
 
   @override
-  Future<List<RecettePreview>> getFavorites() async => [
+  Future<List<RecipePreview>> getFavorites() async => [
         for (var i = 0; i < favoriteCount; i++)
-          RecettePreview(
-              recetteId: '$i',
+          RecipePreview(
+              recipeId: '$i',
               titre: 'R$i',
               photo: '',
               dureeMinute: 10,

@@ -1,6 +1,6 @@
 import 'package:eco_diet_v0/models/user.dart' show UserPreferences;
 import 'package:eco_diet_v0/models/home_models.dart';
-import 'package:eco_diet_v0/models/recette.dart';
+import 'package:eco_diet_v0/models/recipe.dart';
 import 'package:eco_diet_v0/services/recipe_filtering.dart';
 import 'package:eco_diet_v0/pages/create_account/onboarding_options.dart';
 import 'package:eco_diet_v0/services/goal_fit.dart';
@@ -153,8 +153,8 @@ void main() {
 
     test('durée : même format que la fiche, minutes pour filtres et tri', () {
       RecipeDisplayModel of(String id, int minutes) =>
-          RecipeDisplayModel.fromPreview(RecettePreview(
-              recetteId: id,
+          RecipeDisplayModel.fromPreview(RecipePreview(
+              recipeId: id,
               titre: id,
               photo: '',
               dureeMinute: minutes,

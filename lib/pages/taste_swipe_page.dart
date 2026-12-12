@@ -27,7 +27,7 @@ Future<SwipeSession> loadSwipeSession(
   SwipeConstraints constraints, {
   Set<String> alreadySwiped = const {},
 }) async {
-  final previews = await api.getAllRecettesPreview();
+  final previews = await api.getAllRecipePreviews();
   final catalog =
       previews.map((p) => RecipeDisplayModel.fromPreview(p)).toList();
   var deck = selectSwipeDeck(

@@ -46,12 +46,12 @@ class RatingStars extends StatelessWidget {
 class RecipeReviewsSection extends StatefulWidget {
   const RecipeReviewsSection({
     super.key,
-    required this.recetteId,
+    required this.recipeId,
     this.authorId,
     this.desktop = false,
   });
 
-  final String recetteId;
+  final String recipeId;
 
   /// Auteur de la recette : il ne la note pas, et peut supprimer les
   /// commentaires de sa page.
@@ -95,9 +95,9 @@ class _RecipeReviewsSectionState extends State<RecipeReviewsSection> {
     if (service == null) return;
     try {
       final results = await Future.wait([
-        service.summary(widget.recetteId),
-        service.myRating(widget.recetteId),
-        service.comments(widget.recetteId),
+        service.summary(widget.recipeId),
+        service.myRating(widget.recipeId),
+        service.comments(widget.recipeId),
       ]);
       final comments = results[2] as List<RecipeComment>;
       final reported = await service.myReports(comments.map((c) => c.id));
@@ -144,8 +144,8 @@ class _RecipeReviewsSectionState extends State<RecipeReviewsSection> {
     setState(() => _busy = true);
     try {
       _catalogChanged();
-      await service.rate(widget.recetteId, note);
-      final summary = await service.summary(widget.recetteId);
+      await service.rate(widget.recipeId, note);
+      final summary = await service.summary(widget.recipeId);
       if (!mounted) return;
       setState(() {
         _myRating = note;
@@ -168,7 +168,7 @@ class _RecipeReviewsSectionState extends State<RecipeReviewsSection> {
     setState(() => _busy = true);
     try {
       _catalogChanged();
-      await service.addComment(widget.recetteId, text);
+      await service.addComment(widget.recipeId, text);
       _input.clear();
       await _load();
     } on ReviewException catch (e) {

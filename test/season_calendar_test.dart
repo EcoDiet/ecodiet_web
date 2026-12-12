@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:eco_diet_v0/models/recette.dart';
+import 'package:eco_diet_v0/models/recipe.dart';
 import 'package:eco_diet_v0/models/home_models.dart';
 import 'package:eco_diet_v0/pages/home/recipe_card.dart';
 import 'package:eco_diet_v0/services/season_calendar.dart';
@@ -58,8 +58,8 @@ void main() {
 
     RecipeDisplayModel card(List<String> ingredients) =>
         RecipeDisplayModel.fromPreview(
-          RecettePreview(
-            recetteId: 'r1',
+          RecipePreview(
+            recipeId: 'r1',
             titre: 'Pot-au-feu',
             photo: '',
             dureeMinute: 30,

@@ -37,10 +37,10 @@ class SupabaseCatalog {
 
   /// Fiche complète d'une recette (vue `v_recette_complete`), ou `null` si
   /// elle n'existe pas ou si Supabase ne répond pas.
-  Future<Map<String, dynamic>?> recetteRow(String recetteId) async {
+  Future<Map<String, dynamic>?> recipeRow(String recipeId) async {
     final rows = await _select('v_recette_complete', {
       'select': '*',
-      'recette_id': 'eq.$recetteId',
+      'recette_id': 'eq.$recipeId',
       'limit': '1',
     });
     return (rows == null || rows.isEmpty) ? null : rows.first;

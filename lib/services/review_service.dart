@@ -59,7 +59,7 @@ class RatingSummary {
 class RecipeComment {
   const RecipeComment({
     required this.id,
-    required this.recetteId,
+    required this.recipeId,
     required this.authorId,
     required this.authorPseudo,
     required this.text,
@@ -75,7 +75,7 @@ class RecipeComment {
     final photo = (profile['photo'] as String?)?.trim();
     return RecipeComment(
       id: (row['commentaire_id'] as num).toInt(),
-      recetteId: row['recette_id'] as String,
+      recipeId: row['recette_id'] as String,
       authorId: row['auteur_id'] as String,
       authorPseudo: (profile['pseudo'] as String?) ?? '',
       authorPhoto: photo == null || photo.isEmpty ? null : photo,
@@ -87,7 +87,7 @@ class RecipeComment {
   }
 
   final int id;
-  final String recetteId;
+  final String recipeId;
   final String authorId;
   final String authorPseudo;
   final String? authorPhoto;
@@ -118,12 +118,12 @@ class ReviewService {
 
   String? get userId => _client.signedInUserId;
 
-  Future<RatingSummary> summary(String recetteId) async {
+  Future<RatingSummary> summary(String recipeId) async {
     try {
       final row = await _client
           .from('recette_stats')
           .select('nb_notes, somme_notes, nb_commentaires')
-          .eq('recette_id', recetteId)
+          .eq('recette_id', recipeId)
           .maybeSingle();
       return RatingSummary.fromRow(row);
     } catch (error, stack) {
@@ -133,14 +133,14 @@ class ReviewService {
   }
 
   /// Note donnée par la personne connectée, ou `null`.
-  Future<int?> myRating(String recetteId) async {
+  Future<int?> myRating(String recipeId) async {
     final id = userId;
     if (id == null) return null;
     try {
       final row = await _client
           .from('notes_recette')
           .select('note')
-          .eq('recette_id', recetteId)
+          .eq('recette_id', recipeId)
           .eq('user_id', id)
           .maybeSingle();
       return (row?['note'] as num?)?.toInt();
@@ -152,22 +152,22 @@ class ReviewService {
   }
 
   /// Donne une note de 1 à 5, ou retire la sienne avec `null`.
-  Future<void> rate(String recetteId, int? note) async {
+  Future<void> rate(String recipeId, int? note) async {
     await _call(
         'Note impossible',
         () => _client.rpc('noter_recette',
-            params: {'p_recette_id': recetteId, 'p_note': note}));
+            params: {'p_recette_id': recipeId, 'p_note': note}));
     changes.value++;
   }
 
   /// Commentaires visibles, du plus récent au plus ancien.
-  Future<List<RecipeComment>> comments(String recetteId,
+  Future<List<RecipeComment>> comments(String recipeId,
       {int limit = 100}) async {
     try {
       final rows = await _client
           .from('commentaires')
           .select(_commentColumns)
-          .eq('recette_id', recetteId)
+          .eq('recette_id', recipeId)
           .order('cree_le', ascending: false)
           .limit(limit);
       return [for (final row in rows) RecipeComment.fromRow(row)];
@@ -179,11 +179,11 @@ class ReviewService {
   }
 
   /// Publie un commentaire ; renvoie son identifiant.
-  Future<int> addComment(String recetteId, String text) async {
+  Future<int> addComment(String recipeId, String text) async {
     final id = await _call(
         'Commentaire impossible',
         () => _client.rpc('commenter',
-            params: {'p_recette_id': recetteId, 'p_texte': text}));
+            params: {'p_recette_id': recipeId, 'p_texte': text}));
     changes.value++;
     return (id as num).toInt();
   }

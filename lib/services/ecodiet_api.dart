@@ -10,7 +10,7 @@ import 'review_service.dart';
 import 'social_service.dart';
 import 'supabase_account.dart';
 import 'supabase_catalog.dart';
-import '../models/recette.dart';
+import '../models/recipe.dart';
 import '../models/taste_profile.dart';
 import '../models/quiz.dart';
 import '../models/user.dart' as app_models;
@@ -27,7 +27,7 @@ const String kMarmitonImageBaseUrl = 'https://assets.afcdn.com/recipe/';
 
 /// Adresse de base des photos de recettes : le bucket `recettes` de Supabase
 /// (voir [EcoDietApi.configureSupabase]) ; vide sans Supabase.
-String recetteImageBaseUrl = '';
+String recipeImageBaseUrl = '';
 
 /// Journal des erreurs récupérées (fallbacks) : visible en debug uniquement.
 
@@ -48,15 +48,15 @@ void _logIgnored(
 }
 
 /// Retourne l'URL complète d'une image recette à partir du nom de fichier stocké en BDD.
-String recetteImageUrl(String photo) {
+String recipeImageUrl(String photo) {
   if (photo.isEmpty) return '';
   if (photo.startsWith('http')) return photo;
   if (photo.toLowerCase().endsWith('.jpg') ||
       photo.toLowerCase().endsWith('.jpeg') ||
       photo.toLowerCase().endsWith('.png') ||
       photo.toLowerCase().endsWith('.webp')) {
-    if (recetteImageBaseUrl.isEmpty) return '';
-    return '$recetteImageBaseUrl$photo';
+    if (recipeImageBaseUrl.isEmpty) return '';
+    return '$recipeImageBaseUrl$photo';
   }
   return '$kMarmitonImageBaseUrl$photo';
 }
@@ -74,8 +74,8 @@ class EcoDietApi extends _ApiCore
   void _clearCaches() {
     _catalogCache = null;
     _catalogCacheAt = null;
-    _recetteCompleteCache.clear();
-    _recetteCompleteCacheAt.clear();
+    _recipeDetailsCache.clear();
+    _recipeDetailsCacheAt.clear();
   }
 }
 
@@ -90,8 +90,8 @@ abstract class _ApiCore {
   SupabaseAccount? _supabaseAccount;
   bool _lastSignupNeedsEmailConfirmation = false;
   static const Duration _cacheTtl = Duration(minutes: 5);
-  final Map<String, RecetteComplete> _recetteCompleteCache = {};
-  final Map<String, DateTime> _recetteCompleteCacheAt = {};
+  final Map<String, RecipeDetails> _recipeDetailsCache = {};
+  final Map<String, DateTime> _recipeDetailsCacheAt = {};
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
   bool _localStateLoaded = false;
   Set<String> _localFavoriteIds = <String>{};
@@ -123,7 +123,7 @@ abstract class _ApiCore {
         enabled && accountClient != null ? SocialService(accountClient) : null;
     _reviews =
         enabled && accountClient != null ? ReviewService(accountClient) : null;
-    recetteImageBaseUrl = _supabaseCatalog?.imageBaseUrl ?? '';
+    recipeImageBaseUrl = _supabaseCatalog?.imageBaseUrl ?? '';
     _clearCaches();
   }
 
@@ -197,7 +197,7 @@ abstract class _ApiCore {
   void _forgetLegacyState();
   Future<void> _keepPreferences(String? userId, UserPreferences preferences);
   void _resetLocalStateCache();
-  Future<List<RecettePreview>> _recettesByIds(Set<String> ids);
+  Future<List<RecipePreview>> _recipesByIds(Set<String> ids);
 }
 
 /// Classe représentant le résultat d'une opération API

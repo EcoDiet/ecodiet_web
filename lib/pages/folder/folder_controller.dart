@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../models/home_models.dart';
-import '../../models/recette.dart';
+import '../../models/recipe.dart';
 import '../../services/ecodiet_api.dart';
 import '../../services/favorites_service.dart';
 import '../../utils/app_log.dart';
@@ -39,7 +39,7 @@ class FolderController extends ChangeNotifier {
 
   Future<void> load() async {
     try {
-      final List<RecettePreview> result;
+      final List<RecipePreview> result;
       if (isFavorites) {
         // Fiche ou dossier ouvert avant l'accueil : les cœurs suivent aussi
         // les favoris du compte.

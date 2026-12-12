@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:eco_diet_v0/models/recette.dart';
+import 'package:eco_diet_v0/models/recipe.dart';
 import 'package:eco_diet_v0/models/taste_profile.dart';
 import 'package:eco_diet_v0/models/quiz.dart' as quiz_models;
 import 'package:eco_diet_v0/models/user.dart' as models;
@@ -19,7 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 class _FakeApi implements EcoDietApi {
   _FakeApi(this.previews, {this.failLoad = false});
 
-  final List<RecettePreview> previews;
+  final List<RecipePreview> previews;
   final bool failLoad;
   bool loggedIn = false;
   bool syncSucceeds = false;
@@ -44,7 +44,7 @@ class _FakeApi implements EcoDietApi {
   models.User? get currentUser => user;
 
   @override
-  Future<List<RecettePreview>> getAllRecettesPreview() async {
+  Future<List<RecipePreview>> getAllRecipePreviews() async {
     previewCalls++;
     await heldCatalog?.future;
     if (failLoad) throw Exception('panne');
@@ -79,8 +79,8 @@ class _FakeApi implements EcoDietApi {
   }
 
   @override
-  Future<bool> toggleFavorite(String recetteId, {bool? favorite}) async {
-    toggled.add(recetteId);
+  Future<bool> toggleFavorite(String recipeId, {bool? favorite}) async {
+    toggled.add(recipeId);
     return syncSucceeds;
   }
 
@@ -92,12 +92,12 @@ class _FakeApi implements EcoDietApi {
       throw UnimplementedError('${invocation.memberName}');
 }
 
-RecettePreview _preview(int i,
+RecipePreview _preview(int i,
         {String titre = 'Recette',
         int duree = 20,
         String type = 'Plat principal'}) =>
-    RecettePreview(
-      recetteId: 'r$i',
+    RecipePreview(
+      recipeId: 'r$i',
       titre: '$titre $i',
       photo: '',
       dureeMinute: duree,
@@ -235,8 +235,8 @@ void main() {
   test('allergie au lactose : recette au fromage écartée même sans étiquette',
       () async {
     final api = _FakeApi([
-      RecettePreview(
-        recetteId: 'mac',
+      RecipePreview(
+        recipeId: 'mac',
         titre: 'Mac and cheese',
         photo: '',
         dureeMinute: 15,
@@ -260,8 +260,8 @@ void main() {
   test(
       'changement de compte : les allergies du compte précédent ne sont pas reprises du cache',
       () async {
-    final mac = RecettePreview(
-      recetteId: 'mac',
+    final mac = RecipePreview(
+      recipeId: 'mac',
       titre: 'Mac and cheese',
       photo: '',
       dureeMinute: 15,
@@ -333,8 +333,8 @@ void main() {
   test(
       'rechargement pendant un filtre de régime : les recommandations redeviennent complètes une fois le filtre retiré',
       () async {
-    final vegan = RecettePreview(
-      recetteId: 'vegan',
+    final vegan = RecipePreview(
+      recipeId: 'vegan',
       titre: 'Salade',
       photo: '',
       dureeMinute: 10,

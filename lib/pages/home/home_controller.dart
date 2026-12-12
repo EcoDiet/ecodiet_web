@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../models/quiz.dart' show Quiz;
-import '../../models/recette.dart';
+import '../../models/recipe.dart';
 import '../../models/taste_profile.dart';
 import '../../models/user.dart' show UserPreferences;
 import '../../services/ecodiet_api.dart';
@@ -277,7 +277,7 @@ class HomeController extends ChangeNotifier {
     try {
       // Tout le catalogue (en cache dans l'API) ; 25 cartes affichées.
       final results = await Future.wait([
-        _api.getAllRecettesPreview(),
+        _api.getAllRecipePreviews(),
         _api.getFavoriteIds(),
         _api.getAllIngredients(),
         if (!cached) _api.getAllQuizzes(),
@@ -297,7 +297,7 @@ class HomeController extends ChangeNotifier {
         _memoryCache = data;
       }
       _apply(
-        results[0] as List<RecettePreview>,
+        results[0] as List<RecipePreview>,
         results[2] as List<Ingredient>,
         data,
         results[1] as Set<String>,
@@ -359,7 +359,7 @@ class HomeController extends ChangeNotifier {
     _notify();
   }
 
-  void _apply(List<RecettePreview> previews, List<Ingredient> ingredientRefs,
+  void _apply(List<RecipePreview> previews, List<Ingredient> ingredientRefs,
       _HomeDataCache data, Set<String> favoriteIds) {
     final models =
         previews.map((r) => RecipeDisplayModel.fromPreview(r)).toList();

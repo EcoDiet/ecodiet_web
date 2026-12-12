@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../models/recette.dart';
+import '../models/recipe.dart';
 import '../services/ecodiet_api.dart';
 import '../services/favorites_service.dart';
 import '../services/review_service.dart' show ReviewService;
@@ -69,7 +69,7 @@ class _FeedPageState extends State<FeedPage> {
     });
     try {
       // Le cœur lit FavoritesService directement : pas besoin des favoris ici.
-      RecipeDisplayModel display(RecettePreview r) =>
+      RecipeDisplayModel display(RecipePreview r) =>
           RecipeDisplayModel.fromPreview(r);
       final feed = (await _api.getFollowingFeed()).map(display).toList();
       final discover = feed.isEmpty

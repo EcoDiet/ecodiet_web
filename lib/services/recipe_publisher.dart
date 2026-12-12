@@ -111,15 +111,14 @@ class RecipePublisher {
   }
 
   /// Supprime une de ses recettes, puis sa photo.
-  Future<void> delete(
-      {required String recetteId, required String photo}) async {
+  Future<void> delete({required String recipeId, required String photo}) async {
     final userId = _client.signedInUserId;
     if (userId == null) {
       throw const PublishException('Connecte-toi pour supprimer une recette.');
     }
     try {
       await _client.rpc<dynamic>('supprimer_recette',
-          params: {'p_recette_id': recetteId});
+          params: {'p_recette_id': recipeId});
     } on PostgrestException catch (error, stack) {
       appLog.w('Suppression refusée par la base',
           error: error, stackTrace: stack);

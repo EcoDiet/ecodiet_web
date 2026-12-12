@@ -314,39 +314,39 @@ mixin _LibraryApi on _ApiCore {
   // FAVORIS
   // ============================================================================
 
-  Future<bool> isFavorite(String recetteId) async {
+  Future<bool> isFavorite(String recipeId) async {
     if (_currentUser == null) return false;
     await _ensureLocalStateLoaded();
-    return _localFavoriteIds.contains(recetteId);
+    return _localFavoriteIds.contains(recipeId);
   }
 
-  Future<bool> addToFavorites(String recetteId) async {
+  Future<bool> addToFavorites(String recipeId) async {
     if (_currentUser == null) return false;
-    return _commit(() => _localFavoriteIds.add(recetteId));
+    return _commit(() => _localFavoriteIds.add(recipeId));
   }
 
-  Future<bool> removeFromFavorites(String recetteId) async {
+  Future<bool> removeFromFavorites(String recipeId) async {
     if (_currentUser == null) return false;
-    return _commit(() => _localFavoriteIds.remove(recetteId));
+    return _commit(() => _localFavoriteIds.remove(recipeId));
   }
 
   /// Bascule le favori. [favorite] : état voulu, quand l'appelant le connaît
   /// déjà (évite de relire les favoris sur le serveur).
-  Future<bool> toggleFavorite(String recetteId, {bool? favorite}) async {
-    final isFav = favorite != null ? !favorite : await isFavorite(recetteId);
+  Future<bool> toggleFavorite(String recipeId, {bool? favorite}) async {
+    final isFav = favorite != null ? !favorite : await isFavorite(recipeId);
     if (isFav) {
-      return await removeFromFavorites(recetteId);
+      return await removeFromFavorites(recipeId);
     } else {
-      return await addToFavorites(recetteId);
+      return await addToFavorites(recipeId);
     }
   }
 
-  Future<List<RecettePreview>> getFavorites() async {
+  Future<List<RecipePreview>> getFavorites() async {
     if (_currentUser == null) return [];
     await _ensureLocalStateLoaded();
     if (_localFavoriteIds.isEmpty) return [];
     try {
-      return await _recettesByIds(_localFavoriteIds);
+      return await _recipesByIds(_localFavoriteIds);
     } catch (error, stack) {
       _logIgnored('getFavorites', error, stack);
       return [];
@@ -423,7 +423,7 @@ mixin _LibraryApi on _ApiCore {
     });
   }
 
-  Future<bool> addRecipeToFolder(int folderId, String recetteId) async {
+  Future<bool> addRecipeToFolder(int folderId, String recipeId) async {
     if (_currentUser == null) return false;
     await _ensureLocalStateLoaded();
     final folderExists =
@@ -432,21 +432,21 @@ mixin _LibraryApi on _ApiCore {
       return false;
     }
     return _commit(
-        () => (_localFolderRecipes[folderId] ??= <String>{}).add(recetteId));
+        () => (_localFolderRecipes[folderId] ??= <String>{}).add(recipeId));
   }
 
-  Future<bool> removeRecipeFromFolder(int folderId, String recetteId) async {
+  Future<bool> removeRecipeFromFolder(int folderId, String recipeId) async {
     if (_currentUser == null) return false;
-    return _commit(() => _localFolderRecipes[folderId]?.remove(recetteId));
+    return _commit(() => _localFolderRecipes[folderId]?.remove(recipeId));
   }
 
-  Future<List<RecettePreview>> getRecipesInFolder(int folderId) async {
+  Future<List<RecipePreview>> getRecipesInFolder(int folderId) async {
     if (_currentUser == null) return [];
     await _ensureLocalStateLoaded();
     final localIds = _localFolderRecipes[folderId] ?? <String>{};
     if (localIds.isEmpty) return [];
     try {
-      return await _recettesByIds(localIds);
+      return await _recipesByIds(localIds);
     } catch (error, stack) {
       _logIgnored('getRecipesInFolder', error, stack);
       return [];

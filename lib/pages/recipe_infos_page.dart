@@ -4,7 +4,7 @@ import '../services/nutrition_calculator.dart';
 import '../services/season_calendar.dart';
 import '../services/ecodiet_api.dart';
 import '../services/favorites_service.dart';
-import '../models/recette.dart';
+import '../models/recipe.dart';
 import '../models/user.dart';
 import '../utils/responsive.dart';
 import 'recipe_infos/goal_fit_card.dart';
@@ -41,7 +41,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
 
   bool isFavorite = false;
   bool isLoading = true;
-  RecetteComplete? recette;
+  RecipeDetails? details;
   List<UserFolder> _folders = [];
 
   bool get _isFavorite => isFavorite;
@@ -50,7 +50,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   void initState() {
     super.initState();
     _favoritesListener = () {
-      final id = recette?.recette.recetteId ?? widget.id;
+      final id = details?.recipe.recipeId ?? widget.id;
       if (id == null || !mounted) return;
       final next = FavoritesService().isFavorite(id);
       if (next != isFavorite) {
@@ -73,10 +73,10 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
       return;
     }
 
-    final recetteId = widget.id!;
+    final recipeId = widget.id!;
     // Fiche, favori et dossiers en parallèle plutôt qu'en série.
     final (result, _, foldersResult) = await (
-      _api.getRecetteComplete(recetteId),
+      _api.getRecipeDetails(recipeId),
       // Fiche ouverte directement (lien) : les favoris du compte ne sont
       // peut-être pas encore lus.
       FavoritesService().ensureLoaded(_api),
@@ -86,8 +86,8 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
 
     if (result != null) {
       setState(() {
-        recette = result;
-        isFavorite = FavoritesService().isFavorite(recetteId);
+        details = result;
+        isFavorite = FavoritesService().isFavorite(recipeId);
         _folders = foldersResult;
         isLoading = false;
       });
@@ -97,9 +97,9 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   }
 
   Future<void> _toggleFavorite() async {
-    if (recette == null) return;
+    if (details == null) return;
 
-    final r = recette!.recette;
+    final r = details!.recipe;
 
     if (!_api.isLoggedIn) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -113,7 +113,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     // Bascule immédiate (le cœur suit FavoritesService), puis enregistrement.
     final messenger = ScaffoldMessenger.of(context);
     final saved =
-        await FavoritesService().setFavorite(r.recetteId, !isFavorite, _api);
+        await FavoritesService().setFavorite(r.recipeId, !isFavorite, _api);
     if (!saved) {
       messenger.showSnackBar(const SnackBar(content: Text(notSavedMessage)));
     }
@@ -157,10 +157,10 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                     onTap: () async {
                       final messenger = ScaffoldMessenger.of(context);
                       Navigator.pop(context);
-                      if (recette != null && folder.folderId != null) {
+                      if (details != null && folder.folderId != null) {
                         final success = await _api.addRecipeToFolder(
                           folder.folderId!,
-                          recette!.recette.recetteId,
+                          details!.recipe.recipeId,
                         );
                         messenger.showSnackBar(
                           SnackBar(
@@ -261,13 +261,13 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                   );
                   if (result.isSuccess) {
                     final createdFolder = result.data;
-                    final recetteId = recette?.recette.recetteId;
+                    final recipeId = details?.recipe.recipeId;
                     if (createdFolder?.folderId != null &&
-                        recetteId != null &&
-                        recetteId.isNotEmpty) {
+                        recipeId != null &&
+                        recipeId.isNotEmpty) {
                       await _api.addRecipeToFolder(
                         createdFolder!.folderId!,
-                        recetteId,
+                        recipeId,
                       );
                     }
                     final foldersResult = await _api.getFolders();
@@ -285,44 +285,44 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   }
 
   String get _recipeTitle =>
-      recette?.recette.titre ?? widget.title ?? 'Titre de la recette';
+      details?.recipe.titre ?? widget.title ?? 'Titre de la recette';
 
   /// Type de plat en français (« Plat principal »), sinon le régime
   /// (« Végétarien »), sinon `null`.
   String? get _recipeCategory {
     final type = typeDisplayLabel(
-        displayLabel(recette?.typePlat?.libelle ?? widget.description ?? ''));
+        displayLabel(details?.typePlat?.libelle ?? widget.description ?? ''));
     if (type.isNotEmpty) return type;
-    final regime = dietDisplayLabel(recette?.regime?.libelle ?? '');
+    final regime = dietDisplayLabel(details?.regime?.libelle ?? '');
     return regime.isEmpty ? null : regime;
   }
 
   /// Lignes avec quantités, même règle que le détail du swipe.
   List<String> _ingredientLabels() => recipeIngredientLines(
-      recette?.ingredients.map((i) => i.nomIngredient) ?? const []);
+      details?.ingredients.map((i) => i.nomIngredient) ?? const []);
 
   /// Valeurs nutritionnelles et score santé (Ciqual), ou `null` sans
   /// estimation fiable.
-  RecipeNutrition? _nutrition() => recette == null
+  RecipeNutrition? _nutrition() => details == null
       ? null
       : NutritionCalculator.instance
-          .evaluate(recette!.ingredients.map((i) => i.nomIngredient));
+          .evaluate(details!.ingredients.map((i) => i.nomIngredient));
 
   /// Impact carbone estimé (Agribalyse), ou `null` sans estimation fiable.
-  RecipeCarbon? _carbon() => recette == null
+  RecipeCarbon? _carbon() => details == null
       ? null
       : CarbonCalculator.instance
-          .evaluate(recette!.ingredients.map((i) => i.nomIngredient));
+          .evaluate(details!.ingredients.map((i) => i.nomIngredient));
 
   List<String> _equipmentLabels() =>
-      recette?.equipements.map((e) => displayLabel(e.nomEquipement)).toList() ??
+      details?.equipements.map((e) => displayLabel(e.nomEquipement)).toList() ??
       [];
 
   List<String> _occasionLabels() =>
-      recette?.occasions.map((o) => displayLabel(o.libelle)).toList() ?? [];
+      details?.occasions.map((o) => displayLabel(o.libelle)).toList() ?? [];
 
   List<String> _instructionLabels() =>
-      parseInstructions(recette?.recette.etapes ?? '')
+      parseInstructions(details?.recipe.etapes ?? '')
           .map(frenchRecipeText)
           .toList();
 
@@ -393,7 +393,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   }
 
   Widget _buildMobileSliverAppBar() {
-    final photo = recette?.recette.photo;
+    final photo = details?.recipe.photo;
     return SliverAppBar(
       expandedHeight: 260,
       pinned: true,
@@ -462,7 +462,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
               ),
             ),
             if (photo != null && photo.isNotEmpty)
-              CoverNetworkImage(imageUrl: recetteImageUrl(photo)),
+              CoverNetworkImage(imageUrl: recipeImageUrl(photo)),
             // Bottom scrim
             Positioned(
               bottom: 0,
@@ -508,13 +508,13 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
             height: 1.2,
           ),
         ),
-        if (recette?.auteurId case final auteurId?) ...[
+        if (details?.auteurId case final auteurId?) ...[
           const SizedBox(height: 8),
           AuthorLink(
             userId: auteurId,
-            pseudo: recette?.auteurPseudo,
-            photo: recette?.auteurPhoto,
-            official: recette?.auteurOfficiel ?? false,
+            pseudo: details?.auteurPseudo,
+            photo: details?.auteurPhoto,
+            official: details?.auteurOfficiel ?? false,
           ),
         ],
         // Catégorie pill
@@ -543,9 +543,9 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
         // Empreinte carbone
         CarbonFootprintCard(carbon: _carbon()),
         const SizedBox(height: 12),
-        HealthScoreCard(nutrition: _nutrition(), portions: recette?.portions),
+        HealthScoreCard(nutrition: _nutrition(), portions: details?.portions),
         const SizedBox(height: 12),
-        MicronutrientCard(nutrition: _nutrition(), portions: recette?.portions),
+        MicronutrientCard(nutrition: _nutrition(), portions: details?.portions),
         ..._goalFit(),
 
         if (_hasMetaInlineData(occasions)) ...[
@@ -577,7 +577,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
 
   /// « Pour ton objectif », une fois la recette chargée.
   List<Widget> _goalFit() {
-    final r = recette;
+    final r = details;
     if (r == null) return const [];
     final lines = r.ingredients.map((i) => i.nomIngredient).toList();
     return [
@@ -596,13 +596,13 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
 
   /// Notes et commentaires, une fois la recette chargée.
   List<Widget> _reviews({required bool desktop}) {
-    final r = recette;
+    final r = details;
     if (r == null) return const [];
     return [
       SizedBox(height: desktop ? 8 : 32),
       RecipeReviewsSection(
-        key: ValueKey(r.recette.recetteId),
-        recetteId: r.recette.recetteId,
+        key: ValueKey(r.recipe.recipeId),
+        recipeId: r.recipe.recipeId,
         authorId: r.auteurId,
         desktop: desktop,
       ),
@@ -611,8 +611,8 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   }
 
   Widget _buildMobileInfoRow() {
-    final durationStr = formatDuration(recette?.recette.dureeMinute ?? 0);
-    final difficulty = difficultyLabel(recette?.recette.dureeMinute ?? 0);
+    final durationStr = formatDuration(details?.recipe.dureeMinute ?? 0);
+    final difficulty = difficultyLabel(details?.recipe.dureeMinute ?? 0);
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -638,9 +638,9 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   }
 
   bool _hasMetaInlineData(List<String> occasions) {
-    final hasAllergenes = recette != null && recette!.allergenes.isNotEmpty;
-    final hasType = recette?.typePlat?.libelle.trim().isNotEmpty ?? false;
-    final hasRegime = recette?.regime?.libelle.trim().isNotEmpty ?? false;
+    final hasAllergenes = details != null && details!.allergenes.isNotEmpty;
+    final hasType = details?.typePlat?.libelle.trim().isNotEmpty ?? false;
+    final hasRegime = details?.regime?.libelle.trim().isNotEmpty ?? false;
     return hasAllergenes || hasType || hasRegime || occasions.isNotEmpty;
   }
 
@@ -652,18 +652,18 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     // Une pastille par allergène : n'en montrer qu'un ferait croire à une
     // personne allergique que la recette ne contient pas les autres.
     final allergens = {
-      for (final a in recette?.allergenes ?? const <Allergene>[])
+      for (final a in details?.allergenes ?? const <Allergene>[])
         allergenDisplayLabel(a.libelle),
     }..remove('');
     for (final allergen in allergens) {
       chips.add(MetaChip('Allergène', allergen, const Color(0xFFD94F3D)));
     }
-    final typeRaw = recette?.typePlat?.libelle.trim() ?? '';
+    final typeRaw = details?.typePlat?.libelle.trim() ?? '';
     final type = typeDisplayLabel(displayLabel(typeRaw));
     if (type.isNotEmpty) {
       chips.add(MetaChip('Type', type, const Color(0xFF3F6FC6)));
     }
-    final regime = dietDisplayLabel(recette?.regime?.libelle ?? '');
+    final regime = dietDisplayLabel(details?.regime?.libelle ?? '');
     if (regime.isNotEmpty) {
       chips.add(MetaChip('Régime', regime, const Color(0xFF4F8D4F)));
     }
@@ -727,7 +727,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  RecipeImage(photo: recette?.recette.photo, height: 260),
+                  RecipeImage(photo: details?.recipe.photo, height: 260),
                   if (_hasMetaInlineData(occasions)) ...[
                     const SizedBox(height: 16),
                     _buildMetaInlineBar(occasions, wrap: true),
@@ -766,13 +766,13 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                       color: AppColors.text,
                     ),
                   ),
-                  if (recette?.auteurId case final auteurId?) ...[
+                  if (details?.auteurId case final auteurId?) ...[
                     const SizedBox(height: 8),
                     AuthorLink(
                       userId: auteurId,
-                      pseudo: recette?.auteurPseudo,
-                      photo: recette?.auteurPhoto,
-                      official: recette?.auteurOfficiel ?? false,
+                      pseudo: details?.auteurPseudo,
+                      photo: details?.auteurPhoto,
+                      official: details?.auteurOfficiel ?? false,
                     ),
                   ],
                   const SizedBox(height: 8),
@@ -786,10 +786,10 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                   CarbonFootprintCard(carbon: _carbon()),
                   const SizedBox(height: 12),
                   HealthScoreCard(
-                      nutrition: _nutrition(), portions: recette?.portions),
+                      nutrition: _nutrition(), portions: details?.portions),
                   const SizedBox(height: 12),
                   MicronutrientCard(
-                      nutrition: _nutrition(), portions: recette?.portions),
+                      nutrition: _nutrition(), portions: details?.portions),
                   ..._goalFit(),
                   const SizedBox(height: 20),
                   _actionButtons(true),
@@ -824,8 +824,8 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   // ── Shared helpers ─────────────────────────────────────────────────────────
 
   Widget _buildInfoCards() {
-    final durationStr = formatDuration(recette?.recette.dureeMinute ?? 0);
-    final difficulty = difficultyLabel(recette?.recette.dureeMinute ?? 0);
+    final durationStr = formatDuration(details?.recipe.dureeMinute ?? 0);
+    final difficulty = difficultyLabel(details?.recipe.dureeMinute ?? 0);
 
     return Row(
       children: [

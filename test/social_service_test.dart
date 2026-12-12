@@ -1,4 +1,4 @@
-import 'package:eco_diet_v0/models/recette.dart';
+import 'package:eco_diet_v0/models/recipe.dart';
 import 'package:eco_diet_v0/models/home_models.dart';
 import 'package:eco_diet_v0/services/social_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,8 +50,8 @@ void main() {
   });
 
   test('recette du compte officiel : pas une recette de membre', () {
-    RecettePreview preview({required bool officiel}) => RecettePreview(
-          recetteId: 'r1',
+    RecipePreview preview({required bool officiel}) => RecipePreview(
+          recipeId: 'r1',
           titre: 'Poutine',
           photo: '',
           dureeMinute: 25,
@@ -68,8 +68,8 @@ void main() {
   });
 
   test('carte de recette : le pseudo de l\'auteur suit la vignette', () {
-    final preview = RecettePreview(
-      recetteId: 'u1',
+    final preview = RecipePreview(
+      recipeId: 'u1',
       titre: 'Soupe',
       photo: '',
       dureeMinute: 20,

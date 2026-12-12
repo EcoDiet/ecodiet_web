@@ -153,9 +153,9 @@ void main() {
 
   test('accueil : tout le catalogue en une requête, avec la clé publique',
       () async {
-    final previews = await api.getAllRecettesPreview();
+    final previews = await api.getAllRecipePreviews();
 
-    expect(previews.map((p) => p.recetteId), ['r1', 'r2']);
+    expect(previews.map((p) => p.recipeId), ['r1', 'r2']);
     final first = previews.first;
     expect(first.titre, 'Épinards crémeux');
     expect(first.regimeLibelle, 'vegetarian');
@@ -173,14 +173,14 @@ void main() {
   });
 
   test('accueil : le catalogue est gardé en cache entre deux appels', () async {
-    await api.getAllRecettesPreview();
-    await api.getAllRecettesPreview();
+    await api.getAllRecipePreviews();
+    await api.getAllRecipePreviews();
     expect(requests, hasLength(1));
   });
 
   test('accueil : vignettes et filtres demandés ensemble, une seule requête',
       () async {
-    await Future.wait([api.getAllRecettesPreview(), api.getAllIngredients()]);
+    await Future.wait([api.getAllRecipePreviews(), api.getAllIngredients()]);
     expect(requests, hasLength(1));
   });
 
@@ -191,11 +191,11 @@ void main() {
   });
 
   test('fiche : lue dans v_recette_complete et convertie', () async {
-    final complete = await api.getRecetteComplete('r1');
+    final complete = await api.getRecipeDetails('r1');
 
     expect(complete, isNotNull);
-    expect(complete!.recette.titre, 'Épinards crémeux');
-    expect(complete.recette.etapes, "['Laver', 'Cuire']");
+    expect(complete!.recipe.titre, 'Épinards crémeux');
+    expect(complete.recipe.etapes, "['Laver', 'Cuire']");
     expect(complete.tempsBin?.libelle, '<30min');
     expect(
         complete.ingredients.map((i) => i.nomIngredient), ['crème', 'épinard']);
@@ -207,18 +207,18 @@ void main() {
   });
 
   test('photos : servies par le bucket recettes de Supabase', () {
-    expect(recetteImageUrl('r1.jpg'),
+    expect(recipeImageUrl('r1.jpg'),
         '$_url/storage/v1/object/public/recettes/r1.jpg');
-    expect(recetteImageUrl('https://ailleurs.test/x.jpg'),
+    expect(recipeImageUrl('https://ailleurs.test/x.jpg'),
         'https://ailleurs.test/x.jpg');
   });
 
   test('sans adresse ou sans clé : ni catalogue, ni photos', () async {
     api.configureSupabase(url: _url, anonKey: ' ');
     expect(api.usesSupabaseCatalog, isFalse);
-    expect(recetteImageUrl('r1.jpg'), '');
-    await expectLater(api.getAllRecettesPreview(), throwsException);
-    expect(await api.getRecetteComplete('r1'), isNull);
+    expect(recipeImageUrl('r1.jpg'), '');
+    await expectLater(api.getAllRecipePreviews(), throwsException);
+    expect(await api.getRecipeDetails('r1'), isNull);
     expect(requests, isEmpty, reason: 'aucun autre serveur contacté');
   });
 
@@ -233,10 +233,10 @@ void main() {
       }),
     );
     await expectLater(
-        api.getAllRecettesPreview(),
+        api.getAllRecipePreviews(),
         throwsA(predicate(
             (e) => '$e'.contains('Catalogue indisponible pour le moment'))));
-    expect(await api.getRecetteComplete('r1'), isNull);
+    expect(await api.getRecipeDetails('r1'), isNull);
     expect(await api.getAllIngredients(), isEmpty);
     expect(requests.every((r) => r.url.host == Uri.parse(_url).host), isTrue);
   });
@@ -298,12 +298,12 @@ void main() {
     test('erreur du serveur : null (l\'app affiche son message)', () async {
       final c = catalog((_) => _json(500, {'message': 'panne'}));
       expect(await c.previewRows(), isNull);
-      expect(await c.recetteRow('r1'), isNull);
+      expect(await c.recipeRow('r1'), isNull);
     });
 
     test('recette inconnue : null', () async {
       final c = catalog((_) => _json(200, <Object>[]));
-      expect(await c.recetteRow('absente'), isNull);
+      expect(await c.recipeRow('absente'), isNull);
     });
 
     // Comme Supabase (max_rows = 1000) : jamais plus de 1000 lignes par

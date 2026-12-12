@@ -217,7 +217,7 @@ class RecipeImage extends StatelessWidget {
               ),
             ),
             if (photo != null && photo.isNotEmpty)
-              CoverNetworkImage(imageUrl: recetteImageUrl(photo)),
+              CoverNetworkImage(imageUrl: recipeImageUrl(photo)),
           ],
         ),
       ),

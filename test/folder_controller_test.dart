@@ -1,4 +1,4 @@
-import 'package:eco_diet_v0/models/recette.dart';
+import 'package:eco_diet_v0/models/recipe.dart';
 import 'package:eco_diet_v0/pages/folder/folder_controller.dart';
 import 'package:eco_diet_v0/pages/folder_page.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
@@ -7,9 +7,9 @@ import 'package:eco_diet_v0/utils/text_labels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-RecettePreview _r(String id, {int minutes = 20, String photo = ''}) =>
-    RecettePreview(
-        recetteId: id,
+RecipePreview _r(String id, {int minutes = 20, String photo = ''}) =>
+    RecipePreview(
+        recipeId: id,
         titre: 'Recette $id',
         photo: photo,
         dureeMinute: minutes,
@@ -34,33 +34,33 @@ class _FakeApi implements EcoDietApi {
   Future<Set<String>> getFavoriteIds() async => {'f1', 'f2'};
 
   @override
-  Future<List<RecettePreview>> getFavorites() async {
+  Future<List<RecipePreview>> getFavorites() async {
     calls.add('favorites');
     if (failLoad) throw Exception('panne');
     return [_r('f1'), _r('f2', minutes: 90)];
   }
 
   @override
-  Future<List<RecettePreview>> getRecipesInFolder(int folderId) async {
+  Future<List<RecipePreview>> getRecipesInFolder(int folderId) async {
     calls.add('folder $folderId');
     return [_r('d1')];
   }
 
   @override
-  Future<bool> toggleFavorite(String recetteId, {bool? favorite}) async {
-    calls.add('${favorite == true ? 'fav' : 'unfav'} $recetteId');
+  Future<bool> toggleFavorite(String recipeId, {bool? favorite}) async {
+    calls.add('${favorite == true ? 'fav' : 'unfav'} $recipeId');
     return saves;
   }
 
   @override
-  Future<bool> addRecipeToFolder(int folderId, String recetteId) async {
-    calls.add('file $folderId $recetteId');
+  Future<bool> addRecipeToFolder(int folderId, String recipeId) async {
+    calls.add('file $folderId $recipeId');
     return saves;
   }
 
   @override
-  Future<bool> removeRecipeFromFolder(int folderId, String recetteId) async {
-    calls.add('unfile $folderId $recetteId');
+  Future<bool> removeRecipeFromFolder(int folderId, String recipeId) async {
+    calls.add('unfile $folderId $recipeId');
     return saves;
   }
 

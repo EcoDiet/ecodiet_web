@@ -322,7 +322,7 @@ void main() {
           (await api.getFolders()).map(
               (f) => (f.folderId, f.label, f.color.toARGB32(), f.recipeCount)),
           [(4, 'Soirs', 1, 2), (7, 'Midis', 2, 0)]);
-      expect((await api.getRecipesInFolder(4)).single.recetteId, 'r1');
+      expect((await api.getRecipesInFolder(4)).single.recipeId, 'r1');
 
       stateDown = false;
       expect(
@@ -381,7 +381,7 @@ void main() {
     });
 
     test('suppression d\'une recette', () async {
-      await RecipePublisher(client).delete(recetteId: 'r42', photo: '');
+      await RecipePublisher(client).delete(recipeId: 'r42', photo: '');
       expect(bodyOf('POST', 'rpc/supprimer_recette'), {'p_recette_id': 'r42'});
     });
 
@@ -413,8 +413,8 @@ void main() {
 
   group('lecture du catalogue', () {
     test('vignette : chaque colonne arrive dans son champ', () async {
-      final preview = (await api.getAllRecettesPreview()).single;
-      expect(preview.recetteId, 'r1');
+      final preview = (await api.getAllRecipePreviews()).single;
+      expect(preview.recipeId, 'r1');
       expect(preview.titre, 'Curry');
       expect(preview.photo, 'curry.jpg');
       expect(preview.dureeMinute, 35);
@@ -436,13 +436,13 @@ void main() {
     });
 
     test('fiche : chaque colonne arrive dans son champ', () async {
-      final complete = (await api.getRecetteComplete('r1'))!;
-      expect(complete.recette.recetteId, 'r1');
-      expect(complete.recette.titre, 'Curry');
-      expect(complete.recette.photo, 'curry.jpg');
-      expect(complete.recette.etapes, "['Laver', 'Cuire']");
-      expect(complete.recette.dureeMinute, 35);
-      expect(complete.recette.tempsBinId, 2);
+      final complete = (await api.getRecipeDetails('r1'))!;
+      expect(complete.recipe.recipeId, 'r1');
+      expect(complete.recipe.titre, 'Curry');
+      expect(complete.recipe.photo, 'curry.jpg');
+      expect(complete.recipe.etapes, "['Laver', 'Cuire']");
+      expect(complete.recipe.dureeMinute, 35);
+      expect(complete.recipe.tempsBinId, 2);
       expect(complete.tempsBin!.tempsBinId, 2);
       expect(complete.tempsBin!.libelle, '30-45 min');
       expect(complete.tempsBin!.minMinutes, 30);

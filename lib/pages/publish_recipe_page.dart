@@ -146,7 +146,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
 
   Future<void> _loadSuggestions() async {
     try {
-      final recipes = await _api.getAllRecettesPreview();
+      final recipes = await _api.getAllRecipePreviews();
       final suggestions = ingredientSuggestions(
         recipes.expand((r) => r.ingredients),
         seasonNames: SeasonCalendar.instance.products.values.map((p) => p.name),

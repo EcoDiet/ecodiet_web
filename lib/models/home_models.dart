@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'recette.dart';
+import 'recipe.dart';
 import '../services/carbon_calculator.dart';
 import '../services/nutrition_calculator.dart';
 import '../services/ecodiet_api.dart';
@@ -90,36 +90,34 @@ class RecipeDisplayModel {
   /// Badge « De saison » : tous les produits frais sont de saison ce mois-ci.
   bool get inSeason => season?.inSeason ?? false;
 
-  static RecipeDisplayModel fromPreview(RecettePreview recette,
-      {DateTime? now}) {
-    final rawCategory = (recette.typePlatLibelle ?? 'Recette').trim();
+  static RecipeDisplayModel fromPreview(RecipePreview recipe, {DateTime? now}) {
+    final rawCategory = (recipe.typePlatLibelle ?? 'Recette').trim();
     final category = normalizeTypeLabel(rawCategory);
-    final diets = (recette.regimeLibelle ?? '').trim();
+    final diets = (recipe.regimeLibelle ?? '').trim();
 
     return RecipeDisplayModel(
-      id: recette.recetteId,
-      title: recette.titre,
+      id: recipe.recipeId,
+      title: recipe.titre,
       category: category,
-      ingredients: recette.ingredients,
-      utensils: recette.equipements,
+      ingredients: recipe.ingredients,
+      utensils: recipe.equipements,
       diets: diets,
-      allergens: recette.allergenes,
-      occasions: recette.occasions,
-      durationMinutes: recette.dureeMinute > 0 ? recette.dureeMinute : null,
-      imageUrl:
-          recette.photo.isNotEmpty ? recetteImageUrl(recette.photo) : null,
+      allergens: recipe.allergenes,
+      occasions: recipe.occasions,
+      durationMinutes: recipe.dureeMinute > 0 ? recipe.dureeMinute : null,
+      imageUrl: recipe.photo.isNotEmpty ? recipeImageUrl(recipe.photo) : null,
       season: SeasonCalendar.instance
-          .evaluate(recette.ingredients, (now ?? DateTime.now()).month),
-      carbon: CarbonCalculator.instance.evaluate(recette.ingredients),
-      health: NutritionCalculator.instance.evaluate(recette.ingredients),
-      authorPseudo: recette.auteurPseudo,
-      rating: recette.noteMoyenne,
-      ratingCount: recette.nbNotes,
-      portions: recette.portions,
-      authorId: recette.auteurId,
-      authorOfficial: recette.auteurOfficiel,
-      createdAt: recette.creeLe,
-      authorPhoto: recette.auteurPhoto,
+          .evaluate(recipe.ingredients, (now ?? DateTime.now()).month),
+      carbon: CarbonCalculator.instance.evaluate(recipe.ingredients),
+      health: NutritionCalculator.instance.evaluate(recipe.ingredients),
+      authorPseudo: recipe.auteurPseudo,
+      rating: recipe.noteMoyenne,
+      ratingCount: recipe.nbNotes,
+      portions: recipe.portions,
+      authorId: recipe.auteurId,
+      authorOfficial: recipe.auteurOfficiel,
+      createdAt: recipe.creeLe,
+      authorPhoto: recipe.auteurPhoto,
     );
   }
 }

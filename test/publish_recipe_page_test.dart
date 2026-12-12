@@ -1,4 +1,4 @@
-import 'package:eco_diet_v0/models/recette.dart';
+import 'package:eco_diet_v0/models/recipe.dart';
 import 'package:eco_diet_v0/pages/publish_recipe_page.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/services/social_service.dart';
@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _Api implements EcoDietApi {
   @override
-  Future<List<RecettePreview>> getAllRecettesPreview() async => [];
+  Future<List<RecipePreview>> getAllRecipePreviews() async => [];
 
   @override
   SocialService? get social => null;

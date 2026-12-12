@@ -3,8 +3,8 @@ part of '../ecodiet_api.dart';
 // Catalogue : recettes, fiches, recettes des membres et ingrédients.
 mixin _CatalogApi on _ApiCore {
   /// Recettes publiées par [userId], de la plus récente à la plus ancienne.
-  Future<List<RecettePreview>> getRecipesByAuthor(String userId) async {
-    final all = await _catalogPreviews() ?? const <RecettePreview>[];
+  Future<List<RecipePreview>> getRecipesByAuthor(String userId) async {
+    final all = await _catalogPreviews() ?? const <RecipePreview>[];
     return all.where((r) => r.auteurId == userId).toList()
       ..sort((a, b) =>
           (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
@@ -12,13 +12,13 @@ mixin _CatalogApi on _ApiCore {
 
   /// Fil : recettes des comptes que la personne connectée suit, de la plus
   /// récente à la plus ancienne. Vide si elle ne suit personne.
-  Future<List<RecettePreview>> getFollowingFeed() async {
+  Future<List<RecipePreview>> getFollowingFeed() async {
     final service = social;
     final me = supabaseUserId;
     if (service == null || me == null) return const [];
     final ids = await service.followingIds(me);
     if (ids.isEmpty) return const [];
-    final all = await _catalogPreviews() ?? const <RecettePreview>[];
+    final all = await _catalogPreviews() ?? const <RecipePreview>[];
     return all.where((r) => ids.contains(r.auteurId)).toList()
       ..sort((a, b) =>
           (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
@@ -26,9 +26,9 @@ mixin _CatalogApi on _ApiCore {
 
   /// Dernières recettes des autres membres, pour trouver des comptes à suivre.
   /// Le catalogue du compte officiel n'en fait pas partie.
-  Future<List<RecettePreview>> getRecentMemberRecipes({int limit = 12}) async {
+  Future<List<RecipePreview>> getRecentMemberRecipes({int limit = 12}) async {
     final me = supabaseUserId;
-    final all = await _catalogPreviews() ?? const <RecettePreview>[];
+    final all = await _catalogPreviews() ?? const <RecipePreview>[];
     final members = all
         .where((r) => r.isUserRecipe && r.auteurId != me)
         .toList()
@@ -46,14 +46,14 @@ mixin _CatalogApi on _ApiCore {
 
   /// Recettes publiées par la personne connectée, de la plus récente à la
   /// plus ancienne.
-  Future<List<RecettePreview>> getMyPublishedRecipes() async {
+  Future<List<RecipePreview>> getMyPublishedRecipes() async {
     final userId = supabaseUserId;
     if (userId == null) return const [];
     return getRecipesByAuthor(userId);
   }
 
-  RecetteComplete _recetteCompleteFromRow(Map<String, dynamic> map) {
-    final recette = Recette.fromMap(
+  RecipeDetails _recipeDetailsFromRow(Map<String, dynamic> map) {
+    final recipe = Recipe.fromMap(
       (map['recette'] ?? map) as Map<String, dynamic>,
     );
 
@@ -93,8 +93,8 @@ mixin _CatalogApi on _ApiCore {
       return value.isEmpty ? null : value;
     }
 
-    return RecetteComplete(
-      recette: recette,
+    return RecipeDetails(
+      recipe: recipe,
       tempsBin: tempsBin,
       allergenes: allergenes,
       equipements: equipements,
@@ -117,13 +117,13 @@ mixin _CatalogApi on _ApiCore {
   // RECETTES
   // ============================================================================
 
-  List<RecettePreview>? _catalogCache;
+  List<RecipePreview>? _catalogCache;
   DateTime? _catalogCacheAt;
-  Future<List<RecettePreview>?>? _catalogPending;
+  Future<List<RecipePreview>?>? _catalogPending;
 
   /// Vignettes du catalogue Supabase (vue v_recette_preview) : une requête
   /// au lieu des 13 tables brutes. `null` si indisponible.
-  Future<List<RecettePreview>?> _catalogPreviews() async {
+  Future<List<RecipePreview>?> _catalogPreviews() async {
     if (!usesSupabaseCatalog) return null;
     if (_catalogCache != null && _isCacheValid(_catalogCacheAt)) {
       return _catalogCache;
@@ -133,11 +133,11 @@ mixin _CatalogApi on _ApiCore {
         _fetchCatalog().whenComplete(() => _catalogPending = null);
   }
 
-  Future<List<RecettePreview>?> _fetchCatalog() async {
+  Future<List<RecipePreview>?> _fetchCatalog() async {
     try {
       final rows = await _supabaseCatalog!.previewRows();
       if (rows == null || rows.isEmpty) return null;
-      final previews = rows.map(_recettePreviewFromCatalogRow).toList();
+      final previews = rows.map(_recipePreviewFromCatalogRow).toList();
       _catalogCache = previews;
       _catalogCacheAt = DateTime.now();
       return previews;
@@ -148,7 +148,7 @@ mixin _CatalogApi on _ApiCore {
   }
 
   /// Une vignette du catalogue Supabase.
-  RecettePreview _recettePreviewFromCatalogRow(Map<String, dynamic> raw) {
+  RecipePreview _recipePreviewFromCatalogRow(Map<String, dynamic> raw) {
     List<String> strings(dynamic v) =>
         v is List ? v.map((e) => '$e').where((e) => e.isNotEmpty).toList() : [];
     String? optional(dynamic v) {
@@ -156,8 +156,8 @@ mixin _CatalogApi on _ApiCore {
       return s.isEmpty ? null : s;
     }
 
-    return RecettePreview(
-      recetteId: '${raw['recette_id'] ?? ''}',
+    return RecipePreview(
+      recipeId: '${raw['recette_id'] ?? ''}',
       titre: '${raw['titre'] ?? ''}',
       photo: '${raw['photo'] ?? ''}',
       dureeMinute: _toInt(raw['duree_minute']),
@@ -181,11 +181,11 @@ mixin _CatalogApi on _ApiCore {
 
   /// Fiche complète du catalogue Supabase (vue v_recette_complete) : une
   /// petite requête au lieu de 13 tables brutes. `null` si indisponible.
-  Future<RecetteComplete?> _catalogRecette(String recetteId) async {
+  Future<RecipeDetails?> _catalogRecipe(String recipeId) async {
     if (!usesSupabaseCatalog) return null;
     try {
-      final row = await _supabaseCatalog!.recetteRow(recetteId);
-      return row == null ? null : _recetteCompleteFromRow(row);
+      final row = await _supabaseCatalog!.recipeRow(recipeId);
+      return row == null ? null : _recipeDetailsFromRow(row);
     } catch (error, stack) {
       _logIgnored('_catalogRecette', error, stack);
       return null;
@@ -195,18 +195,18 @@ mixin _CatalogApi on _ApiCore {
   /// Recettes (sans étapes) de [ids], dans l'ordre du catalogue (déjà en
   /// cache le plus souvent). Vide si le catalogue est indisponible.
   @override
-  Future<List<RecettePreview>> _recettesByIds(Set<String> ids) async {
+  Future<List<RecipePreview>> _recipesByIds(Set<String> ids) async {
     final catalog = await _catalogPreviews();
     if (catalog == null) return const [];
     return [
       for (final p in catalog)
-        if (ids.contains(p.recetteId)) p,
+        if (ids.contains(p.recipeId)) p,
     ];
   }
 
   /// Tout le catalogue. Erreur si Supabase ne répond pas : les écrans
   /// affichent alors leur message d'indisponibilité.
-  Future<List<RecettePreview>> getAllRecettesPreview() async {
+  Future<List<RecipePreview>> getAllRecipePreviews() async {
     final catalog = await _catalogPreviews();
     if (catalog == null) {
       throw Exception('Catalogue indisponible pour le moment.');
@@ -214,15 +214,15 @@ mixin _CatalogApi on _ApiCore {
     return List.of(catalog);
   }
 
-  Future<RecetteComplete?> getRecetteComplete(String recetteId) async {
-    final cached = _recetteCompleteCache[recetteId];
-    if (cached != null && _isCacheValid(_recetteCompleteCacheAt[recetteId])) {
+  Future<RecipeDetails?> getRecipeDetails(String recipeId) async {
+    final cached = _recipeDetailsCache[recipeId];
+    if (cached != null && _isCacheValid(_recipeDetailsCacheAt[recipeId])) {
       return cached;
     }
-    final fromCatalog = await _catalogRecette(recetteId);
+    final fromCatalog = await _catalogRecipe(recipeId);
     if (fromCatalog != null) {
-      _recetteCompleteCache[recetteId] = fromCatalog;
-      _recetteCompleteCacheAt[recetteId] = DateTime.now();
+      _recipeDetailsCache[recipeId] = fromCatalog;
+      _recipeDetailsCacheAt[recipeId] = DateTime.now();
     }
     return fromCatalog;
   }

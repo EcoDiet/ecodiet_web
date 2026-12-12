@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../services/ecodiet_api.dart' show recetteImageUrl;
+import '../services/ecodiet_api.dart' show recipeImageUrl;
 import '../utils/app_colors.dart';
 
 const _green = AppColors.green;
@@ -22,7 +22,7 @@ class ProfileAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final url = photo == null ? '' : recetteImageUrl(photo!);
+    final url = photo == null ? '' : recipeImageUrl(photo!);
     final letter = pseudo.trim().isEmpty ? '?' : pseudo.trim()[0].toUpperCase();
     return CircleAvatar(
       radius: radius,
