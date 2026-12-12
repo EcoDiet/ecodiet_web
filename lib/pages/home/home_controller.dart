@@ -93,7 +93,7 @@ class HomeController extends ChangeNotifier {
 
   String _searchQuery = '';
   RecipeFilters _filters = RecipeFilters.empty();
-  RecipeSortMode _sortMode = RecipeSortMode.pertinence;
+  RecipeSortMode _sortMode = RecipeSortMode.relevance;
 
   // ── Lecture ────────────────────────────────────────────────────────────────
 
@@ -147,7 +147,7 @@ class HomeController extends ChangeNotifier {
       _searchQuery.isEmpty && !hasActiveFilters && !isSorted;
 
   /// Un tri autre que « Pertinence » est choisi.
-  bool get isSorted => _sortMode != RecipeSortMode.pertinence;
+  bool get isSorted => _sortMode != RecipeSortMode.relevance;
 
   /// Recettes de la page courante, après recherche, filtres et tri.
   List<RecipeDisplayModel> get visibleRecipes => _visibleRecipes;
@@ -238,7 +238,7 @@ class HomeController extends ChangeNotifier {
 
   /// Le filtre et le tri « mon objectif » dépendent de l'objectif choisi.
   void _onGoalChanged() {
-    if (_filters.goalFitOnly || _sortMode == RecipeSortMode.objectif) {
+    if (_filters.goalFitOnly || _sortMode == RecipeSortMode.goal) {
       _recompute(resetPage: true);
     } else {
       _notify();

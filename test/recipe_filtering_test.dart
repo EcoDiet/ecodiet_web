@@ -204,7 +204,7 @@ void main() {
           scored('legumes', carbon: 0.6),
           scored('poulet', carbon: 3.5),
         ],
-        RecipeSortMode.carboneAsc,
+        RecipeSortMode.carbonAsc,
       );
       expect(
           sorted.map((r) => r.id), ['legumes', 'poulet', 'boeuf', 'inconnu']);

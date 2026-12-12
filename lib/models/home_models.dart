@@ -112,8 +112,8 @@ class RecipeDisplayModel {
       carbon: CarbonCalculator.instance.evaluate(recipe.ingredients),
       health: NutritionCalculator.instance.evaluate(recipe.ingredients),
       authorPseudo: recipe.authorPseudo,
-      rating: recipe.noteMoyenne,
-      ratingCount: recipe.nbNotes,
+      rating: recipe.rating,
+      ratingCount: recipe.ratingCount,
       portions: recipe.portions,
       authorId: recipe.authorId,
       authorOfficial: recipe.authorOfficial,
@@ -141,23 +141,23 @@ class QuizPreview {
 }
 
 enum RecipeSortMode {
-  pertinence,
+  relevance,
   titleAsc,
   titleDesc,
   durationAsc,
   durationDesc,
 
   /// Du moins au plus polluant ; les recettes sans estimation en dernier.
-  carboneAsc,
+  carbonAsc,
 
   /// Meilleur score santé d'abord ; sans estimation en dernier.
-  santeAsc,
+  healthAsc,
 
   /// Meilleure moyenne d'abord, à égalité la plus notée ; sans note en dernier.
-  noteDesc,
+  ratingDesc,
 
   /// Plus adaptées à l'objectif de la personne connectée d'abord.
-  objectif,
+  goal,
 
   /// Recettes des membres, de la plus récente à la plus ancienne ; le
   /// catalogue d'origine ensuite.
@@ -167,44 +167,44 @@ enum RecipeSortMode {
 extension RecipeSortModeLabel on RecipeSortMode {
   /// Libellé du menu « Trier par ».
   String get label => switch (this) {
-        RecipeSortMode.pertinence => 'Pertinence',
+        RecipeSortMode.relevance => 'Pertinence',
         RecipeSortMode.titleAsc => 'De A à Z',
         RecipeSortMode.titleDesc => 'De Z à A',
         RecipeSortMode.durationAsc => 'Plus rapides',
         RecipeSortMode.durationDesc => 'Plus longues',
-        RecipeSortMode.carboneAsc => 'Plus faible impact carbone',
-        RecipeSortMode.santeAsc => 'Meilleur score santé',
-        RecipeSortMode.noteDesc => 'Mieux notées',
-        RecipeSortMode.objectif => 'Adaptées à mon objectif',
+        RecipeSortMode.carbonAsc => 'Plus faible impact carbone',
+        RecipeSortMode.healthAsc => 'Meilleur score santé',
+        RecipeSortMode.ratingDesc => 'Mieux notées',
+        RecipeSortMode.goal => 'Adaptées à mon objectif',
         RecipeSortMode.recentDesc => 'Plus récentes',
       };
 
   /// Libellé court, sur le bouton de tri et la pastille du tri en cours.
   String get shortLabel => switch (this) {
-        RecipeSortMode.pertinence => 'Pertinence',
+        RecipeSortMode.relevance => 'Pertinence',
         RecipeSortMode.titleAsc => 'A → Z',
         RecipeSortMode.titleDesc => 'Z → A',
         RecipeSortMode.durationAsc => 'Plus rapides',
         RecipeSortMode.durationDesc => 'Plus longues',
-        RecipeSortMode.carboneAsc => 'Carbone',
-        RecipeSortMode.santeAsc => 'Santé',
-        RecipeSortMode.noteDesc => 'Mieux notées',
-        RecipeSortMode.objectif => 'Mon objectif',
+        RecipeSortMode.carbonAsc => 'Carbone',
+        RecipeSortMode.healthAsc => 'Santé',
+        RecipeSortMode.ratingDesc => 'Mieux notées',
+        RecipeSortMode.goal => 'Mon objectif',
         RecipeSortMode.recentDesc => 'Récentes',
       };
 
   IconData get icon => switch (this) {
-        RecipeSortMode.pertinence => Icons.auto_awesome_outlined,
+        RecipeSortMode.relevance => Icons.auto_awesome_outlined,
         RecipeSortMode.titleAsc ||
         RecipeSortMode.titleDesc =>
           Icons.sort_by_alpha_rounded,
         RecipeSortMode.durationAsc ||
         RecipeSortMode.durationDesc =>
           Icons.schedule_rounded,
-        RecipeSortMode.carboneAsc => Icons.eco_outlined,
-        RecipeSortMode.santeAsc => Icons.favorite_border_rounded,
-        RecipeSortMode.noteDesc => Icons.star_border_rounded,
-        RecipeSortMode.objectif => Icons.flag_outlined,
+        RecipeSortMode.carbonAsc => Icons.eco_outlined,
+        RecipeSortMode.healthAsc => Icons.favorite_border_rounded,
+        RecipeSortMode.ratingDesc => Icons.star_border_rounded,
+        RecipeSortMode.goal => Icons.flag_outlined,
         RecipeSortMode.recentDesc => Icons.calendar_today_outlined,
       };
 }
@@ -212,12 +212,12 @@ extension RecipeSortModeLabel on RecipeSortMode {
 /// Choix du menu « Trier par », dans l'ordre affiché. « De Z à A » et
 /// « Plus longues » servent peu : ils n'y figurent plus.
 const sortMenuModes = [
-  RecipeSortMode.pertinence,
+  RecipeSortMode.relevance,
   RecipeSortMode.durationAsc,
-  RecipeSortMode.carboneAsc,
-  RecipeSortMode.santeAsc,
-  RecipeSortMode.noteDesc,
-  RecipeSortMode.objectif,
+  RecipeSortMode.carbonAsc,
+  RecipeSortMode.healthAsc,
+  RecipeSortMode.ratingDesc,
+  RecipeSortMode.goal,
   RecipeSortMode.recentDesc,
   RecipeSortMode.titleAsc,
 ];

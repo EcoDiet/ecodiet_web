@@ -513,16 +513,16 @@ void main() {
     expect(c.recommendedRecipes, isEmpty);
     expect(c.visibleRecipes.map((r) => r.id), ['r2', 'r1']);
 
-    c.setSortMode(RecipeSortMode.pertinence);
+    c.setSortMode(RecipeSortMode.relevance);
     expect(c.recommendedRecipes, isNotEmpty);
   });
 
   test('menu de tri : libellés clairs, sans Z-A ni « plus longues »', () {
-    expect(sortMenuModes.first, RecipeSortMode.pertinence);
+    expect(sortMenuModes.first, RecipeSortMode.relevance);
     expect(sortMenuModes, isNot(contains(RecipeSortMode.titleDesc)));
     expect(sortMenuModes, isNot(contains(RecipeSortMode.durationDesc)));
     expect(RecipeSortMode.durationAsc.label, 'Plus rapides');
-    expect(RecipeSortMode.carboneAsc.shortLabel, 'Carbone');
+    expect(RecipeSortMode.carbonAsc.shortLabel, 'Carbone');
   });
 
   testWidgets('trier depuis le menu affiche la pastille, qui annule le tri',
@@ -554,7 +554,7 @@ void main() {
 
     await tester.tap(pill);
     await tester.pumpAndSettle();
-    expect(c.sortMode, RecipeSortMode.pertinence);
+    expect(c.sortMode, RecipeSortMode.relevance);
     expect(find.text('Juste pour toi'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

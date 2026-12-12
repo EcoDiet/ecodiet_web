@@ -196,11 +196,11 @@ void main() {
     expect(complete, isNotNull);
     expect(complete!.recipe.title, 'Épinards crémeux');
     expect(complete.recipe.steps, "['Laver', 'Cuire']");
-    expect(complete.timeBin?.libelle, '<30min');
+    expect(complete.timeBin?.label, '<30min');
     expect(complete.ingredients.map((i) => i.name), ['crème', 'épinard']);
     expect(complete.utensils.single.name, 'Poêle');
-    expect(complete.allergens.single.libelle, 'lactose');
-    expect(complete.diet?.libelle, 'vegetarian');
+    expect(complete.allergens.single.label, 'lactose');
+    expect(complete.diet?.label, 'vegetarian');
     expect(complete.dishType, isNull);
     expect(requests.single.url.queryParameters['recette_id'], 'eq.r1');
   });

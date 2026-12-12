@@ -291,9 +291,9 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   /// (« Végétarien »), sinon `null`.
   String? get _recipeCategory {
     final type = typeDisplayLabel(
-        displayLabel(details?.dishType?.libelle ?? widget.description ?? ''));
+        displayLabel(details?.dishType?.label ?? widget.description ?? ''));
     if (type.isNotEmpty) return type;
-    final diet = dietDisplayLabel(details?.diet?.libelle ?? '');
+    final diet = dietDisplayLabel(details?.diet?.label ?? '');
     return diet.isEmpty ? null : diet;
   }
 
@@ -318,7 +318,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
       details?.utensils.map((e) => displayLabel(e.name)).toList() ?? [];
 
   List<String> _occasionLabels() =>
-      details?.occasions.map((o) => displayLabel(o.libelle)).toList() ?? [];
+      details?.occasions.map((o) => displayLabel(o.label)).toList() ?? [];
 
   List<String> _stepLabels() =>
       parseSteps(details?.recipe.steps ?? '').map(frenchRecipeText).toList();
@@ -636,8 +636,8 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
 
   bool _hasMetaInlineData(List<String> occasions) {
     final hasAllergens = details != null && details!.allergens.isNotEmpty;
-    final hasType = details?.dishType?.libelle.trim().isNotEmpty ?? false;
-    final hasDiet = details?.diet?.libelle.trim().isNotEmpty ?? false;
+    final hasType = details?.dishType?.label.trim().isNotEmpty ?? false;
+    final hasDiet = details?.diet?.label.trim().isNotEmpty ?? false;
     return hasAllergens || hasType || hasDiet || occasions.isNotEmpty;
   }
 
@@ -650,17 +650,17 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     // personne allergique que la recette ne contient pas les autres.
     final allergens = {
       for (final a in details?.allergens ?? const <Allergen>[])
-        allergenDisplayLabel(a.libelle),
+        allergenDisplayLabel(a.label),
     }..remove('');
     for (final allergen in allergens) {
       chips.add(MetaChip('Allergène', allergen, const Color(0xFFD94F3D)));
     }
-    final typeRaw = details?.dishType?.libelle.trim() ?? '';
+    final typeRaw = details?.dishType?.label.trim() ?? '';
     final type = typeDisplayLabel(displayLabel(typeRaw));
     if (type.isNotEmpty) {
       chips.add(MetaChip('Type', type, const Color(0xFF3F6FC6)));
     }
-    final diet = dietDisplayLabel(details?.diet?.libelle ?? '');
+    final diet = dietDisplayLabel(details?.diet?.label ?? '');
     if (diet.isNotEmpty) {
       chips.add(MetaChip('Régime', diet, const Color(0xFF4F8D4F)));
     }

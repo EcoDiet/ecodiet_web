@@ -430,8 +430,8 @@ void main() {
       expect(preview.createdAt, DateTime.utc(2026, 12, 9, 10));
       expect(preview.authorPseudo, 'ana');
       expect(preview.authorPhoto, 'ana.jpg');
-      expect(preview.noteMoyenne, 4.5);
-      expect(preview.nbNotes, 3);
+      expect(preview.rating, 4.5);
+      expect(preview.ratingCount, 3);
       expect(preview.portions, 4);
     });
 
@@ -444,29 +444,29 @@ void main() {
       expect(complete.recipe.durationMinutes, 35);
       expect(complete.recipe.timeBinId, 2);
       expect(complete.timeBin!.timeBinId, 2);
-      expect(complete.timeBin!.libelle, '30-45 min');
+      expect(complete.timeBin!.label, '30-45 min');
       expect(complete.timeBin!.minMinutes, 30);
       expect(complete.timeBin!.maxMinutes, 45);
       expect(complete.diet!.dietId, 3);
-      expect(complete.diet!.libelle, 'vegan');
+      expect(complete.diet!.label, 'vegan');
       expect(complete.dishType!.dishTypeId, 5);
-      expect(complete.dishType!.libelle, 'plat_principal');
+      expect(complete.dishType!.label, 'plat_principal');
       expect(complete.allergens.single.allergenId, 6);
-      expect(complete.allergens.single.libelle, 'lactose');
+      expect(complete.allergens.single.label, 'lactose');
       expect(complete.utensils.single.utensilId, 2);
       expect(complete.utensils.single.name, 'Poêle');
       expect(complete.ingredients.single.ingredientId, 9);
       expect(complete.ingredients.single.name, '200 g de lentilles');
       expect(complete.occasions.single.occasionId, 4);
-      expect(complete.occasions.single.libelle, 'diner');
+      expect(complete.occasions.single.label, 'diner');
       expect(complete.authorId, _uid);
       expect(complete.authorOfficial, isTrue);
       expect(complete.authorPseudo, 'ana');
       expect(complete.authorPhoto, 'ana.jpg');
       expect(complete.portions, 4);
-      expect(complete.noteMoyenne, 4.5);
-      expect(complete.nbNotes, 3);
-      expect(complete.nbCommentaires, 7);
+      expect(complete.rating, 4.5);
+      expect(complete.ratingCount, 3);
+      expect(complete.commentCount, 7);
     });
   });
 }

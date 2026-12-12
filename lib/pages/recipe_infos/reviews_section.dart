@@ -140,15 +140,15 @@ class _RecipeReviewsSectionState extends State<RecipeReviewsSection> {
       return;
     }
     // Toucher sa note actuelle la retire.
-    final note = value == _myRating ? null : value;
+    final rating = value == _myRating ? null : value;
     setState(() => _busy = true);
     try {
       _catalogChanged();
-      await service.rate(widget.recipeId, note);
+      await service.rate(widget.recipeId, rating);
       final summary = await service.summary(widget.recipeId);
       if (!mounted) return;
       setState(() {
-        _myRating = note;
+        _myRating = rating;
         _summary = summary;
       });
     } on ReviewException catch (e) {

@@ -585,7 +585,7 @@ class _HomePageState extends State<HomePage> {
     final sorted = _c.isSorted;
     final modes = sortMenuModes
         // Le tri par objectif demande d'en avoir choisi un.
-        .where((m) => m != RecipeSortMode.objectif || _c.goal != null);
+        .where((m) => m != RecipeSortMode.goal || _c.goal != null);
     return PopupMenuButton<RecipeSortMode>(
       tooltip: 'Trier les recettes',
       initialValue: mode,
@@ -702,7 +702,7 @@ class _HomePageState extends State<HomePage> {
         shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
-          onTap: () => _setSort(RecipeSortMode.pertinence),
+          onTap: () => _setSort(RecipeSortMode.relevance),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
             child: Row(

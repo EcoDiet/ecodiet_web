@@ -59,8 +59,8 @@ class RecipePreview {
   final String? authorPhoto;
 
   /// Moyenne des notes (1 à 5), ou `null` sans note.
-  final double? noteMoyenne;
-  final int nbNotes;
+  final double? rating;
+  final int ratingCount;
 
   /// Nombre de portions ; `null` pour le catalogue d'origine.
   final int? portions;
@@ -82,8 +82,8 @@ class RecipePreview {
     this.createdAt,
     this.authorPseudo,
     this.authorPhoto,
-    this.noteMoyenne,
-    this.nbNotes = 0,
+    this.rating,
+    this.ratingCount = 0,
     this.portions,
   });
 
@@ -94,14 +94,14 @@ class RecipePreview {
 /// Modèle représentant un allergène
 class Allergen {
   final int allergenId;
-  final String libelle;
+  final String label;
 
-  Allergen({required this.allergenId, required this.libelle});
+  Allergen({required this.allergenId, required this.label});
 
   factory Allergen.fromMap(Map<String, dynamic> map) {
     return Allergen(
       allergenId: map['allergene_id'] as int,
-      libelle: map['libelle'] as String,
+      label: map['libelle'] as String,
     );
   }
 }
@@ -139,14 +139,14 @@ class Ingredient {
 /// Modèle représentant une occasion
 class Occasion {
   final int occasionId;
-  final String libelle;
+  final String label;
 
-  Occasion({required this.occasionId, required this.libelle});
+  Occasion({required this.occasionId, required this.label});
 
   factory Occasion.fromMap(Map<String, dynamic> map) {
     return Occasion(
       occasionId: map['occasion_id'] as int,
-      libelle: map['libelle'] as String,
+      label: map['libelle'] as String,
     );
   }
 }
@@ -154,14 +154,14 @@ class Occasion {
 /// Modèle représentant un régime alimentaire
 class Diet {
   final int dietId;
-  final String libelle;
+  final String label;
 
-  Diet({required this.dietId, required this.libelle});
+  Diet({required this.dietId, required this.label});
 
   factory Diet.fromMap(Map<String, dynamic> map) {
     return Diet(
       dietId: map['regime_id'] as int,
-      libelle: map['libelle'] as String,
+      label: map['libelle'] as String,
     );
   }
 }
@@ -169,14 +169,14 @@ class Diet {
 /// Modèle représentant un type de plat
 class DishType {
   final int dishTypeId;
-  final String libelle;
+  final String label;
 
-  DishType({required this.dishTypeId, required this.libelle});
+  DishType({required this.dishTypeId, required this.label});
 
   factory DishType.fromMap(Map<String, dynamic> map) {
     return DishType(
       dishTypeId: map['type_plat_id'] as int,
-      libelle: map['libelle'] as String,
+      label: map['libelle'] as String,
     );
   }
 }
@@ -184,13 +184,13 @@ class DishType {
 /// Modèle représentant un bin de temps (plage de durée)
 class TimeBin {
   final int timeBinId;
-  final String libelle;
+  final String label;
   final int minMinutes;
   final int maxMinutes;
 
   TimeBin({
     required this.timeBinId,
-    required this.libelle,
+    required this.label,
     required this.minMinutes,
     required this.maxMinutes,
   });
@@ -198,7 +198,7 @@ class TimeBin {
   factory TimeBin.fromMap(Map<String, dynamic> map) {
     return TimeBin(
       timeBinId: map['temps_bin_id'] as int,
-      libelle: map['libelle'] as String,
+      label: map['libelle'] as String,
       minMinutes: map['min_minutes'] as int,
       maxMinutes: map['max_minutes'] as int,
     );
@@ -231,9 +231,9 @@ class RecipeDetails {
   final int? portions;
 
   /// Moyenne des notes (1 à 5), ou `null` sans note.
-  final double? noteMoyenne;
-  final int nbNotes;
-  final int nbCommentaires;
+  final double? rating;
+  final int ratingCount;
+  final int commentCount;
 
   RecipeDetails({
     required this.recipe,
@@ -249,8 +249,8 @@ class RecipeDetails {
     this.authorPseudo,
     this.authorPhoto,
     this.portions,
-    this.noteMoyenne,
-    this.nbNotes = 0,
-    this.nbCommentaires = 0,
+    this.rating,
+    this.ratingCount = 0,
+    this.commentCount = 0,
   });
 }

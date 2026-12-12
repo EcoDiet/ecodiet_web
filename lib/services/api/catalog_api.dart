@@ -107,9 +107,9 @@ mixin _CatalogApi on _ApiCore {
       authorPseudo: text('auteur_pseudo'),
       authorPhoto: text('auteur_photo'),
       portions: int.tryParse(text('portions') ?? ''),
-      noteMoyenne: double.tryParse(text('note_moyenne') ?? ''),
-      nbNotes: int.tryParse(text('nb_notes') ?? '') ?? 0,
-      nbCommentaires: int.tryParse(text('nb_commentaires') ?? '') ?? 0,
+      rating: double.tryParse(text('note_moyenne') ?? ''),
+      ratingCount: int.tryParse(text('nb_notes') ?? '') ?? 0,
+      commentCount: int.tryParse(text('nb_commentaires') ?? '') ?? 0,
     );
   }
 
@@ -173,8 +173,8 @@ mixin _CatalogApi on _ApiCore {
       createdAt: DateTime.tryParse('${raw['cree_le'] ?? ''}'),
       authorPseudo: optional(raw['auteur_pseudo']),
       authorPhoto: optional(raw['auteur_photo']),
-      noteMoyenne: double.tryParse(optional(raw['note_moyenne']) ?? ''),
-      nbNotes: _toInt(raw['nb_notes']),
+      rating: double.tryParse(optional(raw['note_moyenne']) ?? ''),
+      ratingCount: _toInt(raw['nb_notes']),
       portions: int.tryParse(optional(raw['portions']) ?? ''),
     );
   }

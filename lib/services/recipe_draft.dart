@@ -217,14 +217,14 @@ String? productName(String line) {
 /// ceux que le calcul carbone reconnaît sont gardés : choisir une suggestion
 /// donne toujours une ligne notée.
 List<String> ingredientSuggestions(
-  Iterable<String> catalogueLines, {
+  Iterable<String> catalogLines, {
   Iterable<String> seasonNames = const [],
   CarbonCalculator? calculator,
   int limit = 600,
 }) {
   final calc = calculator ?? CarbonCalculator.instance;
   final counts = <String, int>{};
-  for (final line in catalogueLines) {
+  for (final line in catalogLines) {
     final name = productName(line);
     if (name != null) counts[name] = (counts[name] ?? 0) + 1;
   }

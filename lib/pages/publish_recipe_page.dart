@@ -232,15 +232,15 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
     if (_lines.isEmpty) missing.add('un ingrédient');
     // Sans quantité, le score se fonde sur un poids par défaut : on la demande,
     // sauf pour le sel, l'eau et les autres ingrédients sans effet sur le score.
-    final sansQuantite = [
+    final withoutQuantity = [
       for (final row in _ingredients)
         if (row.name.text.trim().isNotEmpty &&
             parseQuantity(row.quantity.text) == null &&
             lineStatus(row.line) != LineStatus.negligible)
           '« ${row.name.text.trim()} »',
     ];
-    if (sansQuantite.isNotEmpty) {
-      missing.add('la quantité de ${joinFrench(sansQuantite)}');
+    if (withoutQuantity.isNotEmpty) {
+      missing.add('la quantité de ${joinFrench(withoutQuantity)}');
     }
     if (_steps.every((c) => c.text.trim().isEmpty)) {
       missing.add('une étape');

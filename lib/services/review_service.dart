@@ -152,11 +152,11 @@ class ReviewService {
   }
 
   /// Donne une note de 1 à 5, ou retire la sienne avec `null`.
-  Future<void> rate(String recipeId, int? note) async {
+  Future<void> rate(String recipeId, int? rating) async {
     await _call(
         'Note impossible',
         () => _client.rpc('noter_recette',
-            params: {'p_recette_id': recipeId, 'p_note': note}));
+            params: {'p_recette_id': recipeId, 'p_note': rating}));
     changes.value++;
   }
 

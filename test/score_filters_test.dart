@@ -159,7 +159,7 @@ void main() {
         _recipe('sans'),
         _recipe('E', health: _richDessert),
         _recipe('A', health: _healthyDish),
-      ], RecipeSortMode.santeAsc);
+      ], RecipeSortMode.healthAsc);
       expect(_ids(sorted), ['A', 'E', 'sans']);
     });
 
@@ -169,7 +169,7 @@ void main() {
         _recipe('4,5 ×1', rating: 4.5, ratingCount: 1),
         _recipe('3', rating: 3, ratingCount: 9),
         _recipe('4,5 ×6', rating: 4.5, ratingCount: 6),
-      ], RecipeSortMode.noteDesc);
+      ], RecipeSortMode.ratingDesc);
       expect(_ids(sorted), ['4,5 ×6', '4,5 ×1', '3', 'sans']);
     });
 
@@ -180,10 +180,10 @@ void main() {
         _recipe('protéines', health: _proteinDish),
       ];
       expect(
-          _ids(sortRecipes(recipes, RecipeSortMode.objectif,
+          _ids(sortRecipes(recipes, RecipeSortMode.goal,
               goal: UserGoal.gainMuscle)),
           ['protéines', 'dessert', 'sans']);
-      expect(_ids(sortRecipes(recipes, RecipeSortMode.objectif)),
+      expect(_ids(sortRecipes(recipes, RecipeSortMode.goal)),
           ['sans', 'dessert', 'protéines']);
     });
 

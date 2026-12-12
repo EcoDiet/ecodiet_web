@@ -539,13 +539,13 @@ DietLevel? requiredDietLevel(Iterable<String> labels) {
   return null;
 }
 
-/// [goal] sert au tri [RecipeSortMode.objectif] (ordre gardé sans objectif).
+/// [goal] sert au tri [RecipeSortMode.goal] (ordre gardé sans objectif).
 List<RecipeDisplayModel> sortRecipes(
     List<RecipeDisplayModel> recipes, RecipeSortMode mode,
     {UserGoal? goal}) {
   final sorted = [...recipes];
   switch (mode) {
-    case RecipeSortMode.pertinence:
+    case RecipeSortMode.relevance:
       return sorted;
     case RecipeSortMode.titleAsc:
       sorted.sort(
@@ -569,16 +569,16 @@ List<RecipeDisplayModel> sortRecipes(
         return bMin.compareTo(aMin);
       });
       return sorted;
-    case RecipeSortMode.carboneAsc:
+    case RecipeSortMode.carbonAsc:
       sorted.sort((a, b) => (a.carbon?.intensity ?? double.infinity)
           .compareTo(b.carbon?.intensity ?? double.infinity));
       return sorted;
-    case RecipeSortMode.santeAsc:
+    case RecipeSortMode.healthAsc:
       // Valeur Nutri-Score : plus elle est basse, meilleure est la recette.
       sorted.sort((a, b) => (a.health?.score.value ?? 1 << 20)
           .compareTo(b.health?.score.value ?? 1 << 20));
       return sorted;
-    case RecipeSortMode.noteDesc:
+    case RecipeSortMode.ratingDesc:
       sorted.sort((a, b) {
         final byRating = (b.rating ?? -1).compareTo(a.rating ?? -1);
         return byRating != 0
@@ -586,7 +586,7 @@ List<RecipeDisplayModel> sortRecipes(
             : b.ratingCount.compareTo(a.ratingCount);
       });
       return sorted;
-    case RecipeSortMode.objectif:
+    case RecipeSortMode.goal:
       if (goal == null) return sorted;
       final points = {
         for (final r in sorted)
