@@ -23,9 +23,6 @@ abstract final class AppColors {
   /// Fond vert très léger.
   static const greenTint = Color(0xFFE5F0E7);
 
-  /// Fond vert léger des pastilles.
-  static const greenSurface = Color(0xFFE3EEE0);
-
   /// Séparateurs de la barre latérale.
   static const sidebarDivider = Color(0xFF2F5435);
 
@@ -40,6 +37,9 @@ abstract final class AppColors {
 
   /// Trait entre deux lignes d'une même carte.
   static const cardDivider = Color(0xFFEEE8DA);
+
+  /// Fond des pastilles et des barres de choix non choisies.
+  static const sand = Color(0xFFF4EFE4);
 
   /// Texte principal.
   static const text = Color(0xFF1F2E1F);
@@ -71,6 +71,9 @@ abstract final class AppColors {
 
   /// Doré des notes.
   static const gold = Color(0xFFC9A227);
+
+  /// Étoile des notes des membres.
+  static const star = Color(0xFFE0A526);
 
   /// Rouge des erreurs.
   static const error = Color(0xFFC0392B);

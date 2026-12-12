@@ -86,10 +86,10 @@ Modèle à suivre : `folder_page.dart` et `folder/`.
 
 ### Style et pièces communes
 
-Style « Doux », choisi le 12/12/2026 ; la page de profil est la première faite avec.
+Style « Doux », choisi le 12/12/2026 ; pages faites : profil, accueil et « Voir tout ».
 
 - Réglages : `lib/utils/app_style.dart` (`AppTextStyles`, `AppRadius`, `AppSpacing`, `AppSizes`, `AppShadows`) et `lib/utils/app_colors.dart`.
-- Pièces, dans `lib/widgets/` : `AppButton` (`primary`, `secondary`, `quiet`, `danger`), `AppIconButton`, `AppCard`, `AppListCard` et `AppListRow`, `SectionTitle`, `AppPill`, `AppEmptyState`, `AppTextField`, `AppDialog`, `showAppMessage`. Tests : `test/common_widgets_test.dart`.
+- Pièces, dans `lib/widgets/` : `AppButton` (`primary`, `secondary`, `quiet`, `danger`, `onDark`), `AppIconButton`, `AppCard`, `AppListCard` et `AppListRow`, `SectionTitle`, `AppPill`, `AppEmptyState`, `AppTextField`, `AppSearchField`, `RemovableChip`, `CardCarousel`, `AppDialog`, `showAppMessage`. Tests : `test/common_widgets_test.dart`.
 - **Règle** : une page refaite ou nouvelle prend ces pièces et ces réglages, jamais de taille de texte, de couleur ni d'arrondi écrits à la main. Il manque une pièce : la créer dans `lib/widgets/`, avec son test.
 - Une seule version d'une pièce pour téléphone et ordinateur ; elle s'adapte à la largeur reçue (`LayoutBuilder`).
 - Les pages pas encore refaites gardent leur style : ne pas les convertir au passage, ni toucher au thème de `main.dart`, sans accord.

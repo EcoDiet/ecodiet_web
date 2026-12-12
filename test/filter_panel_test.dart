@@ -1,3 +1,4 @@
+import 'package:eco_diet_v0/pages/home/filter_choices.dart';
 import 'package:eco_diet_v0/pages/home/filter_panel.dart';
 import 'package:eco_diet_v0/models/home_models.dart';
 import 'package:flutter/material.dart';

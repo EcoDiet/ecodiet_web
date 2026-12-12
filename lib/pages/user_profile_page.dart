@@ -236,7 +236,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
                       return RecipeCard(
                         key: ValueKey(recipe.id),
                         recipe: recipe,
-                        fillWidth: true,
                         // Toutes les cartes sont de ce membre.
                         showAuthor: false,
                       );

@@ -46,6 +46,8 @@ class AppTextField extends StatelessWidget {
               hintStyle: AppTextStyles.body.copyWith(color: AppColors.muted),
               filled: true,
               fillColor: Colors.white,
+              // Sur ordinateur, Material dessinerait sinon un cadre plus petit.
+              visualDensity: VisualDensity.standard,
               constraints: const BoxConstraints(minHeight: AppSizes.field),
               contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14, vertical: AppSpacing.m),

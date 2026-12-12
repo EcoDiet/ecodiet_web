@@ -21,6 +21,7 @@ class AppEmptyState extends StatelessWidget {
       child: AppCard(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: AppSizes.largeIcon, color: AppColors.lightGreen),
             const SizedBox(height: AppSpacing.s),

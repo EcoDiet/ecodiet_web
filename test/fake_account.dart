@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:eco_diet_v0/pages/home/home_controller.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,6 +45,12 @@ class FakeAccount {
 
   /// Lignes de `v_recette_preview`.
   List<Map<String, dynamic>> recipes = [];
+
+  /// Lignes de la table `quiz`.
+  List<Map<String, dynamic>> quizzes = [];
+
+  /// Faux si `v_recette_preview` ne répond plus.
+  bool recipesReadable = true;
 
   /// Message du refus de `supprimer_recette`, ou `null` si elle accepte.
   String? deleteRefusal;
@@ -114,7 +121,10 @@ class FakeAccount {
       'user_state' => _json(200, [
           {'state': state}
         ]),
+      'v_recette_preview' when !recipesReadable =>
+        _json(500, {'message': 'panne'}),
       'v_recette_preview' => _json(200, recipes),
+      'quiz' => _json(200, quizzes),
       _ => _json(200, <Object>[]),
     };
   }
@@ -122,7 +132,8 @@ class FakeAccount {
   /// Connecte `EcoDietApi()` à ce compte, jusqu'à la fin du test.
   Future<void> signIn(WidgetTester tester) async {
     FlutterSecureStorage.setMockInitialValues({});
-    final api = EcoDietApi();
+    final api = EcoDietApi()..invalidateCatalogCache();
+    HomeController.invalidateCache();
     http.Client client() => MockClient((request) async {
           final answer = _answer(request);
           // La bibliothèque lit la requête d'origine dans la réponse.

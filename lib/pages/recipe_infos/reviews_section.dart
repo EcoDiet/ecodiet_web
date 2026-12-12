@@ -9,7 +9,7 @@ import '../../utils/app_colors.dart';
 
 const _green = AppColors.green;
 const _dark = AppColors.text;
-const _star = Color(0xFFE0A526);
+const _star = AppColors.star;
 
 /// « 4,5 » : moyenne à la française.
 String formatRating(double value) =>

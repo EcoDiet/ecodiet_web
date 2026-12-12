@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_style.dart';
 
-enum _ButtonKind { primary, secondary, quiet, danger }
+enum _ButtonKind { primary, secondary, quiet, danger, onDark }
 
 /// Bouton rond avec un texte. Un seul principal par groupe d'actions ; inactif
 /// si [onPressed] est `null`.
@@ -27,6 +27,11 @@ class AppButton extends StatelessWidget {
   const AppButton.danger(
       {super.key, required this.label, required this.onPressed, this.icon})
       : _kind = _ButtonKind.danger;
+
+  /// Action principale posée sur un fond vert foncé : fond beige.
+  const AppButton.onDark(
+      {super.key, required this.label, required this.onPressed, this.icon})
+      : _kind = _ButtonKind.onDark;
 
   final String label;
   final VoidCallback? onPressed;
@@ -52,11 +57,22 @@ class AppButton extends StatelessWidget {
           icon: leading,
           label: text,
         ),
+      _ButtonKind.onDark => FilledButton.icon(
+          onPressed: onPressed,
+          style: _style(FilledButton.styleFrom(
+              backgroundColor: AppColors.beige,
+              foregroundColor: AppColors.darkGreen)),
+          icon: leading,
+          label: text,
+        ),
       _ButtonKind.secondary => OutlinedButton.icon(
           onPressed: onPressed,
           style: _style(OutlinedButton.styleFrom(
             foregroundColor: AppColors.green,
-            side: const BorderSide(color: AppColors.green, width: 1.5),
+            side: BorderSide(
+                color:
+                    onPressed == null ? AppColors.fieldBorder : AppColors.green,
+                width: 1.5),
           )),
           icon: leading,
           label: text,
@@ -71,7 +87,7 @@ class AppButton extends StatelessWidget {
     };
   }
 
-  /// Forme, taille et texte communs aux quatre boutons.
+  /// Forme, taille et texte communs à tous les boutons.
   static ButtonStyle _style(ButtonStyle colors, {double horizontal = 20}) =>
       colors.copyWith(
         minimumSize: const WidgetStatePropertyAll(

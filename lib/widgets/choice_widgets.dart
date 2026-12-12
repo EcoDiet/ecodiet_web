@@ -6,7 +6,7 @@ import '../utils/app_colors.dart';
 
 const _green = AppColors.green;
 const _dark = AppColors.text;
-const _sand = Color(0xFFF4EFE4);
+const _sand = AppColors.sand;
 const _chipText = Color(0xFF3D4A39);
 
 /// Pastille à cocher : sable, puis verte avec une coche une fois choisie.

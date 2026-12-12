@@ -66,6 +66,9 @@ abstract final class AppRadius {
 
   /// Champs, messages brefs et menus.
   static const field = BorderRadius.all(Radius.circular(14));
+
+  /// Bord d'un panneau qui s'ouvre sur la page (filtres).
+  static const sheet = Radius.circular(24);
 }
 
 /// Espaces entre les éléments et marges intérieures.

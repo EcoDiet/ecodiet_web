@@ -5,8 +5,12 @@ import '../../services/goal_fit.dart';
 import '../../services/nutrition_calculator.dart';
 import '../../models/home_models.dart';
 import '../../services/recipe_filtering.dart' show isDietLabel;
-import '../../widgets/choice_widgets.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_pill.dart';
+import '../../widgets/choice_widgets.dart';
+import 'filter_choices.dart';
 
 /// « A », « A ou B », « A à C » : notes au plus égales à la lettre d'indice
 /// [index] (0 pour A).
@@ -22,13 +26,6 @@ String showRecipesLabel(int count) => count == 0
     ? 'Aucune recette'
     : 'Voir $count recette${count > 1 ? 's' : ''}';
 
-const _green = AppColors.green;
-const _dark = AppColors.text;
-const _muted = AppColors.mutedOlive;
-const _sand = Color(0xFFF4EFE4);
-const _line = Color(0xFFECE4D3);
-const _chipText = Color(0xFF3D4A39);
-
 /// Tranches de temps proposées : (libellé, minimum, maximum) en minutes.
 const _timeRanges = <(String, int?, int?)>[
   ('Tous', null, null),
@@ -37,80 +34,6 @@ const _timeRanges = <(String, int?, int?)>[
   ('1–2 h', 61, 120),
   ('> 2 h', 121, null),
 ];
-
-class DesktopFilterDrawerContent extends StatelessWidget {
-  final RecipeFilters initialFilters;
-  final List<String> ingredientOptions;
-  final List<String> utensilOptions;
-  final List<String> dietOptions;
-  final List<String> allergenOptions;
-  final ValueChanged<RecipeFilters> onApply;
-
-  /// Nombre de recettes que donneraient ces filtres (bouton du bas).
-  final int Function(RecipeFilters filters) countFor;
-
-  const DesktopFilterDrawerContent({
-    super.key,
-    required this.initialFilters,
-    required this.ingredientOptions,
-    required this.utensilOptions,
-    required this.dietOptions,
-    required this.allergenOptions,
-    required this.onApply,
-    required this.countFor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return FilterPanel(
-      initialFilters: initialFilters,
-      ingredientOptions: ingredientOptions,
-      utensilOptions: utensilOptions,
-      dietOptions: dietOptions,
-      allergenOptions: allergenOptions,
-      onApply: onApply,
-      countFor: countFor,
-      onClose: () => Navigator.of(context).maybePop(),
-    );
-  }
-}
-
-class MobileFilterSheetContent extends StatelessWidget {
-  final RecipeFilters initialFilters;
-  final List<String> ingredientOptions;
-  final List<String> utensilOptions;
-  final List<String> dietOptions;
-  final List<String> allergenOptions;
-  final ValueChanged<RecipeFilters> onApply;
-
-  /// Nombre de recettes que donneraient ces filtres (bouton du bas).
-  final int Function(RecipeFilters filters) countFor;
-
-  const MobileFilterSheetContent({
-    super.key,
-    required this.initialFilters,
-    required this.ingredientOptions,
-    required this.utensilOptions,
-    required this.dietOptions,
-    required this.allergenOptions,
-    required this.onApply,
-    required this.countFor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return FilterPanel(
-      initialFilters: initialFilters,
-      ingredientOptions: ingredientOptions,
-      utensilOptions: utensilOptions,
-      dietOptions: dietOptions,
-      allergenOptions: allergenOptions,
-      onApply: onApply,
-      countFor: countFor,
-      onClose: () => Navigator.of(context).maybePop(),
-    );
-  }
-}
 
 /// Panneau de filtres (tiroir à droite sur ordinateur, feuille du bas sur
 /// téléphone) : des sections sans cadre, des pastilles pour les listes
@@ -146,6 +69,8 @@ class _FilterPanelState extends State<FilterPanel> {
   /// Au-delà, les allergènes se replient derrière « + N ».
   static const _allergensShown = 9;
 
+  static const double _side = 20;
+
   late RecipeFilters _draft;
   late bool _utensilsOpen;
   bool _allAllergens = false;
@@ -163,13 +88,13 @@ class _FilterPanelState extends State<FilterPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final count = widget.countFor(_draft);
+    const line = Divider(height: 1, color: AppColors.cardDivider);
     final sections = <Widget>[
       _section('Temps', [_timeSelector()]),
       _dishSection(),
       _section('Ingrédients', [
-        _SearchSelect(
-          hintText: 'Ajouter un ingrédient…',
+        SearchSelect(
+          hint: 'Ajouter un ingrédient…',
           options: widget.ingredientOptions,
           selected: _draft.ingredients,
           onChanged: (values) => _update(() => _draft.ingredients = values),
@@ -184,52 +109,31 @@ class _FilterPanelState extends State<FilterPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _header(),
-        const Divider(height: 1, color: _line),
+        line,
         Expanded(
           child: ListView.separated(
             padding: EdgeInsets.zero,
             itemCount: sections.length,
-            separatorBuilder: (_, __) => const Divider(height: 1, color: _line),
+            separatorBuilder: (_, __) => line,
             itemBuilder: (_, i) => sections[i],
           ),
         ),
-        const Divider(height: 1, color: _line),
+        line,
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 16, 16),
+          padding: const EdgeInsets.all(AppSpacing.m),
           child: Row(
             children: [
-              TextButton(
+              AppButton.quiet(
+                label: 'Tout effacer',
                 onPressed: _draft.activeCount == 0
                     ? null
                     : () => _update(_draft.reset),
-                style: TextButton.styleFrom(foregroundColor: _green),
-                child: const Text(
-                  'Tout effacer',
-                  style: TextStyle(decoration: TextDecoration.underline),
-                ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.s),
               Expanded(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: ElevatedButton(
-                    onPressed: _apply,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _green,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      minimumSize: const Size(0, 46),
-                      padding: const EdgeInsets.symmetric(horizontal: 22),
-                      shape: const StadiumBorder(),
-                      textStyle: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w600),
-                    ),
-                    child: Text(
-                      showRecipesLabel(count),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
+                child: AppButton.primary(
+                  label: showRecipesLabel(widget.countFor(_draft)),
+                  onPressed: _apply,
                 ),
               ),
             ],
@@ -241,41 +145,27 @@ class _FilterPanelState extends State<FilterPanel> {
 
   Widget _header() {
     final active = _draft.activeCount;
+    final plural = active > 1 ? 's' : '';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 8, 10),
+      padding: const EdgeInsets.fromLTRB(
+          _side, AppSpacing.m, AppSpacing.s, AppSpacing.m),
       child: Row(
         children: [
-          const Text(
-            'Filtres',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: _dark,
-            ),
+          Semantics(
+            header: true,
+            child: Text('Filtres', style: AppTextStyles.largeTitle),
           ),
           if (active > 0) ...[
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: _green,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                '$active',
-                semanticsLabel:
-                    '$active filtre${active > 1 ? 's' : ''} choisi${active > 1 ? 's' : ''}',
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+            const SizedBox(width: AppSpacing.s),
+            Semantics(
+              label: '$active filtre$plural choisi$plural',
+              excludeSemantics: true,
+              child: AppPill(icon: Icons.tune_rounded, label: '$active'),
             ),
           ],
           const Spacer(),
-          IconButton(
-            icon: const Icon(Icons.close_rounded, color: _muted),
+          AppIconButton(
+            icon: Icons.close_rounded,
             tooltip: 'Fermer',
             onPressed: widget.onClose,
           ),
@@ -284,10 +174,11 @@ class _FilterPanelState extends State<FilterPanel> {
     );
   }
 
-  /// Titre discret puis contenu ; les sections sont séparées par un trait.
+  /// Titre puis contenu ; les sections sont séparées par un trait.
   Widget _section(String title, List<Widget> children) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+      padding:
+          const EdgeInsets.symmetric(horizontal: _side, vertical: AppSpacing.l),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -299,15 +190,8 @@ class _FilterPanelState extends State<FilterPanel> {
   }
 
   Widget _title(String text, {double top = 0}) => Padding(
-        padding: EdgeInsets.only(top: top, bottom: 8),
-        child: Text(
-          text,
-          style: const TextStyle(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
-            color: _muted,
-          ),
-        ),
+        padding: EdgeInsets.only(top: top, bottom: AppSpacing.s),
+        child: Text(text, style: AppTextStyles.bodyStrong),
       );
 
   Widget _timeSelector() {
@@ -333,7 +217,7 @@ class _FilterPanelState extends State<FilterPanel> {
     return _section('Type de plat', [
       _toggleChips(types, _draft.diets),
       if (diets.isNotEmpty) ...[
-        _title('Régime', top: 14),
+        _title('Régime', top: AppSpacing.l),
         _toggleChips(diets, _draft.diets),
       ],
     ]);
@@ -407,20 +291,20 @@ class _FilterPanelState extends State<FilterPanel> {
         selected: _draft.maxCarbonGrade,
         onChanged: (v) => _update(() => _draft.maxCarbonGrade = v),
       ),
-      _title('Score santé', top: 14),
+      _title('Score santé', top: AppSpacing.l),
       Segmented<HealthGrade?>(
         options: grades(HealthGrade.values),
         selected: _draft.maxHealthGrade,
         onChanged: (v) => _update(() => _draft.maxHealthGrade = v),
       ),
       Padding(
-        padding: const EdgeInsets.only(top: 6),
+        padding: const EdgeInsets.only(top: AppSpacing.s),
         child: Text(
           'Les recettes sans estimation sont écartées par ces deux filtres.',
-          style: TextStyle(fontSize: 11.5, color: Colors.grey[600]),
+          style: AppTextStyles.detail,
         ),
       ),
-      _title('Note des membres', top: 14),
+      _title('Note des membres', top: AppSpacing.l),
       Segmented<double?>(
         options: const [
           ('Toutes', null),
@@ -437,7 +321,8 @@ class _FilterPanelState extends State<FilterPanel> {
   Widget _switchesSection() {
     final goal = currentGoal.value;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
+      padding: const EdgeInsets.fromLTRB(
+          _side, AppSpacing.s, AppSpacing.m, AppSpacing.s),
       child: Column(
         children: [
           SwitchRow(
@@ -474,23 +359,19 @@ class _FilterPanelState extends State<FilterPanel> {
         InkWell(
           onTap: () => setState(() => _utensilsOpen = !_utensilsOpen),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 16, 14),
+            padding: const EdgeInsets.symmetric(
+                horizontal: _side, vertical: AppSpacing.l),
             child: Row(
               children: [
-                const Text(
-                  'Ustensiles',
-                  style: TextStyle(fontSize: 14, color: _dark),
-                ),
+                Text('Ustensiles', style: AppTextStyles.bodyStrong),
                 if (count > 0)
                   Text('  ·  $count',
-                      style: const TextStyle(
-                          fontSize: 14,
-                          color: _green,
-                          fontWeight: FontWeight.w600)),
+                      style: AppTextStyles.bodyStrong
+                          .copyWith(color: AppColors.green)),
                 const Spacer(),
                 Icon(
                   _utensilsOpen ? Icons.expand_less : Icons.expand_more,
-                  color: _muted,
+                  color: AppColors.muted,
                   semanticLabel: _utensilsOpen ? 'Replier' : 'Déplier',
                 ),
               ],
@@ -499,293 +380,15 @@ class _FilterPanelState extends State<FilterPanel> {
         ),
         if (_utensilsOpen)
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
-            child: _SearchSelect(
-              hintText: 'Four, poêle, casserole…',
+            padding: const EdgeInsets.fromLTRB(_side, 0, _side, AppSpacing.l),
+            child: SearchSelect(
+              hint: 'Four, poêle, casserole…',
               options: widget.utensilOptions,
               selected: _draft.utensils,
               onChanged: (values) => _update(() => _draft.utensils = values),
             ),
           ),
       ],
-    );
-  }
-}
-
-/// Barre de choix unique (« Tous / A / A ou B / A à C ») : compacte, sans
-/// passage à la ligne.
-class Segmented<T> extends StatelessWidget {
-  const Segmented({
-    super.key,
-    required this.options,
-    required this.selected,
-    required this.onChanged,
-  });
-
-  final List<(String, T)> options;
-  final T selected;
-  final ValueChanged<T> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: _sand,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        children: [
-          for (final (label, value) in options)
-            Expanded(child: _segment(label, value == selected, value)),
-        ],
-      ),
-    );
-  }
-
-  Widget _segment(String label, bool on, T value) {
-    return Semantics(
-      container: true,
-      button: true,
-      selected: on,
-      child: Material(
-        color: on ? Colors.white : Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: on
-              ? const BorderSide(color: AppColors.beigeBorder, width: 0.5)
-              : BorderSide.none,
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(8),
-          onTap: () => onChanged(value),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-                    color: on ? _dark : _chipText,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Interrupteur oui/non avec son libellé (toute la ligne est cliquable).
-class SwitchRow extends StatelessWidget {
-  const SwitchRow({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.onChanged,
-    this.hint,
-  });
-
-  final String label;
-  final bool value;
-
-  /// `null` : indisponible (par exemple sans objectif choisi).
-  final ValueChanged<bool>? onChanged;
-  final String? hint;
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = onChanged != null;
-    return MergeSemantics(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: enabled ? () => onChanged!(!value) : null,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: enabled ? _dark : Colors.grey[600],
-                      ),
-                    ),
-                    if (hint != null)
-                      Text(
-                        hint!,
-                        style:
-                            TextStyle(fontSize: 11.5, color: Colors.grey[600]),
-                      ),
-                  ],
-                ),
-              ),
-              Switch(
-                value: value,
-                onChanged: onChanged,
-                // Éteint : rail clair bordé et pastille grise, bien lisibles.
-                thumbColor: WidgetStateProperty.resolveWith((states) =>
-                    states.contains(WidgetState.selected)
-                        ? Colors.white
-                        : const Color(0xFF8A8F86)),
-                trackOutlineColor: WidgetStateProperty.resolveWith((states) =>
-                    states.contains(WidgetState.selected)
-                        ? Colors.transparent
-                        : const Color(0xFFB9AE98)),
-                trackColor: WidgetStateProperty.resolveWith((states) =>
-                    states.contains(WidgetState.selected) ? _green : _sand),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Liste longue (ingrédients, ustensiles) : une recherche avec sa liste
-/// déroulante, puis les choix faits en pastilles à retirer.
-class _SearchSelect extends StatefulWidget {
-  const _SearchSelect({
-    required this.hintText,
-    required this.options,
-    required this.selected,
-    required this.onChanged,
-  });
-
-  final String hintText;
-  final List<String> options;
-  final Set<String> selected;
-  final ValueChanged<Set<String>> onChanged;
-
-  @override
-  State<_SearchSelect> createState() => _SearchSelectState();
-}
-
-class _SearchSelectState extends State<_SearchSelect> {
-  TextEditingController? _field;
-  FocusNode? _focus;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Autocomplete<String>(
-          optionsBuilder: (value) {
-            final q = value.text.trim().toLowerCase();
-            return widget.options
-                .where((o) =>
-                    !widget.selected.contains(o) &&
-                    (q.isEmpty || o.toLowerCase().contains(q)))
-                .take(8);
-          },
-          onSelected: (choice) {
-            widget.onChanged({...widget.selected, choice});
-            // Champ vidé et liste fermée : le choix apparaît en pastille
-            // juste en dessous, sans être caché par la liste.
-            _field?.clear();
-            _focus?.unfocus();
-          },
-          optionsViewBuilder: (context, onSelected, options) =>
-              SuggestionList(options: options.toList(), onSelected: onSelected),
-          fieldViewBuilder: (context, controller, focusNode, onSubmitted) {
-            _field = controller;
-            _focus = focusNode;
-            return TextField(
-              controller: controller,
-              focusNode: focusNode,
-              style: const TextStyle(fontSize: 14),
-              decoration: InputDecoration(
-                hintText: widget.hintText,
-                hintStyle: TextStyle(fontSize: 14, color: Colors.grey[500]),
-                prefixIcon:
-                    const Icon(Icons.search_rounded, size: 18, color: _muted),
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.beigeBorder),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: _green, width: 1.5),
-                ),
-              ),
-            );
-          },
-        ),
-        if (widget.selected.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final value in widget.selected)
-                _RemovableChip(
-                  label: value,
-                  onRemove: () =>
-                      widget.onChanged({...widget.selected}..remove(value)),
-                ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// Choix fait, avec une croix pour le retirer.
-class _RemovableChip extends StatelessWidget {
-  const _RemovableChip({required this.label, required this.onRemove});
-
-  final String label;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      container: true,
-      button: true,
-      label: 'Retirer $label',
-      excludeSemantics: true,
-      child: Material(
-        color: AppColors.greenSurface,
-        shape: const StadiumBorder(),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onRemove,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.deepGreen,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                const Icon(Icons.close_rounded,
-                    size: 14, color: AppColors.deepGreen),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

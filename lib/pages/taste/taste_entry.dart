@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import '../../widgets/app_button.dart';
 import '../../widgets/app_list_card.dart';
 
 /// Ouvre le swipe de goûts. Renvoie `true` si un profil a été enregistré.
@@ -19,10 +21,10 @@ class TastePromptCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.all(AppSpacing.l),
+      decoration: const BoxDecoration(
         color: AppColors.darkGreen,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.card,
       ),
       child: Row(
         children: [
@@ -54,40 +56,27 @@ class TastePromptCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: AppSpacing.l),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Qu\'est-ce qui te fait envie\u00a0?',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: AppColors.beige,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: AppTextStyles.sectionTitle
+                      .copyWith(color: AppColors.beige),
                 ),
-                const SizedBox(height: 2),
-                const Text(
+                const SizedBox(height: AppSpacing.xs),
+                Text(
                   'Swipe 12 recettes : tes suggestions s\'adaptent à tes goûts.',
-                  style: TextStyle(fontSize: 13, color: Color(0xFFCFE3D2)),
+                  style: AppTextStyles.detail
+                      .copyWith(color: const Color(0xFFCFE3D2)),
                 ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  height: 40,
-                  child: ElevatedButton.icon(
-                    onPressed: onStart,
-                    icon: const Icon(Icons.swipe_rounded, size: 18),
-                    label: const Text('C\'est parti'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.beige,
-                      foregroundColor: AppColors.darkGreen,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20)),
-                      textStyle: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w600),
-                    ),
-                  ),
+                const SizedBox(height: AppSpacing.m),
+                AppButton.onDark(
+                  label: 'C\'est parti',
+                  icon: Icons.swipe_rounded,
+                  onPressed: onStart,
                 ),
               ],
             ),

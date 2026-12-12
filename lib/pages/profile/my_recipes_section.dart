@@ -10,6 +10,7 @@ import '../../widgets/app_card.dart';
 import '../../widgets/app_dialog.dart';
 import '../../widgets/app_empty_state.dart';
 import '../../widgets/app_message.dart';
+import '../../widgets/card_carousel.dart';
 import '../../widgets/cover_network_image.dart';
 import '../../widgets/section_title.dart';
 import 'public_profile_editor.dart';
@@ -24,8 +25,7 @@ const _publishReason =
 class MyRecipesSection extends StatefulWidget {
   const MyRecipesSection({super.key, this.sideMargin = 0});
 
-  /// Marge de chaque côté, que les cartes traversent en défilant : sur
-  /// téléphone, elles vont ainsi jusqu'au bord de l'écran.
+  /// Voir [CardCarousel.sideMargin].
   final double sideMargin;
 
   @override
@@ -124,41 +124,19 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
     );
   }
 
-  /// Cartes côte à côte, construites au fil du défilement : le compte officiel
-  /// en a des centaines.
   Widget _list(List<RecipePreview> recipes) {
-    return SizedBox(
+    return CardCarousel(
       height: _PublishedRecipeCard.heightFor(context),
-      child: ClipRect(
-        clipper: const _SideClipper(),
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          padding: EdgeInsets.symmetric(horizontal: widget.sideMargin),
-          itemCount: recipes.length,
-          separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.m),
-          itemBuilder: (context, i) => _PublishedRecipeCard(
-            recipe: recipes[i],
-            deleting: _deleting.contains(recipes[i].recipeId),
-            onDelete: () => _delete(recipes[i]),
-          ),
-        ),
+      cardWidth: 180,
+      sideMargin: widget.sideMargin,
+      itemCount: recipes.length,
+      itemBuilder: (context, i) => _PublishedRecipeCard(
+        recipe: recipes[i],
+        deleting: _deleting.contains(recipes[i].recipeId),
+        onDelete: () => _delete(recipes[i]),
       ),
     );
   }
-}
-
-/// Coupe les cartes à gauche et à droite, là où la liste ne répond plus, mais
-/// laisse leur ombre dépasser en haut et en bas.
-class _SideClipper extends CustomClipper<Rect> {
-  const _SideClipper();
-
-  @override
-  Rect getClip(Size size) =>
-      Rect.fromLTRB(0, -AppSpacing.m, size.width, size.height + AppSpacing.m);
-
-  @override
-  bool shouldReclip(_SideClipper oldClipper) => false;
 }
 
 /// Recette publiée : photo, titre et suppression.
@@ -185,47 +163,44 @@ class _PublishedRecipeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 180,
-      child: AppCard(
-        padding: EdgeInsets.zero,
-        onTap: () => Navigator.pushNamed(context, '/recipe',
-            arguments: {'id': recipe.recipeId, 'title': recipe.title}),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              height: _photoHeight,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CoverNetworkImage(imageUrl: recipeImageUrl(recipe.photo)),
-                  Positioned(
-                    top: AppSpacing.xs,
-                    right: AppSpacing.xs,
-                    child: AppIconButton(
-                      icon: Icons.delete_outline,
-                      tooltip: 'Supprimer',
-                      color: AppColors.error,
-                      background: Colors.white,
-                      busy: deleting,
-                      onPressed: onDelete,
-                    ),
+    return AppCard(
+      padding: EdgeInsets.zero,
+      onTap: () => Navigator.pushNamed(context, '/recipe',
+          arguments: {'id': recipe.recipeId, 'title': recipe.title}),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            height: _photoHeight,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                CoverNetworkImage(imageUrl: recipeImageUrl(recipe.photo)),
+                Positioned(
+                  top: AppSpacing.xs,
+                  right: AppSpacing.xs,
+                  child: AppIconButton(
+                    icon: Icons.delete_outline,
+                    tooltip: 'Supprimer',
+                    color: AppColors.error,
+                    background: Colors.white,
+                    busy: deleting,
+                    onPressed: onDelete,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.m),
-              child: Text(
-                recipe.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.bodyStrong,
-              ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.m),
+            child: Text(
+              recipe.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.bodyStrong,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

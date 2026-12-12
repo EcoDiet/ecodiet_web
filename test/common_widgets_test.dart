@@ -7,7 +7,10 @@ import 'package:eco_diet_v0/widgets/app_empty_state.dart';
 import 'package:eco_diet_v0/widgets/app_list_card.dart';
 import 'package:eco_diet_v0/widgets/app_message.dart';
 import 'package:eco_diet_v0/widgets/app_pill.dart';
+import 'package:eco_diet_v0/widgets/app_search_field.dart';
 import 'package:eco_diet_v0/widgets/app_text_field.dart';
+import 'package:eco_diet_v0/widgets/card_carousel.dart';
+import 'package:eco_diet_v0/widgets/removable_chip.dart';
 import 'package:eco_diet_v0/widgets/section_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,6 +44,7 @@ void main() {
       'secondaire': (f) => AppButton.secondary(label: 'Aller', onPressed: f),
       'discret': (f) => AppButton.quiet(label: 'Aller', onPressed: f),
       'dangereux': (f) => AppButton.danger(label: 'Aller', onPressed: f),
+      'sur fond foncé': (f) => AppButton.onDark(label: 'Aller', onPressed: f),
     };
     for (final MapEntry(key: name, value: build) in buttons.entries) {
       testWidgets('$name : 44 px au moins, rond, une action', (tester) async {
@@ -193,6 +197,89 @@ void main() {
     expect(tester.getTopLeft(find.text('Crée-en un.')).dy,
         greaterThan(tester.getTopLeft(find.text('Aucun dossier')).dy));
     expect(tester.getSize(find.byType(AppCard)).width, 400);
+  });
+
+  testWidgets('AppEmptyState : sa propre hauteur, même seule sur la page',
+      (tester) async {
+    await _pump(
+        tester,
+        const Center(
+            child: AppEmptyState(icon: Icons.cloud_off, title: 'Illisible')));
+    expect(tester.getSize(find.byType(AppCard)).height, lessThan(200));
+  });
+
+  testWidgets('AppSearchField : écrire, puis effacer par la croix',
+      (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final typed = <String>[];
+    Widget field({VoidCallback? onClear}) => AppSearchField(
+        controller: controller,
+        hint: 'Chercher',
+        onChanged: typed.add,
+        onClear: onClear);
+    await _pump(tester, field());
+    expect(find.byTooltip('Effacer'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'ail');
+    expect(typed, ['ail']);
+
+    await _pump(tester, field(onClear: controller.clear));
+    await tester.tap(find.byTooltip('Effacer'));
+    expect(controller.text, isEmpty);
+  });
+
+  testWidgets('champs : le cadre fait toute la hauteur, même sur ordinateur',
+      (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    for (final field in [
+      AppSearchField(controller: controller, hint: 'Aide'),
+      AppTextField(controller: controller, label: 'Nom', hint: 'Aide'),
+    ]) {
+      await _pump(tester, field);
+      // Cadre plus petit que le champ : le texte n'y serait plus centré.
+      final box = tester.getRect(find.byType(TextField));
+      expect(box.height, AppSizes.field);
+      expect(tester.getCenter(find.text('Aide')).dy, closeTo(box.center.dy, 1));
+    }
+  });
+
+  testWidgets('RemovableChip : dit ce qu elle retire, un seul bouton',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    var removed = 0;
+    await _pump(
+        tester,
+        RemovableChip(
+            label: 'Ail',
+            semanticsLabel: 'Retirer Ail',
+            onRemove: () => removed++));
+    expect(tester.getSemantics(find.bySemanticsLabel('Retirer Ail')),
+        isSemantics(label: 'Retirer Ail', isButton: true, hasTapAction: true));
+    await tester.tap(find.text('Ail'));
+    expect(removed, 1);
+    semantics.dispose();
+  });
+
+  testWidgets('CardCarousel : défile jusqu à la dernière, construite au besoin',
+      (tester) async {
+    await _pump(
+        tester,
+        CardCarousel(
+          height: 100,
+          cardWidth: 200,
+          sideMargin: 16,
+          itemCount: 40,
+          itemBuilder: (_, i) => Text('Carte $i'),
+        ));
+    expect(find.text('Carte 0'), findsOneWidget);
+    expect(find.text('Carte 39'), findsNothing);
+    final position =
+        tester.state<ScrollableState>(find.byType(Scrollable)).position;
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(find.text('Carte 39'), findsOneWidget);
+    expect(find.text('Carte 0'), findsNothing);
   });
 
   testWidgets('AppTextField : libellé visible et lu avec le champ',

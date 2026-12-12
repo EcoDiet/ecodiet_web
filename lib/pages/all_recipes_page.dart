@@ -1,93 +1,48 @@
 import 'package:flutter/material.dart';
-import '../utils/responsive.dart';
-import 'home/recipe_card.dart';
-import 'home_page.dart';
-import '../utils/app_colors.dart';
 
-class AllRecipesPage extends StatefulWidget {
+import '../models/home_models.dart';
+import '../utils/app_colors.dart';
+import '../utils/app_style.dart';
+import '../utils/responsive.dart';
+import '../widgets/app_button.dart';
+import 'home/recipe_grid.dart';
+
+/// « Voir tout » : toutes les recettes d'une partie de l'accueil.
+class AllRecipesPage extends StatelessWidget {
+  const AllRecipesPage({super.key, required this.title, required this.recipes});
+
   final String title;
   final List<RecipeDisplayModel> recipes;
 
-  const AllRecipesPage({
-    super.key,
-    required this.title,
-    required this.recipes,
-  });
-
-  @override
-  State<AllRecipesPage> createState() => _AllRecipesPageState();
-}
-
-class _AllRecipesPageState extends State<AllRecipesPage> {
   @override
   Widget build(BuildContext context) {
     final desktop = isDesktop(context);
+    final side = desktop ? AppSpacing.xxl : AppSpacing.l;
+    void back() => Navigator.pop(context);
     return Scaffold(
       backgroundColor: AppColors.beige,
       appBar: AppBar(
         backgroundColor: AppColors.beige,
-        elevation: 0,
-        leading: desktop
-            ? TextButton.icon(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.arrow_back,
-                    color: AppColors.green, size: 18),
-                label: const Text(
-                  'Retour',
-                  style: TextStyle(color: AppColors.green, fontSize: 14),
-                ),
-              )
-            : IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                    color: AppColors.green),
-                tooltip: 'Retour',
-              ),
-        leadingWidth: desktop ? 100 : 56,
-        title: Text(
-          widget.title,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: AppColors.text,
-            letterSpacing: -0.3,
-          ),
+        scrolledUnderElevation: 0,
+        leadingWidth: desktop ? 136 : 56,
+        leading: Center(
+          child: desktop
+              ? AppButton.quiet(
+                  label: 'Retour',
+                  icon: Icons.arrow_back_rounded,
+                  onPressed: back)
+              : AppIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  tooltip: 'Retour',
+                  color: AppColors.green,
+                  onPressed: back),
         ),
+        title: Text(title, style: AppTextStyles.largeTitle),
       ),
-      body: _buildRecipeGrid(context, desktop),
-    );
-  }
-
-  Widget _buildRecipeGrid(BuildContext context, bool desktop) {
-    final width = MediaQuery.of(context).size.width;
-    // Une colonne sur téléphone : à deux, les badges de la carte se
-    // chevauchent et les titres sont coupés.
-    final crossAxisCount = width >= 1100
-        ? 4
-        : width >= 850
-            ? 3
-            : width >= 560
-                ? 2
-                : 1;
-    return GridView.builder(
-      padding:
-          EdgeInsets.fromLTRB(desktop ? 32 : 16, 16, desktop ? 32 : 16, 32),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        mainAxisExtent: 240,
+      body: RecipeGrid(
+        recipes: recipes,
+        padding: EdgeInsets.fromLTRB(side, AppSpacing.l, side, AppSpacing.xxl),
       ),
-      itemCount: widget.recipes.length,
-      itemBuilder: (_, i) {
-        final recipe = widget.recipes[i];
-        // Même carte qu'à l'accueil : notes, score santé, « Pour toi ».
-        return RecipeCard(
-          key: ValueKey(recipe.id),
-          recipe: recipe,
-          fillWidth: true,
-        );
-      },
     );
   }
 }

@@ -11,17 +11,15 @@ void main() {
   final quiz =
       QuizPreview(id: '1', title: 'Les légumes', description: 'Saison');
 
-  for (final desktop in [true, false]) {
-    testWidgets('QuizCard affiche titre et bouton (desktop: $desktop)',
-        (tester) async {
+  testWidgets('QuizCard : titre et « Jouer », même étroite', (tester) async {
+    for (final width in [280.0, 360.0]) {
       await tester.pumpWidget(
-        _wrap(SizedBox(
-            width: 340, child: QuizCard(quiz: quiz, desktop: desktop))),
-      );
+          _wrap(SizedBox(width: width, child: QuizCard(quiz: quiz))));
       expect(find.text('Les légumes'), findsOneWidget);
       expect(find.text('Jouer'), findsOneWidget);
-    });
-  }
+      expect(tester.takeException(), isNull);
+    }
+  });
 
   testWidgets('RecipeCard épurée : titre et durée, ni cœur ni ingrédients',
       (tester) async {
