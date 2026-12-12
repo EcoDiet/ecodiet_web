@@ -80,6 +80,11 @@ String dietDisplayLabel(String raw) {
 /// revenu à l'état d'avant.
 const notSavedMessage = 'Pas enregistré : vérifie ta connexion et réessaie.';
 
+/// Régime et allergies illisibles (ni serveur, ni copie de l'appareil) : à ne
+/// pas confondre avec « Aucune préférence ».
+const preferencesUnavailableMessage =
+    'Préférences indisponibles pour le moment';
+
 /// Allergènes des données (codes sans accents) et leur libellé affiché.
 const Map<String, String> _allergenLabels = {
   'fruits a coque': 'Fruits à coque',

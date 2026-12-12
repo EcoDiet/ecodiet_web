@@ -4,6 +4,8 @@ import 'package:eco_diet_v0/models/user.dart';
 import 'package:eco_diet_v0/pages/profile/profile_controller.dart';
 import 'package:eco_diet_v0/pages/profile_page.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
+import 'package:eco_diet_v0/services/supabase_account.dart'
+    show AccountException;
 import 'package:eco_diet_v0/utils/text_labels.dart' show countLabel;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,13 +43,24 @@ class _FakeApi implements EcoDietApi {
 
   UserPreferences prefs = const UserPreferences(regime: 'Végétarien');
 
+  /// Vrai si ni le serveur ni l'appareil ne donnent les préférences.
+  bool failPrefs = false;
+
   @override
-  Future<UserPreferences> getUserPreferences() async => prefs;
+  Future<UserPreferences> getUserPreferences() async {
+    if (failPrefs) throw const AccountException('illisible');
+    return prefs;
+  }
 
   @override
   Future<bool> saveUserPreferences(
-      {required String? regime, required Set<String> allergies}) async {
-    calls.add('prefs $regime ${(allergies.toList()..sort()).join(',')}');
+      {required String? regime,
+      required Set<String> allergies,
+      bool regimeChanged = true,
+      bool allergiesChanged = true}) async {
+    calls.add('prefs $regime ${(allergies.toList()..sort()).join(',')}'
+        '${regimeChanged ? '' : ' (régime inchangé)'}'
+        '${allergiesChanged ? '' : ' (allergies inchangées)'}');
     prefs = UserPreferences(regime: regime, allergies: allergies);
     return user != null;
   }
@@ -360,18 +373,193 @@ void main() {
         nom: '',
         regime: 'vegan',
         allergies: {'soy'},
-      ));
+        preferencesKnown: true,
+      ), initial: c.currentEdit);
       expect(ok, isTrue);
       expect(api.calls, ['prefs vegan soy']);
       expect(c.displayPreferences.map((p) => p.value), ['Végan', 'Soja']);
 
-      await c.saveProfile(
-          (prenom: 'Anna', nom: 'Lopez', regime: null, allergies: <String>{}));
+      await c.saveProfile((
+        prenom: 'Anna',
+        nom: 'Lopez',
+        regime: null,
+        allergies: <String>{},
+        preferencesKnown: true,
+      ), initial: c.currentEdit);
       expect(api.calls.last, 'prefs null ');
       expect(api.calls, contains('name Anna Lopez'));
       expect(c.displayName, 'Anna Lopez');
       expect(c.displayPreferences, isEmpty);
       c.dispose();
+    });
+
+    /// [from] avec un autre prénom, comme la boîte le renvoie.
+    ProfileEdit renamed(ProfileEdit from) => (
+          prenom: 'Anna',
+          nom: from.nom,
+          regime: from.regime,
+          allergies: from.allergies,
+          preferencesKnown: from.preferencesKnown,
+        );
+
+    test('prénom seul : régime et allergies ne sont pas renvoyés', () async {
+      final api = _FakeApi(user: User(email: 'ana@b.fr', prenom: 'Ana'))
+        ..prefs =
+            const UserPreferences(regime: 'vegetarian', allergies: {'gluten'});
+      final c = ProfileController(api: api);
+      await c.load();
+
+      final initial = c.currentEdit;
+      expect(await c.saveProfile(renamed(initial), initial: initial), isTrue);
+      expect(api.calls, ['name Anna ']);
+      c.dispose();
+    });
+
+    test('préférences illisibles : signalées, jamais enregistrées', () async {
+      final api = _FakeApi(user: User(email: 'ana@b.fr', prenom: 'Ana'))
+        ..failPrefs = true;
+      final c = ProfileController(api: api);
+      await c.load();
+      expect(c.preferencesUnavailable, isTrue);
+      expect(c.folders, hasLength(2), reason: 'le reste du profil s\'affiche');
+      expect(c.favoriteCount, 5);
+
+      final initial = c.currentEdit;
+      expect(initial.preferencesKnown, isFalse);
+      expect(await c.saveProfile(renamed(initial), initial: initial), isTrue);
+      expect(api.calls, ['name Anna ']);
+
+      api.failPrefs = false;
+      await c.load();
+      expect(c.preferencesUnavailable, isFalse);
+      expect(c.currentEdit.preferencesKnown, isTrue);
+      c.dispose();
+    });
+
+    test('boîte ouverte avant la fin du chargement : rien n\'est effacé',
+        () async {
+      final api = _FakeApi(user: User(email: 'ana@b.fr', prenom: 'Ana'))
+        ..prefs = const UserPreferences(allergies: {'gluten'});
+      final c = ProfileController(api: api);
+      final initial = c.currentEdit;
+      expect(initial.preferencesKnown, isFalse);
+      await c.load();
+
+      expect(await c.saveProfile(renamed(initial), initial: initial), isTrue);
+      expect(api.calls, ['name Anna ']);
+      expect(api.prefs.allergies, {'gluten'});
+      c.dispose();
+    });
+
+    test('préférences changées ailleurs pendant la saisie : pas écrasées',
+        () async {
+      final api = _FakeApi(user: User(email: 'ana@b.fr', prenom: 'Ana'))
+        ..prefs = const UserPreferences(allergies: {'gluten'});
+      final c = ProfileController(api: api);
+      await c.load();
+      final initial = c.currentEdit;
+      api.prefs = const UserPreferences(allergies: {'gluten', 'nuts'});
+      await c.load();
+
+      await c.saveProfile(renamed(initial), initial: initial);
+      expect(api.prefs.allergies, {'gluten', 'nuts'});
+      c.dispose();
+    });
+
+    test('régime seul changé : les allergies sont signalées inchangées',
+        () async {
+      final api = _FakeApi(user: User(email: 'ana@b.fr'))
+        ..prefs = const UserPreferences(allergies: {'gluten'});
+      final c = ProfileController(api: api);
+      await c.load();
+      final initial = c.currentEdit;
+      ProfileEdit edit(String? regime, Set<String> allergies) => (
+            prenom: initial.prenom,
+            nom: initial.nom,
+            regime: regime,
+            allergies: allergies,
+            preferencesKnown: true,
+          );
+
+      await c.saveProfile(edit('vegan', {'gluten'}), initial: initial);
+      await c.saveProfile(edit(null, {'soy'}), initial: initial);
+      expect(api.calls, [
+        'prefs vegan gluten (allergies inchangées)',
+        'prefs null soy (régime inchangé)',
+      ]);
+      c.dispose();
+    });
+
+    test('nom changé ailleurs pendant la saisie : pas remis à l\'ancien',
+        () async {
+      final api = _FakeApi(user: User(email: 'ana@b.fr', prenom: 'Ana'));
+      final c = ProfileController(api: api);
+      await c.load();
+      final initial = c.currentEdit;
+      api.user = User(email: 'ana@b.fr', prenom: 'Zoé');
+      expect(await c.saveProfile(initial, initial: initial), isTrue);
+      expect(api.calls, isEmpty);
+      c.dispose();
+    });
+
+    test('personne de connecté : rien n\'est annoncé comme enregistré',
+        () async {
+      final c = ProfileController(api: _FakeApi());
+      await c.load();
+      final initial = c.currentEdit;
+      expect(await c.saveProfile(initial, initial: initial), isFalse);
+      c.dispose();
+    });
+
+    for (final (device, size) in [
+      ('ordinateur', const Size(1400, 900)),
+      ('téléphone', const Size(400, 900)),
+    ]) {
+      testWidgets('préférences illisibles sur $device : le profil le dit',
+          (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final api = _FakeApi(user: User(email: 'ana@b.fr', prenom: 'Ana'))
+          ..failPrefs = true;
+        await tester.pumpWidget(MaterialApp(
+          home: ProfilePage(controller: ProfileController(api: api)),
+        ));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Préférences indisponibles pour le moment'),
+            findsOneWidget);
+        expect(find.text('Aucune préférence'), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('préférences illisibles : la boîte ne propose que le nom',
+        (tester) async {
+      tester.view.physicalSize = const Size(1400, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final api = _FakeApi(user: User(email: 'ana@b.fr', prenom: 'Ana'))
+        ..failPrefs = true;
+      await tester.pumpWidget(MaterialApp(
+        home: ProfilePage(controller: ProfileController(api: api)),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Modifier mes infos'));
+      await tester.pumpAndSettle();
+
+      expect(
+          find.text(
+              'Régime et allergies non chargés : ils ne seront pas modifiés.'),
+          findsOneWidget);
+      expect(find.text('Gluten'), findsNothing);
+      expect(find.text('Pescétarien'), findsNothing);
+
+      await tester.enterText(find.widgetWithText(TextField, 'Prénom'), 'Anna');
+      await tester.tap(find.text('Enregistrer'));
+      await tester.pumpAndSettle();
+      expect(api.calls, ['name Anna ']);
+      expect(find.text('Profil enregistré.'), findsOneWidget);
     });
 
     testWidgets('« Modifier mes infos » ouvre la boîte et enregistre les choix',

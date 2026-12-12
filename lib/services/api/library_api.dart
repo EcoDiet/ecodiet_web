@@ -17,6 +17,16 @@ mixin _LibraryApi on _ApiCore {
   /// pour réessayer à la prochaine connexion.
   final Map<String, dynamic> _legacyState = {};
 
+  /// Vrai tant que ces préférences ne sont pas dans `utilisateurs` : la
+  /// copie de l'appareil est alors plus à jour que la base.
+  @override
+  bool get _preferencesMigrationPending =>
+      _legacyState.containsKey('preferences');
+
+  /// L'ancien état d'une personne ne suit pas le compte suivant.
+  @override
+  void _forgetLegacyState() => _legacyState.clear();
+
   Future<Map<String, dynamic>> _localStateDocument() async {
     final doc = <String, dynamic>{};
     for (final key in _stateKeys) {
@@ -95,6 +105,7 @@ mixin _LibraryApi on _ApiCore {
   /// `utilisateurs`. Vrai si au moins une valeur a été reprise.
   Future<bool> _migrateLegacyState(Map<String, dynamic> state) async {
     var migrated = false;
+    final userId = _currentUser?.userId;
     final prefs = state['preferences'];
     if (prefs is Map) {
       final allergies = prefs['allergies'];
@@ -104,9 +115,10 @@ mixin _LibraryApi on _ApiCore {
             ? (allergies.map((e) => '$e').toList()..sort())
             : <String>[],
       };
-      if (await _updateSupabaseProfile(values)) {
-        await _storage.write(
-            key: _storageKey('preferences'), value: jsonEncode(values));
+      final saved = await _updateSupabaseProfile(values);
+      await _keepPreferences(userId,
+          _SessionApi._preferencesOf(values['regime'], values['allergies']));
+      if (saved) {
         migrated = true;
       } else {
         _legacyState['preferences'] = prefs;
@@ -152,9 +164,10 @@ mixin _LibraryApi on _ApiCore {
   }
 
   @override
-  String _storageKey(String suffix) {
+  String _storageKey(String suffix, {String? userId}) {
     final userKey =
-        (_currentUser?.userId ?? _currentUser?.email ?? 'anon').toString();
+        (userId ?? _currentUser?.userId ?? _currentUser?.email ?? 'anon')
+            .toString();
     return 'bridge_local_${userKey}_$suffix';
   }
 

@@ -213,6 +213,16 @@ class _HomePageState extends State<HomePage> {
                             ),
                           ],
 
+                          if (_c.recommendationsUnavailable) ...[
+                            const Text(
+                              'Recommandations indisponibles : tes allergies '
+                              'n\'ont pas pu être chargées.',
+                              style: TextStyle(
+                                  fontSize: 13, color: AppColors.muted),
+                            ),
+                            const SizedBox(height: 24),
+                          ],
+
                           // Section "Juste pour vous"
                           if (_c.recommendedRecipes.isNotEmpty) ...[
                             _buildSectionTitle(

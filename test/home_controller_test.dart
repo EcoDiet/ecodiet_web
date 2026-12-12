@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:eco_diet_v0/models/recette.dart';
 import 'package:eco_diet_v0/models/taste_profile.dart';
 import 'package:eco_diet_v0/models/quiz.dart' as quiz_models;
@@ -6,6 +8,8 @@ import 'package:eco_diet_v0/pages/home/home_controller.dart';
 import 'package:eco_diet_v0/models/home_models.dart';
 import 'package:eco_diet_v0/pages/home_page.dart' show HomePage;
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
+import 'package:eco_diet_v0/services/supabase_account.dart'
+    show AccountException;
 import 'package:eco_diet_v0/services/favorites_service.dart';
 import 'package:eco_diet_v0/services/goal_fit.dart';
 import 'package:flutter/material.dart';
@@ -27,6 +31,12 @@ class _FakeApi implements EcoDietApi {
   TasteProfile? savedTaste;
   models.UserPreferences prefs = const models.UserPreferences();
 
+  /// Vrai si ni le serveur ni l'appareil ne donnent les préférences.
+  bool failPrefs = false;
+
+  /// Retient le catalogue (chargement lent).
+  Completer<void>? heldCatalog;
+
   @override
   bool get isLoggedIn => loggedIn;
   models.User? user;
@@ -36,6 +46,7 @@ class _FakeApi implements EcoDietApi {
   @override
   Future<List<RecettePreview>> getAllRecettesPreview() async {
     previewCalls++;
+    await heldCatalog?.future;
     if (failLoad) throw Exception('panne');
     return previews;
   }
@@ -50,6 +61,7 @@ class _FakeApi implements EcoDietApi {
   @override
   Future<models.UserPreferences> getUserPreferences() async {
     prefsCalls++;
+    if (failPrefs) throw const AccountException('illisible');
     return prefs;
   }
 
@@ -276,6 +288,48 @@ void main() {
     expect(c.recommendedRecipes.map((r) => r.id), contains('mac'));
   });
 
+  test('allergies changées pendant un chargement lent : pas de vieux cache',
+      () async {
+    final held = Completer<void>();
+    final api = _FakeApi([_preview(1)])..heldCatalog = held;
+    final loading = HomeController(api: api).load();
+    await pumpEventQueue();
+
+    // Le profil enregistre une allergie et vide le cache.
+    api.prefs = const models.UserPreferences(allergies: {'lactose'});
+    HomeController.invalidateCache();
+    api.heldCatalog = null;
+    held.complete();
+    await loading;
+
+    await HomeController(api: api).load();
+    expect(api.prefsCalls, 2, reason: 'préférences relues, pas reprises');
+  });
+
+  test('allergies illisibles : rien de recommandé, rien gardé en cache',
+      () async {
+    final api = _FakeApi([_preview(1), _preview(2)])
+      ..loggedIn = true
+      ..user = models.User(userId: 'a', email: 'a@b.fr')
+      ..failPrefs = true;
+    final c = HomeController(api: api);
+    await c.load();
+
+    expect(c.recommendationsUnavailable, isTrue);
+    expect(c.recommendedRecipes, isEmpty);
+    // Le catalogue et les quiz, eux, s'affichent comme d'habitude.
+    expect(c.loadWarning, isNull);
+    expect(c.visibleRecipes, hasLength(2));
+    expect(c.quizzes, hasLength(1));
+
+    // Lecture revenue : relue tout de suite, sans attendre la fin du cache.
+    api.failPrefs = false;
+    await c.load();
+    expect(api.prefsCalls, 2);
+    expect(c.recommendationsUnavailable, isFalse);
+    expect(c.recommendedRecipes, hasLength(2));
+  });
+
   test(
       'rechargement pendant un filtre de régime : les recommandations redeviennent complètes une fois le filtre retiré',
       () async {
@@ -389,6 +443,37 @@ void main() {
     expect(find.text('Nos recettes (1)'), findsOneWidget);
     expect(find.text('Soupe 2'), findsOneWidget);
     expect(find.text('Curry 1'), findsNothing);
+  });
+
+  testWidgets(
+      'allergies illisibles : l\'accueil dit pourquoi rien n\'est '
+      'recommandé, sauf pendant une recherche', (tester) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const message = 'Recommandations indisponibles : tes allergies n\'ont pas '
+        'pu être chargées.';
+
+    final api = _FakeApi([_preview(1), _preview(2)])..failPrefs = true;
+    final c = HomeController(api: api);
+    await tester.pumpWidget(MaterialApp(home: HomePage(controller: c)));
+    await tester.pumpAndSettle();
+
+    expect(find.text(message), findsOneWidget);
+    expect(find.text('Juste pour toi'), findsNothing);
+    expect(find.text('Nos recettes (2)'), findsOneWidget);
+
+    // Une recherche cache les recommandations : le message aussi.
+    c.setSearchQuery('recette');
+    await tester.pumpAndSettle();
+    expect(find.text(message), findsNothing);
+
+    c.setSearchQuery('');
+    api.failPrefs = false;
+    await c.load();
+    await tester.pumpAndSettle();
+    expect(find.text(message), findsNothing);
+    expect(find.text('Juste pour toi'), findsOneWidget);
   });
 
   testWidgets('Voir tout : mêmes cartes épurées, sans cœur', (tester) async {

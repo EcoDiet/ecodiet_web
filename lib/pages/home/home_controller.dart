@@ -21,7 +21,10 @@ import '../../services/recipe_filtering.dart';
 class _HomeDataCache {
   final DateTime fetchedAt;
   final List<Quiz> quizzes;
-  final UserPreferences userPreferences;
+
+  /// `null` si elles n'ont pas pu être lues ; ces données ne vont alors pas
+  /// dans le cache.
+  final UserPreferences? userPreferences;
 
   /// Compte à qui appartiennent ces préférences (null hors session) : le
   /// cache ne sert jamais à un autre compte, pour ne pas lui prêter les
@@ -59,7 +62,14 @@ class HomeController extends ChangeNotifier {
 
   /// Vide le cache partagé : quiz et préférences seront relus au prochain
   /// affichage de l'accueil (le catalogue, lui, se vide dans l'API).
-  static void invalidateCache() => _memoryCache = null;
+  static void invalidateCache() {
+    _memoryCache = null;
+    _cacheGeneration++;
+  }
+
+  /// Change à chaque [invalidateCache] : un chargement commencé avant ne
+  /// remet pas d'anciennes préférences dans le cache.
+  static int _cacheGeneration = 0;
 
   final EcoDietApi _api;
   bool _disposed = false;
@@ -73,6 +83,7 @@ class HomeController extends ChangeNotifier {
   int _filteredRecipeCount = 0;
   bool _hasNextRecipePage = false;
   String? _loadWarning;
+  bool _recommendationsUnavailable = false;
   List<String> _ingredientOptionsFromRef = [];
   List<String> _dietOptionsFromRef = [];
   TasteProfile? _tasteProfile;
@@ -88,6 +99,12 @@ class HomeController extends ChangeNotifier {
 
   bool get isLoading => _isLoading;
   String? get loadWarning => _loadWarning;
+
+  /// Vrai si régime et allergies n'ont pas pu être lus : rien n'est alors
+  /// recommandé, plutôt qu'une recette à laquelle la personne est allergique.
+  /// Faux quand les recommandations sont masquées de toute façon.
+  bool get recommendationsUnavailable =>
+      _recommendationsUnavailable && _showsRecommendations;
   bool get hasRecipes => _recipeSource.isNotEmpty;
   List<QuizPreview> get quizzes => _quizzes;
   String get searchQuery => _searchQuery;
@@ -124,9 +141,10 @@ class HomeController extends ChangeNotifier {
   /// Cachées pendant une recherche, un filtre ou un tri : la liste qui en
   /// résulte passe alors en haut de la page, là où on la voit.
   List<RecipeDisplayModel> get recommendedRecipes =>
-      (_searchQuery.isEmpty && !hasActiveFilters && !isSorted)
-          ? _recommendedRecipes
-          : [];
+      _showsRecommendations ? _recommendedRecipes : [];
+
+  bool get _showsRecommendations =>
+      _searchQuery.isEmpty && !hasActiveFilters && !isSorted;
 
   /// Un tri autre que « Pertinence » est choisi.
   bool get isSorted => _sortMode != RecipeSortMode.pertinence;
@@ -245,6 +263,7 @@ class HomeController extends ChangeNotifier {
 
     final owner = _cacheOwner;
     final cache = _memoryCache;
+    final generation = _cacheGeneration;
     final cached = !forceRefresh &&
         cache != null &&
         cache.owner == owner &&
@@ -262,7 +281,7 @@ class HomeController extends ChangeNotifier {
         _api.getFavoriteIds(),
         _api.getAllIngredients(),
         if (!cached) _api.getAllQuizzes(),
-        if (!cached) _api.getUserPreferences(),
+        if (!cached) _readPreferences(),
       ]);
       _tasteProfile = await tasteFuture;
 
@@ -271,10 +290,12 @@ class HomeController extends ChangeNotifier {
           : _HomeDataCache(
               fetchedAt: DateTime.now(),
               quizzes: results[3] as List<Quiz>,
-              userPreferences: results[4] as UserPreferences,
+              userPreferences: results[4] as UserPreferences?,
               owner: owner,
             );
-      _memoryCache = data;
+      if (data.userPreferences != null && generation == _cacheGeneration) {
+        _memoryCache = data;
+      }
       _apply(
         results[0] as List<RecettePreview>,
         results[2] as List<Ingredient>,
@@ -298,6 +319,16 @@ class HomeController extends ChangeNotifier {
   String? get _cacheOwner {
     final user = _api.currentUser;
     return user == null ? null : (user.userId ?? user.email);
+  }
+
+  /// `null` si elles sont illisibles : le catalogue s'affiche quand même.
+  Future<UserPreferences?> _readPreferences() async {
+    try {
+      return await _api.getUserPreferences();
+    } catch (error, stack) {
+      appLog.w('Préférences illisibles', error: error, stackTrace: stack);
+      return null;
+    }
   }
 
   Future<TasteProfile?> _loadTasteProfile() async {
@@ -358,8 +389,12 @@ class HomeController extends ChangeNotifier {
     // selon les swipes : pourcentages par ingrédient + type, régime, durée.
     // Sans les filtres du panneau : les recommandations sont masquées tant
     // qu'un filtre est actif, et doivent être complètes une fois retiré.
+    final preferences = data.userPreferences;
+    _recommendationsUnavailable = preferences == null;
     final recommendations = rankRecommendations(
-      buildRecommendedRecipes(models, data.userPreferences),
+      preferences == null
+          ? const []
+          : buildRecommendedRecipes(models, preferences),
       _tasteProfile,
       catalog: models,
     );

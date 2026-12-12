@@ -191,8 +191,11 @@ abstract class _ApiCore {
   // Fonctions d'un domaine utilisées par un autre (implémentées dans api/).
   Future<void> _saveSession(app_models.User user);
   Future<bool> _updateSupabaseProfile(Map<String, dynamic> values);
-  String _storageKey(String suffix);
+  String _storageKey(String suffix, {String? userId});
   Future<void> _pullServerState();
+  bool get _preferencesMigrationPending;
+  void _forgetLegacyState();
+  Future<void> _keepPreferences(String? userId, UserPreferences preferences);
   void _resetLocalStateCache();
   Future<List<RecettePreview>> _recettesByIds(Set<String> ids);
 }

@@ -5,6 +5,7 @@ import '../../services/ecodiet_api.dart';
 import '../create_account/onboarding_options.dart';
 import '../home/home_controller.dart';
 import '../../utils/app_log.dart';
+import '../../utils/text_labels.dart' show preferencesUnavailableMessage;
 
 /// Nom affiché : prénom et nom, sinon la partie locale de l'e-mail.
 String profileDisplayName(User? user) {
@@ -50,12 +51,15 @@ String allergyCodesLabel(Iterable<String> codes) => [
 /// Ligne affichée dans « Mes préférences ».
 typedef PreferenceRow = ({String label, String value});
 
-/// Saisie de la boîte « Modifier le profil ».
+/// Saisie de la boîte « Modifier le profil ». [preferencesKnown] : faux si
+/// régime et allergies n'ont pas pu être lus ; ils sont alors vides faute de
+/// mieux, et ne doivent être ni proposés ni enregistrés.
 typedef ProfileEdit = ({
   String prenom,
   String nom,
   String? regime,
   Set<String> allergies,
+  bool preferencesKnown,
 });
 
 /// État et actions de la page profil. L'API est injectable pour les tests.
@@ -66,12 +70,19 @@ class ProfileController extends ChangeNotifier {
   bool _disposed = false;
 
   List<UserFolder> _folders = [];
-  UserPreferences _preferences = const UserPreferences();
+
+  /// `null` tant qu'elles n'ont pas été lues.
+  UserPreferences? _preferences;
+  bool _preferencesUnavailable = false;
   int _favoriteCount = 0;
   bool _hasTasteProfile = false;
 
   List<UserFolder> get folders => _folders;
   int get favoriteCount => _favoriteCount;
+
+  /// Vrai si régime et allergies n'ont pas pu être lus : à ne pas confondre
+  /// avec « aucune préférence ».
+  bool get preferencesUnavailable => _preferencesUnavailable;
 
   /// L'utilisateur a déjà fait le swipe de goûts.
   bool get hasTasteProfile => _hasTasteProfile;
@@ -80,19 +91,18 @@ class ProfileController extends ChangeNotifier {
   String get displayEmail => profileDisplayEmail(_api.currentUser);
   String get avatar => avatarLetter(displayName);
   String get profileTag {
+    if (_preferencesUnavailable) return preferencesUnavailableMessage;
     final rows = displayPreferences;
     return rows.isEmpty ? 'Aucune préférence' : rows.first.value;
   }
 
   /// Préférences avec des libellés lisibles (« Végétarien », « Gluten »).
   List<PreferenceRow> get displayPreferences => [
-        if (_preferences.regime case final regime?)
+        if (_preferences?.regime case final regime?)
           (label: 'Régime', value: dietCodeLabel(regime)),
-        if (_preferences.allergies.isNotEmpty)
-          (
-            label: 'Allergènes',
-            value: allergyCodesLabel(_preferences.allergies)
-          ),
+        if (_preferences?.allergies case final allergies?
+            when allergies.isNotEmpty)
+          (label: 'Allergènes', value: allergyCodesLabel(allergies)),
       ];
 
   /// Valeurs actuelles, pour pré-remplir la boîte de modification.
@@ -101,24 +111,37 @@ class ProfileController extends ChangeNotifier {
     return (
       prenom: (user?.prenom ?? '').trim(),
       nom: (user?.nom ?? '').trim(),
-      regime: _preferences.regime,
-      allergies: allergyCodes(_preferences.allergies),
+      regime: _preferences?.regime,
+      allergies: allergyCodes(_preferences?.allergies ?? const {}),
+      preferencesKnown: _preferences != null,
     );
   }
 
   /// Enregistre nom, régime et allergies, puis recharge le profil. Les
   /// recommandations de l'accueil sont recalculées au prochain affichage.
-  Future<bool> saveProfile(ProfileEdit edit) async {
-    final before = currentEdit;
-    if (edit.prenom != before.prenom || edit.nom != before.nom) {
+  ///
+  /// [initial] : valeurs montrées à l'ouverture de la boîte. Régime et
+  /// allergies ne partent que s'ils ont été lus et changés par la personne :
+  /// changer son prénom ne doit jamais les effacer.
+  Future<bool> saveProfile(ProfileEdit edit,
+      {required ProfileEdit initial}) async {
+    if (_api.currentUser == null) return false;
+    if (edit.prenom != initial.prenom || edit.nom != initial.nom) {
       final result =
           await _api.updateProfile(prenom: edit.prenom, nom: edit.nom);
       if (!result.isSuccess) return false;
     }
-    final saved = await _api.saveUserPreferences(
-      regime: edit.regime,
-      allergies: edit.allergies,
-    );
+    final known = initial.preferencesKnown;
+    final regimeChanged = known && edit.regime != initial.regime;
+    final allergiesChanged =
+        known && !setEquals(edit.allergies, initial.allergies);
+    final saved = !(regimeChanged || allergiesChanged) ||
+        await _api.saveUserPreferences(
+          regime: edit.regime,
+          allergies: edit.allergies,
+          regimeChanged: regimeChanged,
+          allergiesChanged: allergiesChanged,
+        );
     HomeController.invalidateCache();
     await load();
     return saved;
@@ -127,10 +150,11 @@ class ProfileController extends ChangeNotifier {
   Future<void> load() async {
     try {
       final folders = await _api.getFolders();
-      final preferences = await _api.getUserPreferences();
+      final preferences = await _readPreferences();
       final favorites = await _api.getFavorites();
       _folders = folders;
       _preferences = preferences;
+      _preferencesUnavailable = preferences == null;
       _favoriteCount = favorites.length;
       _notify();
     } catch (error, stack) {
@@ -143,6 +167,16 @@ class ProfileController extends ChangeNotifier {
       _notify();
     } catch (error, stack) {
       appLog.w('Profil de goûts illisible', error: error, stackTrace: stack);
+    }
+  }
+
+  /// `null` si elles sont illisibles : le reste du profil s'affiche.
+  Future<UserPreferences?> _readPreferences() async {
+    try {
+      return await _api.getUserPreferences();
+    } catch (error, stack) {
+      appLog.w('Préférences illisibles', error: error, stackTrace: stack);
+      return null;
     }
   }
 

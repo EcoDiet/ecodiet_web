@@ -107,9 +107,10 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _editProfile() async {
-    final edit = await showProfileEditDialog(context, _c.currentEdit);
+    final initial = _c.currentEdit;
+    final edit = await showProfileEditDialog(context, initial);
     if (edit == null) return;
-    final saved = await _c.saveProfile(edit);
+    final saved = await _c.saveProfile(edit, initial: initial);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(saved
@@ -184,6 +185,7 @@ class _ProfilePageState extends State<ProfilePage> {
               const SizedBox(height: 24),
               MobilePreferencesSection(
                 preferences: _c.displayPreferences,
+                unavailable: _c.preferencesUnavailable,
                 onEdit: _editProfile,
                 onLogout: _logout,
                 extra: _buildPreferenceTiles(),

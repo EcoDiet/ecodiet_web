@@ -19,11 +19,57 @@ mixin _SessionApi on _ApiCore {
   /// temps l'objectif et les préférences, une seule requête part.
   Future<Map<String, dynamic>?>? _profileRequest;
 
-  Future<Map<String, dynamic>?> _readProfileRow() =>
-      _profileRequest ??= _supabaseAccount!.profile().then((row) async {
-        if (row != null) await _applyProfileNames(row);
-        return row;
-      }).whenComplete(() => _profileRequest = null);
+  /// Compte pour lequel [_profileRequest] est partie.
+  String? _profileRequestFor;
+
+  /// Change à chaque lecture et à chaque modification du profil : une réponse
+  /// partie avant une modification ne compte plus.
+  int _profileVersion = 0;
+
+  /// À appeler après chaque envoi, même en échec : le serveur a pu prendre la
+  /// modification sans que sa réponse arrive.
+  void _outdateProfileReads() {
+    _profileVersion++;
+    _profileRequest = null;
+  }
+
+  Future<Map<String, dynamic>?> _readProfileRow() {
+    final id = supabaseUserId;
+    final pending = _profileRequest;
+    if (pending != null && _profileRequestFor == id) return pending;
+    final version = ++_profileVersion;
+    _profileRequestFor = id;
+    return _profileRequest = _fetchProfileRow(id, version).whenComplete(() {
+      if (version == _profileVersion) _profileRequest = null;
+    });
+  }
+
+  /// Lit la ligne du compte [id] et met à jour les copies de l'appareil.
+  /// Compte changé pendant la lecture : erreur, pour que personne ne reçoive
+  /// l'objectif, le régime ou les allergies d'un autre.
+  Future<Map<String, dynamic>?> _fetchProfileRow(
+      String? id, int version) async {
+    void checkSameAccount() {
+      if (supabaseUserId == id) return;
+      throw const AccountException('Compte changé pendant la lecture.');
+    }
+
+    final row = await _supabaseAccount!.profile();
+    checkSameAccount();
+    // Profil modifié pendant la lecture : la réponse est peut-être ancienne.
+    if (version != _profileVersion) return _readProfileRow();
+    if (row == null) return null;
+    // Lancées ensemble : une modification faite pendant ces écritures passe
+    // après elles, et n'est donc pas recouverte.
+    await Future.wait([
+      _applyProfileNames(row),
+      if (!_preferencesMigrationPending)
+        _keepPreferences(id, _preferencesOf(row['regime'], row['allergies'])),
+    ]);
+    checkSameAccount();
+    if (version != _profileVersion) return _readProfileRow();
+    return row;
+  }
 
   /// Nom et prénom : la ligne `utilisateurs` fait foi. Chaque relecture du
   /// profil (objectif, préférences) les reporte sur la personne connectée
@@ -86,6 +132,8 @@ mixin _SessionApi on _ApiCore {
     } catch (error, stack) {
       _logIgnored('saveGoal', error, stack);
       return false;
+    } finally {
+      _outdateProfileReads();
     }
   }
 
@@ -106,7 +154,36 @@ mixin _SessionApi on _ApiCore {
     }
   }
 
-  Future<void> _clearSession() async {
+  /// Efface la copie du régime et des allergies de [userId], quand cette
+  /// personne quitte l'appareil : ce sont des données de santé, l'appareil
+  /// peut être partagé. Elle est refaite à la reconnexion.
+  Future<void> _forgetPreferences(String? userId) async {
+    _forgetLegacyState();
+    if (userId == null) return;
+    try {
+      await _storage.delete(key: _storageKey('preferences', userId: userId));
+    } catch (error, stack) {
+      _logIgnored('_forgetPreferences', error, stack);
+    }
+  }
+
+  /// Identifiant gardé avec la session sur l'appareil, ou `null`.
+  Future<String?> _storedUserId() async {
+    try {
+      final raw = await _storage.read(key: _sessionUserKey);
+      if (raw == null || raw.trim().isEmpty) return null;
+      final decoded = jsonDecode(raw);
+      return decoded is Map ? decoded['user_id']?.toString() : null;
+    } catch (error, stack) {
+      // Session illisible : personne à oublier, la connexion continue.
+      _logIgnored('_storedUserId', error, stack);
+      return null;
+    }
+  }
+
+  /// Ferme la session de [userId].
+  Future<void> _clearSession(String? userId) async {
+    await _forgetPreferences(userId);
     try {
       _lastSyncedState = null;
       await _storage.delete(key: _sessionUserKey);
@@ -135,7 +212,7 @@ mixin _SessionApi on _ApiCore {
       if (usesSupabaseAccounts &&
           _supabaseAccount!.userId != map['user_id']?.toString()) {
         // Session Supabase expirée, ou ouverte pour un autre compte.
-        await _clearSession();
+        await _clearSession(map['user_id']?.toString());
         _currentUser = null;
         return false;
       }
@@ -212,6 +289,8 @@ mixin _SessionApi on _ApiCore {
     } catch (error, stack) {
       _logIgnored('_updateSupabaseProfile', error, stack);
       return false;
+    } finally {
+      _outdateProfileReads();
     }
   }
 
@@ -320,15 +399,20 @@ mixin _SessionApi on _ApiCore {
         return value.isEmpty ? null : value;
       }
 
+      // Session précédente expirée, jamais fermée par « Déconnexion ».
+      final previousId = _currentUser?.userId ?? await _storedUserId();
       _currentUser = app_models.User(
         userId: id,
         email: account.email ?? email,
         nom: text('nom'),
         prenom: text('prenom'),
       );
+      if (previousId != id) await _forgetPreferences(previousId);
       if (profile != null) {
         currentGoal.value = UserGoal.fromCode(text('objectif'));
         _goalLoadedFor = id;
+        await _keepPreferences(
+            id, _preferencesOf(profile['regime'], profile['allergies']));
       }
       await _pullServerState();
       await _saveSession(_currentUser!);
@@ -344,10 +428,11 @@ mixin _SessionApi on _ApiCore {
 
   /// Déconnexion
   Future<void> logout() async {
+    final userId = _currentUser?.userId;
     _currentUser = null;
     _goalLoadedFor = null;
     currentGoal.value = null;
-    await _clearSession();
+    await _clearSession(userId);
     FavoritesService().clear();
     _resetLocalStateCache();
     return;
@@ -379,20 +464,28 @@ mixin _SessionApi on _ApiCore {
   }
 
   /// Régime et allergies du profil. Source unique : `utilisateurs` ; la
-  /// copie de l'appareil ne sert que si la base est injoignable (hors
-  /// connexion).
+  /// copie de l'appareil, refaite à chaque lecture, ne sert que si la base
+  /// est injoignable (hors connexion).
+  ///
+  /// Ni l'une ni l'autre : lance une [AccountException], jamais des
+  /// préférences vides. Elles voudraient dire « aucune allergie ».
   Future<UserPreferences> getUserPreferences() async {
+    final id = _currentUser?.userId;
+    if (_currentUser == null) return const UserPreferences();
     try {
-      final row = usesSupabaseAccounts ? await _supabasePreferencesRow() : null;
-      if (row != null) {
-        return _preferencesOf(row['regime'], row['allergies']);
-      }
+      final row = id != null && id == supabaseUserId
+          ? await _supabasePreferencesRow()
+          : null;
+      if (row != null) return _preferencesOf(row['regime'], row['allergies']);
     } catch (error, stack) {
       _logIgnored('getUserPreferences', error, stack);
     }
-    final local = await _readLocalPreferences();
-    if (local == null) return const UserPreferences();
-    return _preferencesOf(local.regime, local.allergies);
+    // Compte changé entre-temps : la copie serait celle d'un autre.
+    final local =
+        _currentUser?.userId == id ? await _readLocalPreferences() : null;
+    if (local != null) return _preferencesOf(local.regime, local.allergies);
+    throw const AccountException(
+        'Préférences indisponibles : vérifie ta connexion.');
   }
 
   /// Allergies en liste (`text[]`) ou en chaîne « a,b » : les deux formes
@@ -410,26 +503,59 @@ mixin _SessionApi on _ApiCore {
 
   /// Enregistre le régime et les allergies (codes des options d'inscription,
   /// ex. `vegetarian`, `gluten`) pour l'utilisateur connecté, dans la table
-  /// `utilisateurs` (l'appareil en garde une copie pour le mode hors
-  /// connexion). Faux si Supabase n'a pas pris la modification.
+  /// `utilisateurs`, puis dans la copie de l'appareil. Faux si Supabase n'a
+  /// pas pris la modification : la copie reste alors celle d'avant.
+  ///
+  /// [regimeChanged] ou [allergiesChanged] faux : cette valeur n'est pas
+  /// envoyée. Elle vient peut-être d'une vieille copie de l'appareil, et
+  /// effacerait ce qui a été ajouté ailleurs.
   Future<bool> saveUserPreferences({
     required String? regime,
     required Set<String> allergies,
+    bool regimeChanged = true,
+    bool allergiesChanged = true,
   }) async {
-    if (_currentUser == null) return false;
+    final id = _currentUser?.userId;
+    if (id == null || id != supabaseUserId) return false;
+    final saved = await _updateSupabaseProfile({
+      if (regimeChanged) 'regime': regime,
+      if (allergiesChanged) 'allergies': allergies.toList()..sort(),
+    });
+    if (!saved) return false;
+    // Valeur non envoyée : la copie garde la sienne.
+    final kept = await _readLocalPreferences();
+    await _keepPreferences(
+        id,
+        UserPreferences(
+          regime: regimeChanged || kept == null ? regime : kept.regime,
+          allergies: allergiesChanged || kept == null
+              ? allergies
+              : kept.allergies.toSet(),
+        ));
+    return true;
+  }
+
+  /// Copie de l'appareil, pour le mode hors connexion. Rien n'est écrit si
+  /// [userId] n'est plus la personne connectée. Un échec est sans
+  /// conséquence : la prochaine lecture refait la copie.
+  @override
+  Future<void> _keepPreferences(
+      String? userId, UserPreferences preferences) async {
+    if (userId == null || _currentUser?.userId != userId) return;
+    final key = _storageKey('preferences');
     try {
       await _storage.write(
-        key: _storageKey('preferences'),
+        key: key,
         value: jsonEncode({
-          'regime': regime,
-          'allergies': (allergies.toList()..sort()),
+          'regime': preferences.regime,
+          'allergies': preferences.allergies.toList()..sort(),
         }),
       );
-      return await _updateSupabaseProfile(
-          {'regime': regime, 'allergies': allergies.toList()..sort()});
+      // Sur le web, une écriture peut finir après un effacement : déconnexion
+      // pendant ce temps, la copie ne doit pas revenir.
+      if (_currentUser?.userId != userId) await _storage.delete(key: key);
     } catch (error, stack) {
-      _logIgnored('saveUserPreferences', error, stack);
-      return false;
+      _logIgnored('_keepPreferences', error, stack);
     }
   }
 

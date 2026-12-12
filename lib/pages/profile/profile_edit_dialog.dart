@@ -6,7 +6,8 @@ import 'profile_controller.dart' show ProfileEdit;
 import '../../utils/app_colors.dart';
 
 /// Boîte « Modifier le profil » : prénom, nom, régime et allergies, avec les
-/// mêmes choix qu'à l'inscription. Retourne `null` si l'utilisateur annule.
+/// mêmes choix qu'à l'inscription. Sans `preferencesKnown`, seuls
+/// prénom et nom sont proposés. Retourne `null` si l'utilisateur annule.
 Future<ProfileEdit?> showProfileEditDialog(
   BuildContext context,
   ProfileEdit initial,
@@ -45,6 +46,7 @@ class _ProfileEditDialogState extends State<_ProfileEditDialog> {
       nom: _nom.text.trim(),
       regime: _regime,
       allergies: _allergies,
+      preferencesKnown: widget.initial.preferencesKnown,
     ));
   }
 
@@ -79,41 +81,48 @@ class _ProfileEditDialogState extends State<_ProfileEditDialog> {
                 ],
               ),
               const SizedBox(height: 20),
-              const OnboardingLabel(text: 'Régime alimentaire'),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final option in dietOptions)
-                    DietChip(
-                      option: option,
-                      selected: _regime == option.value,
-                      // Un second appui désélectionne : aucun régime.
-                      onTap: () => setState(() => _regime =
-                          _regime == option.value ? null : option.value),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              const OnboardingLabel(text: 'Allergies et intolérances'),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final option in allergyOptions)
-                    AllergyChip(
-                      option: option,
-                      selected: _allergies.contains(option.value),
-                      onTap: () => setState(() {
-                        if (!_allergies.remove(option.value)) {
-                          _allergies.add(option.value);
-                        }
-                      }),
-                    ),
-                ],
-              ),
+              if (widget.initial.preferencesKnown) ...[
+                const OnboardingLabel(text: 'Régime alimentaire'),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final option in dietOptions)
+                      DietChip(
+                        option: option,
+                        selected: _regime == option.value,
+                        // Un second appui désélectionne : aucun régime.
+                        onTap: () => setState(() => _regime =
+                            _regime == option.value ? null : option.value),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                const OnboardingLabel(text: 'Allergies et intolérances'),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final option in allergyOptions)
+                      AllergyChip(
+                        option: option,
+                        selected: _allergies.contains(option.value),
+                        onTap: () => setState(() {
+                          if (!_allergies.remove(option.value)) {
+                            _allergies.add(option.value);
+                          }
+                        }),
+                      ),
+                  ],
+                ),
+              ] else
+                const Text(
+                  'Régime et allergies non chargés : '
+                  'ils ne seront pas modifiés.',
+                  style: TextStyle(fontSize: 13, color: AppColors.muted),
+                ),
             ],
           ),
         ),

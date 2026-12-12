@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../models/user.dart';
 import 'profile_controller.dart' show PreferenceRow;
 import '../../utils/app_colors.dart';
-import '../../utils/text_labels.dart' show countLabel;
+import '../../utils/text_labels.dart'
+    show countLabel, preferencesUnavailableMessage;
 
 /// Ouvre la page du dossier ; le Future se termine au retour sur le profil.
 Future<void> openFolder(BuildContext context, UserFolder folder) {
@@ -305,12 +306,15 @@ class StatChip extends StatelessWidget {
         children: [
           Icon(icon, size: 13, color: color),
           const SizedBox(width: 5),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              color: color,
-              fontWeight: FontWeight.w600,
+          // Un texte long passe à la ligne au lieu de déborder.
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                color: color,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -674,11 +678,15 @@ class MobilePreferencesSection extends StatelessWidget {
   const MobilePreferencesSection(
       {super.key,
       required this.preferences,
+      required this.unavailable,
       required this.onEdit,
       required this.onLogout,
       this.extra});
 
   final List<PreferenceRow> preferences;
+
+  /// Vrai si les préférences n'ont pas pu être lues : la section le dit.
+  final bool unavailable;
   final VoidCallback onEdit;
 
   /// Sur téléphone, pas de menu latéral : la déconnexion est ici.
@@ -694,6 +702,14 @@ class MobilePreferencesSection extends StatelessWidget {
       children: [
         const SectionHeader(icon: Icons.tune, title: 'Mes préférences'),
         const SizedBox(height: 12),
+        if (unavailable)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 8),
+            child: Text(
+              preferencesUnavailableMessage,
+              style: TextStyle(fontSize: 13, color: AppColors.muted),
+            ),
+          ),
         ...preferences.map((pref) => Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: PreferenceItem(pref: pref, onTap: onEdit),
