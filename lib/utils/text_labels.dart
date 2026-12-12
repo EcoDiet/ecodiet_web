@@ -26,6 +26,10 @@ String normalizeTypeLabel(String rawType) {
 String capitalizeFirst(String s) =>
     s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
+/// Première lettre en minuscule, le reste inchangé.
+String uncapitalizeFirst(String s) =>
+    s.isEmpty ? s : s[0].toLowerCase() + s.substring(1);
+
 /// Types de plat des données (sans accents) et leur libellé affiché.
 const Map<String, String> _typeLabels = {
   'plat principal': 'Plat principal',

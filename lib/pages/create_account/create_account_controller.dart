@@ -7,8 +7,10 @@ import 'package:flutter/widgets.dart' show TextEditingController;
 import '../../models/home_models.dart';
 import '../../services/ecodiet_api.dart';
 import '../../services/recipe_filtering.dart' show dietLevelFromLabel;
+import '../../services/social_service.dart' show pseudoFormatError;
 import '../../services/taste_logic.dart';
 import '../../utils/app_log.dart';
+import '../../utils/text_labels.dart' show uncapitalizeFirst;
 import '../taste_swipe_page.dart' show loadSwipeSession, saveSwipeResult;
 
 /// Attente sans frappe avant de vérifier le pseudo.
@@ -45,8 +47,14 @@ class CreateAccountController extends ChangeNotifier {
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   Timer? _pseudoTimer;
+
+  /// Pseudo saisi, sans les espaces autour.
+  String _pseudo = '';
   bool _isCheckingPseudo = false;
   bool? _isPseudoAvailable;
+
+  /// Vérification lancée par « Continuer » ; un second appui attend la même.
+  Future<void>? _requestedCheck;
 
   String? _gender;
   DateTime? _birthDate;
@@ -68,8 +76,13 @@ class CreateAccountController extends ChangeNotifier {
   bool get obscureConfirm => _obscureConfirm;
   bool get isCheckingPseudo => _isCheckingPseudo;
 
-  /// Réponse de la dernière vérification ; `null` s'il n'y en a pas eu.
+  /// Réponse du serveur pour le pseudo saisi ; `null` s'il n'est pas encore
+  /// vérifié.
   bool? get isPseudoAvailable => _isPseudoAvailable;
+
+  /// Mauvais format du pseudo, prêt à afficher ; `null` s'il est bon ou vide.
+  String? get pseudoError =>
+      _pseudo.isEmpty ? null : pseudoFormatError(_pseudo);
 
   String? get gender => _gender;
   DateTime? get birthDate => _birthDate;
@@ -106,22 +119,31 @@ class CreateAccountController extends ChangeNotifier {
   }
 
   void _onPseudoChanged() {
-    _pseudoTimer?.cancel();
     final pseudo = pseudoField.text.trim();
-    if (pseudo.isEmpty) {
-      _isCheckingPseudo = false;
-      _isPseudoAvailable = null;
-      _notify();
-      return;
-    }
-    _pseudoTimer = Timer(_pseudoCheckDelay, () async {
-      _isCheckingPseudo = true;
-      _notify();
-      final available = await _api.isPseudoAvailable(pseudo);
-      _isCheckingPseudo = false;
-      _isPseudoAvailable = available;
-      _notify();
-    });
+    // Le champ prévient aussi quand seul le curseur bouge.
+    if (pseudo == _pseudo) return;
+    _pseudo = pseudo;
+    _pseudoTimer?.cancel();
+    _isCheckingPseudo = false;
+    _isPseudoAvailable = null;
+    _requestedCheck = null;
+    _notify();
+    if (pseudo.isEmpty || pseudoError != null) return;
+    _pseudoTimer = Timer(_pseudoCheckDelay, _checkPseudo);
+  }
+
+  /// Demande au serveur si le pseudo saisi est libre. La réponse est ignorée
+  /// s'il a changé entre-temps.
+  Future<void> _checkPseudo() async {
+    _pseudoTimer?.cancel();
+    final pseudo = _pseudo;
+    _isCheckingPseudo = true;
+    _notify();
+    final available = await _api.isPseudoAvailable(pseudo);
+    if (pseudo != _pseudo) return;
+    _isCheckingPseudo = false;
+    _isPseudoAvailable = available;
+    _notify();
   }
 
   /// Contrôle l'étape 1. Renvoie ce qui empêche de continuer, ou `null` si
@@ -133,20 +155,21 @@ class CreateAccountController extends ChangeNotifier {
       if (lastNameField.text.trim().isEmpty) 'Le nom est requis.',
       if (!EmailValidator.validate(emailField.text.trim()))
         'Adresse e-mail invalide.',
-      if (pseudoField.text.trim().isEmpty) 'Le pseudo est requis.',
+      if (_pseudo.isEmpty) 'Le pseudo est requis.',
+      if (pseudoError case final error?) 'Pseudo : ${uncapitalizeFirst(error)}',
       if (passwordField.text.length < 8)
         'Le mot de passe doit contenir au moins 8 caractères.',
       if (passwordField.text != confirmField.text)
         'Les mots de passe ne correspondent pas.',
     ];
     if (problems.isNotEmpty) return problems.join('\n');
-    if (_isCheckingPseudo) {
-      return 'Vérification en cours, réessaie dans un instant.';
+    if (!_isCheckingPseudo && _isPseudoAvailable == null) {
+      _requestedCheck = _checkPseudo();
     }
+    await _requestedCheck;
+    // Vérification pas finie, ou pseudo changé pendant l'attente.
     if (_isPseudoAvailable == null) {
-      _isPseudoAvailable =
-          await _api.isPseudoAvailable(pseudoField.text.trim());
-      _notify();
+      return 'Vérification en cours, réessaie dans un instant.';
     }
     // L'e-mail ne peut pas être vérifié à l'avance (Supabase ne dit pas qui
     // a un compte) : un e-mail déjà inscrit est signalé à l'inscription.
@@ -235,8 +258,10 @@ class CreateAccountController extends ChangeNotifier {
   // ── Envoi ─────────────────────────────────────────────────────────────────
 
   /// Crée le compte, puis enregistre les goûts. `error` est `null` si le
-  /// compte est créé.
-  Future<({String? error, bool needsEmailConfirmation})> register() async {
+  /// compte est créé. Renvoie `null` si un envoi est déjà en cours : un second
+  /// appui peut arriver avant que l'écran soit redessiné.
+  Future<({String? error, bool needsEmailConfirmation})?> register() async {
+    if (_isSending) return null;
     _isSending = true;
     _notify();
     final result = await _api.register(
@@ -262,6 +287,8 @@ class CreateAccountController extends ChangeNotifier {
       );
     }
     _isSending = false;
+    // Le pseudo a pu être pris entre-temps : à vérifier de nouveau.
+    if (!result.isSuccess) _isPseudoAvailable = null;
     _notify();
     return (
       error: result.isSuccess
@@ -295,8 +322,9 @@ class CreateAccountController extends ChangeNotifier {
     return text.isEmpty ? null : text;
   }
 
+  /// « 60,5 » comme « 60.5 ».
   static double? _numberOrNull(TextEditingController field) =>
-      double.tryParse(field.text.trim());
+      double.tryParse(field.text.trim().replaceAll(',', '.'));
 
   /// « 2000-01-05 ».
   static String _isoDate(DateTime date) =>

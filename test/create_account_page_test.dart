@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:eco_diet_v0/models/recipe.dart';
 import 'package:eco_diet_v0/models/taste_profile.dart';
 import 'package:eco_diet_v0/models/user.dart' as models;
+import 'package:eco_diet_v0/pages/create_account/account_step.dart';
+import 'package:eco_diet_v0/pages/create_account/choice_steps.dart';
 import 'package:eco_diet_v0/pages/create_account/create_account_controller.dart';
 import 'package:eco_diet_v0/pages/create_account/onboarding_layout.dart';
 import 'package:eco_diet_v0/pages/create_account/onboarding_widgets.dart';
@@ -289,7 +291,7 @@ void main() {
       final api = _Api()..pseudoFree = (_) => answer.future;
       await _pump(tester, api);
 
-      await tester.enterText(_field(_pseudo), 'an');
+      await tester.enterText(_field(_pseudo), 'anna');
       await tester.pump(const Duration(milliseconds: 400));
       await tester.enterText(_field(_pseudo), ' ana ');
       await tester.pump(const Duration(milliseconds: 440));
@@ -363,6 +365,69 @@ void main() {
       answer.complete(true);
       await tester.pumpAndSettle();
       _expectStep(2);
+    });
+
+    testWidgets('pseudo changé : l\'ancienne réponse ne sert plus',
+        (tester) async {
+      final api = _Api()..pseudoFree = (pseudo) async => pseudo == 'ana_m';
+      await _pump(tester, api);
+      await _fillAccount(tester);
+      await tester.pump(_afterDebounce);
+      await tester.pump();
+      expect(find.text('Pseudo disponible'), findsOneWidget);
+
+      await tester.enterText(_field(_pseudo), 'deja_pris');
+      await tester.pump();
+      expect(find.text('Pseudo disponible'), findsNothing);
+      await _continue(tester);
+      expect(find.text('Ce pseudo est déjà pris.'), findsOneWidget);
+      _expectStep(1);
+      expect(api.checkedPseudos, ['ana_m', 'deja_pris']);
+    });
+
+    testWidgets('réponse lente d\'un ancien pseudo : ne ramène pas en arrière',
+        (tester) async {
+      final slow = Completer<bool>();
+      final api = _Api()
+        ..pseudoFree =
+            (pseudo) => pseudo == 'ana_m' ? slow.future : Future.value(true);
+      await _pump(tester, api);
+      await _fillAccount(tester);
+      await tester.tap(find.text('Continuer'));
+      await tester.pump();
+      await tester.enterText(_field(_pseudo), 'autre');
+      await tester.pump(_afterDebounce);
+      await _continue(tester);
+      await _continue(tester);
+      _expectStep(3);
+
+      slow.complete(true);
+      await tester.pumpAndSettle();
+      _expectStep(3);
+      expect(find.byType(GoalStep), findsOneWidget);
+    });
+
+    testWidgets('pseudo au mauvais format : dit sous le champ et au contrôle',
+        (tester) async {
+      final api = _Api();
+      await _pump(tester, api);
+      await _fillAccount(tester);
+      await tester.enterText(_field(_pseudo), 'an');
+      await tester.pump(_afterDebounce);
+      expect(
+          tester.widget<Text>(find.text('3 caractères au moins.')).style!.color,
+          const Color(0xFFB3261E));
+      await _continue(tester);
+      expect(find.text('Pseudo : 3 caractères au moins.'), findsOneWidget);
+      _expectStep(1);
+
+      await tester.enterText(_field(_pseudo), 'Ana é');
+      await tester.pump(_afterDebounce);
+      expect(
+          find.text('Lettres sans accent, chiffres, point ou tiret bas, sans '
+              'espace.'),
+          findsOneWidget);
+      expect(api.checkedPseudos, isEmpty);
     });
 
     testWidgets('mots de passe : cachés, affichables séparément, et robustesse',
@@ -465,6 +530,55 @@ void main() {
         await _back(tester);
         expect(find.text(title), findsOneWidget);
       }
+    });
+
+    testWidgets('téléphone tourné ou fenêtre agrandie : l\'étape reste',
+        (tester) async {
+      await _pump(tester, _Api());
+      await _goTo(tester, 4);
+      expect(find.byType(DietStep), findsOneWidget);
+      for (final size in [_desktop, _phone]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        expect(find.byType(DietStep), findsOneWidget);
+        expect(find.byType(AccountStep), findsNothing);
+        _expectStep(4);
+      }
+      await _back(tester);
+      expect(find.byType(GoalStep), findsOneWidget);
+    });
+
+    for (final (from, to) in [(_phone, _desktop), (_desktop, _phone)]) {
+      testWidgets(
+          'largeur changée pendant le passage à l\'étape suivante '
+          '(${from.width.round()} → ${to.width.round()})', (tester) async {
+        await _pump(tester, _Api(), size: from);
+        await _goTo(tester, 4);
+        tester.takeException();
+        await tester.tap(find.text('Végan'));
+        await tester.pump();
+        await tester.tap(find.text('Continuer'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 150));
+        _setSize(tester, to);
+        await tester.pumpAndSettle();
+        tester.takeException();
+        _expectStep(5);
+        expect(find.byType(AllergyStep).hitTestable(), findsOneWidget);
+        expect(find.byType(DietStep).hitTestable(), findsNothing);
+      });
+    }
+
+    testWidgets('changer de largeur garde les votes déjà donnés',
+        (tester) async {
+      await _pump(tester, _Api());
+      await _goTo(tester, 5);
+      await _openTaste(tester);
+      await tester.tap(find.byTooltip('Ça me tente'));
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = _desktop;
+      await tester.pumpAndSettle();
+      expect(find.text('2 / 2'), findsOneWidget);
     });
 
     testWidgets('retour en arrière : tout ce qui est saisi reste',
@@ -682,7 +796,7 @@ void main() {
       expect(find.text('05/01/2000'), findsOneWidget);
       await tester.enterText(_field('Ex : 170'), '165');
       await tester.enterText(_field('Ex : 68'), ' 60.5 ');
-      await tester.enterText(_field('Ex : 65'), '58');
+      await tester.enterText(_field('Ex : 65'), '58,5');
       await _continue(tester);
       await tester.tap(find.text('Manger équilibré'));
       await tester.pump();
@@ -716,7 +830,7 @@ void main() {
         'date_naissance': '2000-01-05',
         'taille_cm': 165.0,
         'poids_kg': 60.5,
-        'poids_cible_kg': 58.0,
+        'poids_cible_kg': 58.5,
         'allergies': 'soy,gluten',
       });
 
@@ -738,7 +852,7 @@ void main() {
       final api = _Api();
       await _pump(tester, api);
       await _goTo(tester, 2);
-      await tester.enterText(_field('Ex : 68'), '60,5');
+      await tester.enterText(_field('Ex : 68'), '60 kg');
       await _continue(tester);
       await tester.tap(find.text('Manger équilibré'));
       await tester.pump();
@@ -795,6 +909,27 @@ void main() {
       // Les étapes précédentes restent accessibles pour corriger.
       await _back(tester);
       _expectStep(5);
+    });
+
+    testWidgets('deux appuis avant que l\'écran change : une seule inscription',
+        (tester) async {
+      for (final label in [_skip, _finish]) {
+        await tester.pumpWidget(const SizedBox());
+        final answer = Completer<ApiResult<models.User>>();
+        final api = _Api()..signupAnswer = () => answer.future;
+        await _pump(tester, api);
+        await _goTo(tester, 5);
+        await _openTaste(tester);
+        if (label == _finish) await _swipeAll(tester);
+        await tester.tap(find.text(label));
+        await tester.tap(find.text(label));
+        await tester.pump();
+        expect(api.signups, hasLength(1));
+        answer.complete(ApiResult.success(
+            models.User(userId: 'u1', email: 'ana@exemple.fr')));
+        await tester.pumpAndSettle();
+        expect(find.text('Page connexion'), findsOneWidget);
+      }
     });
 
     testWidgets('pendant l\'envoi, les boutons de fin sont inactifs',

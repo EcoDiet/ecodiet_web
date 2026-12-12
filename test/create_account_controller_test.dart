@@ -5,6 +5,7 @@ import 'package:eco_diet_v0/models/taste_profile.dart';
 import 'package:eco_diet_v0/models/user.dart' as models;
 import 'package:eco_diet_v0/pages/create_account/create_account_controller.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
+import 'package:flutter/widgets.dart' show TextSelection;
 import 'package:flutter_test/flutter_test.dart';
 
 /// Fausse API : seules les méthodes utilisées par l'inscription sont simulées.
@@ -137,6 +138,106 @@ void main() {
     expect((c.isCheckingPseudo, c.isPseudoAvailable), (false, null));
   });
 
+  testWidgets('pseudo : la réponse lente d\'un ancien pseudo est ignorée',
+      (tester) async {
+    final answers = <String, Completer<bool>>{};
+    final api = _FakeApi()
+      ..pseudoFree = (pseudo) => (answers[pseudo] = Completer()).future;
+    final c = _controller(api);
+    c.pseudoField.text = 'premier';
+    await tester.pump(const Duration(milliseconds: 450));
+    c.pseudoField.text = 'second';
+    expect((c.isCheckingPseudo, c.isPseudoAvailable), (false, null));
+    await tester.pump(const Duration(milliseconds: 450));
+
+    answers['premier']!.complete(true);
+    await tester.pump();
+    expect((c.isCheckingPseudo, c.isPseudoAvailable), (true, null));
+    answers['second']!.complete(false);
+    await tester.pump();
+    expect((c.isCheckingPseudo, c.isPseudoAvailable), (false, false));
+  });
+
+  testWidgets('pseudo : changé pendant « Continuer », on ne continue pas',
+      (tester) async {
+    final answer = Completer<bool>();
+    final c = _controller(_FakeApi()..pseudoFree = (_) => answer.future);
+    _fillAccount(c);
+    final check = c.checkAccount();
+    c.pseudoField.text = 'autre';
+    answer.complete(true);
+    expect(await check, 'Vérification en cours, réessaie dans un instant.');
+    expect(c.isPseudoAvailable, isNull);
+    await tester.pump(const Duration(milliseconds: 450));
+  });
+
+  testWidgets('pseudo : déplacer le curseur ne relance pas la vérification',
+      (tester) async {
+    final api = _FakeApi();
+    final c = _controller(api);
+    c.pseudoField.text = 'ana_m';
+    await tester.pump(const Duration(milliseconds: 450));
+    c.pseudoField.selection = const TextSelection.collapsed(offset: 2);
+    expect(c.isPseudoAvailable, isTrue);
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(api.checkedPseudos, ['ana_m']);
+  });
+
+  testWidgets(
+      'pseudo : « Continuer » avant le délai ne le vérifie qu\'une fois',
+      (tester) async {
+    final api = _FakeApi();
+    final c = _controller(api);
+    _fillAccount(c);
+    expect(await c.checkAccount(), isNull);
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(api.checkedPseudos, ['ana_m']);
+  });
+
+  test('pseudo : deux « Continuer » de suite attendent la même vérification',
+      () async {
+    final answer = Completer<bool>();
+    final api = _FakeApi()..pseudoFree = (_) => answer.future;
+    final c = _controller(api);
+    _fillAccount(c);
+    final checks = [c.checkAccount(), c.checkAccount()];
+    answer.complete(true);
+    expect(await Future.wait(checks), [null, null]);
+    expect(api.checkedPseudos, ['ana_m']);
+  });
+
+  testWidgets('pseudo : vidé pendant la vérification, la réponse est ignorée',
+      (tester) async {
+    final answer = Completer<bool>();
+    final c = _controller(_FakeApi()..pseudoFree = (_) => answer.future);
+    c.pseudoField.text = 'ana_m';
+    await tester.pump(const Duration(milliseconds: 450));
+    c.pseudoField.clear();
+    answer.complete(true);
+    await tester.pump();
+    expect((c.isCheckingPseudo, c.isPseudoAvailable), (false, null));
+  });
+
+  test('pseudo : même règle de format que la page profil', () async {
+    final api = _FakeApi();
+    final c = _controller(api);
+    _fillAccount(c);
+    expect(c.pseudoError, isNull);
+    c.pseudoField.text = 'ana m';
+    expect(
+        c.pseudoError,
+        'Lettres sans accent, chiffres, point ou tiret bas, sans '
+        'espace.');
+    expect(
+        await c.checkAccount(),
+        'Pseudo : lettres sans accent, chiffres, point ou tiret bas, sans '
+        'espace.');
+    c.pseudoField.clear();
+    expect(c.pseudoError, isNull);
+    expect(await c.checkAccount(), 'Le pseudo est requis.');
+    expect(api.checkedPseudos, isEmpty);
+  });
+
   test('allergies : cochées, décochées, en lecture seule pour la page', () {
     final c = _controller(_FakeApi());
     c.toggleAllergy('gluten');
@@ -215,6 +316,47 @@ void main() {
     expect((signup.lastName, signup.pseudo), (null, 'ana_m'));
     expect(signup.profile, isEmpty);
     expect(api.tasteEmails, isEmpty);
+  });
+
+  test('envoi : poids avec une virgule ou un point', () async {
+    final api = _FakeApi();
+    final c = _controller(api);
+    c.weightField.text = ' 60,5 ';
+    c.targetWeightField.text = '58.2';
+    await c.register();
+    expect(
+        api.signups.single.profile, {'poids_kg': 60.5, 'poids_cible_kg': 58.2});
+  });
+
+  test('envoi : un second appel pendant le premier est ignoré', () async {
+    final answer = Completer<ApiResult<models.User>>();
+    final api = _FakeApi()..signupAnswer = () => answer.future;
+    final c = _controller(api);
+    final first = c.register();
+    expect(await c.register(), isNull);
+    expect(c.isSending, isTrue);
+    answer.complete(ApiResult.error('Refusé.'));
+    expect((await first)?.error, 'Refusé.');
+    expect(api.signups, hasLength(1));
+
+    // Après un refus, on peut réessayer.
+    api.signupAnswer = () async => ApiResult.error('Refusé.');
+    await c.register();
+    expect(api.signups, hasLength(2));
+  });
+
+  test('envoi refusé : le pseudo est vérifié à nouveau', () async {
+    final api = _FakeApi()
+      ..signupAnswer = () async => ApiResult.error('Refusé.');
+    final c = _controller(api);
+    _fillAccount(c);
+    expect(await c.checkAccount(), isNull);
+
+    // Pris par quelqu'un d'autre entre-temps.
+    api.pseudoFree = (_) async => false;
+    await c.register();
+    expect(c.isPseudoAvailable, isNull);
+    expect(await c.checkAccount(), 'Ce pseudo est déjà pris.');
   });
 
   test('envoi : date sur quatre, deux et deux chiffres', () async {

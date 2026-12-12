@@ -19,6 +19,13 @@ void main() {
     expect(displayLabel(' "Crème  fraîche" '), 'Crème fraîche');
   });
 
+  test('première lettre en majuscule ou en minuscule', () {
+    expect(capitalizeFirst('lettres A'), 'Lettres A');
+    expect(uncapitalizeFirst('Lettres A'), 'lettres A');
+    expect(uncapitalizeFirst('3 caractères'), '3 caractères');
+    expect(uncapitalizeFirst(''), '');
+  });
+
   test('joinFrench', () {
     expect(joinFrench([]), '');
     expect(joinFrench(['la photo']), 'la photo');

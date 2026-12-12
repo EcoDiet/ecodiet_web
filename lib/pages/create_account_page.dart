@@ -26,6 +26,13 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
       widget.controller ?? CreateAccountController();
   final _pageController = PageController();
 
+  /// Garde l'étape affichée quand la page passe de la version téléphone à la
+  /// version ordinateur, ou l'inverse.
+  final _stepsKey = GlobalKey();
+
+  /// Nombre de changements d'étape demandés, pour reconnaître le dernier.
+  int _moves = 0;
+
   @override
   void initState() {
     super.initState();
@@ -44,13 +51,17 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
     if (mounted) setState(() {});
   }
 
-  void _goToStep(int step) {
+  Future<void> _goToStep(int step) async {
+    final move = ++_moves;
     _c.goToStep(step);
-    _pageController.animateToPage(
+    await _pageController.animateToPage(
       step,
       duration: const Duration(milliseconds: 350),
       curve: Curves.easeInOut,
     );
+    // L'animation vise une position calculée au départ : si la largeur a
+    // changé en route, elle s'arrête sur une autre étape.
+    if (mounted && move == _moves) _pageController.jumpToPage(step);
   }
 
   void _openLogin() => Navigator.pushReplacementNamed(context, '/login');
@@ -59,7 +70,8 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
 
   Future<void> _checkAccount() async {
     final problem = await _c.checkAccount();
-    if (!mounted) return;
+    // Réponse lente : la personne a pu avancer avec un autre pseudo.
+    if (!mounted || _c.step != 0) return;
     if (problem != null) {
       _showError(problem);
     } else {
@@ -87,8 +99,9 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   }
 
   Future<void> _register() async {
-    final (:error, :needsEmailConfirmation) = await _c.register();
-    if (!mounted) return;
+    final result = await _c.register();
+    if (result == null || !mounted) return;
+    final (:error, :needsEmailConfirmation) = result;
     if (error != null) {
       _showError(error);
       return;
@@ -170,6 +183,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   /// Les six étapes ; on n'en change que par les boutons.
   Widget _buildSteps() {
     return PageView(
+      key: _stepsKey,
       controller: _pageController,
       physics: const NeverScrollableScrollPhysics(),
       children: [
@@ -180,6 +194,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
           pseudoField: _c.pseudoField,
           passwordField: _c.passwordField,
           confirmField: _c.confirmField,
+          pseudoError: _c.pseudoError,
           isCheckingPseudo: _c.isCheckingPseudo,
           isPseudoAvailable: _c.isPseudoAvailable,
           obscurePassword: _c.obscurePassword,

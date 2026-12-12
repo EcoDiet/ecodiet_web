@@ -12,6 +12,9 @@ class AccountStep extends StatelessWidget {
   final TextEditingController pseudoField;
   final TextEditingController passwordField;
   final TextEditingController confirmField;
+
+  /// Mauvais format du pseudo, ou `null`.
+  final String? pseudoError;
   final bool isCheckingPseudo;
 
   /// `null` tant que le pseudo n'a pas été vérifié.
@@ -31,6 +34,7 @@ class AccountStep extends StatelessWidget {
     required this.pseudoField,
     required this.passwordField,
     required this.confirmField,
+    required this.pseudoError,
     required this.isCheckingPseudo,
     required this.isPseudoAvailable,
     required this.obscurePassword,
@@ -71,9 +75,12 @@ class AccountStep extends StatelessWidget {
             prefixIcon: _fieldIcon(Icons.alternate_email),
           ),
         ),
-        if (isCheckingPseudo || isPseudoAvailable != null) ...[
+        if (pseudoError != null ||
+            isCheckingPseudo ||
+            isPseudoAvailable != null) ...[
           const SizedBox(height: 6),
           _PseudoStatus(
+            error: pseudoError,
             isChecking: isCheckingPseudo,
             isAvailable: isPseudoAvailable ?? false,
           ),
@@ -146,12 +153,17 @@ class AccountStep extends StatelessWidget {
       Icon(icon, size: 18, color: Colors.grey[400]);
 }
 
-/// Résultat de la vérification du pseudo, sous le champ.
+/// Format refusé ou résultat de la vérification du pseudo, sous le champ.
 class _PseudoStatus extends StatelessWidget {
+  final String? error;
   final bool isChecking;
   final bool isAvailable;
 
-  const _PseudoStatus({required this.isChecking, required this.isAvailable});
+  const _PseudoStatus({
+    required this.error,
+    required this.isChecking,
+    required this.isAvailable,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -167,11 +179,12 @@ class _PseudoStatus extends StatelessWidget {
         ],
         Flexible(
           child: Text(
-            isChecking
-                ? 'Verification du pseudo...'
-                : isAvailable
-                    ? 'Pseudo disponible'
-                    : 'Pseudo déjà utilisé',
+            error ??
+                (isChecking
+                    ? 'Verification du pseudo...'
+                    : isAvailable
+                        ? 'Pseudo disponible'
+                        : 'Pseudo déjà utilisé'),
             style: TextStyle(
               fontSize: 12,
               color: isAvailable ? AppColors.green : const Color(0xFFB3261E),
