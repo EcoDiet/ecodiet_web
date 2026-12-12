@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../utils/app_colors.dart';
+import '../../widgets/app_list_card.dart';
 
 /// Ouvre le swipe de goûts. Renvoie `true` si un profil a été enregistré.
 Future<bool> openTasteSwipe(BuildContext context) async {
@@ -123,59 +124,13 @@ class TasteEntryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey[100]!),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: AppColors.greenTint,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(Icons.swipe_rounded,
-                      color: AppColors.green, size: 18),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Mes goûts',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.text,
-                        ),
-                      ),
-                      Text(
-                        hasProfile
-                            ? 'Refaire le swipe pour affiner tes suggestions'
-                            : 'Swipe 12 recettes pour des suggestions à ton goût',
-                        style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(Icons.chevron_right, color: Colors.grey[400], size: 20),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return AppListRow(
+      icon: Icons.swipe_rounded,
+      title: 'Mes goûts',
+      subtitle: hasProfile
+          ? 'Refaire le swipe pour affiner tes suggestions'
+          : 'Swipe 12 recettes pour des suggestions à ton goût',
+      onTap: onTap,
     );
   }
 }

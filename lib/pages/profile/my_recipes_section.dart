@@ -3,11 +3,16 @@ import 'package:flutter/material.dart';
 import '../../models/recipe.dart';
 import '../../services/ecodiet_api.dart';
 import '../../services/recipe_publisher.dart';
-import '../../widgets/cover_network_image.dart';
-import 'public_profile_editor.dart';
 import '../../utils/app_colors.dart';
-
-const _green = AppColors.green;
+import '../../utils/app_style.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_card.dart';
+import '../../widgets/app_dialog.dart';
+import '../../widgets/app_empty_state.dart';
+import '../../widgets/app_message.dart';
+import '../../widgets/cover_network_image.dart';
+import '../../widgets/section_title.dart';
+import 'public_profile_editor.dart';
 
 /// Texte de la boîte qui demande un pseudo avant de publier.
 const _publishReason =
@@ -17,7 +22,11 @@ const _publishReason =
 /// connectée, pour les ouvrir ou les supprimer, et un bouton pour en publier.
 /// N'apparaît pas sans compte Supabase.
 class MyRecipesSection extends StatefulWidget {
-  const MyRecipesSection({super.key});
+  const MyRecipesSection({super.key, this.sideMargin = 0});
+
+  /// Marge de chaque côté, que les cartes traversent en défilant : sur
+  /// téléphone, elles vont ainsi jusqu'au bord de l'écran.
+  final double sideMargin;
 
   @override
   State<MyRecipesSection> createState() => _MyRecipesSectionState();
@@ -51,21 +60,17 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
     if (publisher == null) return;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Supprimer cette recette\u00a0?'),
+      builder: (context) => AppDialog(
+        title: 'Supprimer cette recette\u00a0?',
         content: Text(
             '« ${recipe.title} » et sa photo seront supprimées pour tout le monde. '
             'C\'est définitif.'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Annuler'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Supprimer'),
-          ),
+          AppButton.quiet(
+              label: 'Annuler', onPressed: () => Navigator.pop(context, false)),
+          AppButton.danger(
+              label: 'Supprimer',
+              onPressed: () => Navigator.pop(context, true)),
         ],
       ),
     );
@@ -75,14 +80,11 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
       await publisher.delete(recipeId: recipe.recipeId, photo: recipe.photo);
       _api.invalidateCatalogCache();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Recette supprimée.')),
-      );
+      showAppMessage(context, 'Recette supprimée.');
       await _load();
     } on PublishException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.message)));
+      showAppMessage(context, e.message);
     } finally {
       if (mounted) setState(() => _deleting.remove(recipe.recipeId));
     }
@@ -91,106 +93,138 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
   @override
   Widget build(BuildContext context) {
     if (_api.recipePublisher == null) return const SizedBox.shrink();
-    final recipes = _recipes;
+    final margin = EdgeInsets.symmetric(horizontal: widget.sideMargin);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            const Expanded(
-              child: Text('Mes recettes',
-                  style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: _green)),
-            ),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: _green),
-              onPressed: _publish,
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Publier'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        if (recipes == null)
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Center(child: CircularProgressIndicator()),
-          )
-        else if (recipes.isEmpty)
-          Text('Tu n\'as encore publié aucune recette.',
-              style: TextStyle(color: Colors.grey[700]))
-        else
-          SizedBox(
-            height: 190,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: recipes.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
-              itemBuilder: (context, i) => _card(recipes[i]),
-            ),
+        Padding(
+          padding: margin,
+          child: SectionTitle(
+            'Mes recettes',
+            action: AppButton.primary(
+                label: 'Publier', icon: Icons.add_rounded, onPressed: _publish),
           ),
+        ),
+        const SizedBox(height: AppSpacing.m),
+        switch (_recipes) {
+          null => const Padding(
+              padding: EdgeInsets.all(AppSpacing.l),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          [] => Padding(
+              padding: margin,
+              child: const AppEmptyState(
+                icon: Icons.restaurant_menu_rounded,
+                title: 'Tu n\'as encore publié aucune recette.',
+              ),
+            ),
+          final recipes => _list(recipes),
+        },
       ],
     );
   }
 
-  Widget _card(RecipePreview recipe) {
-    final busy = _deleting.contains(recipe.recipeId);
+  /// Cartes côte à côte, construites au fil du défilement : le compte officiel
+  /// en a des centaines.
+  Widget _list(List<RecipePreview> recipes) {
+    return SizedBox(
+      height: _PublishedRecipeCard.heightFor(context),
+      child: ClipRect(
+        clipper: const _SideClipper(),
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          padding: EdgeInsets.symmetric(horizontal: widget.sideMargin),
+          itemCount: recipes.length,
+          separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.m),
+          itemBuilder: (context, i) => _PublishedRecipeCard(
+            recipe: recipes[i],
+            deleting: _deleting.contains(recipes[i].recipeId),
+            onDelete: () => _delete(recipes[i]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Coupe les cartes à gauche et à droite, là où la liste ne répond plus, mais
+/// laisse leur ombre dépasser en haut et en bas.
+class _SideClipper extends CustomClipper<Rect> {
+  const _SideClipper();
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(0, -AppSpacing.m, size.width, size.height + AppSpacing.m);
+
+  @override
+  bool shouldReclip(_SideClipper oldClipper) => false;
+}
+
+/// Recette publiée : photo, titre et suppression.
+class _PublishedRecipeCard extends StatelessWidget {
+  const _PublishedRecipeCard({
+    required this.recipe,
+    required this.deleting,
+    required this.onDelete,
+  });
+
+  final RecipePreview recipe;
+  final bool deleting;
+  final VoidCallback onDelete;
+
+  static const double _photoHeight = 120;
+
+  /// Photo et deux lignes de titre, à la taille de texte de l'appareil.
+  static double heightFor(BuildContext context) {
+    final title = AppTextStyles.bodyStrong;
+    final line =
+        MediaQuery.textScalerOf(context).scale(title.fontSize!) * title.height!;
+    return _photoHeight + 2 * AppSpacing.m + 2 * line.ceilToDouble();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return SizedBox(
       width: 180,
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => Navigator.pushNamed(context, '/recipe',
-              arguments: {'id': recipe.recipeId, 'title': recipe.title}),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                height: 120,
-                width: double.infinity,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CoverNetworkImage(imageUrl: recipeImageUrl(recipe.photo)),
-                    Positioned(
-                      top: 4,
-                      right: 4,
-                      child: Material(
-                        color: Colors.white.withValues(alpha: 0.9),
-                        shape: const CircleBorder(),
-                        child: IconButton(
-                          tooltip: 'Supprimer',
-                          visualDensity: VisualDensity.compact,
-                          icon: busy
-                              ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child:
-                                      CircularProgressIndicator(strokeWidth: 2))
-                              : const Icon(Icons.delete_outline,
-                                  size: 18, color: AppColors.error),
-                          onPressed: busy ? null : () => _delete(recipe),
-                        ),
-                      ),
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        onTap: () => Navigator.pushNamed(context, '/recipe',
+            arguments: {'id': recipe.recipeId, 'title': recipe.title}),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: _photoHeight,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  CoverNetworkImage(imageUrl: recipeImageUrl(recipe.photo)),
+                  Positioned(
+                    top: AppSpacing.xs,
+                    right: AppSpacing.xs,
+                    child: AppIconButton(
+                      icon: Icons.delete_outline,
+                      tooltip: 'Supprimer',
+                      color: AppColors.error,
+                      background: Colors.white,
+                      busy: deleting,
+                      onPressed: onDelete,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: Text(
-                  recipe.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.m),
+              child: Text(
+                recipe.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.bodyStrong,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

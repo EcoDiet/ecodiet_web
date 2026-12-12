@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../utils/app_style.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_dialog.dart';
+import '../../widgets/app_text_field.dart';
 import '../create_account/onboarding_options.dart';
 import '../create_account/onboarding_widgets.dart';
 import 'profile_controller.dart' show ProfileEdit;
-import '../../utils/app_colors.dart';
 
 /// Boîte « Modifier le profil » : prénom, nom, régime et allergies, avec les
 /// mêmes choix qu'à l'inscription. Sans `preferencesKnown`, seuls
@@ -52,92 +55,82 @@ class _ProfileEditDialogState extends State<_ProfileEditDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Mes informations'),
-      content: SizedBox(
-        width: 480,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return AppDialog(
+      title: 'Mes informations',
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _firstName,
-                      decoration: const InputDecoration(labelText: 'Prénom'),
-                      textCapitalization: TextCapitalization.words,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextField(
-                      controller: _lastName,
-                      decoration: const InputDecoration(labelText: 'Nom'),
-                      textCapitalization: TextCapitalization.words,
-                    ),
-                  ),
-                ],
+              Expanded(
+                child: AppTextField(
+                  controller: _firstName,
+                  label: 'Prénom',
+                  textCapitalization: TextCapitalization.words,
+                ),
               ),
-              const SizedBox(height: 20),
-              if (widget.initial.preferencesKnown) ...[
-                const OnboardingLabel(text: 'Régime alimentaire'),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final option in dietOptions)
-                      DietChip(
-                        option: option,
-                        selected: _diet == option.value,
-                        // Un second appui désélectionne : aucun régime.
-                        onTap: () => setState(() => _diet =
-                            _diet == option.value ? null : option.value),
-                      ),
-                  ],
+              const SizedBox(width: AppSpacing.m),
+              Expanded(
+                child: AppTextField(
+                  controller: _lastName,
+                  label: 'Nom',
+                  textCapitalization: TextCapitalization.words,
                 ),
-                const SizedBox(height: 20),
-                const OnboardingLabel(text: 'Allergies et intolérances'),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final option in allergyOptions)
-                      AllergyChip(
-                        option: option,
-                        selected: _allergies.contains(option.value),
-                        onTap: () => setState(() {
-                          if (!_allergies.remove(option.value)) {
-                            _allergies.add(option.value);
-                          }
-                        }),
-                      ),
-                  ],
-                ),
-              ] else
-                const Text(
-                  'Régime et allergies non chargés : '
-                  'ils ne seront pas modifiés.',
-                  style: TextStyle(fontSize: 13, color: AppColors.muted),
-                ),
+              ),
             ],
           ),
-        ),
+          const SizedBox(height: AppSpacing.l),
+          if (widget.initial.preferencesKnown) ...[
+            _choices('Régime alimentaire', [
+              for (final option in dietOptions)
+                DietChip(
+                  option: option,
+                  selected: _diet == option.value,
+                  // Un second appui désélectionne : aucun régime.
+                  onTap: () => setState(() =>
+                      _diet = _diet == option.value ? null : option.value),
+                ),
+            ]),
+            const SizedBox(height: AppSpacing.l),
+            _choices('Allergies et intolérances', [
+              for (final option in allergyOptions)
+                AllergyChip(
+                  option: option,
+                  selected: _allergies.contains(option.value),
+                  onTap: () => setState(() {
+                    if (!_allergies.remove(option.value)) {
+                      _allergies.add(option.value);
+                    }
+                  }),
+                ),
+            ]),
+          ] else
+            Text(
+              'Régime et allergies non chargés : '
+              'ils ne seront pas modifiés.',
+              style: AppTextStyles.detail,
+            ),
+        ],
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Annuler'),
-        ),
-        FilledButton(
-          onPressed: _save,
-          style: FilledButton.styleFrom(
-            backgroundColor: AppColors.green,
-          ),
-          child: const Text('Enregistrer'),
+        AppButton.quiet(
+            label: 'Annuler', onPressed: () => Navigator.pop(context)),
+        AppButton.primary(label: 'Enregistrer', onPressed: _save),
+      ],
+    );
+  }
+
+  Widget _choices(String label, List<Widget> chips) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: AppTextStyles.label),
+        const SizedBox(height: AppSpacing.s),
+        Wrap(
+          spacing: AppSpacing.s,
+          runSpacing: AppSpacing.s,
+          children: chips,
         ),
       ],
     );

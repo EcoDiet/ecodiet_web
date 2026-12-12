@@ -6,7 +6,8 @@ import 'package:eco_diet_v0/pages/profile_page.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/services/supabase_account.dart'
     show AccountException;
-import 'package:eco_diet_v0/utils/text_labels.dart' show countLabel;
+import 'package:eco_diet_v0/utils/text_labels.dart'
+    show countLabel, notSavedMessage;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,6 +27,9 @@ class _FakeApi implements EcoDietApi {
         recipeCount: 3),
   ];
   final List<String> calls = [];
+
+  /// Couleur du dernier dossier créé ou modifié.
+  int? savedColor;
   int loads = 0;
   int favoriteCount = 5;
   TasteProfile? taste;
@@ -91,6 +95,7 @@ class _FakeApi implements EcoDietApi {
   Future<ApiResult<UserFolder>> createFolder(
       {required String label, int colorValue = 0xFFF4A259}) async {
     calls.add('create $label');
+    savedColor = colorValue;
     final folder = UserFolder(
         folderId: 3, userId: 'u', label: label, color: Color(colorValue));
     folders.add(folder);
@@ -101,6 +106,7 @@ class _FakeApi implements EcoDietApi {
   Future<bool> updateFolder(int folderId,
       {String? newLabel, int? colorValue}) async {
     calls.add('update $folderId $newLabel');
+    savedColor = colorValue;
     return saves;
   }
 
@@ -278,6 +284,77 @@ void main() {
       expect(api.calls, ['create Desserts']);
       expect(find.text('Desserts'), findsOneWidget);
     });
+
+    for (final (device, size) in [
+      ('ordinateur', const Size(1400, 900)),
+      ('téléphone', const Size(400, 900)),
+    ]) {
+      final phone = size.width < 768;
+
+      /// Téléphone : bouton « + ». Ordinateur : « Nouveau dossier ».
+      Future<void> openCreation(WidgetTester tester) async {
+        await tester.tap(phone
+            ? find.byTooltip('Créer un dossier')
+            : find.text('Nouveau dossier'));
+        await tester.pumpAndSettle();
+        expect(find.text('Créer un nouveau dossier'), findsOneWidget);
+      }
+
+      testWidgets('$device : créer un dossier, nom et couleur', (tester) async {
+        final api = await pumpPage(tester, size);
+        await openCreation(tester);
+        expect(find.text('Ex: Mes recettes rapides'), findsOneWidget);
+        expect(find.bySemanticsLabel('Bleu, sélectionné'), findsOneWidget);
+        await tester.tap(find.text('Annuler'));
+        await tester.pumpAndSettle();
+        expect(api.calls, isEmpty);
+
+        await openCreation(tester);
+        await tester.enterText(find.byType(TextField), '  Desserts ');
+        await tester.tap(find.bySemanticsLabel('Violet'));
+        await tester.pumpAndSettle();
+        expect(find.bySemanticsLabel('Violet, sélectionné'), findsOneWidget);
+        await tester.tap(find.text('Créer'));
+        await tester.pumpAndSettle();
+        expect(api.calls, ['create Desserts']);
+        expect(api.savedColor, Colors.purple.toARGB32());
+        expect(find.text('Desserts'), findsOneWidget);
+      });
+
+      testWidgets('$device : modifier un dossier, nom et couleur proposés',
+          (tester) async {
+        final api = await pumpPage(tester, size);
+        await tester.tap(find.byIcon(Icons.more_horiz).first);
+        await tester.pumpAndSettle();
+        if (phone) {
+          // Téléphone : un menu. Ordinateur : la boîte directement.
+          await tester.tap(find.text('Modifier'));
+          await tester.pumpAndSettle();
+        } else {
+          expect(find.text('Supprimer'), findsNothing);
+        }
+        expect(find.text('Modifier le dossier'), findsOneWidget);
+        expect(find.widgetWithText(TextField, 'Favoris'), findsOneWidget);
+        expect(find.bySemanticsLabel('Rouge, sélectionné'), findsOneWidget);
+
+        await tester.enterText(find.byType(TextField), 'Express');
+        await tester.tap(find.text('Enregistrer'));
+        await tester.pumpAndSettle();
+        expect(api.calls, ['update 1 Express']);
+        expect(api.savedColor, Colors.red.toARGB32());
+      });
+
+      testWidgets('$device : dossier refusé par le serveur, le message le dit',
+          (tester) async {
+        final api = await pumpPage(tester, size);
+        api.saves = false;
+        await openCreation(tester);
+        await tester.enterText(find.byType(TextField), 'Desserts');
+        await tester.tap(find.text('Créer'));
+        await tester.pumpAndSettle();
+        expect(find.text(notSavedMessage), findsOneWidget);
+      });
+    }
 
     testWidgets('mobile : suppression confirmée depuis le menu',
         (tester) async {
@@ -556,7 +633,7 @@ void main() {
       expect(find.text('Gluten'), findsNothing);
       expect(find.text('Pescétarien'), findsNothing);
 
-      await tester.enterText(find.widgetWithText(TextField, 'Prénom'), 'Anna');
+      await tester.enterText(find.byType(TextField).first, 'Anna');
       await tester.tap(find.text('Enregistrer'));
       await tester.pumpAndSettle();
       expect(api.calls, ['name Anna ']);
@@ -601,7 +678,8 @@ void main() {
 
       await tester.tap(find.text('Régime'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(TextField, 'Prénom'), findsOneWidget);
+      expect(find.text('Mes informations'), findsOneWidget);
+      expect(find.text('Prénom'), findsOneWidget);
       await tester.tap(find.text('Annuler'));
       await tester.pumpAndSettle();
       expect(api.calls, isEmpty);

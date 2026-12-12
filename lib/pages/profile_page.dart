@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
 
 import '../models/user.dart' show UserFolder;
+import '../utils/app_colors.dart';
+import '../utils/app_style.dart';
 import '../utils/responsive.dart';
+import '../utils/text_labels.dart' show countLabel, notSavedMessage;
+import '../widgets/app_message.dart';
+import '../widgets/app_navigation.dart';
+import '../widgets/app_pill.dart';
 import 'profile/folder_dialogs.dart';
+import 'profile/folders_section.dart';
 import 'profile/goal_picker.dart';
 import 'profile/my_recipes_section.dart';
-import 'profile/public_profile_card.dart';
-import 'profile/profile_edit_dialog.dart';
+import 'profile/preferences_section.dart';
 import 'profile/profile_controller.dart';
-import 'profile/profile_widgets.dart';
+import 'profile/profile_edit_dialog.dart';
+import 'profile/profile_header.dart';
+import 'profile/public_profile_card.dart';
 import 'taste/taste_entry.dart';
-import '../widgets/app_navigation.dart';
-import '../utils/app_colors.dart';
-import '../utils/text_labels.dart' show notSavedMessage;
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key, this.controller});
@@ -48,8 +53,7 @@ class _ProfilePageState extends State<ProfilePage> {
   /// Envoi refusé : la liste a été relue, on le dit.
   void _report(bool saved) {
     if (saved || !mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text(notSavedMessage)));
+    showAppMessage(context, notSavedMessage);
   }
 
   Future<void> _createFolder() async {
@@ -91,19 +95,9 @@ class _ProfilePageState extends State<ProfilePage> {
     if (mounted) await _c.load();
   }
 
-  /// « Mon objectif » puis « Mes goûts », sous les préférences.
-  Widget _buildPreferenceTiles() {
-    return Column(children: [const GoalTile(), _buildTasteTile()]);
-  }
-
-  Widget _buildTasteTile() {
-    return TasteEntryTile(
-      hasProfile: _c.hasTasteProfile,
-      onTap: () async {
-        final saved = await openTasteSwipe(context);
-        if (saved && mounted) _c.markTasteProfileSaved();
-      },
-    );
+  Future<void> _swipeTastes() async {
+    final saved = await openTasteSwipe(context);
+    if (saved && mounted) _c.markTasteProfileSaved();
   }
 
   Future<void> _editProfile() async {
@@ -112,11 +106,11 @@ class _ProfilePageState extends State<ProfilePage> {
     if (edit == null) return;
     final saved = await _c.saveProfile(edit, initial: initial);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(saved
-          ? 'Profil enregistré.'
-          : 'Enregistrement impossible : connecte-toi pour modifier ton profil.'),
-    ));
+    showAppMessage(
+        context,
+        saved
+            ? 'Profil enregistré.'
+            : 'Enregistrement impossible : connecte-toi pour modifier ton profil.');
   }
 
   Future<void> _logout() async {
@@ -128,120 +122,121 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    final desktop = isDesktop(context);
-
-    if (desktop) {
-      return Scaffold(
-        backgroundColor: AppColors.beige,
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1000),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(32),
-                child: _buildDesktopLayout(),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    // Mobile : hero va sous la status bar
     return Scaffold(
       backgroundColor: AppColors.beige,
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.only(bottom: 32),
-        child: _buildMobileLayout(),
+      body: isDesktop(context) ? _desktopLayout() : _mobileLayout(),
+    );
+  }
+
+  /// Une seule colonne ; le bandeau passe sous la barre d'état.
+  Widget _mobileLayout() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+      child: Column(
+        children: [
+          ProfileHeader(
+            avatar: _c.avatar,
+            name: _c.displayName,
+            onEdit: _editProfile,
+            edgeToEdge: true,
+          ),
+          const Padding(
+            padding: EdgeInsets.all(AppSpacing.l),
+            child: PublicProfileCard(),
+          ),
+          const SizedBox(height: AppSpacing.s),
+          const MyRecipesSection(sideMargin: AppSpacing.l),
+          const SizedBox(height: AppSpacing.xl),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+            child: Column(
+              children: [
+                FoldersSection(
+                  compact: true,
+                  folders: _c.folders,
+                  onCreate: _createFolder,
+                  onEdit: _editFolder,
+                  onOpen: _openFolder,
+                  onDelete: _deleteFolder,
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                _preferences(unavailable: _c.preferencesUnavailable),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildMobileLayout() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ProfileMobileHero(
-          avatar: _c.avatar,
-          name: _c.displayName,
-          onEdit: _editProfile,
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const PublicProfileCard(),
-              const SizedBox(height: 24),
-              const MyRecipesSection(),
-              const SizedBox(height: 24),
-              MobileFoldersSection(
-                folders: _c.folders,
-                onCreate: _createFolder,
-                onEdit: _editFolder,
-                onOpen: _openFolder,
-                onDelete: _deleteFolder,
-              ),
-              const SizedBox(height: 24),
-              MobilePreferencesSection(
-                preferences: _c.displayPreferences,
-                unavailable: _c.preferencesUnavailable,
-                onEdit: _editProfile,
-                onLogout: _logout,
-                extra: _buildPreferenceTiles(),
-              ),
-            ],
+  /// Dossiers et préférences côte à côte.
+  Widget _desktopLayout() {
+    return SafeArea(
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1000),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.xxl),
+            child: Column(
+              children: [
+                ProfileHeader(
+                  avatar: _c.avatar,
+                  name: _c.displayName,
+                  email: _c.displayEmail,
+                  pills: [
+                    AppPill.orange(
+                        icon: Icons.favorite_rounded,
+                        label: countLabel(_c.favoriteCount, 'favori')),
+                    AppPill.orange(
+                        icon: Icons.folder_rounded,
+                        label: countLabel(_c.folders.length, 'dossier')),
+                    AppPill(icon: Icons.eco_rounded, label: _c.profileTag),
+                  ],
+                  onEdit: _editProfile,
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                const PublicProfileCard(),
+                const SizedBox(height: AppSpacing.xl),
+                const MyRecipesSection(),
+                const SizedBox(height: AppSpacing.xl),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 5,
+                      child: FoldersSection(
+                        folders: _c.folders,
+                        onCreate: _createFolder,
+                        onEdit: _editFolder,
+                        onOpen: _openFolder,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xl),
+                    Expanded(
+                      flex: 4,
+                      // Préférences illisibles : dit par la pastille du haut.
+                      child: _preferences(unavailable: false),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
-      ],
+      ),
     );
   }
 
-  Widget _buildDesktopLayout() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ProfileDesktopBanner(
-          avatar: _c.avatar,
-          name: _c.displayName,
-          email: _c.displayEmail,
-          favoriteCount: _c.favoriteCount,
-          folderCount: _c.folders.length,
-          profileTag: _c.profileTag,
-          onEdit: _editProfile,
-        ),
-        const SizedBox(height: 24),
-        const PublicProfileCard(),
-        const SizedBox(height: 24),
-        const MyRecipesSection(),
-        const SizedBox(height: 24),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Colonne gauche — dossiers
-            Expanded(
-              flex: 5,
-              child: DesktopFoldersSection(
-                folders: _c.folders,
-                onCreate: _createFolder,
-                onEdit: _editFolder,
-                onOpen: _openFolder,
-              ),
-            ),
-            const SizedBox(width: 24),
-            // Colonne droite — préférences
-            Expanded(
-              flex: 4,
-              child: DesktopPreferencesSection(
-                preferences: _c.displayPreferences,
-                onLogout: _logout,
-                onEdit: _editProfile,
-                extra: _buildPreferenceTiles(),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 32),
+  Widget _preferences({required bool unavailable}) {
+    return PreferencesSection(
+      preferences: _c.displayPreferences,
+      unavailable: unavailable,
+      onEdit: _editProfile,
+      onLogout: _logout,
+      extra: [
+        if (canChooseGoal) const GoalTile(),
+        TasteEntryTile(hasProfile: _c.hasTasteProfile, onTap: _swipeTastes),
       ],
     );
   }

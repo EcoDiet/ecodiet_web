@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../services/ecodiet_api.dart';
 import '../../services/social_service.dart';
+import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_card.dart';
+import '../../widgets/app_empty_state.dart';
 import '../../widgets/profile_avatar.dart';
 import 'public_profile_editor.dart';
-import '../../utils/app_colors.dart';
-
-const _green = AppColors.green;
 
 /// Profil public sur sa page profil : pseudo, photo, bio et compteurs, ou
 /// l'invitation à choisir un pseudo. N'apparaît pas sans compte Supabase.
@@ -63,24 +65,24 @@ class _PublicProfileCardState extends State<PublicProfileCard> {
   @override
   Widget build(BuildContext context) {
     if (_social == null) return const SizedBox.shrink();
-    return Container(
+    if (_error case final error?) {
+      return AppEmptyState(icon: Icons.cloud_off_rounded, title: error);
+    }
+    final profile = _profile;
+    return SizedBox(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+      child: AppCard(
+        child: _loading
+            ? const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(AppSpacing.s),
+                  child: CircularProgressIndicator(),
+                ),
+              )
+            : profile == null
+                ? _invitation()
+                : _summary(profile),
       ),
-      child: _loading
-          ? const Center(
-              child: Padding(
-              padding: EdgeInsets.all(8),
-              child: CircularProgressIndicator(),
-            ))
-          : _error != null
-              ? Text(_error!, style: TextStyle(color: Colors.grey[700]))
-              : _profile == null
-                  ? _invitation()
-                  : _summary(_profile!),
     );
   }
 
@@ -88,84 +90,66 @@ class _PublicProfileCardState extends State<PublicProfileCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
-          children: [
-            Icon(Icons.alternate_email_rounded, color: _green, size: 32),
-            SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Ton profil public',
-                      style:
-                          TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                  SizedBox(height: 4),
-                  Text(
-                      'Choisis un pseudo pour publier tes recettes, être suivi et suivre d\'autres membres.'),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Align(
-          alignment: Alignment.centerRight,
-          child: FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: _green),
-            onPressed: _edit,
-            child: const Text('Choisir mon pseudo'),
-          ),
-        ),
+        Text('Ton profil public', style: AppTextStyles.sectionTitle),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+            'Choisis un pseudo pour publier tes recettes, être suivi et suivre d\'autres membres.',
+            style: AppTextStyles.body),
+        const SizedBox(height: AppSpacing.l),
+        AppButton.primary(label: 'Choisir mon pseudo', onPressed: _edit),
       ],
     );
   }
 
   Widget _summary(PublicProfile p) {
     String plural(int n, String word) => '$n $word${n > 1 ? 's' : ''}';
-    return Row(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ProfileAvatar(pseudo: p.pseudo, photo: p.photo, radius: 32),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('@${p.pseudo}',
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 17,
-                      color: _green)),
-              const SizedBox(height: 2),
-              Text(
-                '${plural(p.recipeCount, 'recette')} · '
-                '${plural(p.followerCount, 'abonné')} · '
-                '${plural(p.followingCount, 'abonnement')}',
-                style: TextStyle(fontSize: 13, color: Colors.grey[700]),
-              ),
-              if (p.bio.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Text(p.bio, maxLines: 3, overflow: TextOverflow.ellipsis),
-              ],
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
+        Row(
+          children: [
+            ProfileAvatar(pseudo: p.pseudo, photo: p.photo, radius: 32),
+            const SizedBox(width: AppSpacing.l),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  OutlinedButton.icon(
-                    onPressed: _edit,
-                    icon: const Icon(Icons.edit_outlined, size: 16),
-                    label: const Text('Modifier mon profil'),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.pushNamed(context, '/user',
-                        arguments: {'id': p.userId}),
-                    child: const Text('Voir mon profil public'),
+                  Text('@${p.pseudo}',
+                      style: AppTextStyles.sectionTitle
+                          .copyWith(color: AppColors.green)),
+                  Text(
+                    '${plural(p.recipeCount, 'recette')} · '
+                    '${plural(p.followerCount, 'abonné')} · '
+                    '${plural(p.followingCount, 'abonnement')}',
+                    style: AppTextStyles.detail,
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
+        ),
+        if (p.bio.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.m),
+          Text(p.bio,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.body),
+        ],
+        const SizedBox(height: AppSpacing.m),
+        Wrap(
+          spacing: AppSpacing.s,
+          runSpacing: AppSpacing.s,
+          children: [
+            AppButton.secondary(
+                label: 'Modifier mon profil',
+                icon: Icons.edit_outlined,
+                onPressed: _edit),
+            AppButton.quiet(
+              label: 'Voir mon profil public',
+              onPressed: () => Navigator.pushNamed(context, '/user',
+                  arguments: {'id': p.userId}),
+            ),
+          ],
         ),
       ],
     );

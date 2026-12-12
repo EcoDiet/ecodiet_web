@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../models/user.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_dialog.dart';
+import '../../widgets/app_text_field.dart';
 
 final folderColors = <Color, String>{
   Colors.red: 'Rouge',
@@ -32,66 +36,46 @@ Future<FolderInput?> showFolderDialog(
   return showDialog<FolderInput>(
     context: context,
     builder: (context) => StatefulBuilder(
-      builder: (context, setDialogState) => AlertDialog(
-        title: Text(title),
+      builder: (context, setDialogState) => AppDialog(
+        title: title,
         content: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextField(
+            AppTextField(
               controller: controller,
-              decoration: InputDecoration(
-                labelText: 'Nom du dossier',
-                hintText: hint,
-              ),
+              label: 'Nom du dossier',
+              hint: hint,
               autofocus: true,
             ),
-            const SizedBox(height: 16),
-            const Text('Couleur du dossier', style: TextStyle(fontSize: 12)),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.l),
+            Text('Couleur du dossier', style: AppTextStyles.label),
+            const SizedBox(height: AppSpacing.xs),
             Wrap(
-              spacing: 12,
-              children: folderColors.entries.map((entry) {
-                final color = entry.key;
-                final isSelected = selected == color;
-                return Semantics(
-                  label: '${entry.value}${isSelected ? ', sélectionné' : ''}',
-                  button: true,
-                  child: InkWell(
+              spacing: AppSpacing.xs,
+              children: [
+                for (final MapEntry(key: color, value: name)
+                    in folderColors.entries)
+                  _ColorChoice(
+                    color: color,
+                    name: name,
+                    selected: selected == color,
                     onTap: () => setDialogState(() => selected = color),
-                    borderRadius: BorderRadius.circular(18),
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: color,
-                        shape: BoxShape.circle,
-                        border: isSelected
-                            ? Border.all(color: AppColors.text, width: 3)
-                            : null,
-                      ),
-                      child: isSelected
-                          ? const Icon(Icons.check,
-                              color: Colors.white, size: 20)
-                          : null,
-                    ),
                   ),
-                );
-              }).toList(),
+              ],
             ),
           ],
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler'),
-          ),
-          TextButton(
+          AppButton.quiet(
+              label: 'Annuler', onPressed: () => Navigator.pop(context)),
+          AppButton.primary(
+            label: confirmLabel,
             onPressed: () {
               final label = controller.text.trim();
               if (label.isEmpty) return;
               Navigator.pop(context, (label: label, color: selected));
             },
-            child: Text(confirmLabel),
           ),
         ],
       ),
@@ -99,24 +83,67 @@ Future<FolderInput?> showFolderDialog(
   );
 }
 
+/// Rond de couleur ; coché et cerclé une fois choisi.
+class _ColorChoice extends StatelessWidget {
+  const _ColorChoice({
+    required this.color,
+    required this.name,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Color color;
+  final String name;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: '$name${selected ? ', sélectionné' : ''}',
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: SizedBox.square(
+          dimension: AppSizes.touchTarget,
+          child: Center(
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: selected
+                    ? Border.all(color: AppColors.text, width: 3)
+                    : null,
+              ),
+              child: selected
+                  ? const Icon(Icons.check,
+                      color: Colors.white, size: AppSizes.smallIcon)
+                  : null,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Confirmation avant suppression ; `true` si l'utilisateur confirme.
 Future<bool> confirmDeleteFolder(
     BuildContext context, UserFolder folder) async {
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Supprimer le dossier\u00a0?'),
+    builder: (context) => AppDialog(
+      title: 'Supprimer le dossier\u00a0?',
       content: Text(
           'Veux-tu supprimer le dossier "${folder.label}" ? Cette action est irréversible.'),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Annuler'),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Supprimer', style: TextStyle(color: Colors.red)),
-        ),
+        AppButton.quiet(
+            label: 'Annuler', onPressed: () => Navigator.pop(context, false)),
+        AppButton.danger(
+            label: 'Supprimer', onPressed: () => Navigator.pop(context, true)),
       ],
     ),
   );
