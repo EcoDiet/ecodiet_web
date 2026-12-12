@@ -9,7 +9,7 @@ Application web Flutter de recettes saines et durables : catalogue avec scores (
 | Hébergement | GitHub Pages ([deploy.yml](.github/workflows/deploy.yml)) | Vercel ([scripts/vercel_build.sh](scripts/vercel_build.sh)) |
 | Projet Supabase | `pugsudoddjlmiyzjdcxq` | `acmiombeweljucnhbjts` |
 
-Le fonctionnement de la bêta est décrit dans [BETA.md](BETA.md).
+Le [guide de la bêta](docs/BETA.md) décrit les deux environnements et la procédure de publication. Les dossiers `android/` et `ios/` restent disponibles pour une future application mobile.
 
 ---
 
@@ -74,7 +74,7 @@ flutter test
 
 - **Site public** : chaque envoi sur `main` lance [deploy.yml](.github/workflows/deploy.yml) : mise en forme, analyse, tests, vérification des secrets `SUPABASE_URL` et `SUPABASE_ANON_KEY` (il refuse une clé secrète), compilation, publication sur GitHub Pages.
 - **Bêta** : chaque envoi sur `beta` contrôle la mise en forme, lance l'analyse et les tests, puis recompile le site Vercel (variables définies dans le projet Vercel). Si une étape échoue, la version précédente reste en ligne.
-- Les nouvelles migrations s'appliquent d'abord à la bêta, puis au projet public quand le code qui s'en sert arrive sur `main` (voir [BETA.md](BETA.md)).
+- Les nouvelles migrations s'appliquent d'abord à la bêta, puis au projet public quand le code qui s'en sert arrive sur `main` (voir [BETA.md](docs/BETA.md)).
 
 ---
 
@@ -108,6 +108,8 @@ Autres dossiers :
 
 | Dossier | Contenu |
 |---|---|
+| [docs/](docs/) | Guide de la bêta et [accessibilité](docs/ACCESSIBILITE.md) |
+| [docs/archives/](docs/archives/) | [Journal du nettoyage](docs/archives/CLEANUP.md) et [migration vers Supabase](docs/archives/MIGRATION_SUPABASE.md) |
 | `assets/data/` | Saison, impact carbone et valeurs nutritionnelles des ingrédients, générés par `scripts/*_mapping.py` |
 | `supabase/` | Migrations, quiz de démonstration, données de test locales |
 | `scripts/` | Génération des données d'ingrédients, compilation Vercel |
@@ -116,4 +118,4 @@ Autres dossiers :
 
 ## Accessibilité
 
-L'app vise le niveau WCAG 2.1 AA : navigation au clavier, libellés pour les lecteurs d'écran, contrastes, tailles des cibles. Détail dans [ACCESSIBILITE.md](ACCESSIBILITE.md).
+L'app vise le niveau WCAG 2.1 AA : navigation au clavier, libellés pour les lecteurs d'écran, contrastes, tailles des cibles. Détail dans [ACCESSIBILITE.md](docs/ACCESSIBILITE.md).

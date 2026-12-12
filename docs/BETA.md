@@ -5,7 +5,7 @@ La bêta sert à construire et essayer les nouvelles fonctions (profils, recette
 | | Site public | Bêta |
 |---|---|---|
 | Branche GitHub | `main` | `beta` |
-| Hébergement | GitHub Pages ([deploy.yml](.github/workflows/deploy.yml)) | Vercel, projet `ecodiet_app` ([scripts/vercel_build.sh](scripts/vercel_build.sh)) |
+| Hébergement | GitHub Pages ([deploy.yml](../.github/workflows/deploy.yml)) | Vercel, projet `ecodiet_app` ([scripts/vercel_build.sh](../scripts/vercel_build.sh)) |
 | Adresse | https://ecodiet.github.io/ecodiet_web/ | https://ecodiet-beta.vercel.app/ |
 | Projet Supabase | `pugsudoddjlmiyzjdcxq` (Irlande) | `ecodiet-beta`, `acmiombeweljucnhbjts` (Paris) |
 | Inscriptions | ouvertes | **fermées** : seuls les comptes créés à la main peuvent se connecter |
@@ -29,7 +29,7 @@ Pourquoi Ciqual plutôt qu'Open Food Facts : Open Food Facts décrit surtout des
 ## Travailler sur la bêta
 
 1. **Le code** se modifie sur la branche `beta`. Chaque envoi (`git push`) sur `beta` contrôle la mise en forme, lance l'analyse et les tests, puis recompile le site bêta en quelques minutes. Si une étape échoue, rien n'est publié et la version précédente reste en ligne : le détail est dans le journal de compilation Vercel. Les autres branches ne déclenchent rien sur Vercel.
-2. **La base** se modifie, comme toujours, par une nouvelle migration dans [supabase/migrations](supabase/migrations) (voir [supabase/README.md](supabase/README.md)). On l'applique **d'abord et seulement** sur la bêta :
+2. **La base** se modifie, comme toujours, par une nouvelle migration dans [supabase/migrations](../supabase/migrations) (voir [supabase/README.md](../supabase/README.md)). On l'applique **d'abord et seulement** sur la bêta :
 
    ```bash
    supabase db push --remote=acmiombeweljucnhbjts
@@ -47,10 +47,10 @@ Les inscriptions étant fermées, le compte se crée dans Supabase : projet `eco
 
 Copié du projet public le 9 décembre 2026 :
 
-- **les migrations** de [supabase/migrations](supabase/migrations) ;
+- **les migrations** de [supabase/migrations](../supabase/migrations) ;
 - **le catalogue** : les 14 tables `dim_*` et `fact_*`, 300 recettes, mêmes nombres de lignes que le projet public ;
 - **les 299 photos** utilisées par les recettes, sous le même nom, dans le bucket `recettes` (cache navigateur de 30 jours) ;
-- **le quiz de démonstration** ([supabase/quiz/demo.sql](supabase/quiz/demo.sql)), comme sur le site public.
+- **le quiz de démonstration** ([supabase/quiz/demo.sql](../supabase/quiz/demo.sql)), comme sur le site public.
 
 Aucun compte ni aucune donnée d'utilisateur n'a été copié.
 

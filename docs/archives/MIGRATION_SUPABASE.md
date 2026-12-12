@@ -22,7 +22,7 @@ Quitter Google Cloud (bridge Cloud Run, BigQuery, bucket des photos) pour Supaba
 - **Supabase hébergé, offre gratuite, pour commencer** : un projet de test et un projet de production, région Paris.
   - **Révisé le 9 décembre 2026 : un seul projet pour l'instant.** Le projet de test (`pugsudoddjlmiyzjdcxq`, Irlande) servira aussi au site public. Avant la bascule, il faudra le vider de ses données d'essai (quiz de démonstration, comptes de test). Un projet séparé à Paris reste possible plus tard : les migrations et le script d'import permettent de le remplir à l'identique.
 - **Autohébergement plus tard**, comme porte de sortie. C'est le même logiciel : la bascule se prépare dès maintenant (phase 9) et ne demandera pas de changer le code de l'app.
-- **Toute la base est décrite dans `supabase/migrations/`** (voir [supabase/README.md](supabase/README.md)). Aucune modification par clics dans le tableau de bord ; les réglages qui ne sont pas du SQL se notent dans la section « Réglages faits dans le tableau de bord ».
+- **Toute la base est décrite dans `supabase/migrations/`** (voir [supabase/README.md](../../supabase/README.md)). Aucune modification par clics dans le tableau de bord ; les réglages qui ne sont pas du SQL se notent dans la section « Réglages faits dans le tableau de bord ».
 - **Les photos quittent Google** pour Supabase Storage, compressées en WebP pour économiser le trafic (5 Go par mois sur l'offre gratuite).
 - **Les anciens comptes sont abandonnés.** Les 8 comptes de `dim_utilisateur` ne sont pas importés : chacun recrée son compte dans Supabase. Leurs favoris et dossiers, qui n'existent que dans leur navigateur, ne suivent pas. Pas de script d'import, pas de clé `service_role` à manipuler, pas d'envoi d'e-mails en masse.
 - **Le site reste sur GitHub Pages.** Cloudflare Pages (trafic illimité, adresse de test par pull request) reste une option, indépendante de cette migration.
@@ -102,7 +102,7 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
 
 - [x] **Projet de test créé** : `pugsudoddjlmiyzjdcxq`, région `eu-west-1` (Irlande, dans l'UE), relié au dépôt avec `supabase link`.
 - [ ] **Projet de production** (en attente : un seul projet pour l'instant, voir les décisions), à créer une fois le test validé (l'offre gratuite autorise deux projets actifs). Choisir une région précise dans l'UE, de préférence **West EU (Paris), `eu-west-3`**, plutôt que la région générale « Europe », qui peut placer les données hors de l'UE. Les allergies d'un utilisateur peuvent être considérées comme des données de santé.
-- [x] **Appliquer les migrations** de `supabase/migrations/` sur le projet de test (fait le 9 décembre 2026), avec la CLI : `supabase link`, puis `supabase db push` (voir [supabase/README.md](supabase/README.md)). Elles contiennent :
+- [x] **Appliquer les migrations** de `supabase/migrations/` sur le projet de test (fait le 9 décembre 2026), avec la CLI : `supabase link`, puis `supabase db push` (voir [supabase/README.md](../../supabase/README.md)). Elles contiennent :
   - le schéma de référence (tables, index, 25 règles RLS), repris de `database/supabase_schema.sql` sans ses données de démonstration ;
   - des droits réduits au strict nécessaire : un visiteur ne peut que lire le catalogue et les quiz, même si une règle RLS était mal écrite ;
   - le profil utilisateur (pseudo, objectif, régime, allergies, et les mesures demandées à l'inscription : genre, date de naissance, taille, poids), avec la création automatique de la ligne `utilisateurs` à l'inscription. Les allergies sont acceptées en liste ou en chaîne séparée par des virgules, le format qu'envoie aujourd'hui `create_account_page.dart` ;
@@ -123,7 +123,7 @@ Projet `hazel-logic-476722-u9`, dataset `dataiku`, tables préfixées `node_7e22
 
 ## Phase 2 : charger et synchroniser les recettes
 
-- [x] **Importer le catalogue depuis BigQuery** dans le projet de test (fait le 9 décembre 2026). Script (retiré le 11 décembre 2026, dans l'historique Git) : [scripts/export_catalogue_bigquery.py](scripts/export_catalogue_bigquery.py).
+- [x] **Importer le catalogue depuis BigQuery** dans le projet de test (fait le 9 décembre 2026). Script (retiré le 11 décembre 2026, dans l'historique Git) : [scripts/export_catalogue_bigquery.py](https://github.com/EcoDiet/ecodiet_web/blob/65428727998c592f0c36a94f65db84b5172ac4a9/scripts/export_catalogue_bigquery.py).
   1. `python3 scripts/export_catalogue_bigquery.py --out <fichier hors du dépôt>.sql` lit les 14 tables avec `bq head` (aucune requête facturée), vérifie les doublons, les valeurs obligatoires et les liens, puis écrit le fichier SQL. Il s'arrête si un lien pointe vers une ligne absente.
   2. `supabase db query --remote --file <fichier>.sql` l'importe en une seule transaction. Le fichier ajoute ou met à jour, **ne supprime rien** : supprimer une recette effacerait en cascade les favoris, dossiers et swipes qui la mentionnent.
   3. Résultat : les 14 tables ont exactement le même nombre de lignes que dans BigQuery, sans aucun lien orphelin. Par l'API publique, le catalogue complet (300 recettes) se lit en une requête : 194 Ko, 55 Ko compressés.

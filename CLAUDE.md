@@ -1,6 +1,6 @@
 # EcoDiet : consignes de travail
 
-Application web Flutter (paquet `eco_diet_v0`, Flutter 3.44.0) et Supabase. Présentation, déploiement et structure : [README.md](README.md). Bêta : [BETA.md](BETA.md).
+Application web Flutter (paquet `eco_diet_v0`, Flutter 3.44.0) et Supabase. Présentation, déploiement et structure : [README.md](README.md). Bêta : [BETA.md](docs/BETA.md).
 
 ## Commandes
 
@@ -137,6 +137,6 @@ Consignes au relecteur : lecture seule (ni modification, ni commit, ni opératio
 
 ## Historique
 
-- `CLEANUP.md` : journal du nettoyage du 11/12/2026, chantiers C1 à C8.
-- `MIGRATION_SUPABASE.md` : historique du passage à Supabase.
+- [CLEANUP.md](docs/archives/CLEANUP.md) : journal du nettoyage du 11/12/2026, chantiers C1 à C8.
+- [MIGRATION_SUPABASE.md](docs/archives/MIGRATION_SUPABASE.md) : historique du passage à Supabase.
 - Ce sont des archives : les règles utiles sont ici.

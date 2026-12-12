@@ -1,5 +1,7 @@
 # Nettoyage du code EcoDiet
 
+> Archive du 11 décembre 2026. Le 12 décembre, les dossiers `windows/`, `linux/` et `macos/` ont été retirés de la branche `beta`. Les dossiers `android/` et `ios/` sont conservés. Le [README](../../README.md) décrit l’organisation actuelle.
+
 Suivi du nettoyage du code, à partir de l'audit du 11/12/2026. L'audit a été fait en lecture seule : aucun code n'a été modifié.
 Ce fichier et le code suffisent pour reprendre le travail. Aucune conversation précédente n'est nécessaire.
 
