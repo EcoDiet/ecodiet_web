@@ -63,12 +63,12 @@ void main() {
 
     test('la portion compte quand on la connaît', () {
       // 1 kg à 150 kcal pour 100 g : 750 kcal en 2 parts, 375 en 4.
-      final copieux = evaluateGoalFit(UserGoal.loseWeight,
+      final hearty = evaluateGoalFit(UserGoal.loseWeight,
           nutrition: dish(kcal: 150, grams: 1200), portions: 2)!;
-      expect(texts(copieux), contains('Portion copieuse : 900 kcal'));
-      final leger = evaluateGoalFit(UserGoal.loseWeight,
+      expect(texts(hearty), contains('Portion copieuse : 900 kcal'));
+      final light = evaluateGoalFit(UserGoal.loseWeight,
           nutrition: dish(kcal: 150, grams: 1000), portions: 4)!;
-      expect(texts(leger), contains('Portion légère : 375 kcal'));
+      expect(texts(light), contains('Portion légère : 375 kcal'));
     });
   });
 

@@ -16,15 +16,15 @@ RecipeDisplayModel _recipe(String title,
 
 void main() {
   test('la recherche ignore les accents et les majuscules', () {
-    final epinards = _recipe('Épinards crémeux');
-    expect(matchesSearch(epinards, 'epinard'), isTrue);
-    expect(matchesSearch(epinards, 'épinard'), isTrue);
-    expect(matchesSearch(epinards, 'EPINARDS CREMEUX'), isTrue);
+    final spinach = _recipe('Épinards crémeux');
+    expect(matchesSearch(spinach, 'epinard'), isTrue);
+    expect(matchesSearch(spinach, 'épinard'), isTrue);
+    expect(matchesSearch(spinach, 'EPINARDS CREMEUX'), isTrue);
     expect(
         matchesSearch(
             _recipe('Velouté', ingredients: 'Crème fraîche'), 'creme fraiche'),
         isTrue);
-    expect(matchesSearch(epinards, 'poireau'), isFalse);
+    expect(matchesSearch(spinach, 'poireau'), isFalse);
   });
 
   test('types de plat affichés en français', () {

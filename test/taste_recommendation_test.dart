@@ -20,12 +20,12 @@ RecipeDisplayModel _r(String id, String ingredients,
 void main() {
   final dhal =
       _r('dhal', '200 g de lentilles, 1 boîte de lait de coco, 1 oignon');
-  final soupe = _r('soupe', '150 g de lentilles, 2 carottes, 1 oignon');
+  final soup = _r('soupe', '150 g de lentilles, 2 carottes, 1 oignon');
   final curry = _r('curry', '1 boîte de pois chiches, 1 boîte de lait de coco');
   final gratin =
       _r('gratin', '200 g de fromage, 1 kg de pommes de terre, 1 oignon');
-  final salade = _r('salade', '1 concombre, 2 tomates');
-  final catalog = [dhal, soupe, curry, gratin, salade];
+  final salad = _r('salade', '1 concombre, 2 tomates');
+  final catalog = [dhal, soup, curry, gratin, salad];
   final byId = {for (final r in catalog) r.id: r};
 
   group('ingredientPreferences', () {
@@ -99,7 +99,7 @@ void main() {
 
     test('cible les recettes riches en ingrédients aimés', () {
       final ranked = rankRecommendations(
-        [salade, gratin, curry, soupe],
+        [salad, gratin, curry, soup],
         profile,
         catalog: catalog,
       );
@@ -112,7 +112,7 @@ void main() {
 
     test('donne la raison de chaque recommandation', () {
       final ranked =
-          rankRecommendations([curry, salade], profile, catalog: catalog);
+          rankRecommendations([curry, salad], profile, catalog: catalog);
       expect(recommendationReason(ranked.reasons['curry']), 'Lait de coco');
       expect(ranked.reasons['salade'], isNull);
       expect(ranked.preferences, isNotEmpty);
@@ -121,7 +121,7 @@ void main() {
     test('mélange : 1 sur 3 déjà aimée, nouvelles autour, rejetées à la fin',
         () {
       final ranked = rankRecommendations(
-        [salade, gratin, curry, soupe, dhal],
+        [salad, gratin, curry, soup, dhal],
         profile, // dhal aimée (coup de cœur), gratin rejetée
         catalog: catalog,
       );
@@ -145,7 +145,7 @@ void main() {
     });
 
     test('sans profil : ordre conservé', () {
-      final list = [salade, curry];
+      final list = [salad, curry];
       expect(rankRecommendations(list, null, catalog: catalog).recipes,
           same(list));
       expect(
@@ -158,7 +158,7 @@ void main() {
       const old = TasteProfile(weights: {'type:dessert': 1.0});
       final dessert = _r('d', 'pomme', category: 'dessert');
       expect(
-          rankRecommendations([salade, dessert], old, catalog: catalog)
+          rankRecommendations([salad, dessert], old, catalog: catalog)
               .recipes
               .first
               .id,

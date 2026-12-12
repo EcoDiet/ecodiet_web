@@ -58,10 +58,10 @@ void main() {
     });
 
     test('chaque clé de nutrition.json est connue de l\'appli', () {
-      final produits =
+      final products =
           (jsonDecode(File('assets/data/nutrition.json').readAsStringSync())
               as Map<String, dynamic>)['produits'] as Map<String, dynamic>;
-      for (final p in produits.values) {
+      for (final p in products.values) {
         for (final key in (p['micro'] as Map<String, dynamic>).keys) {
           expect(Micronutrient.fromKey(key), isNotNull, reason: key);
         }
@@ -70,16 +70,16 @@ void main() {
   });
 
   group('calcul pour une recette', () {
-    final farine = carbon.analyse('900 g de farine')!.code!;
-    final sucre = carbon.analyse('100 g de sucre')!.code!;
+    final flour = carbon.analyse('900 g de farine')!.code!;
+    final sugar = carbon.analyse('100 g de sucre')!.code!;
     // Fer connu pour la farine, inconnu (absent) pour le sucre.
     final fake = NutritionCalculator.fromJson({
       'produits': {
-        farine: {
+        flour: {
           'kj': 1500,
           'micro': {'fer': 1.4, 'calcium': 20}
         },
-        sucre: {
+        sugar: {
           'kj': 1700,
           'micro': {'calcium': 1}
         },

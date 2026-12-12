@@ -93,7 +93,7 @@ void main() {
       utensils: 'Casserole',
       durationMinutes: 30,
     );
-    final poulet = _recipe(
+    final chicken = _recipe(
       id: '2',
       title: 'Poulet rôti',
       ingredients: 'poulet, beurre',
@@ -114,38 +114,38 @@ void main() {
         ..utensils.add('casserole')
         ..maxTimeMinutes = 45;
       expect(matchesFilters(curry, filters), isTrue);
-      expect(matchesFilters(poulet, filters), isFalse);
+      expect(matchesFilters(chicken, filters), isFalse);
     });
 
     test('un allergène sélectionné exclut la recette', () {
       final filters = RecipeFilters.empty()..allergens.add('Lactose');
-      expect(matchesFilters(poulet, filters), isFalse);
+      expect(matchesFilters(chicken, filters), isFalse);
       expect(matchesFilters(curry, filters), isTrue);
     });
 
     test('régime végétarien exclut la viande', () {
       final filters = RecipeFilters.empty()..diets.add('Végétarien');
       expect(matchesFilters(curry, filters), isTrue);
-      expect(matchesFilters(poulet, filters), isFalse);
+      expect(matchesFilters(chicken, filters), isFalse);
     });
 
     test('type de plat ET régime ; dans un groupe, l\'un ou l\'autre', () {
-      final lentilles = _recipe(
+      final lentils = _recipe(
           id: 'l', category: 'Plat principal', ingredients: 'lentilles, riz');
-      final pouletPlat =
+      final chickenMain =
           _recipe(id: 'p', category: 'Plat principal', ingredients: 'poulet');
       final dessert =
           _recipe(id: 'd', category: 'Dessert', ingredients: 'pomme, sucre');
 
       final both = RecipeFilters.empty()
         ..diets.addAll(['Plat principal', 'Végétarien']);
-      expect(matchesFilters(lentilles, both), isTrue);
-      expect(matchesFilters(pouletPlat, both), isFalse);
+      expect(matchesFilters(lentils, both), isTrue);
+      expect(matchesFilters(chickenMain, both), isFalse);
       expect(matchesFilters(dessert, both), isFalse);
 
       final types = RecipeFilters.empty()..diets.addAll(['Entrée', 'Dessert']);
       expect(matchesFilters(dessert, types), isTrue);
-      expect(matchesFilters(lentilles, types), isFalse);
+      expect(matchesFilters(lentils, types), isFalse);
 
       expect(isDietLabel('Végétarien'), isTrue);
       expect(isDietLabel('Plat principal'), isFalse);
@@ -178,7 +178,7 @@ void main() {
     });
 
     test('sortRecipes trie par temps croissant', () {
-      final sorted = sortRecipes([poulet, curry], RecipeSortMode.durationAsc);
+      final sorted = sortRecipes([chicken, curry], RecipeSortMode.durationAsc);
       expect(sorted.map((r) => r.id), ['1', '2']);
     });
 
@@ -223,12 +223,12 @@ void main() {
   });
 
   group('recommandations', () {
-    final salade = _recipe(id: 'a', title: 'Salade', ingredients: 'tomate');
+    final salad = _recipe(id: 'a', title: 'Salade', ingredients: 'tomate');
     final steak = _recipe(id: 'b', title: 'Steak frites', ingredients: 'boeuf');
 
     test('le régime du profil écarte les recettes incompatibles', () {
       final result = buildRecommendedRecipes(
-        [salade, steak],
+        [salad, steak],
         const UserPreferences(diet: 'Végétarien'),
       );
       expect(result.map((r) => r.id), ['a']);
@@ -252,7 +252,7 @@ void main() {
         () {
       const prefs = UserPreferences();
       expect(
-          buildRecommendedRecipes([salade, steak], prefs,
+          buildRecommendedRecipes([salad, steak], prefs,
               selectedDietFilters: {'Végétarien'}).map((r) => r.id),
           ['a']);
       expect(
@@ -275,8 +275,8 @@ void main() {
     });
 
     test('libellés français reconnus, faux amis ignorés', () {
-      final amandes = _recipe(ingredients: 'amandes effilées');
-      expect(kept(amandes, 'Fruits à coque'), isFalse);
+      final almonds = _recipe(ingredients: 'amandes effilées');
+      expect(kept(almonds, 'Fruits à coque'), isFalse);
       final curry = _recipe(ingredients: 'lait de coco, riz');
       expect(kept(curry, 'Lactose'), isTrue);
       final tagged = _recipe(allergens: 'sulfites');

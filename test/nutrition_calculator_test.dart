@@ -21,15 +21,15 @@ void main() {
       nutrition.analyse(line, carbon: carbon);
 
   test('chaque produit reconnu par le score carbone a ses valeurs', () {
-    final carbone =
+    final carbonData =
         jsonDecode(File('assets/data/carbone.json').readAsStringSync())
             as Map<String, dynamic>;
-    final valeurs =
+    final values =
         jsonDecode(File('assets/data/nutrition.json').readAsStringSync())
             as Map<String, dynamic>;
-    final produits = valeurs['produits'] as Map<String, dynamic>;
-    for (final code in (carbone['produits'] as Map<String, dynamic>).keys) {
-      expect(produits.containsKey(code), isTrue, reason: code);
+    final products = values['produits'] as Map<String, dynamic>;
+    for (final code in (carbonData['produits'] as Map<String, dynamic>).keys) {
+      expect(products.containsKey(code), isTrue, reason: code);
     }
   });
 
@@ -100,9 +100,9 @@ void main() {
       final cube = analyse('1 cube de bouillon de volaille')!;
       expect(cube.code, '11174');
       expect(cube.grams, 10);
-      final liquide = analyse('50 cl de bouillon de légumes')!;
-      expect(liquide.code, '11041');
-      expect(liquide.grams, closeTo(10, 1e-9));
+      final liquid = analyse('50 cl de bouillon de légumes')!;
+      expect(liquid.code, '11041');
+      expect(liquid.grams, closeTo(10, 1e-9));
       expect(analyse('1 l de bouillon')!.code, '11001');
       expect(analyse('2 cuillères à soupe de fond de veau')!.code, '11001');
     });

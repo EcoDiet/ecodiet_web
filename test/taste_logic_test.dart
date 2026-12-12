@@ -230,14 +230,14 @@ void main() {
   group('profil', () {
     final dhal =
         _r('dhal', ingredients: 'lentilles, lait de coco', diets: 'vegan');
-    final poulet = _r('poulet',
+    final chicken = _r('poulet',
         ingredients: 'poulet, thym', durationMinutes: 75, diets: 'carnivore');
     final buddha =
         _r('buddha', ingredients: 'lentilles, quinoa', diets: 'vegan');
 
     test('les votes donnent des poids normalisés et les coups de cœur', () {
       final p = buildTasteProfile(
-        [dhal, poulet],
+        [dhal, chicken],
         const [
           SwipeVote('dhal', SwipeVerdict.superLike),
           SwipeVote('poulet', SwipeVerdict.dislike),
@@ -254,26 +254,26 @@ void main() {
 
     test('rankByTaste met en tête les recettes proches des goûts', () {
       final p = buildTasteProfile(
-        [dhal, poulet],
+        [dhal, chicken],
         const [
           SwipeVote('dhal', SwipeVerdict.like),
           SwipeVote('poulet', SwipeVerdict.dislike),
         ],
       );
-      final ranked = rankByTaste([poulet, buddha], p);
+      final ranked = rankByTaste([chicken, buddha], p);
       expect(ranked.first.id, 'buddha');
-      expect(tasteScore(buddha, p), greaterThan(tasteScore(poulet, p)));
+      expect(tasteScore(buddha, p), greaterThan(tasteScore(chicken, p)));
     });
 
     test('sans profil, l ordre est conservé', () {
-      final list = [poulet, buddha];
+      final list = [chicken, buddha];
       expect(rankByTaste(list, null), same(list));
       expect(rankByTaste(list, const TasteProfile()), same(list));
     });
 
     test('topTasteLabels : goûts positifs, lisibles et sans doublon', () {
       final p = buildTasteProfile(
-        [dhal, poulet],
+        [dhal, chicken],
         const [
           SwipeVote('dhal', SwipeVerdict.like),
           SwipeVote('poulet', SwipeVerdict.dislike),

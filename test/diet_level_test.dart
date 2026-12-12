@@ -36,30 +36,30 @@ void main() {
     // Ingrédients que les mots-clés ne reconnaissent pas comme animaux.
     final andouillette =
         _r('a', diets: 'carnivore', ingredients: '4 andouillettes, moutarde');
-    final raie = _r('b', diets: 'pescetarian', ingredients: '4 raies, câpres');
+    final skate = _r('b', diets: 'pescetarian', ingredients: '4 raies, câpres');
     final cocoSoup =
         _r('c', diets: 'vegan', ingredients: 'lentilles, lait de coco');
 
     test('filtre végétarien', () {
       expect(_diet(andouillette, 'Végétarien'), isFalse);
-      expect(_diet(raie, 'Végétarien'), isFalse);
+      expect(_diet(skate, 'Végétarien'), isFalse);
       expect(_diet(cocoSoup, 'Végétarien'), isTrue);
     });
 
     test('filtre végan', () {
       expect(_diet(cocoSoup, 'Végan'), isTrue);
-      expect(_diet(raie, 'Végan'), isFalse);
+      expect(_diet(skate, 'Végan'), isFalse);
     });
 
     test('filtre pescétarien : poisson, végétarien et végan acceptés', () {
-      expect(_diet(raie, 'pescetarian'), isTrue);
+      expect(_diet(skate, 'pescetarian'), isTrue);
       expect(_diet(cocoSoup, 'pescetarian'), isTrue);
       expect(_diet(andouillette, 'pescetarian'), isFalse);
     });
 
     test('filtre carnivore : correspondance sur le libellé', () {
       expect(_diet(andouillette, 'carnivore'), isTrue);
-      expect(_diet(raie, 'carnivore'), isFalse);
+      expect(_diet(skate, 'carnivore'), isFalse);
     });
   });
 

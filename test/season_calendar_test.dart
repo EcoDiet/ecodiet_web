@@ -14,7 +14,7 @@ void main() {
     jsonDecode(File('assets/data/saison.json').readAsStringSync())
         as Map<String, dynamic>,
   );
-  const decembre = 12, juillet = 7;
+  const december = 12, july = 7;
 
   test('une ligne absente de la base est classée par les règles', () {
     // Formulation inédite : ni la quantité ni l'adjectif n'existent en base.
@@ -26,29 +26,29 @@ void main() {
   });
 
   test('légumes d\'hiver : de saison en décembre, pas en juillet', () {
-    const soupe = ['4 poireaux', '1 kg de carotte', '2 navets'];
-    expect(calendar.evaluate(soupe, decembre)!.inSeason, isTrue);
-    expect(calendar.evaluate(soupe, juillet)!.score, 0);
+    const soup = ['4 poireaux', '1 kg de carotte', '2 navets'];
+    expect(calendar.evaluate(soup, december)!.inSeason, isTrue);
+    expect(calendar.evaluate(soup, july)!.score, 0);
   });
 
   test('le score est la part des produits de saison', () {
     // Poireau de saison en décembre, tomate non.
-    final season = calendar.evaluate(['1 poireau', '2 tomates'], decembre)!;
+    final season = calendar.evaluate(['1 poireau', '2 tomates'], december)!;
     expect(season.score, 0.5);
     expect(season.inSeason, isFalse);
   });
 
   test('un produit importé empêche le badge', () {
-    final season = calendar.evaluate(['1 poireau', '2 avocats'], decembre)!;
+    final season = calendar.evaluate(['1 poireau', '2 avocats'], december)!;
     expect(season.score, 1);
     expect(season.hasImported, isTrue);
     expect(season.inSeason, isFalse);
   });
 
   test('sans produit frais significatif : pas de saison', () {
-    expect(calendar.evaluate(['200 g de filet de poulet'], decembre), isNull);
+    expect(calendar.evaluate(['200 g de filet de poulet'], december), isNull);
     // Ingrédient importé seul : rien à évaluer.
-    expect(calendar.evaluate(['avocat'], decembre), isNull);
+    expect(calendar.evaluate(['avocat'], december), isNull);
   });
 
   testWidgets('la carte affiche « De saison » seulement si la recette l\'est',
@@ -66,7 +66,7 @@ void main() {
             timeBinId: 1,
             ingredients: ingredients,
           ),
-          now: DateTime(2026, decembre, 9),
+          now: DateTime(2026, december, 9),
         );
 
     Future<void> pump(RecipeDisplayModel recipe) => tester.pumpWidget(
