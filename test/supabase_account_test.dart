@@ -481,9 +481,9 @@ void main() {
 
       final favorites = await api.getFavorites();
 
-      expect(favorites.single.titre, 'Soupe');
+      expect(favorites.single.title, 'Soupe');
       expect(favorites.single.photo, 's.jpg');
-      expect(favorites.single.dureeMinute, 15);
+      expect(favorites.single.durationMinutes, 15);
     });
 
     test('déconnexion : session Supabase fermée', () async {

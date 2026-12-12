@@ -16,7 +16,7 @@ typedef StepsLoader = Future<List<String>> Function(String recipeId);
 /// Étapes lues via l'API (même source que la page recette).
 Future<List<String>> loadRecipeSteps(String recipeId) async {
   final complete = await EcoDietApi().getRecipeDetails(recipeId);
-  return parseInstructions(complete?.recipe.etapes ?? '');
+  return parseSteps(complete?.recipe.steps ?? '');
 }
 
 /// « Profil » déroulé d'une recette pendant le swipe : photo, chiffres clés,

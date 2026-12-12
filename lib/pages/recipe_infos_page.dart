@@ -285,7 +285,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   }
 
   String get _recipeTitle =>
-      details?.recipe.titre ?? widget.title ?? 'Titre de la recette';
+      details?.recipe.title ?? widget.title ?? 'Titre de la recette';
 
   /// Type de plat en français (« Plat principal »), sinon le régime
   /// (« Végétarien »), sinon `null`.
@@ -320,10 +320,8 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   List<String> _occasionLabels() =>
       details?.occasions.map((o) => displayLabel(o.libelle)).toList() ?? [];
 
-  List<String> _instructionLabels() =>
-      parseInstructions(details?.recipe.etapes ?? '')
-          .map(frenchRecipeText)
-          .toList();
+  List<String> _stepLabels() =>
+      parseSteps(details?.recipe.steps ?? '').map(frenchRecipeText).toList();
 
   Widget _actionButtons(bool desktop) => RecipeActionButtons(
         desktop: desktop,
@@ -491,7 +489,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     final ingredients = _ingredientLabels();
     final utensils = _utensilLabels();
     final occasions = _occasionLabels();
-    final instructions = _instructionLabels();
+    final steps = _stepLabels();
     final category = _recipeCategory;
 
     return Column(
@@ -561,9 +559,9 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
           RecipeListSection('Équipements', utensils),
         ],
 
-        if (instructions.isNotEmpty) ...[
+        if (steps.isNotEmpty) ...[
           const SizedBox(height: 24),
-          RecipeListSection('Étapes', instructions, numbered: true),
+          RecipeListSection('Étapes', steps, numbered: true),
         ],
 
         const SizedBox(height: 32),
@@ -610,8 +608,8 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   }
 
   Widget _buildMobileInfoRow() {
-    final durationStr = formatDuration(details?.recipe.dureeMinute ?? 0);
-    final difficulty = difficultyLabel(details?.recipe.dureeMinute ?? 0);
+    final durationStr = formatDuration(details?.recipe.durationMinutes ?? 0);
+    final difficulty = difficultyLabel(details?.recipe.durationMinutes ?? 0);
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -708,7 +706,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     final ingredients = _ingredientLabels();
     final utensils = _utensilLabels();
     final occasions = _occasionLabels();
-    final instructions = _instructionLabels();
+    final steps = _stepLabels();
     final category = _recipeCategory;
 
     return Column(
@@ -742,10 +740,10 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                         RecipeListSection('Équipements', utensils),
                     ]),
                   ],
-                  if (instructions.isNotEmpty) ...[
+                  if (steps.isNotEmpty) ...[
                     const SizedBox(height: 24),
                     _desktopPanel([
-                      RecipeListSection('Étapes', instructions, numbered: true),
+                      RecipeListSection('Étapes', steps, numbered: true),
                     ]),
                   ],
                 ],
@@ -823,8 +821,8 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   // ── Shared helpers ─────────────────────────────────────────────────────────
 
   Widget _buildInfoCards() {
-    final durationStr = formatDuration(details?.recipe.dureeMinute ?? 0);
-    final difficulty = difficultyLabel(details?.recipe.dureeMinute ?? 0);
+    final durationStr = formatDuration(details?.recipe.durationMinutes ?? 0);
+    final difficulty = difficultyLabel(details?.recipe.durationMinutes ?? 0);
 
     return Row(
       children: [

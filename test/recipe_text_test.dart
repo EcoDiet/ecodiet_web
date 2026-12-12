@@ -16,8 +16,8 @@ void main() {
 
   test('parseInstructions découpe un tableau d étapes', () {
     const raw = "['Couper les légumes', 'Cuire 10 minutes']";
-    expect(parseInstructions(raw), ['Couper les légumes', 'Cuire 10 minutes']);
-    expect(parseInstructions('   '), isEmpty);
+    expect(parseSteps(raw), ['Couper les légumes', 'Cuire 10 minutes']);
+    expect(parseSteps('   '), isEmpty);
   });
 
   group('fixMojibake', () {
@@ -43,7 +43,7 @@ void main() {
 
   test('parseInstructions retire « Étape n » et « Préparation »', () {
     expect(
-      parseInstructions('Préparation\nÉtape 1 Couper\nÃ©tape 2 Cuire'),
+      parseSteps('Préparation\nÉtape 1 Couper\nÃ©tape 2 Cuire'),
       ['Couper', 'Cuire'],
     );
   });

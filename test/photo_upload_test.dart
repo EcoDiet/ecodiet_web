@@ -38,13 +38,13 @@ final _tooHeavy = Uint8List(5 * 1024 * 1024 + 1)
   ..setAll(0, [0xFF, 0xD8, 0xFF, 0xE0]);
 
 RecipeDraft _draft(Uint8List photo) => RecipeDraft(
-      titre: 'Curry',
+      title: 'Curry',
       photo: photo,
-      dureeMinute: 30,
+      durationMinutes: 30,
       dishTypeId: 5,
       dietId: 3,
       ingredients: const ['200 g de lentilles'],
-      etapes: const ['Cuire'],
+      steps: const ['Cuire'],
       portions: 4,
     );
 

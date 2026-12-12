@@ -155,10 +155,10 @@ void main() {
       RecipeDisplayModel of(String id, int minutes) =>
           RecipeDisplayModel.fromPreview(RecipePreview(
               recipeId: id,
-              titre: id,
+              title: id,
               photo: '',
-              dureeMinute: minutes,
-              tempsBinId: 0));
+              durationMinutes: minutes,
+              timeBinId: 0));
       final long = of('long', 285);
       final short = of('court', 30);
 
@@ -172,12 +172,13 @@ void main() {
       expect(matchesFilters(long, max4h), isFalse);
       expect(matchesFilters(short, max4h), isTrue);
       expect(
-          sortRecipes([long, short], RecipeSortMode.tempsAsc).map((r) => r.id),
+          sortRecipes([long, short], RecipeSortMode.durationAsc)
+              .map((r) => r.id),
           ['court', 'long']);
     });
 
     test('sortRecipes trie par temps croissant', () {
-      final sorted = sortRecipes([poulet, curry], RecipeSortMode.tempsAsc);
+      final sorted = sortRecipes([poulet, curry], RecipeSortMode.durationAsc);
       expect(sorted.map((r) => r.id), ['1', '2']);
     });
 

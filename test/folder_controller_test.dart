@@ -10,10 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 RecipePreview _r(String id, {int minutes = 20, String photo = ''}) =>
     RecipePreview(
         recipeId: id,
-        titre: 'Recette $id',
+        title: 'Recette $id',
         photo: photo,
-        dureeMinute: minutes,
-        tempsBinId: 0,
+        durationMinutes: minutes,
+        timeBinId: 0,
         dishTypeLabel: 'dessert');
 
 /// Fausse API : seules les méthodes utilisées par la page dossier sont simulées.

@@ -57,9 +57,9 @@ mixin _CatalogApi on _ApiCore {
       (map['recette'] ?? map) as Map<String, dynamic>,
     );
 
-    TempsBin? tempsBin;
+    TimeBin? timeBin;
     if (map['temps_bin'] is Map<String, dynamic>) {
-      tempsBin = TempsBin.fromMap(map['temps_bin'] as Map<String, dynamic>);
+      timeBin = TimeBin.fromMap(map['temps_bin'] as Map<String, dynamic>);
     }
 
     final allergens = (map['allergenes'] as List? ?? const [])
@@ -95,7 +95,7 @@ mixin _CatalogApi on _ApiCore {
 
     return RecipeDetails(
       recipe: recipe,
-      tempsBin: tempsBin,
+      timeBin: timeBin,
       allergens: allergens,
       utensils: utensils,
       ingredients: ingredients,
@@ -158,10 +158,10 @@ mixin _CatalogApi on _ApiCore {
 
     return RecipePreview(
       recipeId: '${raw['recette_id'] ?? ''}',
-      titre: '${raw['titre'] ?? ''}',
+      title: '${raw['titre'] ?? ''}',
       photo: '${raw['photo'] ?? ''}',
-      dureeMinute: _toInt(raw['duree_minute']),
-      tempsBinId: _toInt(raw['temps_bin_id']),
+      durationMinutes: _toInt(raw['duree_minute']),
+      timeBinId: _toInt(raw['temps_bin_id']),
       dishTypeLabel: optional(raw['type_plat']),
       dietLabel: optional(raw['regime']),
       ingredients: strings(raw['ingredients']),

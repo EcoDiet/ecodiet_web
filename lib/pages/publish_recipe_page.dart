@@ -115,11 +115,11 @@ class PublishRecipePage extends StatefulWidget {
 
 class _PublishRecipePageState extends State<PublishRecipePage> {
   late final EcoDietApi _api = widget.api ?? EcoDietApi();
-  final _titre = TextEditingController();
-  final _duree = TextEditingController();
+  final _title = TextEditingController();
+  final _duration = TextEditingController();
   final _portions = TextEditingController(text: '$_defaultPortions');
   final _ingredients = <_IngredientRow>[_IngredientRow()];
-  final _etapes = <TextEditingController>[TextEditingController()];
+  final _steps = <TextEditingController>[TextEditingController()];
   final _selectedAllergens = <int>{};
   final _selectedOccasions = <int>{};
 
@@ -173,13 +173,13 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
 
   @override
   void dispose() {
-    _titre.dispose();
-    _duree.dispose();
+    _title.dispose();
+    _duration.dispose();
     _portions.dispose();
     for (final row in _ingredients) {
       row.dispose();
     }
-    for (final c in _etapes) {
+    for (final c in _steps) {
       c.dispose();
     }
     super.dispose();
@@ -188,8 +188,8 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
   List<String> get _lines =>
       _ingredients.map((r) => r.line).where((l) => l.isNotEmpty).toList();
 
-  int? get _dureeValue {
-    final v = int.tryParse(_duree.text.trim());
+  int? get _durationValue {
+    final v = int.tryParse(_duration.text.trim());
     return v != null && v >= 1 && v <= 1440 ? v : null;
   }
 
@@ -224,8 +224,8 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
   List<String> _missing() {
     final missing = <String>[];
     if (_photo == null) missing.add('la photo');
-    if (_titre.text.trim().length < 3) missing.add('le titre');
-    if (_dureeValue == null) missing.add('la durée');
+    if (_title.text.trim().length < 3) missing.add('le titre');
+    if (_durationValue == null) missing.add('la durée');
     if (_portionsValue == null) missing.add('les portions (de 1 à 50)');
     if (_dishTypeId == null) missing.add('le type de plat');
     if (_dietId == null) missing.add('le régime');
@@ -242,7 +242,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
     if (sansQuantite.isNotEmpty) {
       missing.add('la quantité de ${joinFrench(sansQuantite)}');
     }
-    if (_etapes.every((c) => c.text.trim().isEmpty)) {
+    if (_steps.every((c) => c.text.trim().isEmpty)) {
       missing.add('une étape');
     }
     return missing;
@@ -263,16 +263,16 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
       _error = null;
     });
     try {
-      final titre = _titre.text.trim();
+      final title = _title.text.trim();
       final id = await publisher.publish(RecipeDraft(
-        titre: titre,
+        title: title,
         photo: _photo!,
-        dureeMinute: _dureeValue!,
+        durationMinutes: _durationValue!,
         portions: _portionsValue!,
         dishTypeId: _dishTypeId!,
         dietId: _dietId!,
         ingredients: _lines,
-        etapes: _etapes
+        steps: _steps
             .map((c) => c.text.trim())
             .where((t) => t.isNotEmpty)
             .toList(),
@@ -285,7 +285,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
         const SnackBar(content: Text('Recette publiée !')),
       );
       Navigator.pushReplacementNamed(context, '/recipe',
-          arguments: {'id': id, 'title': titre});
+          arguments: {'id': id, 'title': title});
     } on PublishException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } finally {
@@ -403,9 +403,9 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
   /// La carte telle qu'elle apparaîtra dans le catalogue ; la photo se
   /// choisit en touchant son emplacement.
   Widget _previewCard() {
-    final title = _titre.text.trim();
+    final title = _title.text.trim();
     final meta = [
-      if (_dureeValue != null) '$_dureeValue min',
+      if (_durationValue != null) '$_durationValue min',
       if (_portionsValue != null)
         '$_portionsValue portion${_portionsValue! > 1 ? 's' : ''}',
     ];
@@ -546,7 +546,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
       _section([
         _label('Titre'),
         TextField(
-          controller: _titre,
+          controller: _title,
           textAlignVertical: TextAlignVertical.center,
           maxLength: 120,
           textCapitalization: TextCapitalization.sentences,
@@ -563,7 +563,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
                 children: [
                   _label('Durée totale'),
                   TextField(
-                    controller: _duree,
+                    controller: _duration,
                     textAlignVertical: TextAlignVertical.center,
                     keyboardType: TextInputType.number,
                     onChanged: (_) => _changed(),
@@ -607,9 +607,9 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
       ]),
       _section([
         _label('Étapes'),
-        for (var i = 0; i < _etapes.length; i++) _stepRow(i),
+        for (var i = 0; i < _steps.length; i++) _stepRow(i),
         _addButton('Ajouter une étape',
-            () => setState(() => _etapes.add(TextEditingController()))),
+            () => setState(() => _steps.add(TextEditingController()))),
       ]),
       _section([
         _label('Contient (allergènes)',
@@ -1023,7 +1023,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
-              controller: _etapes[i],
+              controller: _steps[i],
               minLines: 2,
               maxLines: 6,
               maxLength: 1000,
@@ -1039,9 +1039,9 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
             tooltip: 'Retirer cette étape',
             icon: const Icon(Icons.close_rounded, size: 18),
             color: _muted,
-            onPressed: _etapes.length == 1
+            onPressed: _steps.length == 1
                 ? null
-                : () => setState(() => _etapes.removeAt(i).dispose()),
+                : () => setState(() => _steps.removeAt(i).dispose()),
           ),
         ],
       ),

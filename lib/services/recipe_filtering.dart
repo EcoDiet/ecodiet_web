@@ -547,22 +547,22 @@ List<RecipeDisplayModel> sortRecipes(
   switch (mode) {
     case RecipeSortMode.pertinence:
       return sorted;
-    case RecipeSortMode.titreAsc:
+    case RecipeSortMode.titleAsc:
       sorted.sort(
           (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
       return sorted;
-    case RecipeSortMode.titreDesc:
+    case RecipeSortMode.titleDesc:
       sorted.sort(
           (a, b) => b.title.toLowerCase().compareTo(a.title.toLowerCase()));
       return sorted;
-    case RecipeSortMode.tempsAsc:
+    case RecipeSortMode.durationAsc:
       sorted.sort((a, b) {
         final aMin = a.durationMinutes ?? 99999;
         final bMin = b.durationMinutes ?? 99999;
         return aMin.compareTo(bMin);
       });
       return sorted;
-    case RecipeSortMode.tempsDesc:
+    case RecipeSortMode.durationDesc:
       sorted.sort((a, b) {
         final aMin = a.durationMinutes ?? -1;
         final bMin = b.durationMinutes ?? -1;

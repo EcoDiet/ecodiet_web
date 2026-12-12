@@ -1,29 +1,29 @@
 /// Modèle représentant une recette
 class Recipe {
   final String recipeId;
-  final String titre;
+  final String title;
   final String photo;
-  final String etapes;
-  final int dureeMinute;
-  final int tempsBinId;
+  final String steps;
+  final int durationMinutes;
+  final int timeBinId;
 
   Recipe({
     required this.recipeId,
-    required this.titre,
+    required this.title,
     required this.photo,
-    this.etapes = '',
-    required this.dureeMinute,
-    required this.tempsBinId,
+    this.steps = '',
+    required this.durationMinutes,
+    required this.timeBinId,
   });
 
   factory Recipe.fromMap(Map<String, dynamic> map) {
     return Recipe(
       recipeId: map['recette_id'] as String,
-      titre: map['titre'] as String,
+      title: map['titre'] as String,
       photo: map['photo'] as String? ?? '',
-      etapes: map['etapes'] as String? ?? '',
-      dureeMinute: (map['duree_minute'] as num?)?.toInt() ?? 0,
-      tempsBinId: (map['temps_bin_id'] as num?)?.toInt() ?? 0,
+      steps: map['etapes'] as String? ?? '',
+      durationMinutes: (map['duree_minute'] as num?)?.toInt() ?? 0,
+      timeBinId: (map['temps_bin_id'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -31,10 +31,10 @@ class Recipe {
 /// Modèle léger pour l'affichage des cartes (homepage, liste)
 class RecipePreview {
   final String recipeId;
-  final String titre;
+  final String title;
   final String photo;
-  final int dureeMinute;
-  final int tempsBinId;
+  final int durationMinutes;
+  final int timeBinId;
   final String? dishTypeLabel;
   final List<String> ingredients;
   final List<String> utensils;
@@ -67,10 +67,10 @@ class RecipePreview {
 
   RecipePreview({
     required this.recipeId,
-    required this.titre,
+    required this.title,
     required this.photo,
-    required this.dureeMinute,
-    required this.tempsBinId,
+    required this.durationMinutes,
+    required this.timeBinId,
     this.dishTypeLabel,
     this.ingredients = const [],
     this.utensils = const [],
@@ -182,22 +182,22 @@ class DishType {
 }
 
 /// Modèle représentant un bin de temps (plage de durée)
-class TempsBin {
-  final int tempsBinId;
+class TimeBin {
+  final int timeBinId;
   final String libelle;
   final int minMinutes;
   final int maxMinutes;
 
-  TempsBin({
-    required this.tempsBinId,
+  TimeBin({
+    required this.timeBinId,
     required this.libelle,
     required this.minMinutes,
     required this.maxMinutes,
   });
 
-  factory TempsBin.fromMap(Map<String, dynamic> map) {
-    return TempsBin(
-      tempsBinId: map['temps_bin_id'] as int,
+  factory TimeBin.fromMap(Map<String, dynamic> map) {
+    return TimeBin(
+      timeBinId: map['temps_bin_id'] as int,
       libelle: map['libelle'] as String,
       minMinutes: map['min_minutes'] as int,
       maxMinutes: map['max_minutes'] as int,
@@ -208,7 +208,7 @@ class TempsBin {
 /// Modèle représentant une recette complète avec toutes ses relations
 class RecipeDetails {
   final Recipe recipe;
-  final TempsBin? tempsBin;
+  final TimeBin? timeBin;
   final List<Allergen> allergens;
   final List<Utensil> utensils;
   final List<Ingredient> ingredients;
@@ -237,7 +237,7 @@ class RecipeDetails {
 
   RecipeDetails({
     required this.recipe,
-    this.tempsBin,
+    this.timeBin,
     this.allergens = const [],
     this.utensils = const [],
     this.ingredients = const [],

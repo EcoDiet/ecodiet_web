@@ -60,10 +60,10 @@ void main() {
         RecipeDisplayModel.fromPreview(
           RecipePreview(
             recipeId: 'r1',
-            titre: 'Pot-au-feu',
+            title: 'Pot-au-feu',
             photo: '',
-            dureeMinute: 30,
-            tempsBinId: 1,
+            durationMinutes: 30,
+            timeBinId: 1,
             ingredients: ingredients,
           ),
           now: DateTime(2026, decembre, 9),

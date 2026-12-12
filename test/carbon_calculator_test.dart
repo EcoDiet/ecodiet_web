@@ -115,10 +115,10 @@ void main() {
     final recipe = RecipeDisplayModel.fromPreview(
       RecipePreview(
         recipeId: 'r1',
-        titre: 'Bœuf carottes',
+        title: 'Bœuf carottes',
         photo: '',
-        dureeMinute: 120,
-        tempsBinId: 1,
+        durationMinutes: 120,
+        timeBinId: 1,
         ingredients: const ['1.5 kg de boeuf macreuse', '2 carottes'],
       ),
     );

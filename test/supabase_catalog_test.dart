@@ -157,7 +157,7 @@ void main() {
 
     expect(previews.map((p) => p.recipeId), ['r1', 'r2']);
     final first = previews.first;
-    expect(first.titre, 'Épinards crémeux');
+    expect(first.title, 'Épinards crémeux');
     expect(first.dietLabel, 'vegetarian');
     expect(first.dishTypeLabel, isNull);
     expect(first.ingredients, ['épinard', 'crème']);
@@ -194,9 +194,9 @@ void main() {
     final complete = await api.getRecipeDetails('r1');
 
     expect(complete, isNotNull);
-    expect(complete!.recipe.titre, 'Épinards crémeux');
-    expect(complete.recipe.etapes, "['Laver', 'Cuire']");
-    expect(complete.tempsBin?.libelle, '<30min');
+    expect(complete!.recipe.title, 'Épinards crémeux');
+    expect(complete.recipe.steps, "['Laver', 'Cuire']");
+    expect(complete.timeBin?.libelle, '<30min');
     expect(
         complete.ingredients.map((i) => i.nomIngredient), ['crème', 'épinard']);
     expect(complete.utensils.single.name, 'Poêle');

@@ -92,10 +92,10 @@ String _repairRun(Match m) {
 }
 
 /// Découpe le champ `etapes` brut (JSON-like ou texte) en étapes lisibles.
-List<String> parseInstructions(String raw) {
+List<String> parseSteps(String raw) {
   if (raw.trim().isEmpty) return [];
 
-  final text = cleanEtapesText(raw);
+  final text = cleanStepsText(raw);
   return text
       .split(RegExp(r'\n+'))
       .map(displayLabel)
@@ -112,7 +112,7 @@ List<String> parseInstructions(String raw) {
       .toList();
 }
 
-String cleanEtapesText(String raw) {
+String cleanStepsText(String raw) {
   var text = raw.trim();
   if (text.startsWith('[') && text.endsWith(']')) {
     text = text.substring(1, text.length - 1).trim();
@@ -129,8 +129,8 @@ String cleanEtapesText(String raw) {
 }
 
 /// Difficulté estimée d'après la durée (en minutes).
-String difficultyLabel(int duree) {
-  if (duree <= 15) return 'Facile';
-  if (duree <= 30) return 'Moyen';
+String difficultyLabel(int durationMinutes) {
+  if (durationMinutes <= 15) return 'Facile';
+  if (durationMinutes <= 30) return 'Moyen';
   return 'Difficile';
 }

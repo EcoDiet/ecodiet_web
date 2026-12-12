@@ -351,13 +351,13 @@ void main() {
   group('envois à Supabase', () {
     test('publication d\'une recette : tous les paramètres', () async {
       final id = await RecipePublisher(client).publish(RecipeDraft(
-        titre: 'Curry',
+        title: 'Curry',
         photo: Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]),
-        dureeMinute: 35,
+        durationMinutes: 35,
         dishTypeId: 5,
         dietId: 3,
         ingredients: const ['200 g de lentilles'],
-        etapes: const ['Laver', 'Cuire'],
+        steps: const ['Laver', 'Cuire'],
         portions: 4,
         allergens: const [6, 7],
         occasions: const [8],
@@ -415,10 +415,10 @@ void main() {
     test('vignette : chaque colonne arrive dans son champ', () async {
       final preview = (await api.getAllRecipePreviews()).single;
       expect(preview.recipeId, 'r1');
-      expect(preview.titre, 'Curry');
+      expect(preview.title, 'Curry');
       expect(preview.photo, 'curry.jpg');
-      expect(preview.dureeMinute, 35);
-      expect(preview.tempsBinId, 2);
+      expect(preview.durationMinutes, 35);
+      expect(preview.timeBinId, 2);
       expect(preview.dishTypeLabel, 'plat_principal');
       expect(preview.dietLabel, 'vegan');
       expect(preview.ingredients, ['200 g de lentilles']);
@@ -438,15 +438,15 @@ void main() {
     test('fiche : chaque colonne arrive dans son champ', () async {
       final complete = (await api.getRecipeDetails('r1'))!;
       expect(complete.recipe.recipeId, 'r1');
-      expect(complete.recipe.titre, 'Curry');
+      expect(complete.recipe.title, 'Curry');
       expect(complete.recipe.photo, 'curry.jpg');
-      expect(complete.recipe.etapes, "['Laver', 'Cuire']");
-      expect(complete.recipe.dureeMinute, 35);
-      expect(complete.recipe.tempsBinId, 2);
-      expect(complete.tempsBin!.tempsBinId, 2);
-      expect(complete.tempsBin!.libelle, '30-45 min');
-      expect(complete.tempsBin!.minMinutes, 30);
-      expect(complete.tempsBin!.maxMinutes, 45);
+      expect(complete.recipe.steps, "['Laver', 'Cuire']");
+      expect(complete.recipe.durationMinutes, 35);
+      expect(complete.recipe.timeBinId, 2);
+      expect(complete.timeBin!.timeBinId, 2);
+      expect(complete.timeBin!.libelle, '30-45 min');
+      expect(complete.timeBin!.minMinutes, 30);
+      expect(complete.timeBin!.maxMinutes, 45);
       expect(complete.diet!.dietId, 3);
       expect(complete.diet!.libelle, 'vegan');
       expect(complete.dishType!.dishTypeId, 5);

@@ -93,15 +93,15 @@ class _FakeApi implements EcoDietApi {
 }
 
 RecipePreview _preview(int i,
-        {String titre = 'Recette',
-        int duree = 20,
+        {String title = 'Recette',
+        int durationMinutes = 20,
         String type = 'Plat principal'}) =>
     RecipePreview(
       recipeId: 'r$i',
-      titre: '$titre $i',
+      title: '$title $i',
       photo: '',
-      dureeMinute: duree,
-      tempsBinId: 0,
+      durationMinutes: durationMinutes,
+      timeBinId: 0,
       dishTypeLabel: type,
       dietLabel: 'vegetarian',
       ingredients: const ['tomate'],
@@ -137,7 +137,7 @@ void main() {
     final c = HomeController(
       api: _FakeApi([
         ...List.generate(26, (i) => _preview(i)),
-        _preview(99, titre: 'Curry'),
+        _preview(99, title: 'Curry'),
       ]),
     );
     await c.load();
@@ -153,18 +153,20 @@ void main() {
 
   test('le tri par temps décroissant est appliqué', () async {
     final c = HomeController(
-      api: _FakeApi([_preview(1, duree: 10), _preview(2, duree: 60)]),
+      api: _FakeApi(
+          [_preview(1, durationMinutes: 10), _preview(2, durationMinutes: 60)]),
     );
     await c.load();
 
-    c.setSortMode(RecipeSortMode.tempsDesc);
+    c.setSortMode(RecipeSortMode.durationDesc);
 
     expect(c.visibleRecipes.first.id, 'r2');
   });
 
   test('les filtres actifs sont comptés et appliqués', () async {
     final c = HomeController(
-      api: _FakeApi([_preview(1, duree: 10), _preview(2, duree: 90)]),
+      api: _FakeApi(
+          [_preview(1, durationMinutes: 10), _preview(2, durationMinutes: 90)]),
     );
     await c.load();
 
@@ -176,7 +178,8 @@ void main() {
 
   test('le compte avant validation ne change pas la liste affichée', () async {
     final c = HomeController(
-      api: _FakeApi([_preview(1, duree: 10), _preview(2, duree: 90)]),
+      api: _FakeApi(
+          [_preview(1, durationMinutes: 10), _preview(2, durationMinutes: 90)]),
     );
     await c.load();
 
@@ -237,10 +240,10 @@ void main() {
     final api = _FakeApi([
       RecipePreview(
         recipeId: 'mac',
-        titre: 'Mac and cheese',
+        title: 'Mac and cheese',
         photo: '',
-        dureeMinute: 15,
-        tempsBinId: 0,
+        durationMinutes: 15,
+        timeBinId: 0,
         dishTypeLabel: 'Plat principal',
         dietLabel: 'vegetarian',
         ingredients: const ['300 g de macaroni', '150 g de cheddar'],
@@ -262,10 +265,10 @@ void main() {
       () async {
     final mac = RecipePreview(
       recipeId: 'mac',
-      titre: 'Mac and cheese',
+      title: 'Mac and cheese',
       photo: '',
-      dureeMinute: 15,
-      tempsBinId: 0,
+      durationMinutes: 15,
+      timeBinId: 0,
       dishTypeLabel: 'Plat principal',
       dietLabel: 'vegetarian',
       ingredients: const ['300 g de macaroni', '150 g de cheddar'],
@@ -335,10 +338,10 @@ void main() {
       () async {
     final vegan = RecipePreview(
       recipeId: 'vegan',
-      titre: 'Salade',
+      title: 'Salade',
       photo: '',
-      dureeMinute: 10,
-      tempsBinId: 0,
+      durationMinutes: 10,
+      timeBinId: 0,
       dishTypeLabel: 'Plat principal',
       dietLabel: 'vegan',
       ingredients: const ['laitue'],
@@ -428,7 +431,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     final c = HomeController(
-      api: _FakeApi([_preview(1, titre: 'Curry'), _preview(2, titre: 'Soupe')]),
+      api: _FakeApi([_preview(1, title: 'Curry'), _preview(2, title: 'Soupe')]),
     );
     await tester.pumpWidget(MaterialApp(home: HomePage(controller: c)));
     await tester.pumpAndSettle();
@@ -481,7 +484,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    final api = _FakeApi([_preview(1, titre: 'Curry')]);
+    final api = _FakeApi([_preview(1, title: 'Curry')]);
     final c = HomeController(api: api);
     await tester.pumpWidget(MaterialApp(home: HomePage(controller: c)));
     await tester.pumpAndSettle();
@@ -498,13 +501,14 @@ void main() {
   test('un tri cache « Juste pour toi » : la liste triée passe en haut',
       () async {
     final c = HomeController(
-      api: _FakeApi([_preview(1, duree: 40), _preview(2, duree: 10)]),
+      api: _FakeApi(
+          [_preview(1, durationMinutes: 40), _preview(2, durationMinutes: 10)]),
     );
     await c.load();
     expect(c.recommendedRecipes, isNotEmpty);
     expect(c.isSorted, isFalse);
 
-    c.setSortMode(RecipeSortMode.tempsAsc);
+    c.setSortMode(RecipeSortMode.durationAsc);
     expect(c.isSorted, isTrue);
     expect(c.recommendedRecipes, isEmpty);
     expect(c.visibleRecipes.map((r) => r.id), ['r2', 'r1']);
@@ -515,9 +519,9 @@ void main() {
 
   test('menu de tri : libellés clairs, sans Z-A ni « plus longues »', () {
     expect(sortMenuModes.first, RecipeSortMode.pertinence);
-    expect(sortMenuModes, isNot(contains(RecipeSortMode.titreDesc)));
-    expect(sortMenuModes, isNot(contains(RecipeSortMode.tempsDesc)));
-    expect(RecipeSortMode.tempsAsc.label, 'Plus rapides');
+    expect(sortMenuModes, isNot(contains(RecipeSortMode.titleDesc)));
+    expect(sortMenuModes, isNot(contains(RecipeSortMode.durationDesc)));
+    expect(RecipeSortMode.durationAsc.label, 'Plus rapides');
     expect(RecipeSortMode.carboneAsc.shortLabel, 'Carbone');
   });
 
@@ -528,7 +532,8 @@ void main() {
     addTearDown(tester.view.reset);
 
     final c = HomeController(
-      api: _FakeApi([_preview(1, duree: 40), _preview(2, duree: 10)]),
+      api: _FakeApi(
+          [_preview(1, durationMinutes: 40), _preview(2, durationMinutes: 10)]),
     );
     await tester.pumpWidget(MaterialApp(home: HomePage(controller: c)));
     await tester.pumpAndSettle();
@@ -541,7 +546,7 @@ void main() {
     await tester.tap(find.text('Plus rapides'));
     await tester.pumpAndSettle();
 
-    expect(c.sortMode, RecipeSortMode.tempsAsc);
+    expect(c.sortMode, RecipeSortMode.durationAsc);
     expect(find.text('Juste pour toi'), findsNothing);
     final pill = find.bySemanticsLabel(
         'Trié par Plus rapides. Revenir au tri par pertinence');

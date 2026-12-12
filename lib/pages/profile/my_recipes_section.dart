@@ -54,7 +54,7 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
       builder: (context) => AlertDialog(
         title: const Text('Supprimer cette recette\u00a0?'),
         content: Text(
-            '« ${recipe.titre} » et sa photo seront supprimées pour tout le monde. '
+            '« ${recipe.title} » et sa photo seront supprimées pour tout le monde. '
             'C\'est définitif.'),
         actions: [
           TextButton(
@@ -145,7 +145,7 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => Navigator.pushNamed(context, '/recipe',
-              arguments: {'id': recipe.recipeId, 'title': recipe.titre}),
+              arguments: {'id': recipe.recipeId, 'title': recipe.title}),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -183,7 +183,7 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
               Padding(
                 padding: const EdgeInsets.all(8),
                 child: Text(
-                  recipe.titre,
+                  recipe.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.w600),

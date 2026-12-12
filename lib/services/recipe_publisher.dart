@@ -18,29 +18,29 @@ class PublishException implements Exception {
 /// Recette prête à publier, telle que le formulaire la remplit.
 class RecipeDraft {
   const RecipeDraft({
-    required this.titre,
+    required this.title,
     required this.photo,
-    required this.dureeMinute,
+    required this.durationMinutes,
     required this.dishTypeId,
     required this.dietId,
     required this.ingredients,
-    required this.etapes,
+    required this.steps,
     required this.portions,
     this.allergens = const [],
     this.occasions = const [],
   });
 
-  final String titre;
+  final String title;
 
   /// Photo déjà réduite par le sélecteur (1 600 px de côté au plus).
   final Uint8List photo;
-  final int dureeMinute;
+  final int durationMinutes;
   final int dishTypeId;
   final int dietId;
 
   /// Lignes complètes : « 200 g de farine ».
   final List<String> ingredients;
-  final List<String> etapes;
+  final List<String> steps;
 
   /// Nombre de portions, de 1 à 50.
   final int portions;
@@ -84,13 +84,13 @@ class RecipePublisher {
 
     try {
       final id = await _client.rpc<dynamic>('publier_recette', params: {
-        'p_titre': draft.titre,
+        'p_titre': draft.title,
         'p_photo': path,
-        'p_duree_minute': draft.dureeMinute,
+        'p_duree_minute': draft.durationMinutes,
         'p_type_plat_id': draft.dishTypeId,
         'p_regime_id': draft.dietId,
         'p_ingredients': draft.ingredients,
-        'p_etapes': draft.etapes,
+        'p_etapes': draft.steps,
         'p_allergenes': draft.allergens,
         'p_occasions': draft.occasions,
         'p_portions': draft.portions,

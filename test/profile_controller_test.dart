@@ -80,10 +80,10 @@ class _FakeApi implements EcoDietApi {
         for (var i = 0; i < favoriteCount; i++)
           RecipePreview(
               recipeId: '$i',
-              titre: 'R$i',
+              title: 'R$i',
               photo: '',
-              dureeMinute: 10,
-              tempsBinId: 0),
+              durationMinutes: 10,
+              timeBinId: 0),
       ];
 
   @override

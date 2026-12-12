@@ -97,14 +97,15 @@ class RecipeDisplayModel {
 
     return RecipeDisplayModel(
       id: recipe.recipeId,
-      title: recipe.titre,
+      title: recipe.title,
       category: category,
       ingredients: recipe.ingredients,
       utensils: recipe.utensils,
       diets: diets,
       allergens: recipe.allergens,
       occasions: recipe.occasions,
-      durationMinutes: recipe.dureeMinute > 0 ? recipe.dureeMinute : null,
+      durationMinutes:
+          recipe.durationMinutes > 0 ? recipe.durationMinutes : null,
       imageUrl: recipe.photo.isNotEmpty ? recipeImageUrl(recipe.photo) : null,
       season: SeasonCalendar.instance
           .evaluate(recipe.ingredients, (now ?? DateTime.now()).month),
@@ -141,10 +142,10 @@ class QuizPreview {
 
 enum RecipeSortMode {
   pertinence,
-  titreAsc,
-  titreDesc,
-  tempsAsc,
-  tempsDesc,
+  titleAsc,
+  titleDesc,
+  durationAsc,
+  durationDesc,
 
   /// Du moins au plus polluant ; les recettes sans estimation en dernier.
   carboneAsc,
@@ -167,10 +168,10 @@ extension RecipeSortModeLabel on RecipeSortMode {
   /// Libellé du menu « Trier par ».
   String get label => switch (this) {
         RecipeSortMode.pertinence => 'Pertinence',
-        RecipeSortMode.titreAsc => 'De A à Z',
-        RecipeSortMode.titreDesc => 'De Z à A',
-        RecipeSortMode.tempsAsc => 'Plus rapides',
-        RecipeSortMode.tempsDesc => 'Plus longues',
+        RecipeSortMode.titleAsc => 'De A à Z',
+        RecipeSortMode.titleDesc => 'De Z à A',
+        RecipeSortMode.durationAsc => 'Plus rapides',
+        RecipeSortMode.durationDesc => 'Plus longues',
         RecipeSortMode.carboneAsc => 'Plus faible impact carbone',
         RecipeSortMode.santeAsc => 'Meilleur score santé',
         RecipeSortMode.noteDesc => 'Mieux notées',
@@ -181,10 +182,10 @@ extension RecipeSortModeLabel on RecipeSortMode {
   /// Libellé court, sur le bouton de tri et la pastille du tri en cours.
   String get shortLabel => switch (this) {
         RecipeSortMode.pertinence => 'Pertinence',
-        RecipeSortMode.titreAsc => 'A → Z',
-        RecipeSortMode.titreDesc => 'Z → A',
-        RecipeSortMode.tempsAsc => 'Plus rapides',
-        RecipeSortMode.tempsDesc => 'Plus longues',
+        RecipeSortMode.titleAsc => 'A → Z',
+        RecipeSortMode.titleDesc => 'Z → A',
+        RecipeSortMode.durationAsc => 'Plus rapides',
+        RecipeSortMode.durationDesc => 'Plus longues',
         RecipeSortMode.carboneAsc => 'Carbone',
         RecipeSortMode.santeAsc => 'Santé',
         RecipeSortMode.noteDesc => 'Mieux notées',
@@ -194,11 +195,11 @@ extension RecipeSortModeLabel on RecipeSortMode {
 
   IconData get icon => switch (this) {
         RecipeSortMode.pertinence => Icons.auto_awesome_outlined,
-        RecipeSortMode.titreAsc ||
-        RecipeSortMode.titreDesc =>
+        RecipeSortMode.titleAsc ||
+        RecipeSortMode.titleDesc =>
           Icons.sort_by_alpha_rounded,
-        RecipeSortMode.tempsAsc ||
-        RecipeSortMode.tempsDesc =>
+        RecipeSortMode.durationAsc ||
+        RecipeSortMode.durationDesc =>
           Icons.schedule_rounded,
         RecipeSortMode.carboneAsc => Icons.eco_outlined,
         RecipeSortMode.santeAsc => Icons.favorite_border_rounded,
@@ -212,13 +213,13 @@ extension RecipeSortModeLabel on RecipeSortMode {
 /// « Plus longues » servent peu : ils n'y figurent plus.
 const sortMenuModes = [
   RecipeSortMode.pertinence,
-  RecipeSortMode.tempsAsc,
+  RecipeSortMode.durationAsc,
   RecipeSortMode.carboneAsc,
   RecipeSortMode.santeAsc,
   RecipeSortMode.noteDesc,
   RecipeSortMode.objectif,
   RecipeSortMode.recentDesc,
-  RecipeSortMode.titreAsc,
+  RecipeSortMode.titleAsc,
 ];
 
 class RecipeFilters {

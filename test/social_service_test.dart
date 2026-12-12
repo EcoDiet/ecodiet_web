@@ -52,10 +52,10 @@ void main() {
   test('recette du compte officiel : pas une recette de membre', () {
     RecipePreview preview({required bool official}) => RecipePreview(
           recipeId: 'r1',
-          titre: 'Poutine',
+          title: 'Poutine',
           photo: '',
-          dureeMinute: 25,
-          tempsBinId: 1,
+          durationMinutes: 25,
+          timeBinId: 1,
           authorId: 'eco',
           authorOfficial: official,
           authorPseudo: 'ecodiet',
@@ -70,10 +70,10 @@ void main() {
   test('carte de recette : le pseudo de l\'auteur suit la vignette', () {
     final preview = RecipePreview(
       recipeId: 'u1',
-      titre: 'Soupe',
+      title: 'Soupe',
       photo: '',
-      dureeMinute: 20,
-      tempsBinId: 1,
+      durationMinutes: 20,
+      timeBinId: 1,
       authorId: 'abc',
       authorPseudo: 'chef_test',
     );
