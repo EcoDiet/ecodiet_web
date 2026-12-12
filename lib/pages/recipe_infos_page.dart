@@ -507,13 +507,13 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
             height: 1.2,
           ),
         ),
-        if (details?.auteurId case final auteurId?) ...[
+        if (details?.authorId case final authorId?) ...[
           const SizedBox(height: 8),
           AuthorLink(
-            userId: auteurId,
-            pseudo: details?.auteurPseudo,
-            photo: details?.auteurPhoto,
-            official: details?.auteurOfficiel ?? false,
+            userId: authorId,
+            pseudo: details?.authorPseudo,
+            photo: details?.authorPhoto,
+            official: details?.authorOfficial ?? false,
           ),
         ],
         // Catégorie pill
@@ -602,7 +602,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
       RecipeReviewsSection(
         key: ValueKey(r.recipe.recipeId),
         recipeId: r.recipe.recipeId,
-        authorId: r.auteurId,
+        authorId: r.authorId,
         desktop: desktop,
       ),
       const SizedBox(height: 24),
@@ -765,13 +765,13 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                       color: AppColors.text,
                     ),
                   ),
-                  if (details?.auteurId case final auteurId?) ...[
+                  if (details?.authorId case final authorId?) ...[
                     const SizedBox(height: 8),
                     AuthorLink(
-                      userId: auteurId,
-                      pseudo: details?.auteurPseudo,
-                      photo: details?.auteurPhoto,
-                      official: details?.auteurOfficiel ?? false,
+                      userId: authorId,
+                      pseudo: details?.authorPseudo,
+                      photo: details?.authorPhoto,
+                      official: details?.authorOfficial ?? false,
                     ),
                   ],
                   const SizedBox(height: 8),

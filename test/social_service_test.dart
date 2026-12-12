@@ -50,19 +50,19 @@ void main() {
   });
 
   test('recette du compte officiel : pas une recette de membre', () {
-    RecipePreview preview({required bool officiel}) => RecipePreview(
+    RecipePreview preview({required bool official}) => RecipePreview(
           recipeId: 'r1',
           titre: 'Poutine',
           photo: '',
           dureeMinute: 25,
           tempsBinId: 1,
-          auteurId: 'eco',
-          auteurOfficiel: officiel,
-          auteurPseudo: 'ecodiet',
+          authorId: 'eco',
+          authorOfficial: official,
+          authorPseudo: 'ecodiet',
         );
-    expect(preview(officiel: true).isUserRecipe, isFalse);
-    expect(preview(officiel: false).isUserRecipe, isTrue);
-    final card = RecipeDisplayModel.fromPreview(preview(officiel: true));
+    expect(preview(official: true).isUserRecipe, isFalse);
+    expect(preview(official: false).isUserRecipe, isTrue);
+    final card = RecipeDisplayModel.fromPreview(preview(official: true));
     expect(card.authorOfficial, isTrue);
     expect(card.byMember, isFalse);
   });
@@ -74,8 +74,8 @@ void main() {
       photo: '',
       dureeMinute: 20,
       tempsBinId: 1,
-      auteurId: 'abc',
-      auteurPseudo: 'chef_test',
+      authorId: 'abc',
+      authorPseudo: 'chef_test',
     );
     expect(RecipeDisplayModel.fromPreview(preview).authorPseudo, 'chef_test');
   });

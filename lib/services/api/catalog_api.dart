@@ -5,9 +5,9 @@ mixin _CatalogApi on _ApiCore {
   /// Recettes publiées par [userId], de la plus récente à la plus ancienne.
   Future<List<RecipePreview>> getRecipesByAuthor(String userId) async {
     final all = await _catalogPreviews() ?? const <RecipePreview>[];
-    return all.where((r) => r.auteurId == userId).toList()
+    return all.where((r) => r.authorId == userId).toList()
       ..sort((a, b) =>
-          (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
+          (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
   }
 
   /// Fil : recettes des comptes que la personne connectée suit, de la plus
@@ -19,9 +19,9 @@ mixin _CatalogApi on _ApiCore {
     final ids = await service.followingIds(me);
     if (ids.isEmpty) return const [];
     final all = await _catalogPreviews() ?? const <RecipePreview>[];
-    return all.where((r) => ids.contains(r.auteurId)).toList()
+    return all.where((r) => ids.contains(r.authorId)).toList()
       ..sort((a, b) =>
-          (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
+          (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
   }
 
   /// Dernières recettes des autres membres, pour trouver des comptes à suivre.
@@ -30,10 +30,10 @@ mixin _CatalogApi on _ApiCore {
     final me = supabaseUserId;
     final all = await _catalogPreviews() ?? const <RecipePreview>[];
     final members = all
-        .where((r) => r.isUserRecipe && r.auteurId != me)
+        .where((r) => r.isUserRecipe && r.authorId != me)
         .toList()
       ..sort((a, b) =>
-          (b.creeLe ?? DateTime(0)).compareTo(a.creeLe ?? DateTime(0)));
+          (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
     return members.take(limit).toList();
   }
 
@@ -102,10 +102,10 @@ mixin _CatalogApi on _ApiCore {
       occasions: occasions,
       diet: diet,
       dishType: dishType,
-      auteurId: text('auteur_id'),
-      auteurOfficiel: text('auteur_officiel') == 'true',
-      auteurPseudo: text('auteur_pseudo'),
-      auteurPhoto: text('auteur_photo'),
+      authorId: text('auteur_id'),
+      authorOfficial: text('auteur_officiel') == 'true',
+      authorPseudo: text('auteur_pseudo'),
+      authorPhoto: text('auteur_photo'),
       portions: int.tryParse(text('portions') ?? ''),
       noteMoyenne: double.tryParse(text('note_moyenne') ?? ''),
       nbNotes: int.tryParse(text('nb_notes') ?? '') ?? 0,
@@ -168,11 +168,11 @@ mixin _CatalogApi on _ApiCore {
       utensils: strings(raw['equipements']),
       allergens: strings(raw['allergenes']),
       occasions: strings(raw['occasions']),
-      auteurId: optional(raw['auteur_id']),
-      auteurOfficiel: raw['auteur_officiel'] == true,
-      creeLe: DateTime.tryParse('${raw['cree_le'] ?? ''}'),
-      auteurPseudo: optional(raw['auteur_pseudo']),
-      auteurPhoto: optional(raw['auteur_photo']),
+      authorId: optional(raw['auteur_id']),
+      authorOfficial: raw['auteur_officiel'] == true,
+      createdAt: DateTime.tryParse('${raw['cree_le'] ?? ''}'),
+      authorPseudo: optional(raw['auteur_pseudo']),
+      authorPhoto: optional(raw['auteur_photo']),
       noteMoyenne: double.tryParse(optional(raw['note_moyenne']) ?? ''),
       nbNotes: _toInt(raw['nb_notes']),
       portions: int.tryParse(optional(raw['portions']) ?? ''),

@@ -110,14 +110,14 @@ class RecipeDisplayModel {
           .evaluate(recipe.ingredients, (now ?? DateTime.now()).month),
       carbon: CarbonCalculator.instance.evaluate(recipe.ingredients),
       health: NutritionCalculator.instance.evaluate(recipe.ingredients),
-      authorPseudo: recipe.auteurPseudo,
+      authorPseudo: recipe.authorPseudo,
       rating: recipe.noteMoyenne,
       ratingCount: recipe.nbNotes,
       portions: recipe.portions,
-      authorId: recipe.auteurId,
-      authorOfficial: recipe.auteurOfficiel,
-      createdAt: recipe.creeLe,
-      authorPhoto: recipe.auteurPhoto,
+      authorId: recipe.authorId,
+      authorOfficial: recipe.authorOfficial,
+      createdAt: recipe.createdAt,
+      authorPhoto: recipe.authorPhoto,
     );
   }
 }

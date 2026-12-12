@@ -44,19 +44,19 @@ class RecipePreview {
 
   /// Compte qui a publié la recette : un membre, ou le compte officiel pour
   /// le catalogue d'origine (`null` si la vue ne le donne pas).
-  final String? auteurId;
+  final String? authorId;
 
   /// Publiée par le compte officiel « ecodiet » (catalogue d'origine).
-  final bool auteurOfficiel;
+  final bool authorOfficial;
 
   /// Date de publication (recettes des utilisateurs).
-  final DateTime? creeLe;
+  final DateTime? createdAt;
 
   /// Pseudo de l'auteur, s'il a un profil public.
-  final String? auteurPseudo;
+  final String? authorPseudo;
 
   /// Photo de profil de l'auteur (chemin dans le bucket), ou `null`.
-  final String? auteurPhoto;
+  final String? authorPhoto;
 
   /// Moyenne des notes (1 à 5), ou `null` sans note.
   final double? noteMoyenne;
@@ -77,18 +77,18 @@ class RecipePreview {
     this.allergens = const [],
     this.occasions = const [],
     this.dietLabel,
-    this.auteurId,
-    this.auteurOfficiel = false,
-    this.creeLe,
-    this.auteurPseudo,
-    this.auteurPhoto,
+    this.authorId,
+    this.authorOfficial = false,
+    this.createdAt,
+    this.authorPseudo,
+    this.authorPhoto,
     this.noteMoyenne,
     this.nbNotes = 0,
     this.portions,
   });
 
   /// Recette publiée par un membre (pas par le compte officiel).
-  bool get isUserRecipe => auteurId != null && !auteurOfficiel;
+  bool get isUserRecipe => authorId != null && !authorOfficial;
 }
 
 /// Modèle représentant un allergène
@@ -218,14 +218,14 @@ class RecipeDetails {
 
   /// Compte qui a publié la recette : un membre, ou le compte officiel pour
   /// le catalogue d'origine.
-  final String? auteurId;
+  final String? authorId;
 
   /// Publiée par le compte officiel « ecodiet » (catalogue d'origine).
-  final bool auteurOfficiel;
+  final bool authorOfficial;
 
   /// Pseudo et photo de l'auteur, s'il a un profil public.
-  final String? auteurPseudo;
-  final String? auteurPhoto;
+  final String? authorPseudo;
+  final String? authorPhoto;
 
   /// Nombre de portions ; `null` pour le catalogue d'origine.
   final int? portions;
@@ -244,10 +244,10 @@ class RecipeDetails {
     this.occasions = const [],
     this.diet,
     this.dishType,
-    this.auteurId,
-    this.auteurOfficiel = false,
-    this.auteurPseudo,
-    this.auteurPhoto,
+    this.authorId,
+    this.authorOfficial = false,
+    this.authorPseudo,
+    this.authorPhoto,
     this.portions,
     this.noteMoyenne,
     this.nbNotes = 0,
