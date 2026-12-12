@@ -17,6 +17,10 @@ class FakeRecipeApi implements EcoDietApi {
   @override
   bool isLoggedIn;
 
+  @override
+  User? get currentUser =>
+      isLoggedIn ? User(userId: 'u', email: 'u@exemple.fr') : null;
+
   Set<String> favorites = {};
   final List<UserFolder> folders = [];
 

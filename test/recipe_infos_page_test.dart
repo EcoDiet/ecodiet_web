@@ -131,7 +131,7 @@ void main() {
           'Allergène: Fruits à coque',
           'Type: Plat principal',
           'Régime: Végétarien',
-          'Occasion: Noel',
+          'Occasion: Noël',
         ]);
         expect(find.text('Ajouter à un dossier'), findsOneWidget);
         expect(tester.takeException(), isNull);
@@ -463,7 +463,7 @@ void main() {
       (tester) async {
     await _open(tester, FakeRecipeApi(recipe: fakeRecipe()), _phone);
     final first = _pill('Allergène: Gluten');
-    final last = _pill('Occasion: Noel');
+    final last = _pill('Occasion: Noël');
     await tester.ensureVisible(first);
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(last).dy, tester.getTopLeft(first).dy);

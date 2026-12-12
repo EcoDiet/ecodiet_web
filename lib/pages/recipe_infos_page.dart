@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../services/goal_fit.dart';
@@ -45,11 +47,24 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   static const double _maxWidth = 900;
   static const double _photoHeight = 260;
 
+  /// Garde les avis et le commentaire en cours quand l'appareil est tourné :
+  /// la fiche passe alors de la mise en page téléphone à celle d'ordinateur.
+  final _reviewsKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
     _c.addListener(_onChanged);
     _c.load();
+  }
+
+  /// Appelé aussi quand la fiche revient à l'écran, après « Se connecter ».
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.isCurrentOf(context) ?? true) {
+      unawaited(_c.refreshAccount());
+    }
   }
 
   @override
@@ -275,6 +290,8 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
 
   Widget _reviews(RecipeContent content) {
     return RecipeReviewsSection(
-        recipeId: content.id, authorId: content.details.authorId);
+        key: _reviewsKey,
+        recipeId: content.id,
+        authorId: content.details.authorId);
   }
 }

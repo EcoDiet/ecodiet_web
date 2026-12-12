@@ -51,6 +51,12 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+/// Tourne l'appareil : la fiche passe d'une mise en page à l'autre.
+Future<void> _rotate(WidgetTester tester, Size size) async {
+  tester.view.physicalSize = size == _phone ? _computer : _phone;
+  await tester.pump();
+}
+
 void main() {
   for (final (device, size) in _devices) {
     group('avis, $device', () {
@@ -240,6 +246,69 @@ void main() {
         expect(find.text('Ingrédients'), findsOneWidget);
       });
 
+      testWidgets('avis illisibles, puis « Réessayer »', (tester) async {
+        final account = _account()..reviewsReadable = false;
+        await _open(tester, account, size);
+        account.reviewsReadable = true;
+        await _tap(tester, find.text('Réessayer'));
+        expect(find.text('Très bon.'), findsOneWidget);
+        expect(find.byTooltip('3 étoiles'), findsOneWidget);
+        expect(find.text('Réessayer'), findsNothing);
+      });
+
+      testWidgets('appareil tourné : le commentaire en cours reste',
+          (tester) async {
+        final account = _account();
+        await _open(tester, account, size);
+        await tester.ensureVisible(find.byType(TextField));
+        await tester.enterText(find.byType(TextField), 'À refaire !');
+        await _rotate(tester, size);
+        expect(find.byType(CircularProgressIndicator), findsNothing,
+            reason: 'avis déjà lus');
+        await tester.pumpAndSettle();
+        expect(find.text('À refaire !'), findsOneWidget);
+        await _tap(tester, find.byTooltip('Publier le commentaire'));
+        expect(account.writes, hasLength(1));
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets(
+          'appareil tourné pendant la confirmation : « Supprimer » '
+          'supprime', (tester) async {
+        final account = _account();
+        await _open(tester, account, size);
+        await _tap(tester, find.byTooltip('Options du commentaire').last);
+        await _tap(tester, find.text('Supprimer'));
+        await _rotate(tester, size);
+        await tester.pumpAndSettle();
+        await _tap(tester, find.text('Supprimer'));
+        expect(account.writes, hasLength(1));
+        expect(find.text('Moi aussi.'), findsNothing);
+      });
+
+      testWidgets('auteur d un commentaire : facile à toucher, bien annoncé',
+          (tester) async {
+        final semantics = tester.ensureSemantics();
+        await _open(tester, _account(), size);
+        final author = find.bySemanticsLabel('Profil de @lea, 03/11/2026');
+        await tester.ensureVisible(find.text('@lea'));
+        await tester.pumpAndSettle();
+        expect(
+            tester.getSemantics(author),
+            matchesSemantics(
+                label: 'Profil de @lea, 03/11/2026',
+                isButton: true,
+                isFocusable: true,
+                hasTapAction: true,
+                hasFocusAction: true));
+        // Juste au-dessus du pseudo, dans la zone de 44 points.
+        await tester
+            .tapAt(tester.getCenter(find.text('@lea')) - const Offset(0, 20));
+        await tester.pumpAndSettle();
+        expect(find.text('page /user {id: lea}'), findsOneWidget);
+        semantics.dispose();
+      });
+
       testWidgets('sans compte : lire, et de quoi se connecter',
           (tester) async {
         final account = _account();
@@ -255,6 +324,28 @@ void main() {
             find.text('Connecte-toi pour noter et commenter.'), findsOneWidget);
         await _tap(tester, find.text('Se connecter'));
         expect(find.textContaining('page /login'), findsOneWidget);
+      });
+
+      testWidgets(
+          'connexion depuis la fiche, puis retour : sa note et ses '
+          'dossiers', (tester) async {
+        final account = _account()
+          ..myRating = 4
+          ..state = {
+            'folders': [fakeFolder(1, 'Apéros', 0xFF1B5E20)],
+          };
+        await _open(tester, account, size, signedIn: false);
+        expect(find.text('Pour ton objectif'), findsNothing);
+        await _tap(tester, find.text('Se connecter'));
+        await tester.runAsync(() => EcoDietApi()
+            .login(email: 'camille@exemple.fr', password: 'secret123'));
+        tester.state<NavigatorState>(find.byType(Navigator)).pop();
+        await tester.pumpAndSettle();
+        expect(find.text('Pour ton objectif'), findsOneWidget);
+        expect(find.byTooltip('Retirer ma note'), findsOneWidget);
+        await _tap(tester, find.text('Ajouter à un dossier'));
+        expect(find.text('Apéros'), findsOneWidget);
+        expect(find.text('Aucun dossier créé'), findsNothing);
       });
     });
 

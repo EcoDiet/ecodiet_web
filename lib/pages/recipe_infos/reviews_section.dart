@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../services/review_service.dart';
 import '../../utils/app_style.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_empty_state.dart';
 import '../../widgets/app_list_card.dart';
 import '../../widgets/app_message.dart';
 import '../../widgets/app_message_field.dart';
@@ -34,6 +37,15 @@ class _RecipeReviewsSectionState extends State<RecipeReviewsSection> {
   void initState() {
     super.initState();
     _c.load();
+  }
+
+  /// Appelé aussi quand la fiche revient à l'écran, après « Se connecter ».
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.isCurrentOf(context) ?? true) {
+      unawaited(_c.refreshAccount());
+    }
   }
 
   @override
@@ -94,7 +106,8 @@ class _RecipeReviewsSectionState extends State<RecipeReviewsSection> {
           if (_c.isLoading)
             const Center(child: CircularProgressIndicator())
           else if (_c.error case final error?)
-            Text(error, style: AppTextStyles.detail)
+            AppEmptyState(
+                icon: Icons.cloud_off_rounded, title: error, onRetry: _c.retry)
           else ...[
             RatingCard(
               summary: _c.summary,

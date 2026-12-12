@@ -21,7 +21,7 @@ class _FakeReviews implements ReviewService, EcoDietApi {
   _FakeReviews({this.userId = 'moi', this.connected = true});
 
   @override
-  final String? userId;
+  String? userId;
   final bool connected;
 
   List<RecipeComment> all = [_comment(1), _comment(2, author: 'moi')];
@@ -29,6 +29,9 @@ class _FakeReviews implements ReviewService, EcoDietApi {
   bool readable = true;
   bool accepts = true;
   Completer<void>? hold;
+
+  /// Lecture des commentaires retenue tant qu'il n'est pas terminé.
+  Completer<void>? holdReading;
 
   /// Vrai si l'envoi lance une erreur que le service n'a pas prévue.
   bool breaks = false;
@@ -52,8 +55,11 @@ class _FakeReviews implements ReviewService, EcoDietApi {
 
   @override
   Future<List<RecipeComment>> comments(String recipeId,
-          {int limit = 100}) async =>
-      List.of(all);
+      {int limit = 100}) async {
+    final read = List.of(all);
+    await holdReading?.future;
+    return read;
+  }
 
   @override
   Future<Set<int>> myReports(Iterable<int> commentIds) async => const {};
@@ -154,6 +160,74 @@ void main() {
     final c = await _loaded(_FakeReviews()..accepts = false);
     expect(await c.rate(3), 'refusé');
     expect((c.myRating, c.isBusy), (null, false));
+  });
+
+  test('note enregistrée, moyenne illisible : pas d erreur, moyenne recalculée',
+      () async {
+    final api = _FakeReviews();
+    final c = await _loaded(api);
+    api.readable = false;
+    expect(await c.rate(3), isNull);
+    expect((c.myRating, c.summary.ratingCount, c.summary.average), (3, 2, 4));
+    expect(await c.rate(1), isNull);
+    expect((c.myRating, c.summary.ratingCount, c.summary.average), (1, 2, 3));
+    expect(await c.rate(1), isNull);
+    expect(
+        (c.myRating, c.summary.ratingCount, c.summary.average), (null, 1, 5));
+    expect(c.error, isNull);
+  });
+
+  test('avis illisibles, puis « Réessayer » : relus', () async {
+    final api = _FakeReviews()..readable = false;
+    final c = await _loaded(api);
+    api.readable = true;
+    final retrying = c.retry();
+    expect(c.isLoading, isTrue, reason: 'l attente se voit');
+    await retrying;
+    expect((c.isLoading, c.error, c.comments.length), (false, null, 2));
+  });
+
+  test('connexion faite ailleurs : sa note est relue, une seule fois',
+      () async {
+    final api = _FakeReviews(userId: null);
+    final c = await _loaded(api);
+    api
+      ..userId = 'moi'
+      ..rating = 4;
+    var changes = 0;
+    c.addListener(() => changes++);
+    await c.refreshAccount();
+    expect((c.myRating, changes), (4, 1));
+    await c.refreshAccount();
+    expect(changes, 1, reason: 'même compte : rien à relire');
+  });
+
+  test('note donnée pendant une relecture : elle reste affichée', () async {
+    final api = _FakeReviews(userId: null);
+    final c = await _loaded(api);
+    api
+      ..userId = 'moi'
+      ..holdReading = Completer();
+    final refreshing = c.refreshAccount();
+    expect(await c.rate(5), isNull);
+    api.holdReading!.complete();
+    await refreshing;
+    expect((c.myRating, c.summary.ratingCount), (5, 2));
+  });
+
+  test('autre compte : sa note et ses signalements, jamais ceux d avant',
+      () async {
+    final api = _FakeReviews()..rating = 4;
+    final c = await _loaded(api);
+    await c.report(c.comments.first, ReportReason.spam);
+    api
+      ..userId = 'lea'
+      ..holdReading = Completer();
+    final refreshing = c.refreshAccount();
+    expect((c.myRating, c.isReported(c.comments.first)), (null, false));
+    api.holdReading!.complete();
+    await refreshing;
+    expect(c.myRating, 4);
   });
 
   test('envoi en cours : occupé jusqu à la réponse', () async {

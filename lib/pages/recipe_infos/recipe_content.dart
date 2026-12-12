@@ -25,7 +25,7 @@ class RecipeContent {
       diet: dietDisplayLabel(details.diet?.label ?? ''),
       occasion: details.occasions.isEmpty
           ? ''
-          : capitalizeFirst(displayLabel(details.occasions.first.label)),
+          : tagDisplayLabel(displayLabel(details.occasions.first.label)),
       ingredients: recipeIngredientLines(ingredients),
       utensils: [for (final u in details.utensils) displayLabel(u.name)],
       steps: [

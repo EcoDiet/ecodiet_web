@@ -51,6 +51,32 @@ void main() {
       expect((c.isLoading, c.content), (false, null));
     });
 
+    test('connexion faite ailleurs : ses dossiers, lus une seule fois',
+        () async {
+      final api = FakeRecipeApi(recipe: fakeRecipe(), isLoggedIn: false)
+        ..addFolder(1, 'Apéros');
+      final c = controller(api);
+      await c.load();
+      expect((c.folders.length, c.isFavorite), (0, false));
+
+      var changes = 0;
+      c.addListener(() => changes++);
+      api
+        ..isLoggedIn = true
+        ..favorites = {'r1'};
+      await c.refreshAccount();
+      expect((c.folders.single.label, c.isFavorite), ('Apéros', true));
+      changes = 0;
+      await c.refreshAccount();
+      expect(changes, 0, reason: 'même compte : rien à relire');
+
+      api
+        ..isLoggedIn = false
+        ..failFolders = true;
+      await c.refreshAccount();
+      expect(c.folders, isEmpty, reason: 'jamais ceux d un autre compte');
+    });
+
     test('dossiers illisibles : la recette quand même', () async {
       final c =
           controller(FakeRecipeApi(recipe: fakeRecipe())..failFolders = true);
@@ -156,7 +182,7 @@ void main() {
       expect(content.difficulty, 'Difficile');
       expect(content.dishType, 'Plat principal');
       expect(content.diet, 'Végétarien');
-      expect(content.occasion, 'Noel');
+      expect(content.occasion, 'Noël');
       expect(content.ingredients, [
         '200 g de nouilles',
         '2 carottes',

@@ -50,6 +50,16 @@ class RatingSummary {
   final int ratingSum;
   final int commentCount;
 
+  /// Après le passage d'une note de [before] à [after] (`null` : aucune),
+  /// quand la base ne peut pas être relue.
+  RatingSummary withRating({required int? before, required int? after}) =>
+      RatingSummary(
+        ratingCount:
+            ratingCount + (after == null ? 0 : 1) - (before == null ? 0 : 1),
+        ratingSum: ratingSum + (after ?? 0) - (before ?? 0),
+        commentCount: commentCount,
+      );
+
   /// Moyenne arrondie au dixième, comme dans les vues ; `null` sans note.
   double? get average =>
       ratingCount == 0 ? null : (ratingSum * 10 / ratingCount).round() / 10;

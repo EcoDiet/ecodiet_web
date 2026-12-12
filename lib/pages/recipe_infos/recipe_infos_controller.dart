@@ -27,6 +27,7 @@ class RecipeInfosController extends ChangeNotifier {
       {required this.recipeId, this.fallbackType, EcoDietApi? api})
       : _api = api ?? EcoDietApi() {
     _wasFavorite = isFavorite;
+    _accountId = _api.currentUser?.userId;
     FavoritesService().addListener(_onFavoritesChanged);
   }
 
@@ -41,6 +42,9 @@ class RecipeInfosController extends ChangeNotifier {
   RecipeContent? _content;
   List<UserFolder> _folders = const [];
   late bool _wasFavorite;
+
+  /// Compte dont les dossiers sont affichés.
+  String? _accountId;
 
   bool get isLoading => _isLoading;
 
@@ -82,13 +86,34 @@ class RecipeInfosController extends ChangeNotifier {
     }
   }
 
+  /// Relit les données du compte s'il a changé depuis l'ouverture : la
+  /// personne s'est connectée depuis la fiche, puis y est revenue.
+  Future<void> refreshAccount() async {
+    final id = _api.currentUser?.userId;
+    if (id == _accountId) return;
+    _accountId = id;
+    _folders = const [];
+    try {
+      // Déjà lus pour le compte d'avant (ou sans compte) : à remplacer.
+      final favorites = await _api.getFavoriteIds();
+      if (id == _accountId) FavoritesService().replaceAll(favorites);
+    } catch (error, stack) {
+      // L'accueil, ouvert après la connexion, les relit aussi.
+      appLog.w('Favoris non relus', error: error, stackTrace: stack);
+    }
+    await _readAccount();
+    _notify();
+  }
+
   /// Fiche ouverte directement (lien) : favoris, dossiers et objectif du
   /// compte ne sont peut-être pas encore lus.
   Future<void> _readAccount() async {
     if (canSetGoal) unawaited(_api.loadGoal());
     try {
       await FavoritesService().ensureLoaded(_api);
-      _folders = await _api.getFolders();
+      final account = _accountId;
+      final folders = await _api.getFolders();
+      if (account == _accountId) _folders = folders;
     } catch (error, stack) {
       // Sans eux, la recette reste lisible.
       appLog.w('Favoris ou dossiers non lus', error: error, stackTrace: stack);

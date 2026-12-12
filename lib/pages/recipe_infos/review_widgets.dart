@@ -142,56 +142,89 @@ class CommentTile extends StatelessWidget {
   final VoidCallback? onDelete;
   final VoidCallback? onReport;
 
+  static const double _photoRadius = 18;
+
   @override
   Widget build(BuildContext context) {
-    void openProfile() => Navigator.pushNamed(context, '/user',
-        arguments: {'id': comment.authorId});
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-          AppSpacing.l, AppSpacing.m, AppSpacing.xs, AppSpacing.m),
+          AppSpacing.l, AppSpacing.s, AppSpacing.xs, AppSpacing.m),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          InkWell(
-            onTap: openProfile,
-            customBorder: const CircleBorder(),
-            child: ProfileAvatar(
-                pseudo: comment.authorPseudo,
-                photo: comment.authorPhoto,
-                radius: 18),
-          ),
-          const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: AppSpacing.s,
-                  children: [
-                    InkWell(
-                      onTap: openProfile,
-                      child: Text('@${comment.authorPseudo}',
-                          style: AppTextStyles.bodyStrong
-                              .copyWith(color: AppColors.green)),
-                    ),
-                    Text(relativeDate(comment.createdAt),
-                        style: AppTextStyles.detail),
-                  ],
+                _author(context),
+                Padding(
+                  // Aligné sous le pseudo.
+                  padding: const EdgeInsets.only(
+                      left: 2 * _photoRadius + AppSpacing.m),
+                  child: _text(),
                 ),
-                Text(comment.text, style: AppTextStyles.body),
-                if (comment.hidden)
-                  Text(
-                    'Masqué après plusieurs signalements : toi seul le vois.',
-                    style:
-                        AppTextStyles.detail.copyWith(color: AppColors.error),
-                  ),
               ],
             ),
           ),
           if (onDelete != null || onReport != null) _menu(),
         ],
       ),
+    );
+  }
+
+  /// Photo, pseudo et date : une seule zone, assez grande pour le doigt, qui
+  /// ouvre le profil. Annoncée d'un bloc par les lecteurs d'écran.
+  Widget _author(BuildContext context) {
+    final pseudo = comment.authorPseudo;
+    final date = relativeDate(comment.createdAt);
+    return InkWell(
+      borderRadius: AppRadius.field,
+      onTap: () => Navigator.pushNamed(context, '/user',
+          arguments: {'id': comment.authorId}),
+      child: Semantics(
+        button: true,
+        label: 'Profil de @$pseudo, $date',
+        excludeSemantics: true,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSizes.touchTarget),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.m,
+            children: [
+              ProfileAvatar(
+                  pseudo: pseudo,
+                  photo: comment.authorPhoto,
+                  radius: _photoRadius),
+              Flexible(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppSpacing.s,
+                  children: [
+                    Text('@$pseudo',
+                        style: AppTextStyles.bodyStrong
+                            .copyWith(color: AppColors.green)),
+                    Text(date, style: AppTextStyles.detail),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _text() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(comment.text, style: AppTextStyles.body),
+        if (comment.hidden)
+          Text(
+            'Masqué après plusieurs signalements : toi seul le vois.',
+            style: AppTextStyles.detail.copyWith(color: AppColors.error),
+          ),
+      ],
     );
   }
 

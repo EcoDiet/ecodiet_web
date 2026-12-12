@@ -30,6 +30,16 @@ class ReviewsController extends ChangeNotifier {
   List<RecipeComment> _comments = const [];
   Set<int> _reported = const {};
 
+  /// Compte pour lequel les avis ont été lus.
+  String? _accountId;
+
+  /// Change à chaque lecture : une réponse dépassée ne compte plus.
+  int _loadVersion = 0;
+
+  /// Change à chaque note enregistrée : une lecture partie avant ne la
+  /// recouvre pas.
+  int _ratingVersion = 0;
+
   ReviewService? get _service => _api.reviews;
   String? get _userId => _service?.userId;
 
@@ -59,6 +69,10 @@ class ReviewsController extends ChangeNotifier {
   Future<void> load() async {
     final service = _service;
     if (service == null) return;
+    _accountId = _userId;
+    final version = ++_loadVersion;
+    final ratingVersion = _ratingVersion;
+    String? failure;
     try {
       late final RatingSummary summary;
       late final int? myRating;
@@ -69,20 +83,40 @@ class ReviewsController extends ChangeNotifier {
         service.comments(recipeId).then((v) => comments = v),
       ]);
       final reported = await service.myReports(comments.map((c) => c.id));
-      _summary = summary;
-      _myRating = myRating;
+      if (version != _loadVersion) return;
+      if (ratingVersion == _ratingVersion) {
+        _summary = summary;
+        _myRating = myRating;
+      }
       _comments = comments;
       _reported = reported;
-      _error = null;
     } on ReviewException catch (error) {
       // Déjà dans le journal du service.
-      _error = error.message;
+      failure = error.message;
     } catch (error, stack) {
       appLog.w('Avis illisibles', error: error, stackTrace: stack);
-      _error = 'Avis indisponibles pour le moment.';
+      failure = 'Avis indisponibles pour le moment.';
     }
+    if (version != _loadVersion) return;
+    _error = failure;
     _isLoading = false;
     _notify();
+  }
+
+  /// Relit les avis après un échec, en montrant l'attente.
+  Future<void> retry() {
+    _isLoading = true;
+    _notify();
+    return load();
+  }
+
+  /// Relit les avis si le compte a changé depuis la dernière lecture : sa
+  /// note et ses signalements sont ceux de la personne connectée.
+  Future<void> refreshAccount() async {
+    if (_accountId == _userId) return;
+    _myRating = null;
+    _reported = const {};
+    await load();
   }
 
   /// Donne une note de 1 à 5 ; redonner sa note actuelle la retire.
@@ -94,9 +128,16 @@ class ReviewsController extends ChangeNotifier {
     return _busyWhile((service) async {
       _api.invalidateCatalogCache();
       await service.rate(recipeId, rating);
-      final summary = await service.summary(recipeId);
+      _ratingVersion++;
+      final before = _myRating;
       _myRating = rating;
-      _summary = summary;
+      try {
+        _summary = await service.summary(recipeId);
+      } on ReviewException {
+        // La note est enregistrée : ne pas annoncer un échec parce que la
+        // moyenne est illisible (erreur déjà dans le journal du service).
+        _summary = _summary.withRating(before: before, after: rating);
+      }
     });
   }
 
