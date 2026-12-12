@@ -35,10 +35,10 @@ class RecipePreview {
   final String photo;
   final int dureeMinute;
   final int tempsBinId;
-  final String? typePlatLibelle;
+  final String? dishTypeLabel;
   final List<String> ingredients;
-  final List<String> equipements;
-  final List<String> allergenes;
+  final List<String> utensils;
+  final List<String> allergens;
   final List<String> occasions;
   final String? dietLabel;
 
@@ -71,10 +71,10 @@ class RecipePreview {
     required this.photo,
     required this.dureeMinute,
     required this.tempsBinId,
-    this.typePlatLibelle,
+    this.dishTypeLabel,
     this.ingredients = const [],
-    this.equipements = const [],
-    this.allergenes = const [],
+    this.utensils = const [],
+    this.allergens = const [],
     this.occasions = const [],
     this.dietLabel,
     this.auteurId,
@@ -92,31 +92,31 @@ class RecipePreview {
 }
 
 /// Modèle représentant un allergène
-class Allergene {
-  final int allergeneId;
+class Allergen {
+  final int allergenId;
   final String libelle;
 
-  Allergene({required this.allergeneId, required this.libelle});
+  Allergen({required this.allergenId, required this.libelle});
 
-  factory Allergene.fromMap(Map<String, dynamic> map) {
-    return Allergene(
-      allergeneId: map['allergene_id'] as int,
+  factory Allergen.fromMap(Map<String, dynamic> map) {
+    return Allergen(
+      allergenId: map['allergene_id'] as int,
       libelle: map['libelle'] as String,
     );
   }
 }
 
 /// Modèle représentant un équipement
-class Equipement {
-  final int equipementId;
-  final String nomEquipement;
+class Utensil {
+  final int utensilId;
+  final String name;
 
-  Equipement({required this.equipementId, required this.nomEquipement});
+  Utensil({required this.utensilId, required this.name});
 
-  factory Equipement.fromMap(Map<String, dynamic> map) {
-    return Equipement(
-      equipementId: map['equipement_id'] as int,
-      nomEquipement: map['nom_equipement'] as String,
+  factory Utensil.fromMap(Map<String, dynamic> map) {
+    return Utensil(
+      utensilId: map['equipement_id'] as int,
+      name: map['nom_equipement'] as String,
     );
   }
 }
@@ -167,15 +167,15 @@ class Diet {
 }
 
 /// Modèle représentant un type de plat
-class TypePlat {
-  final int typePlatId;
+class DishType {
+  final int dishTypeId;
   final String libelle;
 
-  TypePlat({required this.typePlatId, required this.libelle});
+  DishType({required this.dishTypeId, required this.libelle});
 
-  factory TypePlat.fromMap(Map<String, dynamic> map) {
-    return TypePlat(
-      typePlatId: map['type_plat_id'] as int,
+  factory DishType.fromMap(Map<String, dynamic> map) {
+    return DishType(
+      dishTypeId: map['type_plat_id'] as int,
       libelle: map['libelle'] as String,
     );
   }
@@ -209,12 +209,12 @@ class TempsBin {
 class RecipeDetails {
   final Recipe recipe;
   final TempsBin? tempsBin;
-  final List<Allergene> allergenes;
-  final List<Equipement> equipements;
+  final List<Allergen> allergens;
+  final List<Utensil> utensils;
   final List<Ingredient> ingredients;
   final List<Occasion> occasions;
   final Diet? diet;
-  final TypePlat? typePlat;
+  final DishType? dishType;
 
   /// Compte qui a publié la recette : un membre, ou le compte officiel pour
   /// le catalogue d'origine.
@@ -238,12 +238,12 @@ class RecipeDetails {
   RecipeDetails({
     required this.recipe,
     this.tempsBin,
-    this.allergenes = const [],
-    this.equipements = const [],
+    this.allergens = const [],
+    this.utensils = const [],
     this.ingredients = const [],
     this.occasions = const [],
     this.diet,
-    this.typePlat,
+    this.dishType,
     this.auteurId,
     this.auteurOfficiel = false,
     this.auteurPseudo,

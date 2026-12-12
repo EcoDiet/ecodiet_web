@@ -14,7 +14,7 @@ RecipePreview _r(String id, {int minutes = 20, String photo = ''}) =>
         photo: photo,
         dureeMinute: minutes,
         tempsBinId: 0,
-        typePlatLibelle: 'dessert');
+        dishTypeLabel: 'dessert');
 
 /// Fausse API : seules les méthodes utilisées par la page dossier sont simulées.
 class _FakeApi implements EcoDietApi {

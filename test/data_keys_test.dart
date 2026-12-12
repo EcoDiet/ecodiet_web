@@ -354,12 +354,12 @@ void main() {
         titre: 'Curry',
         photo: Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]),
         dureeMinute: 35,
-        typePlatId: 5,
+        dishTypeId: 5,
         dietId: 3,
         ingredients: const ['200 g de lentilles'],
         etapes: const ['Laver', 'Cuire'],
         portions: 4,
-        allergenes: const [6, 7],
+        allergens: const [6, 7],
         occasions: const [8],
       ));
 
@@ -419,11 +419,11 @@ void main() {
       expect(preview.photo, 'curry.jpg');
       expect(preview.dureeMinute, 35);
       expect(preview.tempsBinId, 2);
-      expect(preview.typePlatLibelle, 'plat_principal');
+      expect(preview.dishTypeLabel, 'plat_principal');
       expect(preview.dietLabel, 'vegan');
       expect(preview.ingredients, ['200 g de lentilles']);
-      expect(preview.equipements, ['Poêle']);
-      expect(preview.allergenes, ['lactose', 'gluten']);
+      expect(preview.utensils, ['Poêle']);
+      expect(preview.allergens, ['lactose', 'gluten']);
       expect(preview.occasions, ['diner']);
       expect(preview.auteurId, _uid);
       expect(preview.auteurOfficiel, isTrue);
@@ -449,12 +449,12 @@ void main() {
       expect(complete.tempsBin!.maxMinutes, 45);
       expect(complete.diet!.dietId, 3);
       expect(complete.diet!.libelle, 'vegan');
-      expect(complete.typePlat!.typePlatId, 5);
-      expect(complete.typePlat!.libelle, 'plat_principal');
-      expect(complete.allergenes.single.allergeneId, 6);
-      expect(complete.allergenes.single.libelle, 'lactose');
-      expect(complete.equipements.single.equipementId, 2);
-      expect(complete.equipements.single.nomEquipement, 'Poêle');
+      expect(complete.dishType!.dishTypeId, 5);
+      expect(complete.dishType!.libelle, 'plat_principal');
+      expect(complete.allergens.single.allergenId, 6);
+      expect(complete.allergens.single.libelle, 'lactose');
+      expect(complete.utensils.single.utensilId, 2);
+      expect(complete.utensils.single.name, 'Poêle');
       expect(complete.ingredients.single.ingredientId, 9);
       expect(complete.ingredients.single.nomIngredient, '200 g de lentilles');
       expect(complete.occasions.single.occasionId, 4);

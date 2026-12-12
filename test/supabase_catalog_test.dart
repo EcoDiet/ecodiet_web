@@ -159,9 +159,9 @@ void main() {
     final first = previews.first;
     expect(first.titre, 'Épinards crémeux');
     expect(first.dietLabel, 'vegetarian');
-    expect(first.typePlatLibelle, isNull);
+    expect(first.dishTypeLabel, isNull);
     expect(first.ingredients, ['épinard', 'crème']);
-    expect(first.allergenes, ['lactose']);
+    expect(first.allergens, ['lactose']);
     expect(previews.last.occasions, ['barbecue']);
 
     expect(requests, hasLength(1));
@@ -199,10 +199,10 @@ void main() {
     expect(complete.tempsBin?.libelle, '<30min');
     expect(
         complete.ingredients.map((i) => i.nomIngredient), ['crème', 'épinard']);
-    expect(complete.equipements.single.nomEquipement, 'Poêle');
-    expect(complete.allergenes.single.libelle, 'lactose');
+    expect(complete.utensils.single.name, 'Poêle');
+    expect(complete.allergens.single.libelle, 'lactose');
     expect(complete.diet?.libelle, 'vegetarian');
-    expect(complete.typePlat, isNull);
+    expect(complete.dishType, isNull);
     expect(requests.single.url.queryParameters['recette_id'], 'eq.r1');
   });
 

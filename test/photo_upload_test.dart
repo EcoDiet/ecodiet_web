@@ -41,7 +41,7 @@ RecipeDraft _draft(Uint8List photo) => RecipeDraft(
       titre: 'Curry',
       photo: photo,
       dureeMinute: 30,
-      typePlatId: 5,
+      dishTypeId: 5,
       dietId: 3,
       ingredients: const ['200 g de lentilles'],
       etapes: const ['Cuire'],

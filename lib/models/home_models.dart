@@ -91,7 +91,7 @@ class RecipeDisplayModel {
   bool get inSeason => season?.inSeason ?? false;
 
   static RecipeDisplayModel fromPreview(RecipePreview recipe, {DateTime? now}) {
-    final rawCategory = (recipe.typePlatLibelle ?? 'Recette').trim();
+    final rawCategory = (recipe.dishTypeLabel ?? 'Recette').trim();
     final category = normalizeTypeLabel(rawCategory);
     final diets = (recipe.dietLabel ?? '').trim();
 
@@ -100,9 +100,9 @@ class RecipeDisplayModel {
       title: recipe.titre,
       category: category,
       ingredients: recipe.ingredients,
-      utensils: recipe.equipements,
+      utensils: recipe.utensils,
       diets: diets,
-      allergens: recipe.allergenes,
+      allergens: recipe.allergens,
       occasions: recipe.occasions,
       durationMinutes: recipe.dureeMinute > 0 ? recipe.dureeMinute : null,
       imageUrl: recipe.photo.isNotEmpty ? recipeImageUrl(recipe.photo) : null,

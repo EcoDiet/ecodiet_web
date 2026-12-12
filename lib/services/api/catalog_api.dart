@@ -62,13 +62,13 @@ mixin _CatalogApi on _ApiCore {
       tempsBin = TempsBin.fromMap(map['temps_bin'] as Map<String, dynamic>);
     }
 
-    final allergenes = (map['allergenes'] as List? ?? const [])
+    final allergens = (map['allergenes'] as List? ?? const [])
         .whereType<Map<dynamic, dynamic>>()
-        .map((m) => Allergene.fromMap(Map<String, dynamic>.from(m)))
+        .map((m) => Allergen.fromMap(Map<String, dynamic>.from(m)))
         .toList();
-    final equipements = (map['equipements'] as List? ?? const [])
+    final utensils = (map['equipements'] as List? ?? const [])
         .whereType<Map<dynamic, dynamic>>()
-        .map((m) => Equipement.fromMap(Map<String, dynamic>.from(m)))
+        .map((m) => Utensil.fromMap(Map<String, dynamic>.from(m)))
         .toList();
     final ingredients = (map['ingredients'] as List? ?? const [])
         .whereType<Map<dynamic, dynamic>>()
@@ -83,9 +83,9 @@ mixin _CatalogApi on _ApiCore {
     if (map['regime'] is Map<String, dynamic>) {
       diet = Diet.fromMap(map['regime'] as Map<String, dynamic>);
     }
-    TypePlat? typePlat;
+    DishType? dishType;
     if (map['type_plat'] is Map<String, dynamic>) {
-      typePlat = TypePlat.fromMap(map['type_plat'] as Map<String, dynamic>);
+      dishType = DishType.fromMap(map['type_plat'] as Map<String, dynamic>);
     }
 
     String? text(String key) {
@@ -96,12 +96,12 @@ mixin _CatalogApi on _ApiCore {
     return RecipeDetails(
       recipe: recipe,
       tempsBin: tempsBin,
-      allergenes: allergenes,
-      equipements: equipements,
+      allergens: allergens,
+      utensils: utensils,
       ingredients: ingredients,
       occasions: occasions,
       diet: diet,
-      typePlat: typePlat,
+      dishType: dishType,
       auteurId: text('auteur_id'),
       auteurOfficiel: text('auteur_officiel') == 'true',
       auteurPseudo: text('auteur_pseudo'),
@@ -162,11 +162,11 @@ mixin _CatalogApi on _ApiCore {
       photo: '${raw['photo'] ?? ''}',
       dureeMinute: _toInt(raw['duree_minute']),
       tempsBinId: _toInt(raw['temps_bin_id']),
-      typePlatLibelle: optional(raw['type_plat']),
+      dishTypeLabel: optional(raw['type_plat']),
       dietLabel: optional(raw['regime']),
       ingredients: strings(raw['ingredients']),
-      equipements: strings(raw['equipements']),
-      allergenes: strings(raw['allergenes']),
+      utensils: strings(raw['equipements']),
+      allergens: strings(raw['allergenes']),
       occasions: strings(raw['occasions']),
       auteurId: optional(raw['auteur_id']),
       auteurOfficiel: raw['auteur_officiel'] == true,

@@ -291,7 +291,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   /// (« Végétarien »), sinon `null`.
   String? get _recipeCategory {
     final type = typeDisplayLabel(
-        displayLabel(details?.typePlat?.libelle ?? widget.description ?? ''));
+        displayLabel(details?.dishType?.libelle ?? widget.description ?? ''));
     if (type.isNotEmpty) return type;
     final diet = dietDisplayLabel(details?.diet?.libelle ?? '');
     return diet.isEmpty ? null : diet;
@@ -314,9 +314,8 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
       : CarbonCalculator.instance
           .evaluate(details!.ingredients.map((i) => i.nomIngredient));
 
-  List<String> _equipmentLabels() =>
-      details?.equipements.map((e) => displayLabel(e.nomEquipement)).toList() ??
-      [];
+  List<String> _utensilLabels() =>
+      details?.utensils.map((e) => displayLabel(e.name)).toList() ?? [];
 
   List<String> _occasionLabels() =>
       details?.occasions.map((o) => displayLabel(o.libelle)).toList() ?? [];
@@ -490,7 +489,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
 
   Widget _buildMobileContent() {
     final ingredients = _ingredientLabels();
-    final equipments = _equipmentLabels();
+    final utensils = _utensilLabels();
     final occasions = _occasionLabels();
     final instructions = _instructionLabels();
     final category = _recipeCategory;
@@ -557,9 +556,9 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
           RecipeListSection('Ingr\u00e9dients', ingredients),
         ],
 
-        if (equipments.isNotEmpty) ...[
+        if (utensils.isNotEmpty) ...[
           const SizedBox(height: 24),
-          RecipeListSection('Équipements', equipments),
+          RecipeListSection('Équipements', utensils),
         ],
 
         if (instructions.isNotEmpty) ...[
@@ -638,10 +637,10 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   }
 
   bool _hasMetaInlineData(List<String> occasions) {
-    final hasAllergenes = details != null && details!.allergenes.isNotEmpty;
-    final hasType = details?.typePlat?.libelle.trim().isNotEmpty ?? false;
+    final hasAllergens = details != null && details!.allergens.isNotEmpty;
+    final hasType = details?.dishType?.libelle.trim().isNotEmpty ?? false;
     final hasDiet = details?.diet?.libelle.trim().isNotEmpty ?? false;
-    return hasAllergenes || hasType || hasDiet || occasions.isNotEmpty;
+    return hasAllergens || hasType || hasDiet || occasions.isNotEmpty;
   }
 
   /// [wrap] : les pastilles passent à la ligne (colonne de l'ordinateur) au
@@ -652,13 +651,13 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     // Une pastille par allergène : n'en montrer qu'un ferait croire à une
     // personne allergique que la recette ne contient pas les autres.
     final allergens = {
-      for (final a in details?.allergenes ?? const <Allergene>[])
+      for (final a in details?.allergens ?? const <Allergen>[])
         allergenDisplayLabel(a.libelle),
     }..remove('');
     for (final allergen in allergens) {
       chips.add(MetaChip('Allergène', allergen, const Color(0xFFD94F3D)));
     }
-    final typeRaw = details?.typePlat?.libelle.trim() ?? '';
+    final typeRaw = details?.dishType?.libelle.trim() ?? '';
     final type = typeDisplayLabel(displayLabel(typeRaw));
     if (type.isNotEmpty) {
       chips.add(MetaChip('Type', type, const Color(0xFF3F6FC6)));
@@ -707,7 +706,7 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
 
   Widget _buildDesktopContent() {
     final ingredients = _ingredientLabels();
-    final equipments = _equipmentLabels();
+    final utensils = _utensilLabels();
     final occasions = _occasionLabels();
     final instructions = _instructionLabels();
     final category = _recipeCategory;
@@ -732,15 +731,15 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                     const SizedBox(height: 16),
                     _buildMetaInlineBar(occasions, wrap: true),
                   ],
-                  if (ingredients.isNotEmpty || equipments.isNotEmpty) ...[
+                  if (ingredients.isNotEmpty || utensils.isNotEmpty) ...[
                     const SizedBox(height: 24),
                     _desktopPanel([
                       if (ingredients.isNotEmpty)
                         RecipeListSection('Ingrédients', ingredients),
-                      if (ingredients.isNotEmpty && equipments.isNotEmpty)
+                      if (ingredients.isNotEmpty && utensils.isNotEmpty)
                         const SizedBox(height: 24),
-                      if (equipments.isNotEmpty)
-                        RecipeListSection('Équipements', equipments),
+                      if (utensils.isNotEmpty)
+                        RecipeListSection('Équipements', utensils),
                     ]),
                   ],
                   if (instructions.isNotEmpty) ...[

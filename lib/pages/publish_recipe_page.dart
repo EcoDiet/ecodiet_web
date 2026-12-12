@@ -18,7 +18,7 @@ import '../utils/app_log.dart';
 
 // Identifiants des tables dim_* (identiques dans tous les projets : le
 // catalogue est importé avec ses identifiants). publier_recette les vérifie.
-const _typesPlat = [
+const _dishTypes = [
   (5, 'Plat principal'),
   (3, 'Entrée'),
   (2, 'Dessert'),
@@ -32,7 +32,7 @@ const _diets = [
   (4, 'Végétarien'),
   (3, 'Végan'),
 ];
-const _allergenes = [
+const _allergens = [
   (5, 'Gluten'),
   (6, 'Lactose'),
   (9, 'Œuf'),
@@ -120,11 +120,11 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
   final _portions = TextEditingController(text: '$_defaultPortions');
   final _ingredients = <_IngredientRow>[_IngredientRow()];
   final _etapes = <TextEditingController>[TextEditingController()];
-  final _allergenesChoisis = <int>{};
-  final _occasionsChoisies = <int>{};
+  final _selectedAllergens = <int>{};
+  final _selectedOccasions = <int>{};
 
   Uint8List? _photo;
-  int? _typePlatId;
+  int? _dishTypeId;
   int? _dietId;
   List<String> _suggestions = const [];
   String? _pseudo;
@@ -227,7 +227,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
     if (_titre.text.trim().length < 3) missing.add('le titre');
     if (_dureeValue == null) missing.add('la durée');
     if (_portionsValue == null) missing.add('les portions (de 1 à 50)');
-    if (_typePlatId == null) missing.add('le type de plat');
+    if (_dishTypeId == null) missing.add('le type de plat');
     if (_dietId == null) missing.add('le régime');
     if (_lines.isEmpty) missing.add('un ingrédient');
     // Sans quantité, le score se fonde sur un poids par défaut : on la demande,
@@ -269,15 +269,15 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
         photo: _photo!,
         dureeMinute: _dureeValue!,
         portions: _portionsValue!,
-        typePlatId: _typePlatId!,
+        dishTypeId: _dishTypeId!,
         dietId: _dietId!,
         ingredients: _lines,
         etapes: _etapes
             .map((c) => c.text.trim())
             .where((t) => t.isNotEmpty)
             .toList(),
-        allergenes: _allergenesChoisis.toList(),
-        occasions: _occasionsChoisies.toList(),
+        allergens: _selectedAllergens.toList(),
+        occasions: _selectedOccasions.toList(),
       ));
       _api.invalidateCatalogCache();
       if (!mounted) return;
@@ -588,7 +588,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
       _section([
         _label('Type de plat'),
         _singleChoice(
-            _typesPlat, _typePlatId, (id) => setState(() => _typePlatId = id)),
+            _dishTypes, _dishTypeId, (id) => setState(() => _dishTypeId = id)),
         const SizedBox(height: 14),
         _label('Régime'),
         _singleChoice(_diets, _dietId, (id) => setState(() => _dietId = id)),
@@ -614,10 +614,10 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
       _section([
         _label('Contient (allergènes)',
             hint: 'Les personnes allergiques s\'en servent pour filtrer.'),
-        _multiChoice(_allergenes, _allergenesChoisis),
+        _multiChoice(_allergens, _selectedAllergens),
         const SizedBox(height: 14),
         _label('Occasions (facultatif)'),
-        _multiChoice(_occasions, _occasionsChoisies),
+        _multiChoice(_occasions, _selectedOccasions),
       ]),
     ];
     return Container(

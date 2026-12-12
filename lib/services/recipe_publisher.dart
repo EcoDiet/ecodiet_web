@@ -21,12 +21,12 @@ class RecipeDraft {
     required this.titre,
     required this.photo,
     required this.dureeMinute,
-    required this.typePlatId,
+    required this.dishTypeId,
     required this.dietId,
     required this.ingredients,
     required this.etapes,
     required this.portions,
-    this.allergenes = const [],
+    this.allergens = const [],
     this.occasions = const [],
   });
 
@@ -35,7 +35,7 @@ class RecipeDraft {
   /// Photo déjà réduite par le sélecteur (1 600 px de côté au plus).
   final Uint8List photo;
   final int dureeMinute;
-  final int typePlatId;
+  final int dishTypeId;
   final int dietId;
 
   /// Lignes complètes : « 200 g de farine ».
@@ -44,7 +44,7 @@ class RecipeDraft {
 
   /// Nombre de portions, de 1 à 50.
   final int portions;
-  final List<int> allergenes;
+  final List<int> allergens;
   final List<int> occasions;
 }
 
@@ -87,11 +87,11 @@ class RecipePublisher {
         'p_titre': draft.titre,
         'p_photo': path,
         'p_duree_minute': draft.dureeMinute,
-        'p_type_plat_id': draft.typePlatId,
+        'p_type_plat_id': draft.dishTypeId,
         'p_regime_id': draft.dietId,
         'p_ingredients': draft.ingredients,
         'p_etapes': draft.etapes,
-        'p_allergenes': draft.allergenes,
+        'p_allergenes': draft.allergens,
         'p_occasions': draft.occasions,
         'p_portions': draft.portions,
       });
