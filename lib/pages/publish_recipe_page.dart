@@ -26,7 +26,7 @@ const _typesPlat = [
   (4, 'Petit-déjeuner'),
   (6, 'Snack'),
 ];
-const _regimes = [
+const _diets = [
   (1, 'Avec viande'),
   (2, 'Avec poisson, sans viande'),
   (4, 'Végétarien'),
@@ -125,7 +125,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
 
   Uint8List? _photo;
   int? _typePlatId;
-  int? _regimeId;
+  int? _dietId;
   List<String> _suggestions = const [];
   String? _pseudo;
   bool _sending = false;
@@ -228,7 +228,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
     if (_dureeValue == null) missing.add('la durée');
     if (_portionsValue == null) missing.add('les portions (de 1 à 50)');
     if (_typePlatId == null) missing.add('le type de plat');
-    if (_regimeId == null) missing.add('le régime');
+    if (_dietId == null) missing.add('le régime');
     if (_lines.isEmpty) missing.add('un ingrédient');
     // Sans quantité, le score se fonde sur un poids par défaut : on la demande,
     // sauf pour le sel, l'eau et les autres ingrédients sans effet sur le score.
@@ -270,7 +270,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
         dureeMinute: _dureeValue!,
         portions: _portionsValue!,
         typePlatId: _typePlatId!,
-        regimeId: _regimeId!,
+        dietId: _dietId!,
         ingredients: _lines,
         etapes: _etapes
             .map((c) => c.text.trim())
@@ -591,8 +591,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
             _typesPlat, _typePlatId, (id) => setState(() => _typePlatId = id)),
         const SizedBox(height: 14),
         _label('Régime'),
-        _singleChoice(
-            _regimes, _regimeId, (id) => setState(() => _regimeId = id)),
+        _singleChoice(_diets, _dietId, (id) => setState(() => _dietId = id)),
       ]),
       _section([
         _label('Ingrédients',

@@ -226,7 +226,7 @@ void main() {
     test('préférences lues dans le profil', () async {
       await signIn();
       final prefs = await api.getUserPreferences();
-      expect(prefs.regime, 'vegetarian');
+      expect(prefs.diet, 'vegetarian');
       expect(prefs.allergies, {'gluten', 'lactose'});
     });
 
@@ -344,7 +344,7 @@ void main() {
 
       expect(
           await api
-              .saveUserPreferences(regime: 'vegetarian', allergies: {'gluten'}),
+              .saveUserPreferences(diet: 'vegetarian', allergies: {'gluten'}),
           isTrue);
       final result = await api.updateProfile(prenom: 'Anna', nom: 'L');
       expect(result.isSuccess, isTrue);
@@ -368,8 +368,8 @@ void main() {
       routes['PATCH /rest/v1/utilisateurs'] =
           (_) => _json(500, {'message': 'panne'});
 
-      expect(await api.saveUserPreferences(regime: 'vegan', allergies: {}),
-          isFalse);
+      expect(
+          await api.saveUserPreferences(diet: 'vegan', allergies: {}), isFalse);
       final result = await api.updateProfile(prenom: 'Zoé');
       expect(result.isSuccess, isFalse);
       expect(api.currentUser!.prenom, 'Ana');
@@ -399,7 +399,7 @@ void main() {
         'favorites': ['r1']
       });
       final prefs = await api.getUserPreferences();
-      expect(prefs.regime, 'vegetarian',
+      expect(prefs.diet, 'vegetarian',
           reason: 'la base fait foi une fois la reprise faite');
     });
 

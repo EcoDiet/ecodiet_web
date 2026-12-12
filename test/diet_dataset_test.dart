@@ -60,9 +60,7 @@ List<_Labeled> _load({required bool withLabel}) {
   final names = {
     for (final r in _csv('$_dir/DIM/DIM_INGREDIENTS.csv')) r[0]: r[1]
   };
-  final regimes = {
-    for (final r in _csv('$_dir/DIM/DIM_REGIME.csv')) r[0]: r[1]
-  };
+  final diets = {for (final r in _csv('$_dir/DIM/DIM_REGIME.csv')) r[0]: r[1]};
   final ingredients = <String, List<String>>{};
   for (final r in _csv('$_dir/FACT/FACT_INGREDIENTS_RECETTE.csv')) {
     ingredients.putIfAbsent(r[0], () => []).add(names[r[1]] ?? '');
@@ -75,9 +73,9 @@ List<_Labeled> _load({required bool withLabel}) {
           title: titles[r[0]] ?? '',
           category: '',
           ingredients: [...?ingredients[r[0]]],
-          diets: withLabel ? regimes[r[1]]! : '',
+          diets: withLabel ? diets[r[1]]! : '',
         ),
-        dietLevelFromLabel(regimes[r[1]]!)!,
+        dietLevelFromLabel(diets[r[1]]!)!,
       ),
   ];
 }

@@ -30,7 +30,7 @@ class _ProfileEditDialog extends StatefulWidget {
 class _ProfileEditDialogState extends State<_ProfileEditDialog> {
   late final _prenom = TextEditingController(text: widget.initial.prenom);
   late final _nom = TextEditingController(text: widget.initial.nom);
-  late String? _regime = widget.initial.regime;
+  late String? _diet = widget.initial.diet;
   late final Set<String> _allergies = {...widget.initial.allergies};
 
   @override
@@ -44,7 +44,7 @@ class _ProfileEditDialogState extends State<_ProfileEditDialog> {
     Navigator.pop<ProfileEdit>(context, (
       prenom: _prenom.text.trim(),
       nom: _nom.text.trim(),
-      regime: _regime,
+      diet: _diet,
       allergies: _allergies,
       preferencesKnown: widget.initial.preferencesKnown,
     ));
@@ -91,10 +91,10 @@ class _ProfileEditDialogState extends State<_ProfileEditDialog> {
                     for (final option in dietOptions)
                       DietChip(
                         option: option,
-                        selected: _regime == option.value,
+                        selected: _diet == option.value,
                         // Un second appui désélectionne : aucun régime.
-                        onTap: () => setState(() => _regime =
-                            _regime == option.value ? null : option.value),
+                        onTap: () => setState(() => _diet =
+                            _diet == option.value ? null : option.value),
                       ),
                   ],
                 ),

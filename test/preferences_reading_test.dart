@@ -251,7 +251,7 @@ void main() {
       readsFail = true;
 
       final prefs = await api.getUserPreferences();
-      expect(prefs.regime, 'vegetarian');
+      expect(prefs.diet, 'vegetarian');
       expect(prefs.allergies, {'gluten'});
     });
 
@@ -309,7 +309,7 @@ void main() {
   group('enregistrement', () {
     test('accepté : la copie suit', () async {
       await signIn('ana');
-      expect(await api.saveUserPreferences(regime: 'vegan', allergies: {'soy'}),
+      expect(await api.saveUserPreferences(diet: 'vegan', allergies: {'soy'}),
           isTrue);
       expect(await copyOf(_ana), {
         'regime': 'vegan',
@@ -320,8 +320,7 @@ void main() {
     test('refusé : la copie garde ce que le serveur a', () async {
       await signIn('ana');
       writesFail = true;
-      expect(
-          await api.saveUserPreferences(regime: null, allergies: {}), isFalse);
+      expect(await api.saveUserPreferences(diet: null, allergies: {}), isFalse);
       readsFail = true;
       expect((await api.getUserPreferences()).allergies, {'gluten'});
     });
@@ -330,8 +329,7 @@ void main() {
       await signIn('ana');
       await client.auth.signOut();
       requests.clear();
-      expect(
-          await api.saveUserPreferences(regime: null, allergies: {}), isFalse);
+      expect(await api.saveUserPreferences(diet: null, allergies: {}), isFalse);
       expect(requests, isEmpty);
       expect((await api.getUserPreferences()).allergies, {'gluten'});
     });
@@ -343,7 +341,7 @@ void main() {
       final held = heldRead = Completer<void>();
       final reading = api.getUserPreferences();
       await pumpEventQueue();
-      await api.saveUserPreferences(regime: 'vegan', allergies: {'soy'});
+      await api.saveUserPreferences(diet: 'vegan', allergies: {'soy'});
       readsFail = true; // la relecture qui suit échoue
       held.complete();
       await reading;
@@ -362,7 +360,7 @@ void main() {
       rows[_ana]!['allergies'] = ['gluten', 'nuts'];
       expect(
           await api.saveUserPreferences(
-              regime: 'vegan', allergies: {'gluten'}, allergiesChanged: false),
+              diet: 'vegan', allergies: {'gluten'}, allergiesChanged: false),
           isTrue);
       expect(rows[_ana]!['regime'], 'vegan');
       expect(rows[_ana]!['allergies'], ['gluten', 'nuts']);
@@ -372,7 +370,7 @@ void main() {
       rows[_ana]!['allergies'] = ['gluten', 'nuts'];
       await signIn('ana');
       await api.saveUserPreferences(
-          regime: 'vegan', allergies: {'gluten'}, allergiesChanged: false);
+          diet: 'vegan', allergies: {'gluten'}, allergiesChanged: false);
       expect(await copyOf(_ana), {
         'regime': 'vegan',
         'allergies': ['gluten', 'nuts']
@@ -400,7 +398,7 @@ void main() {
       final reading = api.getUserPreferences();
       await pumpEventQueue();
       await api.saveUserPreferences(
-          regime: 'vegetarian', allergies: {'gluten', 'nuts'});
+          diet: 'vegetarian', allergies: {'gluten', 'nuts'});
       held.complete();
       expect((await reading).allergies, {'gluten', 'nuts'});
       expect(await copyOf(_ana), {
@@ -417,7 +415,7 @@ void main() {
       writeAnswersLost = true;
       expect(
           await api.saveUserPreferences(
-              regime: 'vegetarian', allergies: {'gluten', 'nuts'}),
+              diet: 'vegetarian', allergies: {'gluten', 'nuts'}),
           isFalse);
       held.complete();
       expect((await reading).allergies, {'gluten', 'nuts'});
@@ -606,7 +604,7 @@ void main() {
 
       await rejected;
       final prefs = await forBob;
-      expect(prefs.regime, isNull);
+      expect(prefs.diet, isNull);
       expect(prefs.allergies, {'nuts'});
       expect(await copyOf(_bob), {
         'regime': null,

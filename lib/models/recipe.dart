@@ -40,7 +40,7 @@ class RecipePreview {
   final List<String> equipements;
   final List<String> allergenes;
   final List<String> occasions;
-  final String? regimeLibelle;
+  final String? dietLabel;
 
   /// Compte qui a publié la recette : un membre, ou le compte officiel pour
   /// le catalogue d'origine (`null` si la vue ne le donne pas).
@@ -76,7 +76,7 @@ class RecipePreview {
     this.equipements = const [],
     this.allergenes = const [],
     this.occasions = const [],
-    this.regimeLibelle,
+    this.dietLabel,
     this.auteurId,
     this.auteurOfficiel = false,
     this.creeLe,
@@ -152,15 +152,15 @@ class Occasion {
 }
 
 /// Modèle représentant un régime alimentaire
-class Regime {
-  final int regimeId;
+class Diet {
+  final int dietId;
   final String libelle;
 
-  Regime({required this.regimeId, required this.libelle});
+  Diet({required this.dietId, required this.libelle});
 
-  factory Regime.fromMap(Map<String, dynamic> map) {
-    return Regime(
-      regimeId: map['regime_id'] as int,
+  factory Diet.fromMap(Map<String, dynamic> map) {
+    return Diet(
+      dietId: map['regime_id'] as int,
       libelle: map['libelle'] as String,
     );
   }
@@ -213,7 +213,7 @@ class RecipeDetails {
   final List<Equipement> equipements;
   final List<Ingredient> ingredients;
   final List<Occasion> occasions;
-  final Regime? regime;
+  final Diet? diet;
   final TypePlat? typePlat;
 
   /// Compte qui a publié la recette : un membre, ou le compte officiel pour
@@ -242,7 +242,7 @@ class RecipeDetails {
     this.equipements = const [],
     this.ingredients = const [],
     this.occasions = const [],
-    this.regime,
+    this.diet,
     this.typePlat,
     this.auteurId,
     this.auteurOfficiel = false,

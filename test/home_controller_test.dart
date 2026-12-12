@@ -103,7 +103,7 @@ RecipePreview _preview(int i,
       dureeMinute: duree,
       tempsBinId: 0,
       typePlatLibelle: type,
-      regimeLibelle: 'vegetarian',
+      dietLabel: 'vegetarian',
       ingredients: const ['tomate'],
     );
 
@@ -242,7 +242,7 @@ void main() {
         dureeMinute: 15,
         tempsBinId: 0,
         typePlatLibelle: 'Plat principal',
-        regimeLibelle: 'vegetarian',
+        dietLabel: 'vegetarian',
         ingredients: const ['300 g de macaroni', '150 g de cheddar'],
         allergenes: const ['gluten'],
       ),
@@ -267,7 +267,7 @@ void main() {
       dureeMinute: 15,
       tempsBinId: 0,
       typePlatLibelle: 'Plat principal',
-      regimeLibelle: 'vegetarian',
+      dietLabel: 'vegetarian',
       ingredients: const ['300 g de macaroni', '150 g de cheddar'],
     );
     final api = _FakeApi([mac, _preview(2)])
@@ -340,7 +340,7 @@ void main() {
       dureeMinute: 10,
       tempsBinId: 0,
       typePlatLibelle: 'Plat principal',
-      regimeLibelle: 'vegan',
+      dietLabel: 'vegan',
       ingredients: const ['laitue'],
     );
     final c = HomeController(api: _FakeApi([vegan, _preview(2)]));

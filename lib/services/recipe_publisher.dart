@@ -22,7 +22,7 @@ class RecipeDraft {
     required this.photo,
     required this.dureeMinute,
     required this.typePlatId,
-    required this.regimeId,
+    required this.dietId,
     required this.ingredients,
     required this.etapes,
     required this.portions,
@@ -36,7 +36,7 @@ class RecipeDraft {
   final Uint8List photo;
   final int dureeMinute;
   final int typePlatId;
-  final int regimeId;
+  final int dietId;
 
   /// Lignes complètes : « 200 g de farine ».
   final List<String> ingredients;
@@ -88,7 +88,7 @@ class RecipePublisher {
         'p_photo': path,
         'p_duree_minute': draft.dureeMinute,
         'p_type_plat_id': draft.typePlatId,
-        'p_regime_id': draft.regimeId,
+        'p_regime_id': draft.dietId,
         'p_ingredients': draft.ingredients,
         'p_etapes': draft.etapes,
         'p_allergenes': draft.allergenes,

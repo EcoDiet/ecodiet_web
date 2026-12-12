@@ -93,7 +93,7 @@ class RecipeDisplayModel {
   static RecipeDisplayModel fromPreview(RecipePreview recipe, {DateTime? now}) {
     final rawCategory = (recipe.typePlatLibelle ?? 'Recette').trim();
     final category = normalizeTypeLabel(rawCategory);
-    final diets = (recipe.regimeLibelle ?? '').trim();
+    final diets = (recipe.dietLabel ?? '').trim();
 
     return RecipeDisplayModel(
       id: recipe.recipeId,

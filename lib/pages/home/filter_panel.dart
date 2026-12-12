@@ -4,7 +4,7 @@ import '../../services/carbon_calculator.dart';
 import '../../services/goal_fit.dart';
 import '../../services/nutrition_calculator.dart';
 import '../../models/home_models.dart';
-import '../../services/recipe_filtering.dart' show isDietRegime;
+import '../../services/recipe_filtering.dart' show isDietLabel;
 import '../../widgets/choice_widgets.dart';
 import '../../utils/app_colors.dart';
 
@@ -328,13 +328,13 @@ class _FilterPanelState extends State<FilterPanel> {
   /// Types de plat puis régimes, chacun en pastilles : ce sont des listes
   /// courtes, une recherche n'y apporte rien.
   Widget _dishSection() {
-    final types = widget.dietOptions.where((o) => !isDietRegime(o)).toList();
-    final regimes = widget.dietOptions.where(isDietRegime).toList();
+    final types = widget.dietOptions.where((o) => !isDietLabel(o)).toList();
+    final diets = widget.dietOptions.where(isDietLabel).toList();
     return _section('Type de plat', [
       _toggleChips(types, _draft.diets),
-      if (regimes.isNotEmpty) ...[
+      if (diets.isNotEmpty) ...[
         _title('Régime', top: 14),
-        _toggleChips(regimes, _draft.diets),
+        _toggleChips(diets, _draft.diets),
       ],
     ]);
   }

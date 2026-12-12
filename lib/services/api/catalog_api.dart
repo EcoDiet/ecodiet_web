@@ -79,9 +79,9 @@ mixin _CatalogApi on _ApiCore {
         .map((m) => Occasion.fromMap(Map<String, dynamic>.from(m)))
         .toList();
 
-    Regime? regime;
+    Diet? diet;
     if (map['regime'] is Map<String, dynamic>) {
-      regime = Regime.fromMap(map['regime'] as Map<String, dynamic>);
+      diet = Diet.fromMap(map['regime'] as Map<String, dynamic>);
     }
     TypePlat? typePlat;
     if (map['type_plat'] is Map<String, dynamic>) {
@@ -100,7 +100,7 @@ mixin _CatalogApi on _ApiCore {
       equipements: equipements,
       ingredients: ingredients,
       occasions: occasions,
-      regime: regime,
+      diet: diet,
       typePlat: typePlat,
       auteurId: text('auteur_id'),
       auteurOfficiel: text('auteur_officiel') == 'true',
@@ -163,7 +163,7 @@ mixin _CatalogApi on _ApiCore {
       dureeMinute: _toInt(raw['duree_minute']),
       tempsBinId: _toInt(raw['temps_bin_id']),
       typePlatLibelle: optional(raw['type_plat']),
-      regimeLibelle: optional(raw['regime']),
+      dietLabel: optional(raw['regime']),
       ingredients: strings(raw['ingredients']),
       equipements: strings(raw['equipements']),
       allergenes: strings(raw['allergenes']),

@@ -147,8 +147,8 @@ void main() {
       expect(matchesFilters(dessert, types), isTrue);
       expect(matchesFilters(lentilles, types), isFalse);
 
-      expect(isDietRegime('Végétarien'), isTrue);
-      expect(isDietRegime('Plat principal'), isFalse);
+      expect(isDietLabel('Végétarien'), isTrue);
+      expect(isDietLabel('Plat principal'), isFalse);
     });
 
     test('durée : même format que la fiche, minutes pour filtres et tri', () {
@@ -228,7 +228,7 @@ void main() {
     test('le régime du profil écarte les recettes incompatibles', () {
       final result = buildRecommendedRecipes(
         [salade, steak],
-        const UserPreferences(regime: 'Végétarien'),
+        const UserPreferences(diet: 'Végétarien'),
       );
       expect(result.map((r) => r.id), ['a']);
     });
@@ -237,7 +237,7 @@ void main() {
         () {
       final result = buildRecommendedRecipes(
         [steak],
-        const UserPreferences(regime: 'Végan'),
+        const UserPreferences(diet: 'Végan'),
       );
       expect(result, isEmpty);
       final cake = _recipe(id: 'c', ingredients: '200 g de farine, sucre');

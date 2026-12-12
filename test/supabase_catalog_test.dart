@@ -158,7 +158,7 @@ void main() {
     expect(previews.map((p) => p.recipeId), ['r1', 'r2']);
     final first = previews.first;
     expect(first.titre, 'Épinards crémeux');
-    expect(first.regimeLibelle, 'vegetarian');
+    expect(first.dietLabel, 'vegetarian');
     expect(first.typePlatLibelle, isNull);
     expect(first.ingredients, ['épinard', 'crème']);
     expect(first.allergenes, ['lactose']);
@@ -201,7 +201,7 @@ void main() {
         complete.ingredients.map((i) => i.nomIngredient), ['crème', 'épinard']);
     expect(complete.equipements.single.nomEquipement, 'Poêle');
     expect(complete.allergenes.single.libelle, 'lactose');
-    expect(complete.regime?.libelle, 'vegetarian');
+    expect(complete.diet?.libelle, 'vegetarian');
     expect(complete.typePlat, isNull);
     expect(requests.single.url.queryParameters['recette_id'], 'eq.r1');
   });

@@ -57,7 +57,7 @@ typedef PreferenceRow = ({String label, String value});
 typedef ProfileEdit = ({
   String prenom,
   String nom,
-  String? regime,
+  String? diet,
   Set<String> allergies,
   bool preferencesKnown,
 });
@@ -98,8 +98,8 @@ class ProfileController extends ChangeNotifier {
 
   /// Préférences avec des libellés lisibles (« Végétarien », « Gluten »).
   List<PreferenceRow> get displayPreferences => [
-        if (_preferences?.regime case final regime?)
-          (label: 'Régime', value: dietCodeLabel(regime)),
+        if (_preferences?.diet case final diet?)
+          (label: 'Régime', value: dietCodeLabel(diet)),
         if (_preferences?.allergies case final allergies?
             when allergies.isNotEmpty)
           (label: 'Allergènes', value: allergyCodesLabel(allergies)),
@@ -111,7 +111,7 @@ class ProfileController extends ChangeNotifier {
     return (
       prenom: (user?.prenom ?? '').trim(),
       nom: (user?.nom ?? '').trim(),
-      regime: _preferences?.regime,
+      diet: _preferences?.diet,
       allergies: allergyCodes(_preferences?.allergies ?? const {}),
       preferencesKnown: _preferences != null,
     );
@@ -132,14 +132,14 @@ class ProfileController extends ChangeNotifier {
       if (!result.isSuccess) return false;
     }
     final known = initial.preferencesKnown;
-    final regimeChanged = known && edit.regime != initial.regime;
+    final dietChanged = known && edit.diet != initial.diet;
     final allergiesChanged =
         known && !setEquals(edit.allergies, initial.allergies);
-    final saved = !(regimeChanged || allergiesChanged) ||
+    final saved = !(dietChanged || allergiesChanged) ||
         await _api.saveUserPreferences(
-          regime: edit.regime,
+          diet: edit.diet,
           allergies: edit.allergies,
-          regimeChanged: regimeChanged,
+          dietChanged: dietChanged,
           allergiesChanged: allergiesChanged,
         );
     HomeController.invalidateCache();

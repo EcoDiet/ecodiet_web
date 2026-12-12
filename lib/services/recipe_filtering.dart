@@ -431,9 +431,9 @@ bool matchesFilters(RecipeDisplayModel recipe, RecipeFilters filters,
   if (filters.diets.isNotEmpty) {
     bool matches(String v) => matchesDiet(
         recipe, normalizeAscii(v).toLowerCase().replaceAll('-', ' '), dietText);
-    final regimes = filters.diets.where(isDietRegime);
-    final types = filters.diets.where((v) => !isDietRegime(v));
-    if (regimes.isNotEmpty && !regimes.any(matches)) return false;
+    final diets = filters.diets.where(isDietLabel);
+    final types = filters.diets.where((v) => !isDietLabel(v));
+    if (diets.isNotEmpty && !diets.any(matches)) return false;
     if (types.isNotEmpty && !types.any(matches)) return false;
   }
 
@@ -455,7 +455,7 @@ enum DietLevel { carnivore, pescetarian, vegetarian, vegan }
 /// Vrai pour un régime (« Végétarien », « Végan », « Sans gluten »…), faux
 /// pour un type de plat (« Entrée », « Dessert »…) : le panneau de filtres
 /// les sépare.
-bool isDietRegime(String label) =>
+bool isDietLabel(String label) =>
     dietLevelFromLabel(label) != null ||
     normalizeAscii(label).toLowerCase().startsWith('sans ');
 
@@ -751,7 +751,7 @@ bool _mentionsAny(String text, Set<String> keywords) {
 SwipeConstraints constraintsFromPreferences(UserPreferences prefs) =>
     SwipeConstraints(
       blockedKeywords: allergyKeywords(prefs.allergies),
-      minDiet: requiredDietLevel([if (prefs.regime != null) prefs.regime!]),
+      minDiet: requiredDietLevel([if (prefs.diet != null) prefs.diet!]),
     );
 
 /// Faux amis réduits à leur plante avant de chercher les allergènes : « lait

@@ -343,7 +343,7 @@ void main() {
           }));
       await client.auth.signOut();
       final read = await api.getUserPreferences();
-      expect(read.regime, 'vegan');
+      expect(read.diet, 'vegan');
       expect(read.allergies, {'nuts'});
     });
   });
@@ -355,7 +355,7 @@ void main() {
         photo: Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]),
         dureeMinute: 35,
         typePlatId: 5,
-        regimeId: 3,
+        dietId: 3,
         ingredients: const ['200 g de lentilles'],
         etapes: const ['Laver', 'Cuire'],
         portions: 4,
@@ -400,7 +400,7 @@ void main() {
       expect(bodyOf('PATCH', 'utilisateurs'),
           {'objectif': UserGoal.values.first.code});
       expect((await api.loadGoal(force: true))?.code, 'gain_muscle');
-      await api.saveUserPreferences(regime: 'vegan', allergies: {'nuts'});
+      await api.saveUserPreferences(diet: 'vegan', allergies: {'nuts'});
       expect(bodyOf('PATCH', 'utilisateurs'), {
         'regime': 'vegan',
         'allergies': ['nuts'],
@@ -420,7 +420,7 @@ void main() {
       expect(preview.dureeMinute, 35);
       expect(preview.tempsBinId, 2);
       expect(preview.typePlatLibelle, 'plat_principal');
-      expect(preview.regimeLibelle, 'vegan');
+      expect(preview.dietLabel, 'vegan');
       expect(preview.ingredients, ['200 g de lentilles']);
       expect(preview.equipements, ['Poêle']);
       expect(preview.allergenes, ['lactose', 'gluten']);
@@ -447,8 +447,8 @@ void main() {
       expect(complete.tempsBin!.libelle, '30-45 min');
       expect(complete.tempsBin!.minMinutes, 30);
       expect(complete.tempsBin!.maxMinutes, 45);
-      expect(complete.regime!.regimeId, 3);
-      expect(complete.regime!.libelle, 'vegan');
+      expect(complete.diet!.dietId, 3);
+      expect(complete.diet!.libelle, 'vegan');
       expect(complete.typePlat!.typePlatId, 5);
       expect(complete.typePlat!.libelle, 'plat_principal');
       expect(complete.allergenes.single.allergeneId, 6);

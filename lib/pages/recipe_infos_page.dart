@@ -293,8 +293,8 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     final type = typeDisplayLabel(
         displayLabel(details?.typePlat?.libelle ?? widget.description ?? ''));
     if (type.isNotEmpty) return type;
-    final regime = dietDisplayLabel(details?.regime?.libelle ?? '');
-    return regime.isEmpty ? null : regime;
+    final diet = dietDisplayLabel(details?.diet?.libelle ?? '');
+    return diet.isEmpty ? null : diet;
   }
 
   /// Lignes avec quantités, même règle que le détail du swipe.
@@ -640,8 +640,8 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
   bool _hasMetaInlineData(List<String> occasions) {
     final hasAllergenes = details != null && details!.allergenes.isNotEmpty;
     final hasType = details?.typePlat?.libelle.trim().isNotEmpty ?? false;
-    final hasRegime = details?.regime?.libelle.trim().isNotEmpty ?? false;
-    return hasAllergenes || hasType || hasRegime || occasions.isNotEmpty;
+    final hasDiet = details?.diet?.libelle.trim().isNotEmpty ?? false;
+    return hasAllergenes || hasType || hasDiet || occasions.isNotEmpty;
   }
 
   /// [wrap] : les pastilles passent à la ligne (colonne de l'ordinateur) au
@@ -663,9 +663,9 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
     if (type.isNotEmpty) {
       chips.add(MetaChip('Type', type, const Color(0xFF3F6FC6)));
     }
-    final regime = dietDisplayLabel(details?.regime?.libelle ?? '');
-    if (regime.isNotEmpty) {
-      chips.add(MetaChip('Régime', regime, const Color(0xFF4F8D4F)));
+    final diet = dietDisplayLabel(details?.diet?.libelle ?? '');
+    if (diet.isNotEmpty) {
+      chips.add(MetaChip('Régime', diet, const Color(0xFF4F8D4F)));
     }
     if (occasions.isNotEmpty) {
       final occasion = occasions.first;

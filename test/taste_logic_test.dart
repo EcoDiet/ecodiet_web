@@ -170,8 +170,8 @@ void main() {
     });
 
     test('lues depuis les préférences du profil', () {
-      final c = constraintsFromPreferences(const UserPreferences(
-          regime: 'vegan', allergies: {'lactose', 'soy'}));
+      final c = constraintsFromPreferences(
+          const UserPreferences(diet: 'vegan', allergies: {'lactose', 'soy'}));
       expect(c.minDiet, DietLevel.vegan);
       expect(c.blockedKeywords, containsAll(['lait', 'tofu']));
     });

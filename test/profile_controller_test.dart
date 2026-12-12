@@ -41,7 +41,7 @@ class _FakeApi implements EcoDietApi {
     return List.of(folders);
   }
 
-  UserPreferences prefs = const UserPreferences(regime: 'Végétarien');
+  UserPreferences prefs = const UserPreferences(diet: 'Végétarien');
 
   /// Vrai si ni le serveur ni l'appareil ne donnent les préférences.
   bool failPrefs = false;
@@ -54,14 +54,14 @@ class _FakeApi implements EcoDietApi {
 
   @override
   Future<bool> saveUserPreferences(
-      {required String? regime,
+      {required String? diet,
       required Set<String> allergies,
-      bool regimeChanged = true,
+      bool dietChanged = true,
       bool allergiesChanged = true}) async {
-    calls.add('prefs $regime ${(allergies.toList()..sort()).join(',')}'
-        '${regimeChanged ? '' : ' (régime inchangé)'}'
+    calls.add('prefs $diet ${(allergies.toList()..sort()).join(',')}'
+        '${dietChanged ? '' : ' (régime inchangé)'}'
         '${allergiesChanged ? '' : ' (allergies inchangées)'}');
-    prefs = UserPreferences(regime: regime, allergies: allergies);
+    prefs = UserPreferences(diet: diet, allergies: allergies);
     return user != null;
   }
 
@@ -339,14 +339,14 @@ void main() {
     test('codes affichés avec leurs libellés', () async {
       final api = _FakeApi(user: User(email: 'ana@b.fr'))
         ..prefs = const UserPreferences(
-            regime: 'vegetarian', allergies: {'gluten', 'nuts'});
+            diet: 'vegetarian', allergies: {'gluten', 'nuts'});
       final c = ProfileController(api: api);
       await c.load();
 
       expect(c.displayPreferences.map((p) => p.value),
           ['Végétarien', 'Gluten, Fruits à coque']);
       expect(c.profileTag, 'Végétarien');
-      expect(c.currentEdit.regime, 'vegetarian');
+      expect(c.currentEdit.diet, 'vegetarian');
       expect(c.currentEdit.allergies, {'gluten', 'nuts'});
       c.dispose();
     });
@@ -371,7 +371,7 @@ void main() {
       final ok = await c.saveProfile((
         prenom: 'Ana',
         nom: '',
-        regime: 'vegan',
+        diet: 'vegan',
         allergies: {'soy'},
         preferencesKnown: true,
       ), initial: c.currentEdit);
@@ -382,7 +382,7 @@ void main() {
       await c.saveProfile((
         prenom: 'Anna',
         nom: 'Lopez',
-        regime: null,
+        diet: null,
         allergies: <String>{},
         preferencesKnown: true,
       ), initial: c.currentEdit);
@@ -397,7 +397,7 @@ void main() {
     ProfileEdit renamed(ProfileEdit from) => (
           prenom: 'Anna',
           nom: from.nom,
-          regime: from.regime,
+          diet: from.diet,
           allergies: from.allergies,
           preferencesKnown: from.preferencesKnown,
         );
@@ -405,7 +405,7 @@ void main() {
     test('prénom seul : régime et allergies ne sont pas renvoyés', () async {
       final api = _FakeApi(user: User(email: 'ana@b.fr', prenom: 'Ana'))
         ..prefs =
-            const UserPreferences(regime: 'vegetarian', allergies: {'gluten'});
+            const UserPreferences(diet: 'vegetarian', allergies: {'gluten'});
       final c = ProfileController(api: api);
       await c.load();
 
@@ -473,10 +473,10 @@ void main() {
       final c = ProfileController(api: api);
       await c.load();
       final initial = c.currentEdit;
-      ProfileEdit edit(String? regime, Set<String> allergies) => (
+      ProfileEdit edit(String? diet, Set<String> allergies) => (
             prenom: initial.prenom,
             nom: initial.nom,
-            regime: regime,
+            diet: diet,
             allergies: allergies,
             preferencesKnown: true,
           );

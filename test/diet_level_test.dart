@@ -180,9 +180,9 @@ void main() {
     final salad = _r('v', diets: 'vegan');
     final all = [steak, fish, omelette, salad];
 
-    List<String> recos(String regime) => buildRecommendedRecipes(
+    List<String> recos(String diet) => buildRecommendedRecipes(
           all,
-          UserPreferences(regime: regime),
+          UserPreferences(diet: diet),
         ).map((r) => r.id).toList();
 
     test('végétarien', () => expect(recos('vegetarian'), ['o', 'v']));

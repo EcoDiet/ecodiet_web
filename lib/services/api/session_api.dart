@@ -483,22 +483,22 @@ mixin _SessionApi on _ApiCore {
     // Compte changé entre-temps : la copie serait celle d'un autre.
     final local =
         _currentUser?.userId == id ? await _readLocalPreferences() : null;
-    if (local != null) return _preferencesOf(local.regime, local.allergies);
+    if (local != null) return _preferencesOf(local.diet, local.allergies);
     throw const AccountException(
         'Préférences indisponibles : vérifie ta connexion.');
   }
 
   /// Allergies en liste (`text[]`) ou en chaîne « a,b » : les deux formes
   /// existent dans les données.
-  static UserPreferences _preferencesOf(Object? regime, Object? allergies) {
+  static UserPreferences _preferencesOf(Object? diet, Object? allergies) {
     final parts = allergies is List ? allergies : [allergies ?? ''];
     final codes = {
       for (final part in parts)
         for (final code in '$part'.split(RegExp(r'[,;/|]')))
           if (code.trim().isNotEmpty) code.trim(),
     };
-    final r = (regime ?? '').toString().trim();
-    return UserPreferences(regime: r.isEmpty ? null : r, allergies: codes);
+    final r = (diet ?? '').toString().trim();
+    return UserPreferences(diet: r.isEmpty ? null : r, allergies: codes);
   }
 
   /// Enregistre le régime et les allergies (codes des options d'inscription,
@@ -506,19 +506,19 @@ mixin _SessionApi on _ApiCore {
   /// `utilisateurs`, puis dans la copie de l'appareil. Faux si Supabase n'a
   /// pas pris la modification : la copie reste alors celle d'avant.
   ///
-  /// [regimeChanged] ou [allergiesChanged] faux : cette valeur n'est pas
+  /// [dietChanged] ou [allergiesChanged] faux : cette valeur n'est pas
   /// envoyée. Elle vient peut-être d'une vieille copie de l'appareil, et
   /// effacerait ce qui a été ajouté ailleurs.
   Future<bool> saveUserPreferences({
-    required String? regime,
+    required String? diet,
     required Set<String> allergies,
-    bool regimeChanged = true,
+    bool dietChanged = true,
     bool allergiesChanged = true,
   }) async {
     final id = _currentUser?.userId;
     if (id == null || id != supabaseUserId) return false;
     final saved = await _updateSupabaseProfile({
-      if (regimeChanged) 'regime': regime,
+      if (dietChanged) 'regime': diet,
       if (allergiesChanged) 'allergies': allergies.toList()..sort(),
     });
     if (!saved) return false;
@@ -527,7 +527,7 @@ mixin _SessionApi on _ApiCore {
     await _keepPreferences(
         id,
         UserPreferences(
-          regime: regimeChanged || kept == null ? regime : kept.regime,
+          diet: dietChanged || kept == null ? diet : kept.diet,
           allergies: allergiesChanged || kept == null
               ? allergies
               : kept.allergies.toSet(),
@@ -547,7 +547,7 @@ mixin _SessionApi on _ApiCore {
       await _storage.write(
         key: key,
         value: jsonEncode({
-          'regime': preferences.regime,
+          'regime': preferences.diet,
           'allergies': preferences.allergies.toList()..sort(),
         }),
       );
@@ -559,7 +559,7 @@ mixin _SessionApi on _ApiCore {
     }
   }
 
-  Future<({String? regime, List<String> allergies})?>
+  Future<({String? diet, List<String> allergies})?>
       _readLocalPreferences() async {
     if (_currentUser == null) return null;
     try {
@@ -567,10 +567,10 @@ mixin _SessionApi on _ApiCore {
       if (raw == null || raw.trim().isEmpty) return null;
       final decoded = jsonDecode(raw);
       if (decoded is! Map) return null;
-      final regime = decoded['regime']?.toString();
+      final diet = decoded['regime']?.toString();
       final allergies = decoded['allergies'];
       return (
-        regime: (regime == null || regime.isEmpty) ? null : regime,
+        diet: (diet == null || diet.isEmpty) ? null : diet,
         allergies: allergies is List
             ? allergies.map((e) => '$e').toList()
             : <String>[],

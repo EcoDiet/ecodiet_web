@@ -51,10 +51,10 @@ class UserFolder {
 /// l'inscription : régime (`vegetarian`…) et allergies (`gluten`, `nuts`…).
 class UserPreferences {
   /// Régime, ou `null` sans contrainte.
-  final String? regime;
+  final String? diet;
   final Set<String> allergies;
 
-  const UserPreferences({this.regime, this.allergies = const {}});
+  const UserPreferences({this.diet, this.allergies = const {}});
 
-  bool get isEmpty => regime == null && allergies.isEmpty;
+  bool get isEmpty => diet == null && allergies.isEmpty;
 }
