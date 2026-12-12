@@ -35,7 +35,7 @@ Les deux lisent l'adresse, la clé publique et le compte de test dans `.claude/b
 
 ## Conventions de code
 
-Elles valent pour tout code nouveau ou modifié. Le code existant ne les suit pas encore partout : ne pas le mettre en conformité au passage, mais dans un commit à part, avec accord.
+Elles valent pour tout code nouveau ou modifié. Le vocabulaire est appliqué partout ; la structure et les erreurs, pas encore : ne pas mettre le code existant en conformité au passage, mais dans un commit à part, avec accord.
 
 ### Vocabulaire : une idée, un mot
 
@@ -43,23 +43,33 @@ Noms de classes, fonctions, variables et fichiers en **anglais**. Restent en fra
 
 | Idée | Mot du code | À ne plus introduire |
 |---|---|---|
-| recette | `recipe` | `recette` |
+| recette | `recipe` ; `RecipePreview` (vignette), `RecipeDetails` (fiche complète) | `recette` |
 | dossier, favori | `folder`, `favorite` | |
 | régime | `diet` | `regime` |
 | allergène | `allergen` | `allergene` |
 | auteur | `author` | `auteur` |
-| étape | `step` | `etape` |
-| durée | `duration` (`durationMinutes`) | `duree`, `dureeMinute` |
+| étape | `step` | `etape`, `instruction` |
+| durée | `duration` (`durationMinutes`), `timeBin` (tranche de durée) | `duree`, `dureeMinute`, `temps` |
 | titre | `title` | `titre` |
-| ustensile | `utensil` | `equipement` |
+| ustensile | `utensil` | `equipement`, `equipment` |
 | type de plat | `dishType` | `typePlat` |
 | objectif | `goal` | `objectif` |
 | goûts | `taste` | |
-| avis (note et commentaire) | `review` | |
+| avis (note et commentaire) | `review` ; `rating`, `ratingCount` (note), `comment`, `commentCount` (commentaire) | `note` (au sens de `rating`), `commentaire` |
+| libellé | `label` | `libelle` |
+| date de publication | `createdAt` | `creeLe` |
+| compte officiel | `official` | `officiel` |
+| santé, carbone | `health`, `carbon` | `sante`, `carbone` |
+| pertinence | `relevance` | `pertinence` |
 | saison | `season` | `saison` |
 | nom, prénom | `lastName`, `firstName` | `nom`, `prenom` |
 | pseudo, portions, occasion | `pseudo`, `portions`, `occasion` | `username`, `servings` |
 | photo | `photo` (fichier ou chemin), `imageUrl` (adresse prête à afficher) | |
+
+Exceptions :
+
+- les constantes de `Micronutrient` (`vitamineC`, `cuivre`…) sont aussi les clés lues dans `assets/data/` : ne pas les traduire ;
+- `RecipeDisplayModel.category` est le type de plat, et `RecipeFilters.diets` mélange régimes et types de plat (`isDietLabel` les sépare) : noms anciens, à revoir avec le découpage des pages.
 
 Idée absente du tableau : chercher d'abord le mot déjà employé dans `lib/`, puis l'ajouter ici.
 
