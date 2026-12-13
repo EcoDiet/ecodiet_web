@@ -11,7 +11,6 @@ void main() {
         home: QuizPage(
           id: '1',
           title: 'Quiz Test',
-          description: 'This is a test quiz',
         ),
       ),
     );

@@ -196,8 +196,7 @@ void main() {
         await tester.pumpAndSettle();
 
         await _tap(tester, find.text('Gratin de chou'));
-        expect(find.text('page /recipe {id: r1, title: Gratin de chou}'),
-            findsOneWidget);
+        expect(find.text('page /recipe {id: r1}'), findsOneWidget);
       });
 
       testWidgets('mes recettes défilées : rien ne dépasse de la partie',

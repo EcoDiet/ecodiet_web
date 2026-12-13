@@ -38,7 +38,6 @@ final Map<String, WidgetBuilder> appRoutes = {
     return QuizPage(
       id: args?['id'] as String?,
       title: args?['title'] as String?,
-      description: args?['description'] as String?,
     );
   },
   '/folder': (context) {

@@ -9,7 +9,6 @@ import '../../models/recipe_display.dart';
 void openRecipe(BuildContext context, RecipeDisplayModel recipe) {
   Navigator.pushNamed(context, '/recipe', arguments: {
     'id': recipe.id,
-    'title': recipe.title,
     'description': recipe.category,
   });
 }

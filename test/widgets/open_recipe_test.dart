@@ -42,8 +42,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('fiche'), findsOneWidget);
-      expect(received,
-          {'id': 'r1', 'title': 'Curry', 'description': 'plat principal'});
+      expect(received, {'id': 'r1', 'description': 'plat principal'});
       // La fiche s'ouvre par-dessus : on revient à la carte.
       tester.state<NavigatorState>(find.byType(Navigator)).pop();
       await tester.pumpAndSettle();

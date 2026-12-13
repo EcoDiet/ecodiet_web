@@ -6,7 +6,6 @@ import 'quiz_controller.dart';
 class QuizPage extends StatefulWidget {
   final String? id;
   final String? title;
-  final String? description;
 
   /// Injectable pour les tests ; il porte alors son propre identifiant.
   final QuizController? controller;
@@ -15,7 +14,6 @@ class QuizPage extends StatefulWidget {
     super.key,
     this.id,
     this.title,
-    this.description,
     this.controller,
   });
 

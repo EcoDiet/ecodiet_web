@@ -18,7 +18,6 @@ class QuizCard extends StatelessWidget {
     void open() => Navigator.pushNamed(context, '/quiz', arguments: {
           'id': quiz.id,
           'title': quiz.title,
-          'description': quiz.description,
         });
     return Semantics(
       label: 'Quiz : ${quiz.title}',

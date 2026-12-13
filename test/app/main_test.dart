@@ -195,8 +195,8 @@ void main() {
   group('adresses et arguments', () {
     testWidgets('/recipe : la recette demandée', (tester) async {
       await _launch(tester);
-      await _go(tester, '/recipe',
-          {'id': 'r1', 'title': 'Nouilles', 'description': 'plat principal'});
+      await _go(
+          tester, '/recipe', {'id': 'r1', 'description': 'plat principal'});
       final page = tester.widget<RecipeInfosPage>(find.byType(RecipeInfosPage));
       expect((page.id, page.description), ('r1', 'plat principal'));
       expect(find.text('Nouilles sautées'), findsWidgets);

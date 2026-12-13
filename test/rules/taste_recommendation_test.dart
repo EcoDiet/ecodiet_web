@@ -110,11 +110,9 @@ void main() {
       expect(ranked.recipes.last.id, 'gratin');
     });
 
-    test('donne la raison de chaque recommandation', () {
+    test('donne aussi les préférences par ingrédient', () {
       final ranked =
           rankRecommendations([curry, salad], profile, catalog: catalog);
-      expect(recommendationReason(ranked.reasons['curry']), 'Lait de coco');
-      expect(ranked.reasons['salade'], isNull);
       expect(ranked.preferences, isNotEmpty);
     });
 
@@ -129,7 +127,6 @@ void main() {
       expect(ids[1], 'dhal'); // position réservée à une recette déjà aimée
       expect(ids.last, 'gratin');
       expect(ids.toSet(), {'salade', 'gratin', 'curry', 'soupe', 'dhal'});
-      expect(ranked.alreadyLiked, {'dhal'});
       // Les nouvelles restent triées par goûts : curry et soupe avant salade.
       final fresh = ids.where((id) => id != 'dhal' && id != 'gratin').toList();
       expect(fresh.last, 'salade');

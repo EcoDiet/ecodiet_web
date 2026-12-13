@@ -386,7 +386,7 @@ void main() {
     expect(find.text(_published), findsOneWidget);
     expect(find.text('Fiche recette'), findsOneWidget);
     expect(opened.toSet().single, isA<Map<String, String>>());
-    expect(opened.first, {'id': 'r42', 'title': 'Curry de lentilles'});
+    expect(opened.first, {'id': 'r42'});
 
     // La fiche remplace le formulaire : retour à l'accueil, pas au formulaire.
     tester.state<NavigatorState>(find.byType(Navigator)).pop();
@@ -433,7 +433,7 @@ void main() {
     publisher.answers.single.complete('r42');
     await tester.pumpAndSettle();
     expect(find.text('Fiche recette'), findsOneWidget);
-    expect(opened.first, {'id': 'r42', 'title': 'Curry de lentilles'});
+    expect(opened.first, {'id': 'r42'});
   });
 
   testWidgets('refus du serveur : message, saisie gardée, nouvel essai',

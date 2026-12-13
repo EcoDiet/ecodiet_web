@@ -74,7 +74,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
       const SnackBar(content: Text('Recette publiée !')),
     );
     Navigator.pushReplacementNamed(context, '/recipe',
-        arguments: {'id': recipe.id, 'title': recipe.title});
+        arguments: {'id': recipe.id});
   }
 
   @override

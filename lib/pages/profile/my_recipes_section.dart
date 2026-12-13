@@ -167,7 +167,7 @@ class _PublishedRecipeCard extends StatelessWidget {
     return AppCard(
       padding: EdgeInsets.zero,
       onTap: () => Navigator.pushNamed(context, '/recipe',
-          arguments: {'id': recipe.recipeId, 'title': recipe.title}),
+          arguments: {'id': recipe.recipeId}),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

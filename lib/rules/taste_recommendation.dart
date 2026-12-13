@@ -147,22 +147,14 @@ double recommendationScore(
       penalty;
 }
 
-/// Résultat du classement : recettes triées et raisons par recette.
+/// Résultat du classement : recettes triées et préférences par ingrédient.
 class Recommendations {
   final List<RecipeDisplayModel> recipes;
   final List<IngredientPreference> preferences;
 
-  /// Recette → ingrédients aimés qu'elle contient (pour « Pourquoi ? »).
-  final Map<String, List<IngredientPreference>> reasons;
-
-  /// Recettes déjà aimées au swipe (ça me tente ou coup de cœur).
-  final Set<String> alreadyLiked;
-
   const Recommendations({
     required this.recipes,
     this.preferences = const [],
-    this.reasons = const {},
-    this.alreadyLiked = const {},
   });
 }
 
@@ -229,18 +221,6 @@ Recommendations rankRecommendations(
       return byScore != 0 ? byScore : a.i.compareTo(b.i);
     });
 
-  final reasons = <String, List<IngredientPreference>>{};
-  for (final s in scored) {
-    final liked = tasteIngredients(s.recipe)
-        .keys
-        .map((k) => prefsByKey[k])
-        .whereType<IngredientPreference>()
-        .where((p) => p.score > 0)
-        .toList()
-      ..sort((a, b) => b.score.compareTo(a.score));
-    if (liked.isNotEmpty) reasons[s.recipe.id] = liked.take(2).toList();
-  }
-
   // Nouvelles d'après les goûts, entrecoupées de recettes déjà aimées ; les
   // rejetées restent à la fin.
   final fresh = <RecipeDisplayModel>[];
@@ -261,13 +241,5 @@ Recommendations rankRecommendations(
   return Recommendations(
     recipes: [...mixRecommendations(fresh, liked), ...rejected],
     preferences: prefs,
-    reasons: reasons,
-    alreadyLiked: {for (final r in liked) r.id},
   );
-}
-
-/// Phrase courte « pourquoi cette recette » : « Lentilles, Lait de coco ».
-String? recommendationReason(List<IngredientPreference>? reasons) {
-  if (reasons == null || reasons.isEmpty) return null;
-  return reasons.map((p) => p.label).join(', ');
 }

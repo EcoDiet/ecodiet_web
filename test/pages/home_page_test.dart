@@ -185,14 +185,12 @@ void main() {
           (tester) async {
         await _open(tester, _account(), size);
         await _tap(tester, find.byType(RecipeCard).first);
-        expect(find.textContaining('page /recipe {id: r1, title: Recette 1'),
+        expect(find.textContaining('page /recipe {id: r1, description: '),
             findsOneWidget);
         await _back(tester);
 
         await _tap(tester, find.text('Les saisons'));
-        expect(
-            find.text('page /quiz '
-                '{id: 7, title: Les saisons, description: Quel mois ?}'),
+        expect(find.text('page /quiz {id: 7, title: Les saisons}'),
             findsOneWidget);
         await _back(tester);
 
