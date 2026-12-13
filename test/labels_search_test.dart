@@ -1,4 +1,5 @@
-import 'package:eco_diet_v0/models/home_models.dart';
+import 'package:eco_diet_v0/models/recipe_display.dart';
+import 'package:eco_diet_v0/models/recipe_filters.dart';
 import 'package:eco_diet_v0/services/recipe_filtering.dart';
 import 'package:eco_diet_v0/utils/text_labels.dart';
 import 'package:flutter_test/flutter_test.dart';

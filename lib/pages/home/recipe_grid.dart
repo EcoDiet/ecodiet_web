@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../models/home_models.dart';
+import '../../models/recipe_display.dart';
 import '../../utils/app_style.dart';
 import 'recipe_card.dart';
 

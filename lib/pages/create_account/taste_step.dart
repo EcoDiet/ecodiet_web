@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../models/home_models.dart';
+import '../../models/recipe_display.dart';
 import '../../services/taste_logic.dart';
 import '../../services/taste_recommendation.dart';
 import '../../utils/app_colors.dart';

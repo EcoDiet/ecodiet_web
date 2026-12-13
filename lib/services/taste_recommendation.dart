@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import '../models/home_models.dart';
+import '../models/recipe_display.dart';
 import '../models/taste_profile.dart';
 import 'taste_logic.dart';
 

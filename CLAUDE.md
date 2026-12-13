@@ -94,7 +94,7 @@ Style « Doux », choisi le 12/12/2026 ; pages faites : profil, accueil, « Voir
 - Pièces, dans `lib/widgets/` : `AppButton` (`primary`, `secondary`, `quiet`, `danger`, `onDark`), `AppIconButton`, `AppCard`, `AppListCard` et `AppListRow`, `SectionTitle`, `AppPill` (verte, `strong`, `neutral`, `orange`, `red`), `AppEmptyState`, `AppTextField`, `AppSearchField`, `AppMessageField` (texte à publier), `RemovableChip`, `CardCarousel`, `AppMenuButton` (menu « … »), `AppDialog`, `showAppSheet`, `showAppMessage`. Tests : `test/common_widgets_test.dart`.
 - **Règle** : une page refaite ou nouvelle prend ces pièces et ces réglages, jamais de taille de texte, de couleur ni d'arrondi écrits à la main. Il manque une pièce : la créer dans `lib/widgets/`, avec son test.
 - Une seule version d'une pièce pour téléphone et ordinateur ; elle s'adapte à la largeur reçue (`LayoutBuilder`).
-- Les pages pas encore refaites gardent leur style : ne pas les convertir au passage, ni toucher au thème de `main.dart`, sans accord.
+- Les pages pas encore refaites gardent leur style : ne pas les convertir au passage, ni toucher au thème (`lib/app/app_theme.dart`), sans accord.
 
 ### Erreurs
 
@@ -122,12 +122,14 @@ Consignes au relecteur : lecture seule (ni modification, ni commit, ni opératio
 |---|---|
 | Accès aux données | `EcoDietApi()` (`lib/services/ecodiet_api.dart`), découpé par domaine dans `lib/services/api/` (fichiers `part`). Les tests le remplacent par `_FakeApi implements EcoDietApi` : retirer une méthode de l'API oblige à mettre à jour ces fausses API. |
 | Allergies, régimes, filtres, tri | `lib/services/recipe_filtering.dart` (`isRecipeAllowed`, `allergyKeywords`, `DietLevel`) |
-| Goûts et recommandations | `lib/services/taste_logic.dart`, `lib/services/taste_recommendation.dart` |
+| Goûts et recommandations | `lib/services/taste_logic.dart`, `lib/services/taste_recommendation.dart` ; cartes à swiper et enregistrement des votes : `lib/services/taste_session.dart` |
 | Scores | `carbon_calculator`, `season_calendar`, `nutrition_calculator`, `micronutrients`, `goal_fit` dans `lib/services/` ; données dans `assets/data/`, générées par `scripts/*_mapping.py` |
 | Normalisation des ingrédients pour les scores | `lib/services/ingredient_text.dart`, copie de `scripts/texte_ingredient.py` : modifier les deux côtés |
 | Libellés affichés | `lib/utils/text_labels.dart` (« Végan » partout) |
 | Couleurs, textes, arrondis, espaces | `lib/utils/app_colors.dart`, `lib/utils/app_style.dart` |
-| Modèle d'une carte de recette | `RecipeDisplayModel` (`lib/models/home_models.dart`) |
+| Modèle d'une carte de recette | `RecipeDisplayModel` (`lib/models/recipe_display.dart`) ; filtres et tri choisis : `lib/models/recipe_filters.dart` |
+| Adresse des photos de recettes | `recipeImageUrl` (`lib/utils/recipe_image.dart`) |
+| Adresses des pages, thème, onglets | `lib/app/` (`app_routes`, `app_theme`, `main_tabs_page`) |
 | Favoris affichés | `FavoritesService` ; enregistrement par `EcoDietApi.toggleFavorite` (appareil et table `user_state`) |
 | Préférences (régime, allergies), nom, objectif | table `utilisateurs` |
 | Schéma de la base | `supabase/migrations/` (RLS partout) |

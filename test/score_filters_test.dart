@@ -1,6 +1,7 @@
 import 'package:eco_diet_v0/pages/home/filter_panel.dart'
     show gradeRangeLabel, minRatingLabel;
-import 'package:eco_diet_v0/models/home_models.dart';
+import 'package:eco_diet_v0/models/recipe_display.dart';
+import 'package:eco_diet_v0/models/recipe_filters.dart';
 import 'package:eco_diet_v0/services/recipe_filtering.dart';
 import 'package:eco_diet_v0/services/carbon_calculator.dart';
 import 'package:eco_diet_v0/services/goal_fit.dart';

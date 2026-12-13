@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../services/ecodiet_api.dart' show recipeImageUrl;
+import '../../utils/recipe_image.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
 import '../../widgets/app_button.dart';

@@ -1,7 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../../models/home_models.dart';
+import '../../models/recipe_display.dart';
 import 'folder_controller.dart' show recipeCountLong;
 import '../../utils/text_labels.dart';
 import '../../utils/app_colors.dart';

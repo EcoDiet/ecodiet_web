@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../services/carbon_calculator.dart';
 import '../../services/goal_fit.dart';
 import '../../services/nutrition_calculator.dart';
-import '../../models/home_models.dart';
+import '../../models/recipe_filters.dart';
 import '../../services/recipe_filtering.dart' show isDietLabel;
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';

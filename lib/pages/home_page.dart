@@ -4,7 +4,7 @@ import '../utils/responsive.dart';
 import 'all_recipes_page.dart';
 import 'home/filter_panel.dart';
 import 'home/home_controller.dart';
-import '../models/home_models.dart';
+import '../models/recipe_filters.dart';
 import 'home/home_header.dart';
 import 'home/home_sections.dart';
 import 'profile/public_profile_editor.dart';
@@ -14,8 +14,6 @@ import '../services/review_service.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_style.dart';
 import '../widgets/app_empty_state.dart';
-
-export '../models/home_models.dart';
 
 class HomePage extends StatefulWidget {
   /// `controller` permet d'injecter un état préparé (tests) ; sinon la page

@@ -12,7 +12,7 @@ import '../widgets/cover_network_image.dart';
 import '../widgets/health_badge.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/season_badge.dart';
-import '../models/home_models.dart';
+import '../models/recipe_display.dart';
 import 'home/recipe_card.dart' show GoalFitPill;
 import '../utils/text_labels.dart';
 import '../utils/app_colors.dart';

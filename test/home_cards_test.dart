@@ -1,4 +1,5 @@
-import 'package:eco_diet_v0/models/home_models.dart';
+import 'package:eco_diet_v0/models/recipe_display.dart';
+import 'package:eco_diet_v0/models/quiz.dart';
 import 'package:eco_diet_v0/pages/home/quiz_card.dart';
 import 'package:eco_diet_v0/pages/home/recipe_card.dart';
 import 'package:flutter/material.dart';

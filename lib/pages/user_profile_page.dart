@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/ecodiet_api.dart';
 import '../services/social_service.dart';
 import '../widgets/profile_avatar.dart';
-import '../models/home_models.dart';
+import '../models/recipe_display.dart';
 import '../models/recipe.dart' show RecipePreview;
 import 'home/recipe_card.dart';
 import 'profile/public_profile_editor.dart';

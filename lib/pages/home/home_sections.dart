@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../models/home_models.dart';
+import '../../models/recipe_display.dart';
+import '../../models/quiz.dart';
 import '../../services/taste_recommendation.dart'
     show IngredientPreference, topIngredients;
 import '../../utils/app_style.dart';

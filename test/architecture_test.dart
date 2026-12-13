@@ -75,11 +75,11 @@ void main() {
           isEmpty);
     });
 
-    test('1. services, modèles, outils et pièces n\'importent aucune page', () {
+    test('1. services, modèles, outils et pièces : ni page, ni app/', () {
       _expectOnly(
         _shortLinks(_links.where((l) =>
             _isIn(l.from, ['services', 'models', 'utils', 'widgets']) &&
-            _isIn(l.to, ['pages']))),
+            _isIn(l.to, ['pages', 'app']))),
         {},
       );
     });
@@ -89,7 +89,7 @@ void main() {
         _shortLinks(_links.where((l) =>
             _isIn(l.from, ['models']) &&
             l.to == 'lib/services/ecodiet_api.dart')),
-        {'models/home_models → services/ecodiet_api'},
+        {},
       );
     });
 
@@ -114,10 +114,7 @@ void main() {
     test('4. aucun contrôleur n\'importe une page', () {
       _expectOnly(
         _shortLinks(_links.where(_isControllerToPage)),
-        {
-          'pages/create_account/create_account_controller → '
-              'pages/taste_swipe_page',
-        },
+        {},
       );
     });
 

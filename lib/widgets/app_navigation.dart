@@ -10,7 +10,7 @@ import '../utils/app_colors.dart';
 /// à côté des icônes ; en dessous, elle est repliée (nom en petit dessous).
 const double kWideSidebarBreakpoint = 1100;
 
-/// Onglet affiché par l'écran principal (`MyHomePage`) : 0 Accueil, 1 Fil,
+/// Onglet affiché par l'écran principal (`MainTabsPage`) : 0 Accueil, 1 Fil,
 /// 2 Favoris, 3 Profil. Partagé avec la barre de navigation.
 final ValueNotifier<int> currentTab = ValueNotifier<int>(0);
 

@@ -1,6 +1,8 @@
 // Modèles de quiz lus dans Supabase (tables quiz, quiz_question et
 // quiz_option). Le score est seulement enregistré (saveQuizScore).
 
+import 'package:flutter/material.dart';
+
 /// Modèle représentant un quiz
 class Quiz {
   final int? quizId;
@@ -90,4 +92,21 @@ class QuizOption {
       orderIndex: map['order_index'] as int? ?? 0,
     );
   }
+}
+
+/// Quiz tel que la carte de l'accueil l'affiche (avec icône).
+class QuizPreview {
+  final String id;
+  final String title;
+  final String description;
+  final String? imageUrl;
+  final IconData icon;
+
+  QuizPreview({
+    required this.id,
+    required this.title,
+    required this.description,
+    this.imageUrl,
+    this.icon = Icons.quiz_outlined,
+  });
 }

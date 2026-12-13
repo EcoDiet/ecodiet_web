@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../../models/home_models.dart';
+import '../../models/recipe_display.dart';
 import '../../models/recipe.dart';
 import '../../services/ecodiet_api.dart';
 import '../../services/favorites_service.dart';

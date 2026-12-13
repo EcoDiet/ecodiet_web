@@ -21,7 +21,7 @@ L'utilisateur n'est pas développeur : lui expliquer en français simple, avec d
 |---|---|---|---|---|
 | 0 | Préalables | 1 | non | **fait** (13/12/2026) |
 | 1 | Filet de sécurité | 2 | non | **fait** (13/12/2026) |
-| 2 | Logique à sa place | 1 | oui | à faire |
+| 2 | Logique à sa place | 1 | oui | **fait** (13/12/2026) |
 | 3 | Grand déplacement | 1 | oui | à faire |
 | 4 | Pièces partagées | 1 | oui | à faire |
 | 5 | Contrôleurs du fil, du profil d'un membre et du quiz | 3 | oui, pour chacun | à faire |
@@ -34,16 +34,16 @@ L'utilisateur n'est pas développeur : lui expliquer en français simple, avec d
 | Indicateur | Départ | Maintenant | Objectif |
 |---|---|---|---|
 | Tests réussis (ignorés) | 818 (5) | 939 (5) | aucun perdu |
-| Code exécuté par les tests (`flutter test --coverage`) | 89,4 % | 96,9 % | 92 % |
+| Code exécuté par les tests (`flutter test --coverage`) | 89,4 % | 97,0 % | 92 % |
 | `quiz_page` / `feed_page` / `user_profile_page` | 9 / 38 / 56 % | 99 / 97 / 100 % | 75 % |
-| `main.dart` / `login_page` | 33 / 64 % | 88 / 99 % | 75 % |
+| `main.dart` / `login_page` | 33 / 64 % | 77 / 100 % | 75 % |
 | Pages hors de leur dossier | 12 | 12 | 0 |
 | Liens entre dossiers d'écrans | 21 | 21 | 5 |
-| Contrôleurs qui importent une page | 1 | 1 | 0 |
-| Modèles qui importent un service d'accès aux données | 1 | 1 | 0 |
+| Contrôleurs qui importent une page | 1 | 0 | 0 |
+| Modèles qui importent un service d'accès aux données | 1 | 0 | 0 |
 | Cycles d'imports | 1, admis | 1, admis | 1, admis |
 | Fichiers de test à plat | 61 | 66 | 2 ou 3 |
-| `CLAUDE.md` | 1 655 mots | inchangé | environ 1 000 |
+| `CLAUDE.md` | 1 655 mots | environ 40 de plus | environ 1 000 |
 
 ## Architecture visée
 
@@ -83,7 +83,7 @@ Figer le comportement actuel. **`lib/` ne change pas.** Si un défaut apparaît,
 - **Session 2, garde-fous (faite)** :
   - `test/data/ingredients_attendus.json` : 366 lignes d'ingrédients et leurs résultats, écrits par `scripts/echantillon_ingredients.py` à partir des scripts Python. `ingredient_rules_parity_test` les compare à l'app partout (texte, saison, carbone) ; la comparaison sur toute la base reste, ignorée sans `BDD/`. `nutrition_mapping.py` ne classe aucune ligne : rien à comparer pour lui.
   - `test/architecture_test.dart` lit `lib/` et la documentation, et contrôle :
-    1. `services/`, `models/`, `utils/` et `widgets/` n'importent jamais `pages/` ;
+    1. `services/`, `models/`, `utils/` et `widgets/` n'importent jamais `pages/`, ni `app/` (ajouté à l'étape 2) ;
     2. `models/` n'importe pas `ecodiet_api` ;
     3. `Supabase.instance` seulement dans `main.dart`, `supabase_flutter` seulement dans `services/` et `main.dart` ;
     4. aucun `*_controller.dart` n'importe un `*_page.dart` ;
@@ -95,15 +95,16 @@ Figer le comportement actuel. **`lib/` ne change pas.** Si un défaut apparaît,
 
 Terminé quand : quiz et fil à 70 % au moins, tous les tests verts, `git diff` vide sur `lib/`.
 
-### 2. Logique à sa place
+### 2. Logique à sa place : fait
 
 - `taste_swipe_page.dart` (`SwipeSession`, `loadSwipeSession`, `saveSwipeResult`) → `services/taste_session.dart`.
 - `ecodiet_api.dart` (`recipeImageUrl`, `recipeImageBaseUrl`, `kMarmitonImageBaseUrl`) → `utils/recipe_image.dart`.
-- `home_models.dart` → `models/recipe_display.dart` (`RecipeDisplayModel`) et `models/recipe_filters.dart` (filtres et tri) ; `QuizPreview` → `models/quiz.dart`.
-- `main.dart` → `app/app_routes.dart`, `app/app_theme.dart` (thème identique, seulement déplacé) et `app/main_tabs_page.dart` (`MyHomePage`, nom à clarifier).
-- Code mort : `HomeController.recommendationReasonFor` avec `_reasons` et `_alreadyLiked`, `HomeController.isLoggedIn`, `QuizPage.description`, argument `title` envoyé à `/recipe`, commentaire orphelin avant `_logIgnored`. Vérifier chacun avant de le retirer.
+- `home_models.dart` → `models/recipe_display.dart` (`RecipeDisplayModel`) et `models/recipe_filters.dart` (filtres et tri) ; `QuizPreview` → `models/quiz.dart`. `home_page.dart` ne réexporte plus ces modèles.
+- `main.dart` → `app/app_routes.dart` (`appRoutes`, `directRoutes`), `app/app_theme.dart` (`buildAppTheme`, thème identique) et `app/main_tabs_page.dart` (`MyHomePage` devient `MainTabsPage`). `main.dart` garde le démarrage, l'écran d'erreur et l'app, dont le choix de la première page et le lien `/reset_password`.
+- Code mort retiré : `HomeController.recommendationReasonFor` avec `_reasons` et `_alreadyLiked`, `HomeController.isLoggedIn`, commentaire orphelin avant `_logIgnored`.
+- Code sans effet mais **gardé**, car des tests s'en servent (à trancher à l'étape 6) : `QuizPage.description`, argument `title` envoyé à `/recipe`, et, depuis le retrait ci-dessus, `recommendationReason`, `Recommendations.reasons` et `Recommendations.alreadyLiked` (`taste_recommendation.dart`).
 
-Terminé quand : les exceptions 2 et 4 du test d'architecture sont vides.
+Les exceptions 2 et 4 du test d'architecture sont vides.
 
 ### 3. Grand déplacement
 
@@ -112,6 +113,8 @@ Déplacer avec `git mv`, **sans autre changement que les chemins**, en trois lot
 1. `lib/pages/` : chaque `x_page.dart` dans `x/` ; `taste_swipe_page` → `taste/`, `all_recipes_page` → `home/`.
 2. `lib/rules/` : `carbon_calculator`, `season_calendar`, `nutrition_calculator`, `micronutrients`, `goal_fit`, `ingredient_text`, `recipe_text`, `recipe_filtering`, `taste_logic`, `taste_recommendation`, `recipe_draft` ; `widgets/app_navigation` → `app/` ; `lib/assets/logo/` → `assets/logo/`.
 3. `test/` : `helpers/`, `pages/`, `rules/`, `services/`, `widgets/`. Les tests qui contrôlent tout le projet restent à la racine.
+
+À trancher avant le lot 2 : `profile_page` importe `app_navigation` (pour `currentTab`). Une fois celui-ci dans `app/`, une page importerait `app/`, à l'inverse du sens des dépendances.
 
 Chemins écrits en dur à suivre :
 
@@ -143,6 +146,7 @@ Une page par session, sur le modèle de `folder_controller.dart` : contrôleur s
 - `recipe_draft.dart` → `draft_ingredients.dart` (`RecipeDraft` est dans `recipe_publisher.dart`).
 - Doublons : ouverture d'une fiche (`feed_page`, `recipe_card`, `folder_widgets`, `my_recipes_section`), pluriels à la place de `countLabel` (`public_profile_card`, `user_profile_page`, `filter_panel`), tri par date (`catalog_api`).
 - Onglets : une seule définition, sans numéro écrit ailleurs.
+- Code sans effet gardé à l'étape 2 (voir sa liste) : le retirer demande de modifier des tests (`quiz_navigation_test`, `home_page_test`, `profile_page_test`, `publish_recipe_page_test`, `taste_recommendation_test`), donc l'accord de l'utilisateur.
 - Noms de tests trompeurs : `onboarding_test` (force du mot de passe), `supabase_account_test` (teste `EcoDietApi`).
 
 ### 7. Documentation
@@ -167,6 +171,7 @@ Comparer les écrans avant (étiquette `avant-chantier-architecture`) et après,
 | 13/12/2026 | Ne pas séparer allergies, régimes et filtres | Ils partagent le même index ; règle de sécurité |
 | 13/12/2026 | Garder le cycle API ↔ favoris | Il vide les favoris à la déconnexion ; le déplacer risquerait un oubli |
 | 13/12/2026 | Ne pas découper `session_api`, `app_navigation` ; ne pas ranger `scripts/` | Longs ou mêlés, mais cohérents |
+| 13/12/2026 | `MyHomePage` s'appelle `MainTabsPage` | Ne plus la confondre avec `HomePage`, la page d'accueil |
 | 13/12/2026 | Déplacer les options de l'inscription, alors que [CLEANUP.md](archives/CLEANUP.md) notait ce partage comme voulu | Utilisées aussi par le profil et la fiche : règle « plusieurs écrans » |
 
 ## Hors chantier
@@ -179,6 +184,7 @@ Défauts trouvés pendant l'audit, à corriger dans des commits séparés, avec 
 | Moyenne | Catalogue injoignable affiché comme du vide (« Ton fil est vide ») : `catalog_api.dart` renvoie une liste vide |
 | Moyenne | Session expirée en cours d'usage : un favori peut sembler enregistré (`_pushServerState` répond vrai). Déduit du code, non reproduit |
 | Moyenne | Changement de compte pendant un envoi refusé (`_commitNow`) : favoris du premier compte sous la clé du second. Déduit du code, non reproduit |
+| Moyenne | Coup de cœur perdu : quand le serveur l'a refusé, il attend dans le profil de goûts ; refaire une série de cartes avant le prochain passage à l'accueil l'efface (`saveSwipeResult`, `taste_session.dart`, ne garde que les refus de la nouvelle série). Existait avant le chantier, trouvé par la relecture de l'étape 2 |
 | Moyenne | `ingredientFilterLabel` recrée ses motifs à chaque appel (vitesse non mesurée) |
 | Basse | Erreur technique affichée : `session_api.dart` (4 messages), écran d'erreur de `main.dart` |
 | Basse | `login_page.dart` : `setState` avant le contrôle de `mounted` |
@@ -200,3 +206,4 @@ Défauts trouvés pendant l'audit, à corriger dans des commits séparés, avec 
 | 13/12/2026 | 0 | Point de retour, branche et ce fichier. 818 tests réussis, 5 ignorés, aucune alerte |
 | 13/12/2026 | 1, session 1 | 109 tests de plus sur le quiz, le fil, le profil d'un membre, la connexion et les adresses ; `lib/` inchangé, aucun test retiré. 27 défauts introduits exprès dans une copie : tous détectés, le dernier après un test ajouté. 927 tests réussis, 5 ignorés, aucune alerte |
 | 13/12/2026 | 1, session 2 | Échantillon de 366 ingrédients calculé par Python et test des 7 règles d'architecture : 12 tests de plus, `lib/` inchangé, aucun test retiré. Dans une copie, 21 violations ou exceptions inutiles introduites exprès : toutes détectées. 17 changements des règles d'ingrédients : 16 détectés, le dernier ne change aucun résultat. 19 003 lignes tirées au hasard : même résultat en Dart et en Python. Cinq défauts notés hors chantier. 939 tests réussis, 5 ignorés, aucune alerte |
+| 13/12/2026 | 2 | Code déplacé tel quel (comparé ligne à ligne), exceptions 2 et 4 vides, règle 1 étendue à `app/` ; aucun test retiré, tests modifiés seulement pour leurs imports et les règles d'architecture. `main.dart` : 334 → 185 lignes ; moins couvert, car il ne garde que le démarrage, dont la partie Supabase n'est pas testable. Compilation web réussie ; connexion et lien `/reset_password` vus à l'écran, sans compte. Relecture indépendante : aucun changement de comportement, un défaut plus ancien noté hors chantier. 939 tests réussis, 5 ignorés, aucune alerte |

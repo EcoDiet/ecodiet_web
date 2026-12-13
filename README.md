@@ -82,20 +82,21 @@ flutter test
 
 ```
 lib/
-├── main.dart              # Démarrage, configuration Supabase, thème, routes
+├── main.dart              # Démarrage, configuration Supabase, écran d'erreur
+├── app/                   # Adresses des pages, thème, écran à onglets
 ├── models/                # Recette, utilisateur, quiz, profil de goûts, modèles d'affichage
 ├── services/
 │   ├── ecodiet_api.dart   # Point d'entrée unique EcoDietApi() : configuration et état partagé
 │   ├── api/               # Ses domaines : session et profil, catalogue, favoris et dossiers, goûts, quiz
 │   ├── supabase_*.dart    # Accès au catalogue (REST) et aux comptes (client Supabase)
-│   ├── recipe_filtering.dart, taste_logic.dart, taste_recommendation.dart
+│   ├── recipe_filtering.dart, taste_logic.dart, taste_recommendation.dart, taste_session.dart
 │   │                      # Règles métier : filtres, allergies, régimes, tri, recommandations
 │   ├── carbon_calculator.dart, nutrition_calculator.dart, season_calendar.dart, goal_fit.dart
 │   │                      # Scores carbone, santé, saison, adéquation à l'objectif
 │   └── favorites_service.dart, review_service.dart, social_service.dart, recipe_publisher.dart
 ├── pages/                 # Écrans ; chaque dossier regroupe les morceaux d'un écran
 ├── widgets/               # Composants partagés (navigation, badges, images)
-└── utils/                 # Couleurs (app_colors), textes affichés, dates, journal, mise en page
+└── utils/                 # Couleurs (app_colors), textes affichés, dates, journal, mise en page, adresses des photos
 ```
 
 Règles de rangement :

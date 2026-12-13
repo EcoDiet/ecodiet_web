@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 
-import '../../models/quiz.dart' show Quiz;
+import '../../models/quiz.dart';
 import '../../models/recipe.dart';
 import '../../models/taste_profile.dart';
 import '../../models/user.dart' show UserPreferences;
@@ -11,7 +11,8 @@ import '../../services/goal_fit.dart';
 import '../../utils/app_log.dart';
 import '../../utils/text_labels.dart';
 import '../../services/taste_recommendation.dart';
-import '../../models/home_models.dart';
+import '../../models/recipe_display.dart';
+import '../../models/recipe_filters.dart';
 import '../../services/recipe_filtering.dart';
 
 /// Données brutes de l'accueil gardées en mémoire entre deux visites.
@@ -87,8 +88,6 @@ class HomeController extends ChangeNotifier {
   List<String> _ingredientOptionsFromRef = [];
   List<String> _dietOptionsFromRef = [];
   TasteProfile? _tasteProfile;
-  Map<String, List<IngredientPreference>> _reasons = const {};
-  Set<String> _alreadyLiked = const {};
   List<IngredientPreference> _ingredientPreferences = const [];
 
   String _searchQuery = '';
@@ -115,7 +114,6 @@ class HomeController extends ChangeNotifier {
   UserGoal? get goal => currentGoal.value;
   bool get hasActiveFilters => _filters.hasAny;
   int get activeFiltersCount => _filters.activeCount;
-  bool get isLoggedIn => _api.isLoggedIn;
 
   /// « Bonjour Ana 👋 », ou « Bonjour 👋 » hors session.
   String get greeting {
@@ -129,13 +127,6 @@ class HomeController extends ChangeNotifier {
   /// Ingrédients préférés (pourcentages), recalculés depuis les swipes.
   List<IngredientPreference> get ingredientPreferences =>
       _ingredientPreferences;
-
-  /// « Pourquoi cette recette » : « Déjà aimée » pour une recette aimée au
-  /// swipe, sinon les ingrédients aimés qu'elle contient.
-  String? recommendationReasonFor(String recipeId) =>
-      _alreadyLiked.contains(recipeId)
-          ? 'Déjà aimée'
-          : recommendationReason(_reasons[recipeId]);
 
   /// Recommandations, masquées dès qu'une recherche ou un filtre est actif.
   /// Cachées pendant une recherche, un filtre ou un tri : la liste qui en
@@ -399,8 +390,6 @@ class HomeController extends ChangeNotifier {
       catalog: models,
     );
     _recommendedRecipes = recommendations.recipes.take(10).toList();
-    _reasons = recommendations.reasons;
-    _alreadyLiked = recommendations.alreadyLiked;
     _ingredientPreferences = recommendations.preferences;
     _quizzes = data.quizzes
         .map((q) => QuizPreview(

@@ -4,14 +4,15 @@ import 'package:email_validator/email_validator.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show TextEditingController;
 
-import '../../models/home_models.dart';
+import '../../models/recipe_display.dart';
 import '../../services/ecodiet_api.dart';
 import '../../services/recipe_filtering.dart' show dietLevelFromLabel;
 import '../../services/social_service.dart' show pseudoFormatError;
 import '../../services/taste_logic.dart';
+import '../../services/taste_session.dart'
+    show loadSwipeSession, saveSwipeResult;
 import '../../utils/app_log.dart';
 import '../../utils/text_labels.dart' show uncapitalizeFirst;
-import '../taste_swipe_page.dart' show loadSwipeSession, saveSwipeResult;
 
 /// Attente sans frappe avant de vérifier le pseudo.
 const _pseudoCheckDelay = Duration(milliseconds: 450);

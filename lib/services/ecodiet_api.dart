@@ -16,20 +16,13 @@ import '../models/quiz.dart';
 import '../models/user.dart' as app_models;
 import '../models/user.dart' hide User;
 import '../utils/app_log.dart';
+import '../utils/recipe_image.dart';
 
 part 'api/catalog_api.dart';
 part 'api/library_api.dart';
 part 'api/quiz_api.dart';
 part 'api/session_api.dart';
 part 'api/taste_api.dart';
-
-const String kMarmitonImageBaseUrl = 'https://assets.afcdn.com/recipe/';
-
-/// Adresse de base des photos de recettes : le bucket `recettes` de Supabase
-/// (voir [EcoDietApi.configureSupabase]) ; vide sans Supabase.
-String recipeImageBaseUrl = '';
-
-/// Journal des erreurs récupérées (fallbacks) : visible en debug uniquement.
 
 /// Trace une erreur volontairement absorbée. `expected` : fallback normal
 /// (ex. tentative de décodage), journalisé au niveau trace.
@@ -45,20 +38,6 @@ void _logIgnored(
   } else {
     appLog.w(message, error: error, stackTrace: stack);
   }
-}
-
-/// Retourne l'URL complète d'une image recette à partir du nom de fichier stocké en BDD.
-String recipeImageUrl(String photo) {
-  if (photo.isEmpty) return '';
-  if (photo.startsWith('http')) return photo;
-  if (photo.toLowerCase().endsWith('.jpg') ||
-      photo.toLowerCase().endsWith('.jpeg') ||
-      photo.toLowerCase().endsWith('.png') ||
-      photo.toLowerCase().endsWith('.webp')) {
-    if (recipeImageBaseUrl.isEmpty) return '';
-    return '$recipeImageBaseUrl$photo';
-  }
-  return '$kMarmitonImageBaseUrl$photo';
 }
 
 /// Service API principal pour EcoDiet

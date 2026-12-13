@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../models/home_models.dart';
+import '../../models/quiz.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
 import '../../widgets/app_button.dart';

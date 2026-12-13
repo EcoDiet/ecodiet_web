@@ -5,6 +5,7 @@ import '../../services/ecodiet_api.dart';
 import '../../services/recipe_publisher.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
+import '../../utils/recipe_image.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_dialog.dart';
