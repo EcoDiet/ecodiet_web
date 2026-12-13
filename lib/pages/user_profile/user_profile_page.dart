@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../services/ecodiet_api.dart';
-import '../../services/social_service.dart';
+import '../../services/social_service.dart' show PublicProfile;
 import '../../widgets/account/profile_avatar.dart';
-import '../../models/recipe_display.dart';
-import '../../models/recipe.dart' show RecipePreview;
 import '../../widgets/recipe/recipe_card.dart';
 import '../../widgets/account/public_profile_editor.dart';
 import '../../utils/app_colors.dart';
-import '../../utils/app_log.dart';
+import 'user_profile_controller.dart';
 
 const _green = AppColors.green;
 const _greenLight = AppColors.lightGreen;
@@ -21,132 +18,60 @@ const _maxContentWidth = 1000.0;
 /// Profil public d'un membre : photo, pseudo, bio, compteurs, ses recettes,
 /// et le bouton « S'abonner ».
 class UserProfilePage extends StatefulWidget {
-  const UserProfilePage({super.key, required this.userId});
+  const UserProfilePage({super.key, required this.userId, this.controller});
 
   final String? userId;
+
+  /// Injectable pour les tests ; sinon créé à partir de [userId].
+  final UserProfileController? controller;
 
   @override
   State<UserProfilePage> createState() => _UserProfilePageState();
 }
 
 class _UserProfilePageState extends State<UserProfilePage> {
-  final _api = EcoDietApi();
-  PublicProfile? _profile;
-
-  /// Recettes du profil, prêtes pour les cartes de l'accueil (scores calculés
-  /// une fois au chargement).
-  List<RecipeDisplayModel> _recipes = const [];
-  bool _following = false;
-  bool _loading = true;
-  bool _busy = false;
-  String? _error;
-
-  bool get _isMe =>
-      widget.userId != null && widget.userId == _api.supabaseUserId;
+  late final UserProfileController _c =
+      widget.controller ?? UserProfileController(userId: widget.userId);
 
   @override
   void initState() {
     super.initState();
-    SocialService.changes.addListener(_load);
-    _load();
+    _c.addListener(_onChanged);
+    _c.load();
   }
 
   @override
   void dispose() {
-    SocialService.changes.removeListener(_load);
+    _c.removeListener(_onChanged);
+    if (widget.controller == null) _c.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    final social = _api.social;
-    final id = widget.userId;
-    if (social == null || id == null) {
-      setState(() {
-        _loading = false;
-        _error = social == null
-            ? 'Connecte-toi pour voir les profils.'
-            : 'Profil introuvable.';
-      });
-      return;
-    }
-    try {
-      final results = await Future.wait([
-        social.profileById(id),
-        _api.getRecipesByAuthor(id),
-        if (!_isMe) social.isFollowing(id),
-      ]);
-      if (!mounted) return;
-      setState(() {
-        _profile = results[0] as PublicProfile?;
-        // Le cœur des cartes lit FavoritesService : pas besoin des favoris.
-        _recipes = (results[1] as List<RecipePreview>)
-            .map((r) => RecipeDisplayModel.fromPreview(r))
-            .toList();
-        _following = !_isMe && results[2] as bool;
-        _loading = false;
-        _error = _profile == null
-            ? "Ce membre n'a pas encore de profil public."
-            : null;
-      });
-    } on SocialException catch (e) {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _error = e.message;
-        });
-      }
-    } catch (error, stack) {
-      appLog.w('Erreur chargement profil public',
-          error: error, stackTrace: stack);
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _error = 'Profil indisponible : vérifie ta connexion.';
-        });
-      }
-    }
+  void _onChanged() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _toggleFollow() async {
-    final social = _api.social;
-    final profile = _profile;
-    if (social == null || profile == null) return;
-    if (!_following &&
-        !await ensurePublicProfile(context,
-            reason: "Pour t'abonner, choisis d'abord ton pseudo : "
-                "c'est lui que verra @${profile.pseudo}.")) {
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      if (_following) {
-        await social.unfollow(profile.userId);
-      } else {
-        await social.follow(profile.userId);
-      }
-      // SocialService.changes recharge la page (compteurs et bouton).
-    } on SocialException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message)));
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    final refusal = await _c.toggleFollow(
+      ensureProfile: (pseudo) => ensurePublicProfile(context,
+          reason: "Pour t'abonner, choisis d'abord ton pseudo : "
+              "c'est lui que verra @$pseudo."),
+    );
+    if (refusal == null || !mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(refusal)));
   }
 
   Future<void> _showList({required bool followers}) async {
-    final social = _api.social;
-    final profile = _profile;
-    if (social == null || profile == null) return;
+    final profile = _c.profile;
+    final read = _c.listReader(followers: followers);
+    if (profile == null || read == null) return;
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (sheetContext) => _ProfileListSheet(
         title: followers ? 'Abonnés' : 'Abonnements',
-        load: followers
-            ? social.followers(profile.userId)
-            : social.following(profile.userId),
+        load: read(),
         emptyText: followers
             ? 'Personne ne suit encore @${profile.pseudo}.'
             : '@${profile.pseudo} ne suit encore personne.',
@@ -156,7 +81,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    final profile = _profile;
+    final profile = _c.profile;
     return Scaffold(
       backgroundColor: _background,
       // Le pseudo est dans l'en-tête : la barre ne garde que le retour.
@@ -169,18 +94,18 @@ class _UserProfilePageState extends State<UserProfilePage> {
         scrolledUnderElevation: 0,
         toolbarHeight: 48,
       ),
-      body: _loading
+      body: _c.isLoading
           ? const Center(child: CircularProgressIndicator(color: _green))
           : profile == null
               ? Center(
                   child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: Text(_error ?? 'Profil introuvable.',
+                  child: Text(_c.error ?? 'Profil introuvable.',
                       textAlign: TextAlign.center),
                 ))
               : RefreshIndicator(
                   color: _green,
-                  onRefresh: _load,
+                  onRefresh: _c.load,
                   child: LayoutBuilder(
                     builder: (context, constraints) =>
                         _content(profile, constraints.maxWidth),
@@ -221,7 +146,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
         ),
         SliverPadding(
           padding: EdgeInsets.fromLTRB(side, 0, side, 48),
-          sliver: _recipes.isEmpty
+          sliver: _c.recipes.isEmpty
               ? SliverToBoxAdapter(child: _emptyRecipes(profile))
               : SliverGrid(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -232,7 +157,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, i) {
-                      final recipe = _recipes[i];
+                      final recipe = _c.recipes[i];
                       return RecipeCard(
                         key: ValueKey(recipe.id),
                         recipe: recipe,
@@ -240,7 +165,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                         showAuthor: false,
                       );
                     },
-                    childCount: _recipes.length,
+                    childCount: _c.recipes.length,
                   ),
                 ),
         ),
@@ -368,7 +293,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
       shape: shape,
       padding: padding,
     );
-    if (_isMe) {
+    if (_c.isMe) {
       return OutlinedButton.icon(
         style: outlined,
         onPressed: () => showPublicProfileEditor(context, current: p),
@@ -376,10 +301,10 @@ class _UserProfilePageState extends State<UserProfilePage> {
         label: const Text('Modifier le profil'),
       );
     }
-    if (_following) {
+    if (_c.isFollowing) {
       return OutlinedButton.icon(
         style: outlined,
-        onPressed: _busy ? null : _toggleFollow,
+        onPressed: _c.isBusy ? null : _toggleFollow,
         icon: const Icon(Icons.check_rounded, size: 18),
         label: const Text('Abonné'),
       );
@@ -387,7 +312,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
     return FilledButton.icon(
       style: FilledButton.styleFrom(
           backgroundColor: _green, shape: shape, padding: padding),
-      onPressed: _busy ? null : _toggleFollow,
+      onPressed: _c.isBusy ? null : _toggleFollow,
       icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
       label: const Text("S'abonner"),
     );
@@ -481,7 +406,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
-            '${_recipes.length}',
+            '${_c.recipes.length}',
             style: const TextStyle(
                 fontSize: 13, fontWeight: FontWeight.w600, color: _green),
           ),
@@ -503,7 +428,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
               size: 36, color: _green.withValues(alpha: 0.5)),
           const SizedBox(height: 10),
           Text(
-            _isMe
+            _c.isMe
                 ? "Tu n'as encore publié aucune recette."
                 : "@${p.pseudo} n'a encore publié aucune recette.",
             textAlign: TextAlign.center,

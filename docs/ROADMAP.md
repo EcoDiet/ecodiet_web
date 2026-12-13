@@ -24,7 +24,7 @@ L'utilisateur n'est pas développeur : lui expliquer en français simple, avec d
 | 2 | Logique à sa place | 1 | oui | **fait** (13/12/2026) |
 | 3 | Grand déplacement | 1 | oui | **fait** (13/12/2026) |
 | 4 | Pièces partagées | 1 | oui | **fait** (13/12/2026) |
-| 5 | Contrôleurs du fil, du profil d'un membre et du quiz | 3 | oui, pour chacun | en cours : session 1 sur 3 faite, le fil (13/12/2026) |
+| 5 | Contrôleurs du fil, du profil d'un membre et du quiz | 3 | oui, pour chacun | en cours : sessions 1 et 2 sur 3 faites, le fil et le profil d'un membre (13/12/2026) ; reste le quiz |
 | 6 | Finitions du code | 1 | oui | à faire |
 | 7 | Documentation | 1 | non | à faire |
 | 8 | Contrôle final | 1 | globale | à faire |
@@ -33,7 +33,7 @@ L'utilisateur n'est pas développeur : lui expliquer en français simple, avec d
 
 | Indicateur | Départ | Maintenant | Objectif |
 |---|---|---|---|
-| Tests réussis (ignorés) | 818 (5) | 976 (5) | aucun perdu |
+| Tests réussis (ignorés) | 818 (5) | 1 026 (5) | aucun perdu |
 | Code exécuté par les tests (`flutter test --coverage`) | 89,4 % | 97,0 % | 92 % |
 | `quiz_page` / `feed_page` / `user_profile_page` | 9 / 38 / 56 % | 100 / 98 / 100 % | 75 % |
 | `main.dart` / `login_page` | 33 / 64 % | 77 / 100 % | 75 % |
@@ -136,14 +136,14 @@ Test d'architecture : la règle 6 n'admet plus que les 5 liens prévus. Une règ
 ### 5. Contrôleurs du fil, du profil d'un membre et du quiz
 
 - **Session 1, le fil (faite)** : `feed_controller.dart` tient le chargement, l'accès, l'erreur et le favori ; `feed_page.dart` garde l'affichage, la navigation et les messages. `feed_page_test` et `feed_post_test` n'ont pas changé.
-- **Session 2, le profil d'un membre** : à faire.
+- **Session 2, le profil d'un membre (faite)** : `user_profile_controller.dart` tient le chargement, l'abonnement, l'état « occupé » et la lecture des deux listes ; `user_profile_page.dart` garde l'affichage, la navigation, les messages et l'ouverture de l'éditeur de profil public, que le contrôleur demande par `ensureProfile`. `user_profile_page_test` n'a pas changé.
 - **Session 3, le quiz** : à faire.
 
 Une page par session, sur le modèle de `folder_controller.dart` : contrôleur sans widget ni `BuildContext`, API injectable, test dédié. **Ne pas redécouper l'affichage** : le style « Doux » le refera. Terminé quand : ces pages n'appellent plus `EcoDietApi`, `social` ni `reviews` directement, et sont couvertes à 75 %.
 
 Test d'architecture, une règle de plus :
 
-11. dans les écrans de cette étape, seul le contrôleur importe `ecodiet_api`. Le fil y est ; ajouter `user_profile`, puis `quiz`, à la liste `screens` du test.
+11. dans les écrans de cette étape, seul le contrôleur importe `ecodiet_api`. Le fil et le profil d'un membre y sont ; ajouter `quiz` à la liste `screens` du test.
 
 ### 6. Finitions du code
 
@@ -201,6 +201,11 @@ Défauts trouvés pendant l'audit, à corriger dans des commits séparés, avec 
 | Basse | Se connecter depuis le fil : l'ancien fil reste ouvert derrière l'accueil (`login_page.dart` ne remplace que la page de connexion). En revenant en arrière, il affiche encore « Connecte-toi… » |
 | Basse | Fil : une erreur imprévue au premier chargement (autre que `SocialException`) laisse l'attente sans fin. Peu probable, les services attrapent déjà les leurs ; fixé par `feed_controller_test` |
 | Basse | `social_service.dart` : déjà abonné depuis un autre appareil, « S'abonner » ne fait rien et le bouton ne change pas. Déduit du code, non reproduit |
+| Basse | Profil d'un membre : la liste des abonnés ou des abonnements est relue à chaque fois que son panneau se redessine (souris sur la poignée, fenêtre redimensionnée), car la lecture est lancée dans le `builder` (`user_profile_page.dart`). Existait avant le chantier ; fixé par `user_profile_controller_test` |
+| Basse | Profil d'un membre : page fermée pendant la vérification ou la saisie du pseudo, l'abonnement n'est pas envoyé et rien n'est dit. Existait avant le chantier ; fixé par `user_profile_controller_test` |
+| Basse | Profil d'un membre : « S'abonner » reste actif pendant la vérification du pseudo. Un double appui envoie deux demandes ; si la page s'est rechargée entre les deux, la seconde désabonne. Deux envois reproduits, le désabonnement déduit du code |
+| Basse | Profil d'un membre, deux chargements en même temps : la dernière réponse reçue l'emporte, même dépassée, et le bouton ou les compteurs peuvent revenir en arrière. Existait avant le chantier ; fixé par `user_profile_controller_test` |
+| Basse | Profil d'un membre : un rechargement raté ne dit rien, l'ancien profil reste affiché. De même, si le compte change pendant la lecture de son propre profil, une erreur est enregistrée sans être montrée |
 | Moyenne | Score carbone : fraise, cerise, melon, pêche, abricot, framboise, panais, blettes, topinambour et d'autres n'ont aucune règle (`carbone_mapping.py`). Au-delà d'un quart de lignes inconnues, la recette n'a ni score carbone ni score santé |
 | Basse | Score carbone : « 2 rougets », « 2 merlans », « 2 boudins noirs » ne sont pas reconnus, alors que le singulier l'est (`carbone_mapping.py`) |
 | Basse | Score carbone : « 1 petite boîte de maïs » compte 400 g au lieu de 140 g : « petite » est retiré avant la lecture de l'unité (`carbone_mapping.py` et `carbon_calculator.dart`) |
@@ -220,3 +225,4 @@ Défauts trouvés pendant l'audit, à corriger dans des commits séparés, avec 
 | 13/12/2026 | 3 | 88 fichiers Dart et les 2 logos déplacés en trois lots, prévus pour trois commits ; seuls les chemins changent, sauf `currentTab`, sorti dans son propre fichier. 21 → 17 liens entre écrans, aucune exception ajoutée, aucun test perdu (noms comparés avant et après). Dans une copie, 6 erreurs de rangement introduites exprès : toutes détectées. Compilation web réussie. Vus à l'écran, sans compte : logos de la connexion et de l'inscription (téléphone et ordinateur) et de la barre de navigation, accueil avec ses scores, `/reset_password`. Relecture indépendante : aucun changement de comportement ; elle a fait compléter cette ligne. 941 tests réussis, 5 ignorés, aucune alerte |
 | 13/12/2026 | 4 | 9 fichiers de `lib/` et un test déplacés, `account_choices` sorti de `onboarding_widgets`. Hors imports, les lignes de `lib/` sont exactement les mêmes avant et après. 17 → 5 liens entre écrans, aucune exception ajoutée, règle 10 en plus ; aucun test perdu (noms comparés avant et après). Dans une copie, 4 erreurs de rangement introduites exprès : toutes détectées. Compilation web réussie. Vus à l'écran, sans compte : connexion et accueil (cartes, badges carbone, santé et saison) ; inscription, profil et fiche non ouverts, couverts par les tests. Relecture indépendante : aucun changement de comportement ; elle a fait corriger un commentaire et les mesures. 942 tests réussis, 5 ignorés, aucune alerte |
 | 13/12/2026 | 5, session 1 | Le fil a son contrôleur (couvert à 100 %) ; `feed_page.dart` : 473 → 436 lignes, plus aucun appel à l'API. 34 tests de plus, aucun retiré ni modifié, règle 11 en plus. Dans une copie, 36 défauts introduits exprès : tous détectés, après des tests corrigés, ajoutés ou élargis pour 12 d'entre eux. Compilation web réussie. Vu à l'écran, sans compte : le fil et son invitation à se connecter ; le fil d'un compte connecté n'est couvert que par les tests. Relecture indépendante : ancienne et nouvelle page comparées sur 400 scénarios au hasard, aucun changement de comportement ; elle a fait ajouter des tests, élargir la règle 11 à tout le dossier de l'écran et noter trois défauts plus anciens hors chantier. 976 tests réussis, 5 ignorés, aucune alerte |
+| 13/12/2026 | 5, session 2 | Le profil d'un membre a son contrôleur (page et contrôleur couverts à 100 %) ; `user_profile_page.dart` : 622 → 547 lignes, plus aucun appel direct aux données. 50 tests de plus, aucun retiré ni modifié, hors la liste de la règle 11. Dans une copie, 55 défauts introduits exprès : tous détectés, dont un après un test ajouté, sauf un sans effet (la page a une double protection). Compilation web réussie. Vu à l'écran, sans compte : le message « Connecte-toi pour voir les profils. » ; le profil affiché à un compte connecté n'est couvert que par les tests. Relecture indépendante : ancienne et nouvelle page comparées sur 5 000 scénarios au hasard, aucun changement visible. Seul écart : page fermée pendant la vérification du pseudo, une erreur technique ne part plus dans la console ; l'abonnement n'est toujours pas envoyé. Elle a fait préciser un commentaire et noter des défauts plus anciens hors chantier. 1 026 tests réussis, 5 ignorés, aucune alerte |
