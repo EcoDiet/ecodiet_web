@@ -1,0 +1,191 @@
+# Chantier d'architecture
+
+Suivi du rangement du projet, décidé après l'audit du 12/12/2026 et validé par l'utilisateur le 13/12/2026. La feuille de route des fonctions reste dans [BETA.md](BETA.md) jusqu'à l'étape 7.
+
+**But** : une place évidente pour chaque fichier, sans rien changer au design, au comportement, aux données ni aux déploiements.
+
+## Reprendre le travail
+
+Une étape par session, chaque session avec un contexte neuf :
+
+1. Lire [CLAUDE.md](../CLAUDE.md), puis ce fichier. Faire la première étape « à faire » du tableau, et elle seule.
+2. Vérifier la branche (`chantier-architecture`) et que les contrôles passent avant de commencer.
+3. À la fin : contrôles, relecture indépendante si l'étape la demande, puis mettre à jour ici l'état, les mesures et le journal.
+4. Montrer le résultat à l'utilisateur et demander son accord pour le commit. Aucun commit, aucun envoi sans cet accord.
+
+L'utilisateur n'est pas développeur : lui expliquer en français simple, avec des exemples.
+
+## État
+
+| # | Étape | Sessions | Relecture | État |
+|---|---|---|---|---|
+| 0 | Préalables | 1 | non | **fait** (13/12/2026) |
+| 1 | Filet de sécurité | 2 | non | à faire |
+| 2 | Logique à sa place | 1 | oui | à faire |
+| 3 | Grand déplacement | 1 | oui | à faire |
+| 4 | Pièces partagées | 1 | oui | à faire |
+| 5 | Contrôleurs du fil, du profil d'un membre et du quiz | 3 | oui, pour chacun | à faire |
+| 6 | Finitions du code | 1 | oui | à faire |
+| 7 | Documentation | 1 | non | à faire |
+| 8 | Contrôle final | 1 | globale | à faire |
+
+## Mesures
+
+| Indicateur | Départ | Objectif |
+|---|---|---|
+| Tests réussis (ignorés) | 818 (5) | aucun perdu |
+| Code exécuté par les tests (`flutter test --coverage`) | 89,4 % | 92 % |
+| `quiz_page` / `feed_page` / `user_profile_page` | 9 / 38 / 56 % | 75 % |
+| `main.dart` / `login_page` | 33 / 64 % | 75 % |
+| Pages hors de leur dossier | 12 | 0 |
+| Liens entre dossiers d'écrans | 21 | 5 |
+| Contrôleurs qui importent une page | 1 | 0 |
+| Modèles qui importent un service d'accès aux données | 1 | 0 |
+| Cycles d'imports | 1, admis | 1, admis |
+| Fichiers de test à plat | 61 | 2 ou 3 |
+| `CLAUDE.md` | 1 655 mots | environ 1 000 |
+
+## Architecture visée
+
+```
+lib/
+├── main.dart     démarrage seulement
+├── app/          adresses, thème, onglets, navigation
+├── pages/<x>/    un écran = un dossier, page comprise
+├── widgets/      pièces App… ; recipe/ (carte, badges) ; account/ (avatar, objectif, profil public, dossier)
+├── rules/        calculs et règles, sans réseau
+├── services/     Supabase, stockage, favoris ; api/
+├── models/       descriptions de données
+└── utils/        couleurs, styles, textes, journal
+assets/           data/, fonts/, logo/
+test/             pages/, rules/, services/, widgets/, helpers/
+```
+
+Sens des dépendances : `main → app → pages → widgets → services → rules ↔ models → utils`. On peut sauter un niveau vers la droite, jamais revenir vers la gauche. `rules` et `models` se connaissent : une recette affichée porte ses scores.
+
+Liens entre écrans admis à la fin : `create_account/taste_step` → `taste/taste_summary` et `taste/taste_swipe_deck` ; `home_page` et `profile_page` → `taste/taste_entry` ; `profile_controller` → `home/home_controller` (vidage du cache).
+
+**Ne bougent pas** : `assets/data/`, `assets/fonts/`, `scripts/`, `supabase/`, `web/`, `android/`, `ios/`, les adresses des pages (surtout `/reset_password`, utilisée par les e-mails), les clés de stockage, le nom du paquet.
+
+## Étapes
+
+### 0. Préalables : fait
+
+`beta` en ligne vérifiée (`dcc0917`, identique à la copie locale). Étiquette locale `avant-chantier-architecture` sur ce commit ; branche locale `chantier-architecture`.
+
+### 1. Filet de sécurité
+
+Figer le comportement actuel. **`lib/` ne change pas.** Si un défaut apparaît, le noter dans « Hors chantier », sans le corriger.
+
+- **Session 1, écrans** : tests de caractérisation du quiz (réponse, résultat, score, reprise), du fil (compte sans abonnement, recettes suivies, hors connexion au compte), du profil d'un membre (suivre, ne plus suivre, listes), de la connexion (réussie, refusée), des onglets et des adresses de `main.dart`. Réutiliser `fake_account.dart` et `fake_recipe_api.dart`.
+- **Session 2, garde-fous** :
+  - un petit échantillon versionné d'ingrédients avec les résultats attendus des scripts Python, pour que la comparaison Dart et Python tourne partout (`ingredient_rules_parity_test.dart` est ignoré sans `BDD/`) ;
+  - `test/architecture_test.dart`, sur le modèle de `error_handling_test.dart`, qui lit `lib/` et contrôle :
+    1. `services/`, `models/`, `utils/` et `widgets/` n'importent jamais `pages/` ;
+    2. `models/` n'importe pas `ecodiet_api` ;
+    3. `Supabase.instance` seulement dans `main.dart`, `supabase_flutter` seulement dans `services/` et `main.dart` ;
+    4. aucun `*_controller.dart` n'importe un `*_page.dart` ;
+    5. aucun cycle d'imports, sauf `ecodiet_api` ↔ `favorites_service` ;
+    6. liens entre dossiers d'écrans : liste des 21 liens actuels ;
+    7. liens et chemins cités dans la documentation (hors `docs/archives/`) existants.
+
+    Chaque exception actuelle est écrite dans une liste ; le test échoue aussi quand une exception ne sert plus, pour que la liste ne fasse que diminuer.
+
+Terminé quand : quiz et fil à 70 % au moins, tous les tests verts, `git diff` vide sur `lib/`.
+
+### 2. Logique à sa place
+
+- `taste_swipe_page.dart` (`SwipeSession`, `loadSwipeSession`, `saveSwipeResult`) → `services/taste_session.dart`.
+- `ecodiet_api.dart` (`recipeImageUrl`, `recipeImageBaseUrl`, `kMarmitonImageBaseUrl`) → `utils/recipe_image.dart`.
+- `home_models.dart` → `models/recipe_display.dart` (`RecipeDisplayModel`) et `models/recipe_filters.dart` (filtres et tri) ; `QuizPreview` → `models/quiz.dart`.
+- `main.dart` → `app/app_routes.dart`, `app/app_theme.dart` (thème identique, seulement déplacé) et `app/main_tabs_page.dart` (`MyHomePage`, nom à clarifier).
+- Code mort : `HomeController.recommendationReasonFor` avec `_reasons` et `_alreadyLiked`, `HomeController.isLoggedIn`, `QuizPage.description`, argument `title` envoyé à `/recipe`, commentaire orphelin avant `_logIgnored`. Vérifier chacun avant de le retirer.
+
+Terminé quand : les exceptions 2 et 4 du test d'architecture sont vides.
+
+### 3. Grand déplacement
+
+Déplacer avec `git mv`, **sans autre changement que les chemins**, en trois lots qui feront trois commits :
+
+1. `lib/pages/` : chaque `x_page.dart` dans `x/` ; `taste_swipe_page` → `taste/`, `all_recipes_page` → `home/`.
+2. `lib/rules/` : `carbon_calculator`, `season_calendar`, `nutrition_calculator`, `micronutrients`, `goal_fit`, `ingredient_text`, `recipe_text`, `recipe_filtering`, `taste_logic`, `taste_recommendation`, `recipe_draft` ; `widgets/app_navigation` → `app/` ; `lib/assets/logo/` → `assets/logo/`.
+3. `test/` : `helpers/`, `pages/`, `rules/`, `services/`, `widgets/`. Les tests qui contrôlent tout le projet restent à la racine.
+
+Chemins écrits en dur à suivre :
+
+| Élément | Où |
+|---|---|
+| Logos | `pubspec.yaml`, `login_page`, `onboarding_layout`, `app_navigation`, `publish_recipe_page_test` |
+| Chemins cités en commentaire | `ingredient_text.dart`, `scripts/texte_ingredient.py`, `main.dart` |
+| Documentation | `CLAUDE.md`, `README.md`, `BETA.md`, `ACCESSIBILITE.md` |
+| Aides de test | imports relatifs de `fake_account`, `fake_recipe_api`, `lines` |
+| API | 5 fichiers `part` de `ecodiet_api.dart` |
+
+Ajouter au test d'architecture : toute page est dans son dossier, `rules/` n'importe ni `services/` ni `pages/` ni `widgets/`. Terminé quand : compilation web réussie et logos vérifiés à l'écran.
+
+### 4. Pièces partagées
+
+- `widgets/recipe/` : `recipe_card`, `carbon_badge`, `health_badge`, `season_badge`.
+- `widgets/account/` : `profile_avatar`, `public_profile_editor`, `goal_picker`, `folder_dialogs`, et `account_choices` (`GoalCard`, `DietChip`, `AllergyChip`, pris dans `onboarding_widgets`).
+- `models/account_options.dart` : `onboarding_options`, sauf `onboardingStepTitles` qui reste à l'inscription.
+
+Terminé quand : il ne reste que les 5 liens admis entre écrans.
+
+### 5. Contrôleurs du fil, du profil d'un membre et du quiz
+
+Une page par session, sur le modèle de `folder_controller.dart` : contrôleur sans widget ni `BuildContext`, API injectable, test dédié. **Ne pas redécouper l'affichage** : le style « Doux » le refera. Terminé quand : ces pages n'appellent plus `EcoDietApi`, `social` ni `reviews` directement, et sont couvertes à 75 %.
+
+### 6. Finitions du code
+
+- `recipe_filtering.dart` : sortir seulement les libellés d'ingrédients (environ 280 lignes) dans `rules/filter_labels.dart`.
+- `recipe_draft.dart` → `draft_ingredients.dart` (`RecipeDraft` est dans `recipe_publisher.dart`).
+- Doublons : ouverture d'une fiche (`feed_page`, `recipe_card`, `folder_widgets`, `my_recipes_section`), pluriels à la place de `countLabel` (`public_profile_card`, `user_profile_page`, `filter_panel`), tri par date (`catalog_api`).
+- Onglets : une seule définition, sans numéro écrit ailleurs.
+- Noms de tests trompeurs : `onboarding_test` (force du mot de passe), `supabase_account_test` (teste `EcoDietApi`).
+
+### 7. Documentation
+
+- `docs/ARCHITECTURE.md` : carte écran → fichiers → tests, sens des dépendances, conventions de rangement, vocabulaire, décisions.
+- `docs/ROADMAP.md` : accueille la feuille de route des fonctions (aujourd'hui dans `BETA.md`).
+- `CLAUDE.md` : commandes, interdits et liens. Montrer à l'utilisateur ce qui en sort.
+- Corriger : `ACCESSIBILITE.md` (navigation, boutons de réseaux sociaux disparus), `supabase/README.md` (3 migrations du 10/12 absentes, commande `db push` différente de `BETA.md`), `BETA.md` (nombre d'aliments Ciqual) ; sortir de l'archive les réglages Supabase du site public.
+
+### 8. Contrôle final
+
+Comparer les écrans avant (étiquette `avant-chantier-architecture`) et après, sur téléphone et ordinateur ; essai réel avec le compte de test ; mesures et notes refaites ; relecture globale. Puis, avec accord, fusion dans `beta`.
+
+## Décisions
+
+| Date | Décision | Raison |
+|---|---|---|
+| 13/12/2026 | Plan validé, une étape à la fois, contexte neuf à chaque étape | Choix de l'utilisateur |
+| 13/12/2026 | Ne pas intégrer la branche `dev-esteban` pour l'instant | Choix de l'utilisateur. Elle part de `main` et modifie 11 fichiers de `lib/` (calculs carbone et nutrition, inscription, connexion, fiche recette). Pour l'intégrer plus tard : reporter ses changements aux nouveaux emplacements |
+| 13/12/2026 | Garder `pages/`, pas `features/` | Beaucoup d'imports touchés, aucun gain de clarté |
+| 13/12/2026 | Sous-dossiers `recipe/` et `account/` dans `widgets/` | Distinguer les pièces neutres des pièces propres à EcoDiet |
+| 13/12/2026 | Ne pas séparer allergies, régimes et filtres | Ils partagent le même index ; règle de sécurité |
+| 13/12/2026 | Garder le cycle API ↔ favoris | Il vide les favoris à la déconnexion ; le déplacer risquerait un oubli |
+| 13/12/2026 | Ne pas découper `session_api`, `app_navigation` ; ne pas ranger `scripts/` | Longs ou mêlés, mais cohérents |
+| 13/12/2026 | Déplacer les options de l'inscription, alors que [CLEANUP.md](archives/CLEANUP.md) notait ce partage comme voulu | Utilisées aussi par le profil et la fiche : règle « plusieurs écrans » |
+
+## Hors chantier
+
+Défauts trouvés pendant l'audit, à corriger dans des commits séparés, avec accord et test :
+
+| Priorité | Défaut |
+|---|---|
+| Haute | Allergie au gluten : « pâte » au singulier, spaghetti, couscous, boulgour et seigle ne sont pas reconnus dans les ingrédients (`_allergenWords`, `recipe_filtering.dart`) quand l'étiquette manque |
+| Moyenne | Catalogue injoignable affiché comme du vide (« Ton fil est vide ») : `catalog_api.dart` renvoie une liste vide |
+| Moyenne | Session expirée en cours d'usage : un favori peut sembler enregistré (`_pushServerState` répond vrai). Déduit du code, non reproduit |
+| Moyenne | Changement de compte pendant un envoi refusé (`_commitNow`) : favoris du premier compte sous la clé du second. Déduit du code, non reproduit |
+| Moyenne | `ingredientFilterLabel` recrée ses motifs à chaque appel (vitesse non mesurée) |
+| Basse | Erreur technique affichée : `session_api.dart` (4 messages), écran d'erreur de `main.dart` |
+| Basse | `login_page.dart` : `setState` avant le contrôle de `mounted` |
+| Basse | `quiz_page.dart` : score refusé par le serveur, rien n'est dit |
+| Basse | `web/manifest.json` : `start_url: "/"` ne convient pas au site public, servi sous `/ecodiet_web/` |
+| À confirmer | `web/index.html`, `robots.txt` et `sitemap.xml` désignent `ecodiet.app` : ce domaine est-il le nôtre ? |
+
+## Journal
+
+| Date | Étape | Résultat |
+|---|---|---|
+| 13/12/2026 | 0 | Point de retour, branche et ce fichier. 818 tests réussis, 5 ignorés, aucune alerte |

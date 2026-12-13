@@ -2,6 +2,8 @@
 
 Application web Flutter (paquet `eco_diet_v0`, Flutter 3.44.0) et Supabase. Présentation, déploiement et structure : [README.md](README.md). Bêta : [BETA.md](docs/BETA.md).
 
+**Chantier en cours** (rangement de l'architecture, branche `chantier-architecture`) : plan, décisions et avancement dans [ROADMAP.md](docs/ROADMAP.md), à lire avant de déplacer ou de restructurer du code.
+
 ## Commandes
 
 Flutter n'est pas dans le PATH : utiliser le chemin complet.
