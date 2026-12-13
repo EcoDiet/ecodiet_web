@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../services/ecodiet_api.dart';
+import '../utils/app_colors.dart';
 import '../utils/current_tab.dart';
 import '../utils/responsive.dart';
 import '../widgets/margin_wheel_scroll.dart';
-import '../utils/app_colors.dart';
 
 /// Au-delà de cette largeur de fenêtre, la barre affiche le nom des onglets
 /// à côté des icônes ; en dessous, elle est repliée (nom en petit dessous).

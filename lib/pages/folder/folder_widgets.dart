@@ -2,10 +2,10 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/recipe_display.dart';
-import 'folder_controller.dart' show recipeCountLong;
-import '../../utils/text_labels.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/text_labels.dart';
 import '../../widgets/recipe/open_recipe.dart';
+import 'folder_controller.dart' show recipeCountLong;
 
 class FolderDesktopHeader extends StatelessWidget {
   const FolderDesktopHeader(

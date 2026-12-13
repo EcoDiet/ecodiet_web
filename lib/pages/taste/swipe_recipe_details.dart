@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../services/ecodiet_api.dart';
 import '../../models/recipe_display.dart';
 import '../../rules/recipe_filtering.dart';
 import '../../rules/recipe_text.dart';
 import '../../rules/taste_logic.dart';
-import '../../widgets/cover_network_image.dart';
+import '../../services/ecodiet_api.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_log.dart';
+import '../../widgets/cover_network_image.dart';
 
 /// Charge les étapes de préparation d'une recette (vide si indisponibles).
 typedef StepsLoader = Future<List<String>> Function(String recipeId);

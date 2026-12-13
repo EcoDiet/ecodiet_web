@@ -30,9 +30,7 @@ mixin _CatalogApi on _ApiCore {
   Future<List<RecipePreview>> getRecentMemberRecipes({int limit = 12}) async {
     final me = supabaseUserId;
     final all = await _catalogPreviews() ?? const <RecipePreview>[];
-    final members = all
-        .where((r) => r.isUserRecipe && r.authorId != me)
-        .toList()
+    final members = all.where((r) => r.byMember && r.authorId != me).toList()
       ..sort(_newestFirst);
     return members.take(limit).toList();
   }

@@ -238,7 +238,7 @@ void main() {
       ('absentes', null),
       ('sans identifiant', Quiz(title: 'Les saisons')),
     ]) {
-      // Défaut connu (docs/ROADMAP.md, « Hors chantier ») : comportement actuel.
+      // Défaut connu (docs/ROADMAP.md, « Défauts connus ») : comportement actuel.
       test('informations du quiz $name : on joue, aucun score envoyé',
           () async {
         api.quiz = quiz;
@@ -364,7 +364,7 @@ void main() {
       expect(api.scores, ['score 12 : 0/3']);
     });
 
-    // Défaut connu (docs/ROADMAP.md, « Hors chantier ») : comportement actuel.
+    // Défaut connu (docs/ROADMAP.md, « Défauts connus ») : comportement actuel.
     test('score refusé : résultats affichés, rien n est dit', () async {
       api.saves = false;
       final c = await loaded();
@@ -377,7 +377,7 @@ void main() {
       expect(api.scores, hasLength(1));
     });
 
-    // Défaut connu (docs/ROADMAP.md, « Hors chantier ») : comportement actuel.
+    // Défaut connu (docs/ROADMAP.md, « Défauts connus ») : comportement actuel.
     test('deux « suivant » d un coup : question sautée, score envoyé deux fois',
         () async {
       final c = await loaded();

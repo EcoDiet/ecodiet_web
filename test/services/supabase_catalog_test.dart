@@ -279,7 +279,7 @@ void main() {
       await expectLater(api.getQuizQuestions(7), throwsException);
     });
 
-    test('sans Supabase : pas de quiz, comme avant', () async {
+    test('sans Supabase : pas de quiz', () async {
       api.configureSupabase(url: '', anonKey: '');
       expect(await api.getAllQuizzes(), isEmpty);
       expect(await api.getQuizQuestions(7), isEmpty);

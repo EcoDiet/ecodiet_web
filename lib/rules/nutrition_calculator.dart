@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
+import '../utils/app_colors.dart';
 import 'carbon_calculator.dart';
 import 'ingredient_text.dart';
 import 'micronutrients.dart';
-import '../utils/app_colors.dart';
 
 /// Note santé d'une recette, de A (meilleure) à E, d'après la méthode de
 /// calcul du Nutri-Score 2023 pour les aliments en général.

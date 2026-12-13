@@ -1,8 +1,8 @@
 import 'package:eco_diet_v0/models/taste_profile.dart';
-import 'package:eco_diet_v0/pages/home/quiz_card.dart';
-import 'package:eco_diet_v0/widgets/recipe/recipe_card.dart';
 import 'package:eco_diet_v0/pages/home/home_page.dart';
+import 'package:eco_diet_v0/pages/home/quiz_card.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
+import 'package:eco_diet_v0/widgets/recipe/recipe_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -185,7 +185,7 @@ void main() {
           (tester) async {
         await _open(tester, _account(), size);
         await _tap(tester, find.byType(RecipeCard).first);
-        expect(find.textContaining('page /recipe {id: r1, description: '),
+        expect(find.textContaining('page /recipe {id: r1, dishType: '),
             findsOneWidget);
         await _back(tester);
 

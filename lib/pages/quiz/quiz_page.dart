@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../utils/responsive.dart';
+
 import '../../utils/app_colors.dart';
+import '../../utils/responsive.dart';
 import 'quiz_controller.dart';
 
 class QuizPage extends StatefulWidget {

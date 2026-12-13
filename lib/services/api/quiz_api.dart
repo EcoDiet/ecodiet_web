@@ -8,7 +8,7 @@ mixin _QuizApi on _ApiCore {
 
   // Quiz : contenu public lu dans Supabase (tables quiz, quiz_question,
   // quiz_option) ; scores enregistrés dans user_quiz_score pour la personne
-  // connectée. Sans Supabase, pas de quiz (comme avant).
+  // connectée. Sans Supabase, pas de quiz.
 
   Future<List<Quiz>> getAllQuizzes() async {
     if (!usesSupabaseCatalog) return [];

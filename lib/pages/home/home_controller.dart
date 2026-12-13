@@ -1,22 +1,22 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../models/quiz.dart';
 import '../../models/recipe.dart';
-import '../../models/taste_profile.dart';
-import '../../models/user.dart' show UserPreferences;
-import '../../services/ecodiet_api.dart';
-import '../../services/favorites_service.dart';
-import '../../rules/goal_fit.dart';
-import '../../utils/app_log.dart';
-import '../../utils/text_labels.dart';
-import '../../rules/taste_recommendation.dart';
 import '../../models/recipe_display.dart';
 import '../../models/recipe_filters.dart';
+import '../../models/taste_profile.dart';
+import '../../models/user.dart' show UserPreferences;
 import '../../rules/filter_labels.dart';
+import '../../rules/goal_fit.dart';
 import '../../rules/recipe_filtering.dart';
+import '../../rules/taste_recommendation.dart';
+import '../../services/ecodiet_api.dart';
+import '../../services/favorites_service.dart';
+import '../../utils/app_log.dart';
+import '../../utils/text_labels.dart';
 
-/// Données brutes de l'accueil gardées en mémoire entre deux visites.
 /// Quiz et préférences gardés entre deux affichages de l'accueil. Le
 /// catalogue (vignettes, ingrédients) n'est pas gardé ici : l'API le garde en
 /// cache, une seule fois pour toute l'app (`invalidateCatalogCache`).
@@ -129,9 +129,8 @@ class HomeController extends ChangeNotifier {
   List<IngredientPreference> get ingredientPreferences =>
       _ingredientPreferences;
 
-  /// Recommandations, masquées dès qu'une recherche ou un filtre est actif.
-  /// Cachées pendant une recherche, un filtre ou un tri : la liste qui en
-  /// résulte passe alors en haut de la page, là où on la voit.
+  /// Recommandations, cachées pendant une recherche, un filtre ou un tri : la
+  /// liste qui en résulte passe alors en haut de la page, là où on la voit.
   List<RecipeDisplayModel> get recommendedRecipes =>
       _showsRecommendations ? _recommendedRecipes : [];
 

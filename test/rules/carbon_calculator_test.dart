@@ -3,9 +3,9 @@ import 'dart:io';
 
 import 'package:eco_diet_v0/models/recipe.dart';
 import 'package:eco_diet_v0/models/recipe_display.dart';
-import 'package:eco_diet_v0/widgets/recipe/recipe_card.dart';
 import 'package:eco_diet_v0/pages/recipe_infos/carbon_footprint_card.dart';
 import 'package:eco_diet_v0/rules/carbon_calculator.dart';
+import 'package:eco_diet_v0/widgets/recipe/recipe_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

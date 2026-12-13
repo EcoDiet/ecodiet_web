@@ -14,7 +14,7 @@ Application web Flutter de recettes saines et durables : catalogue avec scores (
 | Je veux… | Document |
 |---|---|
 | Retrouver un écran, ranger du code, choisir un nom | [ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| Savoir ce qui est fait, en cours ou à venir | [ROADMAP.md](docs/ROADMAP.md) |
+| Connaître les défauts, ce qui reste à vérifier et les fonctions à venir | [ROADMAP.md](docs/ROADMAP.md) |
 | Publier, ajouter un testeur, modérer, régler Supabase ou Vercel | [BETA.md](docs/BETA.md) |
 | Changer la base de données | [supabase/README.md](supabase/README.md) |
 | Vérifier l'accessibilité | [ACCESSIBILITE.md](docs/ACCESSIBILITE.md) |
@@ -111,4 +111,4 @@ Le détail (chaque écran et ses tests, qui peut utiliser qui, où ranger un nou
 | `scripts/` | Génération des données d'ingrédients, compilation Vercel |
 | `web/` | Page d'accueil du site et icônes |
 | `android/`, `ios/` | Gardés pour une future application mobile |
-| `docs/archives/` | Historique : [nettoyage](docs/archives/CLEANUP.md) et [passage à Supabase](docs/archives/MIGRATION_SUPABASE.md) |
+| `docs/archives/` | Historique : [nettoyage](docs/archives/CLEANUP.md), [passage à Supabase](docs/archives/MIGRATION_SUPABASE.md) et [chantier d'architecture](docs/archives/CHANTIER_ARCHITECTURE.md) |

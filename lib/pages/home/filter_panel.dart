@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../models/recipe_filters.dart';
 import '../../rules/carbon_calculator.dart';
 import '../../rules/goal_fit.dart';
 import '../../rules/nutrition_calculator.dart';
-import '../../models/recipe_filters.dart';
 import '../../rules/recipe_filtering.dart' show isDietLabel;
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';

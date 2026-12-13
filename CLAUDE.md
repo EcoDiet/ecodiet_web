@@ -6,7 +6,7 @@ Application web Flutter (paquet `eco_diet_v0`, Flutter 3.44.0) et Supabase.
 |---|---|
 | [README.md](README.md) | Présentation, lancement, déploiement |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | **Avant de créer, déplacer, nommer ou restyler du code** : écrans, dossiers, vocabulaire, pièces communes |
-| [ROADMAP.md](docs/ROADMAP.md) | **Avant de restructurer du code** : chantier en cours (branche `chantier-architecture`), décisions, défauts connus, fonctions à venir |
+| [ROADMAP.md](docs/ROADMAP.md) | **Avant de corriger un défaut ou de restructurer du code** : défauts connus, points à vérifier avant la mise en ligne, décisions, fonctions à venir |
 | [BETA.md](docs/BETA.md) | Les deux sites, publication, réglages Supabase et Vercel |
 
 ## Commandes
@@ -99,4 +99,5 @@ Consignes au relecteur : lecture seule (ni modification, ni commit, ni opératio
 
 - [CLEANUP.md](docs/archives/CLEANUP.md) : journal du nettoyage du 11/12/2026, chantiers C1 à C8.
 - [MIGRATION_SUPABASE.md](docs/archives/MIGRATION_SUPABASE.md) : historique du passage à Supabase.
+- [CHANTIER_ARCHITECTURE.md](docs/archives/CHANTIER_ARCHITECTURE.md) : journal du chantier d'architecture du 13/12/2026, étapes 0 à 8.
 - Ce sont des archives : les règles utiles sont ici et dans [ARCHITECTURE.md](docs/ARCHITECTURE.md).

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../utils/recipe_image.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
+import '../../utils/recipe_image.dart';
+import '../../widgets/account/profile_avatar.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_pill.dart';
 import '../../widgets/cover_network_image.dart';
-import '../../widgets/account/profile_avatar.dart';
 import '../../widgets/section_title.dart';
 import 'recipe_content.dart';
 

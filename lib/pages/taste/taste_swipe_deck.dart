@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../models/recipe_display.dart';
-import 'swipe_card.dart';
-import 'swipe_recipe_details.dart';
 import '../../rules/taste_logic.dart';
 import '../../utils/app_colors.dart';
+import 'swipe_card.dart';
+import 'swipe_recipe_details.dart';
 
 /// Pile de cartes à swiper.
 ///

@@ -1,7 +1,7 @@
 /// Réponse de l'utilisateur à une carte du swipe.
 ///
 /// Le nom stocké en base (`dbValue`) est figé : ne pas renommer sans
-/// migration de `fact_user_swipe.verdict`.
+/// migration de `user_swipe.verdict`.
 enum SwipeVerdict { dislike, like, superLike }
 
 extension SwipeVerdictWeight on SwipeVerdict {
@@ -39,7 +39,7 @@ extension SwipeVerdictWeight on SwipeVerdict {
 }
 
 /// Un swipe : la donnée brute, source de vérité du profil de goûts.
-/// Correspond à une ligne de `fact_user_swipe`.
+/// Correspond à une ligne de `user_swipe`.
 class SwipeVote {
   final String recipeId;
   final SwipeVerdict verdict;
@@ -91,7 +91,7 @@ List<SwipeVote> mergeVotes(List<SwipeVote> a, List<SwipeVote> b) {
 /// Profil de goûts construit par le swipe de recettes.
 ///
 /// `votes` est la donnée de référence (stockée en base, table
-/// `fact_user_swipe`) : poids et pourcentages par ingrédient en sont
+/// `user_swipe`) : poids et pourcentages par ingrédient en sont
 /// recalculés avec le catalogue de recettes. `weights` et `labels` sont un
 /// cache pour l'écran de fin. Le tout est aussi gardé sur l'appareil.
 class TasteProfile {

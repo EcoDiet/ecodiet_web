@@ -344,7 +344,7 @@ List<RecipeDisplayModel> sortRecipes(
 // allergène », le choix des cartes du swipe et l'inscription.
 
 /// Contraintes strictes du profil : allergies et régime minimal.
-class SwipeConstraints {
+class DietConstraints {
   /// Mots (ASCII, minuscules) interdits dans les allergènes et ingrédients,
   /// cherchés en mots entiers (voir [wordPattern]).
   final Set<String> blockedKeywords;
@@ -352,7 +352,7 @@ class SwipeConstraints {
   /// Régime minimal exigé (`null` : pas de contrainte).
   final DietLevel? minDiet;
 
-  const SwipeConstraints({this.blockedKeywords = const {}, this.minDiet});
+  const DietConstraints({this.blockedKeywords = const {}, this.minDiet});
 }
 
 // ── Allergènes ──────────────────────────────────────────────────────────────
@@ -480,8 +480,8 @@ bool _mentionsAny(String text, Set<String> keywords) {
 }
 
 /// Contraintes strictes tirées des préférences du profil.
-SwipeConstraints constraintsFromPreferences(UserPreferences prefs) =>
-    SwipeConstraints(
+DietConstraints constraintsFromPreferences(UserPreferences prefs) =>
+    DietConstraints(
       blockedKeywords: allergyKeywords(prefs.allergies),
       minDiet: requiredDietLevel([if (prefs.diet != null) prefs.diet!]),
     );
@@ -505,7 +505,7 @@ String _allergyText(RecipeDisplayModel recipe) => normalizeAscii(
 /// Vrai si la recette respecte les allergies et le régime. Lit les
 /// ingrédients en plus des étiquettes d'allergènes, souvent incomplètes dans
 /// les données.
-bool isRecipeAllowed(RecipeDisplayModel recipe, SwipeConstraints constraints) {
+bool isRecipeAllowed(RecipeDisplayModel recipe, DietConstraints constraints) {
   if (_mentionsAny(_indexOf(recipe).allergyText, constraints.blockedKeywords)) {
     return false;
   }

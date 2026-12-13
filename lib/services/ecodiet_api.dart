@@ -3,20 +3,21 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
-import 'favorites_service.dart';
+
+import '../models/quiz.dart';
+import '../models/recipe.dart';
+import '../models/taste_profile.dart';
+import '../models/user.dart' as app_models;
+import '../models/user.dart' hide User;
 import '../rules/goal_fit.dart';
+import '../utils/app_log.dart';
+import '../utils/recipe_image.dart';
+import 'favorites_service.dart';
 import 'recipe_publisher.dart';
 import 'review_service.dart';
 import 'social_service.dart';
 import 'supabase_account.dart';
 import 'supabase_catalog.dart';
-import '../models/recipe.dart';
-import '../models/taste_profile.dart';
-import '../models/quiz.dart';
-import '../models/user.dart' as app_models;
-import '../models/user.dart' hide User;
-import '../utils/app_log.dart';
-import '../utils/recipe_image.dart';
 
 part 'api/catalog_api.dart';
 part 'api/library_api.dart';
@@ -40,8 +41,8 @@ void _logIgnored(
   }
 }
 
-/// Service API principal pour EcoDiet
-/// Centralise toutes les opérations entre le front-end et la base de données
+/// Service principal d'EcoDiet : les opérations entre l'app et la base de
+/// données, découpées par domaine dans `api/`.
 class EcoDietApi extends _ApiCore
     with _SessionApi, _CatalogApi, _LibraryApi, _TasteApi, _QuizApi {
   static final EcoDietApi _instance = EcoDietApi._internal();

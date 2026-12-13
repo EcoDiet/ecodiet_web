@@ -2,22 +2,22 @@ import 'package:flutter/material.dart';
 
 import '../../models/user.dart' show UserFolder;
 import '../../utils/app_colors.dart';
-import '../../utils/current_tab.dart';
 import '../../utils/app_style.dart';
+import '../../utils/current_tab.dart';
 import '../../utils/responsive.dart';
 import '../../utils/text_labels.dart' show countLabel, notSavedMessage;
+import '../../widgets/account/folder_dialogs.dart';
+import '../../widgets/account/goal_picker.dart';
 import '../../widgets/app_message.dart';
 import '../../widgets/app_pill.dart';
-import '../../widgets/account/folder_dialogs.dart';
+import '../taste/taste_entry.dart';
 import 'folders_section.dart';
-import '../../widgets/account/goal_picker.dart';
 import 'my_recipes_section.dart';
 import 'preferences_section.dart';
 import 'profile_controller.dart';
 import 'profile_edit_dialog.dart';
 import 'profile_header.dart';
 import 'public_profile_card.dart';
-import '../taste/taste_entry.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key, this.controller});

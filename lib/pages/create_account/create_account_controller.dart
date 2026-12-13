@@ -5,10 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show TextEditingController;
 
 import '../../models/recipe_display.dart';
-import '../../services/ecodiet_api.dart';
 import '../../rules/recipe_filtering.dart' show dietLevelFromLabel;
-import '../../services/social_service.dart' show pseudoFormatError;
 import '../../rules/taste_logic.dart';
+import '../../services/ecodiet_api.dart';
+import '../../services/social_service.dart' show pseudoFormatError;
 import '../../services/taste_session.dart'
     show loadSwipeSession, saveSwipeResult;
 import '../../utils/app_log.dart';
@@ -220,7 +220,7 @@ class CreateAccountController extends ChangeNotifier {
     try {
       final session = await loadSwipeSession(
         _api,
-        SwipeConstraints(
+        DietConstraints(
           blockedKeywords: allergyKeywords(_allergies),
           minDiet: diet == null ? null : dietLevelFromLabel(diet),
         ),

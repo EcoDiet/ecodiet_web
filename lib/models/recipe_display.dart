@@ -1,10 +1,10 @@
-import 'recipe.dart';
 import '../rules/carbon_calculator.dart';
 import '../rules/nutrition_calculator.dart';
 import '../rules/recipe_text.dart' show formatDuration;
 import '../rules/season_calendar.dart';
 import '../utils/recipe_image.dart';
 import '../utils/text_labels.dart';
+import 'recipe.dart';
 
 /// Recette telle qu'affichée par les cartes. Qu'elle soit en favori se lit
 /// dans [FavoritesService], la seule source.

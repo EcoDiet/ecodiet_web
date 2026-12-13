@@ -60,8 +60,8 @@ void main() {
           authorOfficial: official,
           authorPseudo: 'ecodiet',
         );
-    expect(preview(official: true).isUserRecipe, isFalse);
-    expect(preview(official: false).isUserRecipe, isTrue);
+    expect(preview(official: true).byMember, isFalse);
+    expect(preview(official: false).byMember, isTrue);
     final card = RecipeDisplayModel.fromPreview(preview(official: true));
     expect(card.authorOfficial, isTrue);
     expect(card.byMember, isFalse);

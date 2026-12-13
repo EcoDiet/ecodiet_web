@@ -296,4 +296,29 @@ void main() {
     await _play(tester, ['Tomate', 'Chou']);
     expect(find.text('2/2'), findsOneWidget);
   });
+
+  // Aucun projet Supabase n'est branché : pas de question à montrer.
+  group('sans Supabase', () {
+    Future<void> show(WidgetTester tester, QuizPage page) async {
+      await tester.pumpWidget(MaterialApp(home: page));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('titre reçu de la page précédente : affiché', (tester) async {
+      await show(tester, const QuizPage(id: '1', title: 'Quiz Test'));
+      expect(find.text('Quiz Test'), findsWidgets);
+    });
+
+    testWidgets('quiz sans question : le dit', (tester) async {
+      await show(tester, const QuizPage(id: '999', title: 'Quiz Vide'));
+      expect(find.text('Aucune question disponible'), findsOneWidget);
+    });
+
+    testWidgets('ouvert sans argument : titre « Quiz », aucune question',
+        (tester) async {
+      await show(tester, const QuizPage());
+      expect(find.text('Quiz'), findsWidgets);
+      expect(find.text('Aucune question disponible'), findsOneWidget);
+    });
+  });
 }

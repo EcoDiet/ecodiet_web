@@ -12,9 +12,9 @@ mixin _LibraryApi on _ApiCore {
     'folder_recipes',
   ];
 
-  /// Préférences et nom copiés dans user_state avant C6 et pas encore repris
-  /// dans `utilisateurs` (échec réseau) : gardés dans le document envoyé,
-  /// pour réessayer à la prochaine connexion.
+  /// Préférences et nom copiés dans user_state par une ancienne version de
+  /// l'app et pas encore repris dans `utilisateurs` (échec réseau) : gardés
+  /// dans le document envoyé, pour réessayer à la prochaine connexion.
   final Map<String, dynamic> _legacyState = {};
 
   /// Vrai tant que ces préférences ne sont pas dans `utilisateurs` : la
@@ -100,9 +100,9 @@ mixin _LibraryApi on _ApiCore {
     }
   }
 
-  /// Avant C6, préférences et nom étaient aussi copiés dans user_state, et
-  /// cette copie l'emportait sur `utilisateurs`. On la reprend une fois dans
-  /// `utilisateurs`. Vrai si au moins une valeur a été reprise.
+  /// D'anciennes versions de l'app copiaient aussi préférences et nom dans
+  /// user_state, et cette copie l'emportait sur `utilisateurs`. On la reprend
+  /// une fois dans `utilisateurs`. Vrai si au moins une valeur a été reprise.
   Future<bool> _migrateLegacyState(Map<String, dynamic> state) async {
     var migrated = false;
     final userId = _currentUser?.userId;

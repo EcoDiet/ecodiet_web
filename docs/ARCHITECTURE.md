@@ -20,7 +20,7 @@ Un écran = un dossier de `lib/pages/`, page comprise. Les tests sont dans `test
 | Profil d'un membre | `/user` | `user_profile/` | `user_profile_controller` | `user_profile_controller_test`, `user_profile_page_test` |
 | Fiche recette | `/recipe` | `recipe_infos/` | `recipe_infos_controller`, `reviews_controller` (avis) | `recipe_infos_controller_test`, `reviews_controller_test`, `recipe_infos_page_test`, `recipe_infos_account_test`, `score_card_test` |
 | Publier une recette | `/publish` | `publish_recipe/` | `publish_recipe_controller` | `publish_recipe_controller_test`, `publish_recipe_page_test` |
-| Quiz | `/quiz` | `quiz/` | `quiz_controller` | `quiz_controller_test`, `quiz_page_test`, `quiz_navigation_test` |
+| Quiz | `/quiz` | `quiz/` | `quiz_controller` | `quiz_controller_test`, `quiz_page_test` |
 | Goûts (cartes à swiper) | `/taste` | `taste/` | aucun ; chargement et votes dans `lib/services/taste_session.dart` | `taste_swipe_deck_test` ; dans `test/services/` : `save_swipe_result_test`, `preferences_reading_test` |
 
 - Les adresses sont dans `lib/app/app_routes.dart`, sauf `/reset_password`, lue par `lib/main.dart`. **Ne pas les changer** : les e-mails utilisent `/reset_password`.
@@ -100,7 +100,9 @@ Noms de classes, fonctions, variables et fichiers en **anglais**. Restent en fra
 | dossier, favori | `folder`, `favorite` | |
 | régime | `diet` | `regime` |
 | allergène | `allergen` | `allergene` |
+| allergies et régime à respecter | `DietConstraints` | `SwipeConstraints` |
 | auteur | `author` | `auteur` |
+| recette publiée par un membre | `byMember` | `isUserRecipe` |
 | étape | `step` | `etape`, `instruction` |
 | durée | `duration` (`durationMinutes`), `timeBin` (tranche de durée) | `duree`, `dureeMinute`, `temps` |
 | titre | `title` | `titre` |
@@ -161,4 +163,4 @@ Réglages : `lib/utils/app_style.dart` (`AppTextStyles`, `AppRadius`, `AppSpacin
 | Pas de fichier de réglages Vercel dans le dépôt | Tout autre projet Vercel relié au dépôt le lirait aussi ; les réglages sont dans [BETA.md](BETA.md) |
 | `android/` et `ios/` sont gardés | Pour une future application mobile |
 
-Le détail et les dates des décisions du chantier sont dans [ROADMAP.md](ROADMAP.md).
+Le détail et les dates des décisions du chantier d'architecture sont dans [CHANTIER_ARCHITECTURE.md](archives/CHANTIER_ARCHITECTURE.md) ; les décisions qui ne touchent pas au code, dans [ROADMAP.md](ROADMAP.md#décisions).

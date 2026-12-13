@@ -88,7 +88,7 @@ class RecipePreview {
   });
 
   /// Recette publiée par un membre (pas par le compte officiel).
-  bool get isUserRecipe => authorId != null && !authorOfficial;
+  bool get byMember => authorId != null && !authorOfficial;
 }
 
 /// Modèle représentant un allergène

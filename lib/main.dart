@@ -1,18 +1,19 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show FlutterAuthClientOptions, Supabase;
+
+import 'app/app_navigation.dart';
 import 'app/app_routes.dart';
 import 'app/app_theme.dart';
 import 'pages/login/reset_password_page.dart';
 import 'rules/carbon_calculator.dart';
 import 'rules/nutrition_calculator.dart';
-import 'services/ecodiet_api.dart';
 import 'rules/season_calendar.dart';
+import 'services/ecodiet_api.dart';
 import 'services/supabase_settings.dart';
-import 'utils/app_log.dart';
-import 'app/app_navigation.dart';
 import 'utils/app_colors.dart';
+import 'utils/app_log.dart';
 
 /// Adresse demandée au lancement (ex. `/reset_password?token=…`), lue avant
 /// que l'écran de chargement ne remette l'adresse du navigateur à `/`.

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../utils/app_colors.dart';
 import 'carbon_calculator.dart';
 import 'nutrition_calculator.dart';
-import '../utils/app_colors.dart';
 
 /// Objectif choisi à l'inscription (colonne `utilisateurs.objectif`).
 /// Référence des objectifs : `goalOptions` (inscription) en reprend codes et

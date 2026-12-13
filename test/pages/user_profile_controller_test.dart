@@ -381,7 +381,7 @@ void main() {
   });
 
   // Comportement d'origine, gardé tel quel : défauts notés dans
-  // docs/ROADMAP.md (« Hors chantier »).
+  // docs/ROADMAP.md (« Défauts connus »).
   group('deux choses en même temps', () {
     /// Lance une lecture ; terminer le résultat y répond.
     Completer<void> startLoad(UserProfileController c,

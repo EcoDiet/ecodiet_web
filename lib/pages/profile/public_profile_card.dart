@@ -5,11 +5,11 @@ import '../../services/social_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
 import '../../utils/text_labels.dart' show countLabel;
+import '../../widgets/account/profile_avatar.dart';
+import '../../widgets/account/public_profile_editor.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_empty_state.dart';
-import '../../widgets/account/profile_avatar.dart';
-import '../../widgets/account/public_profile_editor.dart';
 
 /// Profil public sur sa page profil : pseudo, photo, bio et compteurs, ou
 /// l'invitation à choisir un pseudo. N'apparaît pas sans compte Supabase.

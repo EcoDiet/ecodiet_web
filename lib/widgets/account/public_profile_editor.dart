@@ -6,9 +6,9 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../services/ecodiet_api.dart';
 import '../../services/social_service.dart';
-import 'profile_avatar.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_log.dart';
+import 'profile_avatar.dart';
 
 const _green = AppColors.green;
 

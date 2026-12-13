@@ -7,9 +7,9 @@ mixin _SessionApi on _ApiCore {
   // changer ferait perdre les sessions et les données déjà enregistrées sur
   // les appareils (voir aussi _storageKey).
   static const String _sessionUserKey = 'bridge_session_user';
-  // Ancienne règle « déconnexion après 2 heures sans activité » (retirée en
-  // C6, décision D5 : la session Supabase fait foi). La clé est seulement
-  // effacée des appareils.
+  // Clé laissée sur les appareils par une ancienne règle, « déconnexion après
+  // 2 heures sans activité ». La session Supabase fait foi : la clé n'est plus
+  // écrite, seulement effacée.
   static const String _legacyActivityKey = 'bridge_session_last_activity';
 
   /// Compte dont l'objectif est déjà dans [currentGoal].

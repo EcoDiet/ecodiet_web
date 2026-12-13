@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../models/account_options.dart';
 import '../../utils/app_style.dart';
+import '../../widgets/account/account_choices.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_dialog.dart';
 import '../../widgets/app_text_field.dart';
-import '../../models/account_options.dart';
-import '../../widgets/account/account_choices.dart';
 import 'profile_controller.dart' show ProfileEdit;
 
 /// Boîte « Modifier le profil » : prénom, nom, régime et allergies, avec les

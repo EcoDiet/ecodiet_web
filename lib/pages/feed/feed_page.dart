@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../../models/recipe_display.dart';
 import '../../services/favorites_service.dart';
+import '../../utils/app_colors.dart';
 import '../../utils/relative_date.dart';
 import '../../utils/responsive.dart';
-import '../../widgets/recipe/carbon_badge.dart';
-import '../../widgets/cover_network_image.dart';
-import '../../widgets/recipe/health_badge.dart';
-import '../../widgets/account/profile_avatar.dart';
-import '../../widgets/recipe/open_recipe.dart';
-import '../../widgets/recipe/season_badge.dart';
-import '../../models/recipe_display.dart';
-import '../../widgets/recipe/recipe_card.dart' show GoalFitPill;
 import '../../utils/text_labels.dart';
-import '../../utils/app_colors.dart';
+import '../../widgets/account/profile_avatar.dart';
+import '../../widgets/cover_network_image.dart';
+import '../../widgets/recipe/carbon_badge.dart';
+import '../../widgets/recipe/health_badge.dart';
+import '../../widgets/recipe/open_recipe.dart';
+import '../../widgets/recipe/recipe_card.dart' show GoalFitPill;
+import '../../widgets/recipe/season_badge.dart';
 import 'feed_controller.dart';
 
 const _green = AppColors.green;

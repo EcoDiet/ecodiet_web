@@ -1,7 +1,7 @@
+import 'package:eco_diet_v0/models/account_options.dart';
 import 'package:eco_diet_v0/models/recipe_display.dart';
 import 'package:eco_diet_v0/models/recipe_filters.dart';
 import 'package:eco_diet_v0/models/user.dart' show UserPreferences;
-import 'package:eco_diet_v0/models/account_options.dart';
 import 'package:eco_diet_v0/rules/recipe_filtering.dart';
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_test/flutter_test.dart';
@@ -25,7 +25,7 @@ bool kept(String ingredients, String allergen, {String tags = ''}) =>
 /// Vrai si le profil (allergies de l'inscription) garde la recette.
 bool allowed(String ingredients, String allergy) => isRecipeAllowed(
       _r(ingredients),
-      SwipeConstraints(blockedKeywords: allergyKeywords([allergy])),
+      DietConstraints(blockedKeywords: allergyKeywords([allergy])),
     );
 
 void main() {

@@ -14,7 +14,7 @@ export '../models/taste_profile.dart'
 // Contraintes strictes : règle unique, rangée avec les filtres de l'accueil.
 export 'recipe_filtering.dart'
     show
-        SwipeConstraints,
+        DietConstraints,
         allergyKeywords,
         constraintsFromPreferences,
         isRecipeAllowed;
@@ -264,7 +264,7 @@ Map<String, String> tasteIngredients(RecipeDisplayModel recipe) {
 /// Les recettes avec photo passent en priorité.
 List<RecipeDisplayModel> selectSwipeDeck(
   List<RecipeDisplayModel> source, {
-  SwipeConstraints constraints = const SwipeConstraints(),
+  DietConstraints constraints = const DietConstraints(),
   int size = kSwipeDeckSize,
   Random? random,
 }) {

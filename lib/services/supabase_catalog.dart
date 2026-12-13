@@ -4,16 +4,16 @@ import 'package:http/http.dart' as http;
 
 import '../utils/app_log.dart';
 
-/// Lecture du catalogue de recettes dans Supabase, par son API REST publique.
-///
-/// Le catalogue est public : la clé publique (`anon` ou `publishable`) suffit,
-/// sans connexion. [EcoDietApi] convertit les lignes des deux vues
-/// (`v_recette_preview`, `v_recette_complete`) en modèles de l'app.
 /// Lignes renvoyées au plus par réponse de Supabase (`max_rows` du projet,
 /// voir `supabase/config.jsonc`). Une lecture par pages doit en demander
 /// autant : moins de lignes reçues veut dire « fin de la liste ».
 const supabaseMaxRows = 1000;
 
+/// Lecture du catalogue de recettes dans Supabase, par son API REST publique.
+///
+/// Le catalogue est public : la clé publique (`anon` ou `publishable`) suffit,
+/// sans connexion. [EcoDietApi] convertit les lignes des deux vues
+/// (`v_recette_preview`, `v_recette_complete`) en modèles de l'app.
 class SupabaseCatalog {
   SupabaseCatalog({
     required String url,

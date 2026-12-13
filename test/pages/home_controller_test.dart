@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:eco_diet_v0/models/recipe.dart';
-import 'package:eco_diet_v0/models/taste_profile.dart';
 import 'package:eco_diet_v0/models/quiz.dart' as quiz_models;
+import 'package:eco_diet_v0/models/recipe.dart';
+import 'package:eco_diet_v0/models/recipe_filters.dart';
+import 'package:eco_diet_v0/models/taste_profile.dart';
 import 'package:eco_diet_v0/models/user.dart' as models;
 import 'package:eco_diet_v0/pages/home/home_controller.dart';
-import 'package:eco_diet_v0/models/recipe_filters.dart';
 import 'package:eco_diet_v0/pages/home/home_page.dart' show HomePage;
+import 'package:eco_diet_v0/rules/goal_fit.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
+import 'package:eco_diet_v0/services/favorites_service.dart';
 import 'package:eco_diet_v0/services/supabase_account.dart'
     show AccountException;
-import 'package:eco_diet_v0/services/favorites_service.dart';
-import 'package:eco_diet_v0/rules/goal_fit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

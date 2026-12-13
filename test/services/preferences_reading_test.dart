@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:eco_diet_v0/pages/taste/taste_swipe_page.dart';
-import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/rules/goal_fit.dart';
+import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/services/supabase_account.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

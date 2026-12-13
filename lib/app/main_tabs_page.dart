@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../pages/feed/feed_page.dart';
+import '../pages/folder/folder_controller.dart' show favoritesFolderId;
 import '../pages/folder/folder_page.dart';
 import '../pages/home/home_page.dart';
 import '../pages/profile/profile_page.dart';
@@ -40,7 +41,7 @@ class _MainTabsPageState extends State<MainTabsPage> {
       AppTab.home => const HomePage(),
       AppTab.feed => const FeedPage(),
       AppTab.favorites => const FolderPage(
-          id: 'favorites',
+          id: favoritesFolderId,
           label: 'Favoris',
           color: AppColors.orangeDark,
           showBackButton: false,

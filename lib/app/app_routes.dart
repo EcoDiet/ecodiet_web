@@ -29,7 +29,7 @@ final Map<String, WidgetBuilder> appRoutes = {
         ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>?;
     return RecipeInfosPage(
       id: args?['id'] as String?,
-      description: args?['description'] as String?,
+      dishType: args?['dishType'] as String?,
     );
   },
   '/quiz': (context) {

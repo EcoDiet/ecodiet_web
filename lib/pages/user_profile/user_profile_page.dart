@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../services/social_service.dart' show PublicProfile;
-import '../../widgets/account/profile_avatar.dart';
-import '../../widgets/recipe/recipe_card.dart';
-import '../../widgets/account/public_profile_editor.dart';
 import '../../utils/app_colors.dart';
+import '../../widgets/account/profile_avatar.dart';
+import '../../widgets/account/public_profile_editor.dart';
+import '../../widgets/recipe/recipe_card.dart';
 import 'user_profile_controller.dart';
 
 const _green = AppColors.green;

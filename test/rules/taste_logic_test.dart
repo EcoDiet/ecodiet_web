@@ -1,8 +1,8 @@
 import 'dart:math';
 
+import 'package:eco_diet_v0/models/recipe_display.dart';
 import 'package:eco_diet_v0/models/taste_profile.dart';
 import 'package:eco_diet_v0/models/user.dart' show UserPreferences;
-import 'package:eco_diet_v0/models/recipe_display.dart';
 import 'package:eco_diet_v0/rules/recipe_filtering.dart';
 import 'package:eco_diet_v0/rules/taste_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -187,7 +187,7 @@ void main() {
       ];
       final deck = selectSwipeDeck(
         source,
-        constraints: SwipeConstraints(
+        constraints: DietConstraints(
           blockedKeywords: allergyKeywords(['lactose']),
           minDiet: DietLevel.vegetarian,
         ),

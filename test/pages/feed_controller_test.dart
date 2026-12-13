@@ -241,7 +241,7 @@ void main() {
 
     test('toute autre erreur n est pas attrapée : l attente reste affichée',
         () async {
-      // Comportement d'origine, noté dans docs/ROADMAP.md (« Hors chantier »).
+      // Comportement d'origine, noté dans docs/ROADMAP.md (« Défauts connus »).
       api.failure = StateError('imprévu');
       final c = controller();
       await expectLater(c.load(), throwsStateError);
@@ -317,7 +317,7 @@ void main() {
   });
 
   // Comportement d'origine, gardé tel quel : défauts notés dans
-  // docs/ROADMAP.md (« Hors chantier »).
+  // docs/ROADMAP.md (« Défauts connus »).
   group('deux chargements en même temps', () {
     /// Lance une lecture du fil ; terminer le résultat y répond.
     Completer<void> startLoad(FeedController c,

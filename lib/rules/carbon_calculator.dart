@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
-import 'ingredient_text.dart';
 import '../utils/app_colors.dart';
+import 'ingredient_text.dart';
 
 /// Classe d'impact carbone d'une recette, de A (très faible) à E (très élevé).
 enum CarbonGrade {

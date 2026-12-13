@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../rules/nutrition_calculator.dart';
 import '../../rules/draft_ingredients.dart';
+import '../../rules/nutrition_calculator.dart';
 import '../../rules/season_calendar.dart';
 import '../../utils/app_colors.dart';
 import '../../widgets/recipe/carbon_badge.dart';

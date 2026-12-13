@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../models/recipe_display.dart';
 import '../../rules/recipe_filtering.dart';
 import '../../rules/taste_logic.dart';
-import '../../widgets/cover_network_image.dart';
 import '../../utils/app_colors.dart';
+import '../../widgets/cover_network_image.dart';
 
 /// Carte recette du swipe : grande photo, durée, titre, type, régime et
 /// ingrédients principaux. `likeOpacity`, `nopeOpacity` et `loveOpacity`

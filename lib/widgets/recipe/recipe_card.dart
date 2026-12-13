@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../../models/recipe_display.dart';
+import '../../rules/goal_fit.dart';
+import '../../rules/recipe_filtering.dart' show recipeGoalFit;
+import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import '../../utils/text_labels.dart';
+import '../account/profile_avatar.dart' show OfficialBadge;
 import '../app_card.dart';
+import '../cover_network_image.dart';
 import 'carbon_badge.dart';
 import 'health_badge.dart';
 import 'open_recipe.dart';
-import '../../rules/goal_fit.dart';
-import '../../rules/recipe_filtering.dart' show recipeGoalFit;
 import 'season_badge.dart';
-import '../../models/recipe_display.dart';
-import '../cover_network_image.dart';
-import '../account/profile_avatar.dart' show OfficialBadge;
-import '../../utils/text_labels.dart';
-import '../../utils/app_colors.dart';
-import '../../utils/app_style.dart';
 
 /// Carte recette (accueil, « Voir tout », profil) : une grande photo avec
 /// ses badges (saison, durée, scores, « Pour toi »), puis le titre et une

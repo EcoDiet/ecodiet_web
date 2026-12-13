@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../models/recipe_display.dart';
 import '../../models/quiz.dart';
+import '../../models/recipe_display.dart';
 import '../../rules/taste_recommendation.dart'
     show IngredientPreference, topIngredients;
 import '../../utils/app_style.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/card_carousel.dart';
+import '../../widgets/recipe/recipe_card.dart';
 import '../../widgets/removable_chip.dart';
 import '../../widgets/section_title.dart';
 import 'quiz_card.dart';
-import '../../widgets/recipe/recipe_card.dart';
 import 'recipe_grid.dart';
 
 /// « Juste pour toi » : une ligne qui défile sur téléphone ([compact]), une

@@ -58,8 +58,8 @@ class SupabaseAccount {
 
   /// Crée le compte. Les champs de [metadata] (nom, pseudo, régime…) sont
   /// recopiés dans `utilisateurs` par la base (fonction `handle_new_user`).
-  /// Comme avant, l'inscription ne connecte pas : l'app passe ensuite par
-  /// l'écran de connexion.
+  /// L'inscription ne connecte pas : l'app passe ensuite par l'écran de
+  /// connexion.
   Future<SignUpOutcome> signUp({
     required String email,
     required String password,

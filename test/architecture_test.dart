@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-// Rangement du code, d'après docs/ROADMAP.md : qui a le droit d'importer quoi,
-// et des chemins justes dans la documentation. Ces tests lisent les fichiers,
-// ils n'exécutent pas l'app.
+// Rangement du code, d'après docs/ARCHITECTURE.md : qui a le droit d'importer
+// quoi, et des chemins justes dans la documentation. Ces tests lisent les
+// fichiers, ils n'exécutent pas l'app.
 //
 // Chaque exception actuelle est écrite dans une liste. Le test échoue aussi
 // quand une exception ne sert plus : les listes ne peuvent que raccourcir. Ne
@@ -129,7 +129,8 @@ void main() {
 
     test('5. aucun cycle d\'imports', () {
       // L'API vide les favoris à la déconnexion ; les favoris s'enregistrent
-      // par l'API. Cycle gardé exprès (docs/ROADMAP.md, « Décisions »).
+      // par l'API. Cycle gardé exprès (docs/ARCHITECTURE.md, « Décisions à
+      // garder en tête »).
       _expectOnly(
         _cycles(),
         {'services/ecodiet_api ↔ services/favorites_service'},
@@ -185,7 +186,7 @@ void main() {
     });
 
     test('11. ces écrans lisent les données par leur contrôleur seulement', () {
-      // Écrans de l'étape 5 (docs/ROADMAP.md).
+      // Ceux que cite la règle 11 de docs/ARCHITECTURE.md.
       const screens = {'feed', 'quiz', 'user_profile'};
       for (final screen in screens) {
         expect(_code.keys,
@@ -311,8 +312,7 @@ final _fileName =
 /// Liens et chemins de [doc] qui ne mènent nulle part :
 /// - liens `[texte](chemin)`, à partir du dossier de [doc] ;
 /// - chemins complets (`lib/pages/quiz/quiz_page.dart`), à partir de la racine ;
-/// - noms courts (`quiz_page.dart`, `quiz/demo.sql`), n'importe où. Pas dans
-///   ROADMAP.md, qui nomme aussi les fichiers d'avant et d'après le chantier.
+/// - noms courts (`quiz_page.dart`, `quiz/demo.sql`), n'importe où.
 ///
 /// `*` et `<nom>` valent n'importe quel nom.
 Set<String> _missingPaths(String doc) {
@@ -335,7 +335,7 @@ Set<String> _missingPaths(String doc) {
     final cited = match[0]!.replaceFirst(RegExp(r'\.+$'), '');
     final complete =
         [..._folders, '.claude'].any((f) => cited.startsWith('$f/'));
-    final short = doc != 'docs/ROADMAP.md' && _fileName.hasMatch(cited);
+    final short = _fileName.hasMatch(cited);
     if (!complete && !short) continue;
     final name =
         cited.split(RegExp(r'\*|<\w+>')).map(RegExp.escape).join('[^/]+');

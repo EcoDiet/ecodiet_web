@@ -1,15 +1,15 @@
+import 'package:eco_diet_v0/app/app_navigation.dart';
 import 'package:eco_diet_v0/main.dart' as app;
 import 'package:eco_diet_v0/pages/create_account/create_account_page.dart';
 import 'package:eco_diet_v0/pages/folder/folder_page.dart';
-import 'package:eco_diet_v0/pages/login/reset_password_page.dart';
 import 'package:eco_diet_v0/pages/login/login_page.dart';
+import 'package:eco_diet_v0/pages/login/reset_password_page.dart';
 import 'package:eco_diet_v0/pages/profile/profile_page.dart';
 import 'package:eco_diet_v0/pages/publish_recipe/publish_recipe_page.dart';
 import 'package:eco_diet_v0/pages/quiz/quiz_page.dart';
 import 'package:eco_diet_v0/pages/recipe_infos/recipe_infos_page.dart';
 import 'package:eco_diet_v0/pages/taste/taste_swipe_page.dart';
 import 'package:eco_diet_v0/pages/user_profile/user_profile_page.dart';
-import 'package:eco_diet_v0/app/app_navigation.dart';
 import 'package:eco_diet_v0/utils/current_tab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -195,10 +195,9 @@ void main() {
   group('adresses et arguments', () {
     testWidgets('/recipe : la recette demandée', (tester) async {
       await _launch(tester);
-      await _go(
-          tester, '/recipe', {'id': 'r1', 'description': 'plat principal'});
+      await _go(tester, '/recipe', {'id': 'r1', 'dishType': 'plat principal'});
       final page = tester.widget<RecipeInfosPage>(find.byType(RecipeInfosPage));
-      expect((page.id, page.description), ('r1', 'plat principal'));
+      expect((page.id, page.dishType), ('r1', 'plat principal'));
       expect(find.text('Nouilles sautées'), findsWidgets);
     });
 

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../services/ecodiet_api.dart';
+import '../../models/account_options.dart';
 import '../../rules/goal_fit.dart';
+import '../../services/ecodiet_api.dart';
 import '../../utils/app_style.dart';
 import '../app_button.dart';
 import '../app_dialog.dart';
 import '../app_list_card.dart';
 import '../app_message.dart';
-import '../../models/account_options.dart';
 import 'account_choices.dart';
 
 /// Vrai avec un compte connecté : sans lui, pas d'objectif à choisir.

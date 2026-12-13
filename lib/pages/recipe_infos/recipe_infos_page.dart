@@ -7,11 +7,11 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
 import '../../utils/responsive.dart';
 import '../../utils/text_labels.dart' show notSavedMessage;
+import '../../widgets/account/folder_dialogs.dart';
+import '../../widgets/account/goal_picker.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_empty_state.dart';
 import '../../widgets/app_message.dart';
-import '../../widgets/account/folder_dialogs.dart';
-import '../../widgets/account/goal_picker.dart';
 import 'carbon_footprint_card.dart';
 import 'folder_sheet.dart';
 import 'goal_fit_card.dart';
@@ -24,13 +24,12 @@ import 'reviews_section.dart';
 
 /// Fiche complète d'une recette.
 class RecipeInfosPage extends StatefulWidget {
-  const RecipeInfosPage(
-      {super.key, this.id, this.description, this.controller});
+  const RecipeInfosPage({super.key, this.id, this.dishType, this.controller});
 
   final String? id;
 
   /// Type de plat donné par la carte d'où l'on vient.
-  final String? description;
+  final String? dishType;
 
   /// Injectable pour les tests ; sinon créé et libéré par la page.
   final RecipeInfosController? controller;
@@ -41,8 +40,7 @@ class RecipeInfosPage extends StatefulWidget {
 
 class _RecipeInfosPageState extends State<RecipeInfosPage> {
   late final RecipeInfosController _c = widget.controller ??
-      RecipeInfosController(
-          recipeId: widget.id, fallbackType: widget.description);
+      RecipeInfosController(recipeId: widget.id, fallbackType: widget.dishType);
 
   static const double _maxWidth = 900;
   static const double _photoHeight = 260;

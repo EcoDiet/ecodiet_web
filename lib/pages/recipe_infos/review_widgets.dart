@@ -5,10 +5,10 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
 import '../../utils/relative_date.dart';
 import '../../utils/text_labels.dart' show countLabel, formatRating;
+import '../../widgets/account/profile_avatar.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_menu_button.dart';
-import '../../widgets/account/profile_avatar.dart';
 
 /// Étoiles pleines, demi et vides pour une moyenne de 0 à 5.
 class RatingStars extends StatelessWidget {

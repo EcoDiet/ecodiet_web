@@ -1,5 +1,3 @@
-import 'package:eco_diet_v0/rules/filter_labels.dart';
-import 'package:eco_diet_v0/rules/recipe_text.dart';
 import 'package:eco_diet_v0/utils/text_labels.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,11 +10,6 @@ void main() {
     expect(
         normalizeTypeLabel(' Plat-Principal_Chaud '), 'plat principal chaud');
     expect(normalizeTypeLabel('Apperitif'), 'aperitif');
-  });
-
-  test('libellé de filtre sans accents, libellé affiché avec accents', () {
-    expect(asciiFilterLabel(' "Crème  fraîche" '), 'Creme fraiche');
-    expect(displayLabel(' "Crème  fraîche" '), 'Crème fraîche');
   });
 
   test('première lettre en majuscule ou en minuscule', () {

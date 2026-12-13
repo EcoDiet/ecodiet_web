@@ -1,9 +1,9 @@
 import 'package:eco_diet_v0/pages/recipe_infos/recipe_infos_page.dart';
 import 'package:eco_diet_v0/rules/carbon_calculator.dart';
-import 'package:eco_diet_v0/services/ecodiet_api.dart';
-import 'package:eco_diet_v0/services/favorites_service.dart';
 import 'package:eco_diet_v0/rules/goal_fit.dart';
 import 'package:eco_diet_v0/rules/nutrition_calculator.dart';
+import 'package:eco_diet_v0/services/ecodiet_api.dart';
+import 'package:eco_diet_v0/services/favorites_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';

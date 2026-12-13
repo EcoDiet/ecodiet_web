@@ -1,8 +1,8 @@
 import '../models/recipe_display.dart';
 import '../models/taste_profile.dart';
+import '../rules/taste_logic.dart';
 import 'ecodiet_api.dart';
 import 'favorites_service.dart';
-import '../rules/taste_logic.dart';
 
 /// Cartes à swiper et catalogue complet (pour relire les recettes votées).
 class SwipeSession {
@@ -16,7 +16,7 @@ class SwipeSession {
 /// « Affiner » apporte de nouvelles informations.
 Future<SwipeSession> loadSwipeSession(
   EcoDietApi api,
-  SwipeConstraints constraints, {
+  DietConstraints constraints, {
   Set<String> alreadySwiped = const {},
 }) async {
   final previews = await api.getAllRecipePreviews();

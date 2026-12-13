@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:eco_diet_v0/widgets/account/folder_dialogs.dart';
 import 'package:eco_diet_v0/utils/text_labels.dart' show notSavedMessage;
+import 'package:eco_diet_v0/widgets/account/folder_dialogs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

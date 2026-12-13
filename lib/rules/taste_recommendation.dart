@@ -6,10 +6,9 @@ import 'taste_logic.dart';
 
 // Recommandations à partir des swipes : pourcentages de préférence par
 // ingrédient, puis score de chaque recette du catalogue. Fonctions pures :
-// tout se recalcule depuis les swipes bruts (`fact_user_swipe`) et le
-// catalogue, ce qui permet de faire évoluer la formule sans migrer la base.
-// Supabase ne garde que les swipes bruts (`user_swipe`) : le calcul se
-// fait dans l'app.
+// tout se recalcule dans l'app depuis les swipes bruts, seuls gardés par
+// Supabase (`user_swipe`), et le catalogue, ce qui permet de faire évoluer la
+// formule sans migrer la base.
 
 /// Préférence pour un ingrédient, déduite des recettes swipées.
 class IngredientPreference {

@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:eco_diet_v0/models/taste_profile.dart';
-import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/rules/goal_fit.dart';
+import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/services/recipe_publisher.dart';
 import 'package:eco_diet_v0/services/review_service.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';

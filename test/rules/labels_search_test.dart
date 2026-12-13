@@ -2,6 +2,7 @@ import 'package:eco_diet_v0/models/recipe_display.dart';
 import 'package:eco_diet_v0/models/recipe_filters.dart';
 import 'package:eco_diet_v0/rules/filter_labels.dart';
 import 'package:eco_diet_v0/rules/recipe_filtering.dart';
+import 'package:eco_diet_v0/rules/recipe_text.dart';
 import 'package:eco_diet_v0/utils/text_labels.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -47,6 +48,11 @@ void main() {
     expect(dietDisplayLabel(' carnivore '), 'Carnivore');
     expect(dietDisplayLabel('Sans gluten'), 'Sans gluten');
     expect(dietDisplayLabel(''), '');
+  });
+
+  test('libellé de filtre sans accents, libellé affiché avec accents', () {
+    expect(asciiFilterLabel(' "Crème  fraîche" '), 'Creme fraiche');
+    expect(displayLabel(' "Crème  fraîche" '), 'Crème fraîche');
   });
 
   test('withAccents remet les accents des libellés de filtre', () {

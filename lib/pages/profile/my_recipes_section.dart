@@ -6,6 +6,7 @@ import '../../services/recipe_publisher.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
 import '../../utils/recipe_image.dart';
+import '../../widgets/account/public_profile_editor.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_dialog.dart';
@@ -14,7 +15,6 @@ import '../../widgets/app_message.dart';
 import '../../widgets/card_carousel.dart';
 import '../../widgets/cover_network_image.dart';
 import '../../widgets/section_title.dart';
-import '../../widgets/account/public_profile_editor.dart';
 
 /// Texte de la boîte qui demande un pseudo avant de publier.
 const _publishReason =

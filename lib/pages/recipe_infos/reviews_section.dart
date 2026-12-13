@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 
 import '../../services/review_service.dart';
 import '../../utils/app_style.dart';
+import '../../widgets/account/public_profile_editor.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_empty_state.dart';
 import '../../widgets/app_list_card.dart';
 import '../../widgets/app_message.dart';
 import '../../widgets/app_message_field.dart';
 import '../../widgets/section_title.dart';
-import '../../widgets/account/public_profile_editor.dart';
 import 'review_dialogs.dart';
 import 'review_widgets.dart';
 import 'reviews_controller.dart';
