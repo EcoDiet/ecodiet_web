@@ -7,7 +7,7 @@ import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_pill.dart';
 import '../../widgets/cover_network_image.dart';
-import '../../widgets/profile_avatar.dart';
+import '../../widgets/account/profile_avatar.dart';
 import '../../widgets/section_title.dart';
 import 'recipe_content.dart';
 

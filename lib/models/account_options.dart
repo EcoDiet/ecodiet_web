@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../rules/goal_fit.dart' show UserGoal;
+import '../rules/goal_fit.dart' show UserGoal;
 
 // ── Modèles de données des options ──────────────────────────────────────────
 
@@ -102,12 +102,3 @@ Set<String> allergyCodes(Iterable<String> codes) => {
       for (final code in codes)
         if (code == 'seafood') ...['crustaces', 'mollusques'] else code,
     };
-
-const onboardingStepTitles = [
-  'Créer un compte',
-  'Mon profil',
-  'Mon objectif',
-  'Mon régime',
-  'Mes intolérances',
-  'Mes goûts',
-];

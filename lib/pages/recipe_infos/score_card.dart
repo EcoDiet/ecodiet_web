@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
 import '../../widgets/app_card.dart';
-import '../../widgets/health_badge.dart' show GradeDot;
+import '../../widgets/recipe/health_badge.dart' show GradeDot;
 
 /// Carte d'un score de la recette : icône, titre, explication, valeur et note.
 /// Un appui sur l'en-tête déplie [details], s'il y en a.

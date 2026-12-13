@@ -6,7 +6,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../services/ecodiet_api.dart';
 import '../../services/social_service.dart';
-import '../../widgets/profile_avatar.dart';
+import 'profile_avatar.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_log.dart';
 

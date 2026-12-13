@@ -23,7 +23,7 @@ L'utilisateur n'est pas développeur : lui expliquer en français simple, avec d
 | 1 | Filet de sécurité | 2 | non | **fait** (13/12/2026) |
 | 2 | Logique à sa place | 1 | oui | **fait** (13/12/2026) |
 | 3 | Grand déplacement | 1 | oui | **fait** (13/12/2026) |
-| 4 | Pièces partagées | 1 | oui | à faire |
+| 4 | Pièces partagées | 1 | oui | **fait** (13/12/2026) |
 | 5 | Contrôleurs du fil, du profil d'un membre et du quiz | 3 | oui, pour chacun | à faire |
 | 6 | Finitions du code | 1 | oui | à faire |
 | 7 | Documentation | 1 | non | à faire |
@@ -33,17 +33,17 @@ L'utilisateur n'est pas développeur : lui expliquer en français simple, avec d
 
 | Indicateur | Départ | Maintenant | Objectif |
 |---|---|---|---|
-| Tests réussis (ignorés) | 818 (5) | 941 (5) | aucun perdu |
+| Tests réussis (ignorés) | 818 (5) | 942 (5) | aucun perdu |
 | Code exécuté par les tests (`flutter test --coverage`) | 89,4 % | 97,0 % | 92 % |
 | `quiz_page` / `feed_page` / `user_profile_page` | 9 / 38 / 56 % | 100 / 98 / 100 % | 75 % |
 | `main.dart` / `login_page` | 33 / 64 % | 77 / 100 % | 75 % |
 | Pages hors de leur dossier | 12 | 0 | 0 |
-| Liens entre dossiers d'écrans | 21 | 17 | 5 |
+| Liens entre dossiers d'écrans | 21 | 5 | 5 |
 | Contrôleurs qui importent une page | 1 | 0 | 0 |
 | Modèles qui importent un service d'accès aux données | 1 | 0 | 0 |
 | Cycles d'imports | 1, admis | 1, admis | 1, admis |
 | Fichiers de test à plat | 61 | 2 | 2 ou 3 |
-| `CLAUDE.md` | 1 655 mots | environ 80 de plus | environ 1 000 |
+| `CLAUDE.md` | 1 655 mots | environ 155 de plus | environ 1 000 |
 
 ## Architecture visée
 
@@ -52,7 +52,7 @@ lib/
 ├── main.dart     démarrage seulement
 ├── app/          adresses, thème, onglets, navigation
 ├── pages/<x>/    un écran = un dossier, page comprise
-├── widgets/      pièces App… ; recipe/ (carte, badges) ; account/ (avatar, objectif, profil public, dossier)
+├── widgets/      pièces App… ; recipe/ (carte, badges) ; account/ (avatar, choix, objectif, profil public, dossier)
 ├── rules/        calculs et règles, sans réseau
 ├── services/     Supabase, stockage, favoris ; api/
 ├── models/       descriptions de données
@@ -63,7 +63,9 @@ test/             app/, pages/, rules/, services/, widgets/, helpers/
 
 Sens des dépendances : `main → app → pages → widgets → services → rules ↔ models → utils`. On peut sauter un niveau vers la droite, jamais revenir vers la gauche. `rules` et `models` se connaissent : une recette affichée porte ses scores.
 
-Liens entre écrans admis à la fin : `create_account/taste_step` → `taste/taste_summary` et `taste/taste_swipe_deck` ; `home_page` et `profile_page` → `taste/taste_entry` ; `profile_controller` → `home/home_controller` (vidage du cache).
+Les pièces `App…` ne connaissent ni données ni compte. Dans `widgets/`, seuls deux parcours de `account/` appellent l'API : `goal_picker` et `public_profile_editor`.
+
+Liens entre écrans admis, et eux seuls depuis l'étape 4 : `create_account/taste_step` → `taste/taste_summary` et `taste/taste_swipe_deck` ; `home_page` et `profile_page` → `taste/taste_entry` ; `profile_controller` → `home/home_controller` (vidage du cache).
 
 **Ne bougent pas** : `assets/data/`, `assets/fonts/`, `scripts/`, `supabase/`, `web/`, `android/`, `ios/`, les adresses des pages (surtout `/reset_password`, utilisée par les e-mails), les clés de stockage, le nom du paquet.
 
@@ -119,13 +121,17 @@ Test d'architecture : la règle 1 couvre aussi `rules/`, et interdit à une page
 8. toute page est dans le dossier de son écran ;
 9. `rules/` n'importe ni `services/`, ni `pages/`, ni `widgets/`.
 
-### 4. Pièces partagées
+### 4. Pièces partagées : fait
 
 - `widgets/recipe/` : `recipe_card`, `carbon_badge`, `health_badge`, `season_badge`.
 - `widgets/account/` : `profile_avatar`, `public_profile_editor`, `goal_picker`, `folder_dialogs`, et `account_choices` (`GoalCard`, `DietChip`, `AllergyChip`, pris dans `onboarding_widgets`).
-- `models/account_options.dart` : `onboarding_options`, sauf `onboardingStepTitles` qui reste à l'inscription.
+- `models/account_options.dart` : `onboarding_options`, sauf `onboardingStepTitles`, qui reste à l'inscription : il rejoint `onboarding_layout`, seul fichier à s'en servir.
+- Restent à leur place : `recipe_grid` dans `pages/home/` (accueil et « Voir tout » seulement) et `GenderChip` à l'inscription (il n'utilise pas la base des puces régime et allergie, partie avec elles dans `account_choices`).
+- Tests : `folder_dialogs_test` → `test/widgets/`. `home_cards_test` reste dans `test/pages/` : il couvre aussi la carte du quiz, propre à l'accueil.
 
-Terminé quand : il ne reste que les 5 liens admis entre écrans.
+Test d'architecture : la règle 6 n'admet plus que les 5 liens prévus. Une règle de plus :
+
+10. dans `widgets/`, seuls `goal_picker` et `public_profile_editor` importent `services/`.
 
 ### 5. Contrôleurs du fil, du profil d'un membre et du quiz
 
@@ -201,3 +207,4 @@ Défauts trouvés pendant l'audit, à corriger dans des commits séparés, avec 
 | 13/12/2026 | 1, session 2 | Échantillon de 366 ingrédients calculé par Python et test des 7 règles d'architecture : 12 tests de plus, `lib/` inchangé, aucun test retiré. Dans une copie, 21 violations ou exceptions inutiles introduites exprès : toutes détectées. 17 changements des règles d'ingrédients : 16 détectés, le dernier ne change aucun résultat. 19 003 lignes tirées au hasard : même résultat en Dart et en Python. Cinq défauts notés hors chantier. 939 tests réussis, 5 ignorés, aucune alerte |
 | 13/12/2026 | 2 | Code déplacé tel quel (comparé ligne à ligne), exceptions 2 et 4 vides, règle 1 étendue à `app/` ; aucun test retiré, tests modifiés seulement pour leurs imports et les règles d'architecture. `main.dart` : 334 → 185 lignes ; moins couvert, car il ne garde que le démarrage, dont la partie Supabase n'est pas testable. Compilation web réussie ; connexion et lien `/reset_password` vus à l'écran, sans compte. Relecture indépendante : aucun changement de comportement, un défaut plus ancien noté hors chantier. 939 tests réussis, 5 ignorés, aucune alerte |
 | 13/12/2026 | 3 | 88 fichiers Dart et les 2 logos déplacés en trois lots, prévus pour trois commits ; seuls les chemins changent, sauf `currentTab`, sorti dans son propre fichier. 21 → 17 liens entre écrans, aucune exception ajoutée, aucun test perdu (noms comparés avant et après). Dans une copie, 6 erreurs de rangement introduites exprès : toutes détectées. Compilation web réussie. Vus à l'écran, sans compte : logos de la connexion et de l'inscription (téléphone et ordinateur) et de la barre de navigation, accueil avec ses scores, `/reset_password`. Relecture indépendante : aucun changement de comportement ; elle a fait compléter cette ligne. 941 tests réussis, 5 ignorés, aucune alerte |
+| 13/12/2026 | 4 | 9 fichiers de `lib/` et un test déplacés, `account_choices` sorti de `onboarding_widgets`. Hors imports, les lignes de `lib/` sont exactement les mêmes avant et après. 17 → 5 liens entre écrans, aucune exception ajoutée, règle 10 en plus ; aucun test perdu (noms comparés avant et après). Dans une copie, 4 erreurs de rangement introduites exprès : toutes détectées. Compilation web réussie. Vus à l'écran, sans compte : connexion et accueil (cartes, badges carbone, santé et saison) ; inscription, profil et fiche non ouverts, couverts par les tests. Relecture indépendante : aucun changement de comportement ; elle a fait corriger un commentaire et les mesures. 942 tests réussis, 5 ignorés, aucune alerte |

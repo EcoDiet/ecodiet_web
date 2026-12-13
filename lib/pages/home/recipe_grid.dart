@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/recipe_display.dart';
 import '../../utils/app_style.dart';
-import 'recipe_card.dart';
+import '../../widgets/recipe/recipe_card.dart';
 
 /// Recettes en grille : accueil et « Voir tout ».
 class RecipeGrid extends StatelessWidget {

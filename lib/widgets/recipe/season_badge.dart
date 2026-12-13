@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../utils/app_colors.dart';
+import '../../utils/app_colors.dart';
 
 /// Pastille « De saison » posée sur la photo d'une carte recette.
 class SeasonBadge extends StatelessWidget {

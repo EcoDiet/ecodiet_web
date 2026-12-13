@@ -14,7 +14,7 @@ import '../../widgets/app_message.dart';
 import '../../widgets/card_carousel.dart';
 import '../../widgets/cover_network_image.dart';
 import '../../widgets/section_title.dart';
-import 'public_profile_editor.dart';
+import '../../widgets/account/public_profile_editor.dart';
 
 /// Texte de la boîte qui demande un pseudo avant de publier.
 const _publishReason =

@@ -10,7 +10,7 @@ import '../../widgets/app_list_card.dart';
 import '../../widgets/app_message.dart';
 import '../../widgets/app_message_field.dart';
 import '../../widgets/section_title.dart';
-import '../profile/public_profile_editor.dart';
+import '../../widgets/account/public_profile_editor.dart';
 import 'review_dialogs.dart';
 import 'review_widgets.dart';
 import 'reviews_controller.dart';

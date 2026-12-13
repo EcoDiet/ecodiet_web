@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import '../../services/ecodiet_api.dart';
 import '../../rules/goal_fit.dart';
 import '../../utils/app_style.dart';
-import '../../widgets/app_button.dart';
-import '../../widgets/app_dialog.dart';
-import '../../widgets/app_list_card.dart';
-import '../../widgets/app_message.dart';
-import '../create_account/onboarding_options.dart';
-import '../create_account/onboarding_widgets.dart';
+import '../app_button.dart';
+import '../app_dialog.dart';
+import '../app_list_card.dart';
+import '../app_message.dart';
+import '../../models/account_options.dart';
+import 'account_choices.dart';
 
 /// Vrai avec un compte connecté : sans lui, pas d'objectif à choisir.
 bool get canChooseGoal => EcoDietApi().canSetGoal;

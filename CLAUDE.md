@@ -82,7 +82,8 @@ Un écran = un dossier, page comprise. Modèle à suivre : `lib/pages/folder/`.
 - `lib/pages/<nom>/<nom>_page.dart` : assemble la page, écoute le contrôleur, gère navigation et messages. Pas d'appel à `EcoDietApi`.
 - `lib/pages/<nom>/<nom>_controller.dart` : état et logique, dans un `ChangeNotifier` sans widget ni `BuildContext`. `EcoDietApi` est injectable (`EcoDietApi? api`) pour les tests.
 - `lib/pages/<nom>/<nom>_widgets.dart` : affichage seul ; données et actions reçues en paramètres. Un gros bloc a son propre fichier.
-- Widget utilisé par plusieurs pages : `lib/widgets/`. Calcul ou règle métier, sans réseau : `lib/rules/`. Accès aux données : `lib/services/`.
+- Widget utilisé par plusieurs pages : `lib/widgets/`. À la racine, les pièces communes (`App…`), qui ne connaissent ni données ni compte ; `recipe/` : carte de recette et badges ; `account/` : avatar, choix du compte, objectif, profil public, dossiers. Seuls deux parcours de `account/` appellent l'API : `goal_picker` et `public_profile_editor` ; ne pas en ajouter.
+- Calcul ou règle métier, sans réseau : `lib/rules/`. Accès aux données : `lib/services/`.
 - Viser moins de 400 lignes par fichier. Une petite page sans logique n'a pas besoin de contrôleur.
 - Chaque contrôleur a son test : `test/pages/<nom>_controller_test.dart`.
 
@@ -127,6 +128,7 @@ Consignes au relecteur : lecture seule (ni modification, ni commit, ni opératio
 | Normalisation des ingrédients pour les scores | `lib/rules/ingredient_text.dart`, copie de `scripts/texte_ingredient.py` : modifier les deux côtés |
 | Libellés affichés | `lib/utils/text_labels.dart` (« Végan » partout) |
 | Couleurs, textes, arrondis, espaces | `lib/utils/app_colors.dart`, `lib/utils/app_style.dart` |
+| Objectifs, régimes et allergies proposés (codes enregistrés dans les profils) | `lib/models/account_options.dart` ; leurs cartes et puces : `lib/widgets/account/account_choices.dart` |
 | Modèle d'une carte de recette | `RecipeDisplayModel` (`lib/models/recipe_display.dart`) ; filtres et tri choisis : `lib/models/recipe_filters.dart` |
 | Adresse des photos de recettes | `recipeImageUrl` (`lib/utils/recipe_image.dart`) |
 | Adresses des pages, thème, onglets, navigation | `lib/app/` (`app_routes`, `app_theme`, `main_tabs_page`, `app_navigation`) ; onglet affiché : `lib/utils/current_tab.dart` |

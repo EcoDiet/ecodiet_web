@@ -7,13 +7,13 @@ import '../../services/review_service.dart' show ReviewService;
 import '../../utils/relative_date.dart';
 import '../../services/social_service.dart';
 import '../../utils/responsive.dart';
-import '../../widgets/carbon_badge.dart';
+import '../../widgets/recipe/carbon_badge.dart';
 import '../../widgets/cover_network_image.dart';
-import '../../widgets/health_badge.dart';
-import '../../widgets/profile_avatar.dart';
-import '../../widgets/season_badge.dart';
+import '../../widgets/recipe/health_badge.dart';
+import '../../widgets/account/profile_avatar.dart';
+import '../../widgets/recipe/season_badge.dart';
 import '../../models/recipe_display.dart';
-import '../home/recipe_card.dart' show GoalFitPill;
+import '../../widgets/recipe/recipe_card.dart' show GoalFitPill;
 import '../../utils/text_labels.dart';
 import '../../utils/app_colors.dart';
 

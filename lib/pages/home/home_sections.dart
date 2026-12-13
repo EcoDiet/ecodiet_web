@@ -10,7 +10,7 @@ import '../../widgets/card_carousel.dart';
 import '../../widgets/removable_chip.dart';
 import '../../widgets/section_title.dart';
 import 'quiz_card.dart';
-import 'recipe_card.dart';
+import '../../widgets/recipe/recipe_card.dart';
 import 'recipe_grid.dart';
 
 /// « Juste pour toi » : une ligne qui défile sur téléphone ([compact]), une

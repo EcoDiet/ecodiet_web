@@ -49,7 +49,7 @@ String _resolve(String from, String uri) {
 bool _isIn(String path, List<String> folders) =>
     folders.any((folder) => path.startsWith('lib/$folder/'));
 
-/// « lib/pages/home/recipe_card.dart » → « pages/home/recipe_card ».
+/// « lib/pages/home/quiz_card.dart » → « pages/home/quiz_card ».
 String _short(String path) =>
     path.replaceFirst('lib/', '').replaceFirst('.dart', '');
 
@@ -147,25 +147,9 @@ void main() {
         {
           'pages/create_account/taste_step → pages/taste/taste_summary',
           'pages/create_account/taste_step → pages/taste/taste_swipe_deck',
-          'pages/feed/feed_page → pages/home/recipe_card',
-          'pages/home/home_page → pages/profile/public_profile_editor',
           'pages/home/home_page → pages/taste/taste_entry',
-          'pages/profile/goal_picker → pages/create_account/onboarding_options',
-          'pages/profile/goal_picker → pages/create_account/onboarding_widgets',
-          'pages/profile/profile_controller → '
-              'pages/create_account/onboarding_options',
           'pages/profile/profile_controller → pages/home/home_controller',
-          'pages/profile/profile_edit_dialog → '
-              'pages/create_account/onboarding_options',
-          'pages/profile/profile_edit_dialog → '
-              'pages/create_account/onboarding_widgets',
           'pages/profile/profile_page → pages/taste/taste_entry',
-          'pages/recipe_infos/reviews_section → '
-              'pages/profile/public_profile_editor',
-          'pages/recipe_infos/recipe_infos_page → pages/profile/folder_dialogs',
-          'pages/recipe_infos/recipe_infos_page → pages/profile/goal_picker',
-          'pages/user_profile/user_profile_page → pages/home/recipe_card',
-          'pages/user_profile/user_profile_page → pages/profile/public_profile_editor',
         },
       );
     });
@@ -184,6 +168,19 @@ void main() {
             _isIn(l.from, ['rules']) &&
             _isIn(l.to, ['services', 'pages', 'widgets']))),
         {},
+      );
+    });
+
+    test('10. pièces partagées : deux seulement accèdent aux données', () {
+      // Les autres n'appellent ni l'API ni un service.
+      _expectOnly(
+        _shortLinks(_links.where(
+            (l) => _isIn(l.from, ['widgets']) && _isIn(l.to, ['services']))),
+        {
+          'widgets/account/goal_picker → services/ecodiet_api',
+          'widgets/account/public_profile_editor → services/ecodiet_api',
+          'widgets/account/public_profile_editor → services/social_service',
+        },
       );
     });
   });
@@ -299,7 +296,7 @@ final _fileName =
 
 /// Liens et chemins de [doc] qui ne mènent nulle part :
 /// - liens `[texte](chemin)`, à partir du dossier de [doc] ;
-/// - chemins complets (`lib/pages/quiz_page.dart`), à partir de la racine ;
+/// - chemins complets (`lib/pages/quiz/quiz_page.dart`), à partir de la racine ;
 /// - noms courts (`quiz_page.dart`, `quiz/demo.sql`), n'importe où. Pas dans
 ///   ROADMAP.md, qui nomme aussi les fichiers d'avant et d'après le chantier.
 ///

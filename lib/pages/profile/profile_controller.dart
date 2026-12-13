@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../models/user.dart';
 import '../../services/ecodiet_api.dart';
-import '../create_account/onboarding_options.dart';
+import '../../models/account_options.dart';
 import '../home/home_controller.dart';
 import '../../utils/app_log.dart';
 import '../../utils/text_labels.dart' show preferencesUnavailableMessage;

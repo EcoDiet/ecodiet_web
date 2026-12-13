@@ -1,4 +1,4 @@
-import 'package:eco_diet_v0/pages/create_account/onboarding_options.dart';
+import 'package:eco_diet_v0/models/account_options.dart';
 import 'package:eco_diet_v0/rules/carbon_calculator.dart';
 import 'package:eco_diet_v0/rules/goal_fit.dart';
 import 'package:eco_diet_v0/rules/nutrition_calculator.dart';

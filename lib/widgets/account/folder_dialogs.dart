@@ -5,9 +5,9 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_log.dart';
 import '../../utils/app_style.dart';
 import '../../utils/text_labels.dart' show notSavedMessage;
-import '../../widgets/app_button.dart';
-import '../../widgets/app_dialog.dart';
-import '../../widgets/app_text_field.dart';
+import '../app_button.dart';
+import '../app_dialog.dart';
+import '../app_text_field.dart';
 
 final folderColors = <Color, String>{
   Colors.red: 'Rouge',

@@ -85,7 +85,9 @@ lib/
 ├── main.dart              # Démarrage, configuration Supabase, écran d'erreur
 ├── app/                   # Adresses des pages, thème, écran à onglets, barre de navigation
 ├── pages/                 # Un écran = un dossier, page comprise
-├── widgets/               # Composants partagés (boutons, cartes, badges, images)
+├── widgets/               # Composants partagés (boutons, cartes, champs, images)
+│   ├── recipe/            # Carte de recette et badges de scores
+│   └── account/           # Avatar, choix du compte, objectif, profil public, dossiers
 ├── rules/                 # Calculs et règles, sans réseau
 │   ├── recipe_filtering.dart, taste_logic.dart, taste_recommendation.dart
 │   │                      # Filtres, allergies, régimes, tri, recommandations
@@ -96,7 +98,7 @@ lib/
 │   ├── api/               # Ses domaines : session et profil, catalogue, favoris et dossiers, goûts, quiz
 │   ├── supabase_*.dart    # Accès au catalogue (REST) et aux comptes (client Supabase)
 │   └── favorites_service.dart, review_service.dart, social_service.dart, recipe_publisher.dart, taste_session.dart
-├── models/                # Recette, utilisateur, quiz, profil de goûts, modèles d'affichage
+├── models/                # Recette, utilisateur, quiz, profil de goûts, options du compte, modèles d'affichage
 └── utils/                 # Couleurs (app_colors), textes affichés, dates, journal, mise en page, adresses des photos, onglet affiché
 ```
 

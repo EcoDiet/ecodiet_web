@@ -1,7 +1,7 @@
 import 'package:eco_diet_v0/models/recipe_display.dart';
 import 'package:eco_diet_v0/models/recipe_filters.dart';
 import 'package:eco_diet_v0/models/user.dart' show UserPreferences;
-import 'package:eco_diet_v0/pages/create_account/onboarding_options.dart';
+import 'package:eco_diet_v0/models/account_options.dart';
 import 'package:eco_diet_v0/rules/recipe_filtering.dart';
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_test/flutter_test.dart';

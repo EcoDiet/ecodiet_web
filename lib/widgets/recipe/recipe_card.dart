@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../widgets/app_card.dart';
-import '../../widgets/carbon_badge.dart';
-import '../../widgets/health_badge.dart';
+import '../app_card.dart';
+import 'carbon_badge.dart';
+import 'health_badge.dart';
 import '../../rules/goal_fit.dart';
 import '../../rules/recipe_filtering.dart' show recipeGoalFit;
-import '../../widgets/season_badge.dart';
+import 'season_badge.dart';
 import '../../models/recipe_display.dart';
-import '../../widgets/cover_network_image.dart';
-import '../../widgets/profile_avatar.dart' show OfficialBadge;
+import '../cover_network_image.dart';
+import '../account/profile_avatar.dart' show OfficialBadge;
 import '../../utils/text_labels.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';

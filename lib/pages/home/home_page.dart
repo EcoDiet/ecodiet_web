@@ -7,7 +7,7 @@ import 'home_controller.dart';
 import '../../models/recipe_filters.dart';
 import 'home_header.dart';
 import 'home_sections.dart';
-import '../profile/public_profile_editor.dart';
+import '../../widgets/account/public_profile_editor.dart';
 import '../taste/taste_entry.dart';
 import '../../services/ecodiet_api.dart';
 import '../../services/review_service.dart';

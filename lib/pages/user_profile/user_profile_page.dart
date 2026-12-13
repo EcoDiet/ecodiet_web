@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../services/ecodiet_api.dart';
 import '../../services/social_service.dart';
-import '../../widgets/profile_avatar.dart';
+import '../../widgets/account/profile_avatar.dart';
 import '../../models/recipe_display.dart';
 import '../../models/recipe.dart' show RecipePreview;
-import '../home/recipe_card.dart';
-import '../profile/public_profile_editor.dart';
+import '../../widgets/recipe/recipe_card.dart';
+import '../../widgets/account/public_profile_editor.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_log.dart';
 

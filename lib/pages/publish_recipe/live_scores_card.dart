@@ -4,8 +4,8 @@ import '../../rules/nutrition_calculator.dart';
 import '../../rules/recipe_draft.dart';
 import '../../rules/season_calendar.dart';
 import '../../utils/app_colors.dart';
-import '../../widgets/carbon_badge.dart';
-import '../../widgets/health_badge.dart';
+import '../../widgets/recipe/carbon_badge.dart';
+import '../../widgets/recipe/health_badge.dart';
 import 'publish_recipe_widgets.dart';
 
 const _months = [

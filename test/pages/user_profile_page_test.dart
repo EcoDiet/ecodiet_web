@@ -1,4 +1,4 @@
-import 'package:eco_diet_v0/pages/home/recipe_card.dart';
+import 'package:eco_diet_v0/widgets/recipe/recipe_card.dart';
 import 'package:eco_diet_v0/pages/user_profile/user_profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

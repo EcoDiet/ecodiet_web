@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../utils/app_colors.dart';
-import 'onboarding_options.dart';
+
+const onboardingStepTitles = [
+  'Créer un compte',
+  'Mon profil',
+  'Mon objectif',
+  'Mon régime',
+  'Mes intolérances',
+  'Mes goûts',
+];
 
 /// Panneau gauche (desktop) : logo, accroche et indicateur d'étapes.
 class OnboardingBrandingPanel extends StatelessWidget {

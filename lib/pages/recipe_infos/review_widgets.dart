@@ -8,7 +8,7 @@ import '../../utils/text_labels.dart' show countLabel, formatRating;
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_menu_button.dart';
-import '../../widgets/profile_avatar.dart';
+import '../../widgets/account/profile_avatar.dart';
 
 /// Étoiles pleines, demi et vides pour une moyenne de 0 à 5.
 class RatingStars extends StatelessWidget {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'onboarding_options.dart';
+import '../../models/account_options.dart';
+import '../../widgets/account/account_choices.dart';
 import 'onboarding_widgets.dart';
 
 /// Étape 3 : un objectif, obligatoire.
