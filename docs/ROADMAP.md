@@ -20,7 +20,7 @@ L'utilisateur n'est pas développeur : lui expliquer en français simple, avec d
 | # | Étape | Sessions | Relecture | État |
 |---|---|---|---|---|
 | 0 | Préalables | 1 | non | **fait** (13/12/2026) |
-| 1 | Filet de sécurité | 2 | non | **session 1 sur 2 faite** (13/12/2026) ; reste la session 2, garde-fous |
+| 1 | Filet de sécurité | 2 | non | **fait** (13/12/2026) |
 | 2 | Logique à sa place | 1 | oui | à faire |
 | 3 | Grand déplacement | 1 | oui | à faire |
 | 4 | Pièces partagées | 1 | oui | à faire |
@@ -33,7 +33,7 @@ L'utilisateur n'est pas développeur : lui expliquer en français simple, avec d
 
 | Indicateur | Départ | Maintenant | Objectif |
 |---|---|---|---|
-| Tests réussis (ignorés) | 818 (5) | 927 (5) | aucun perdu |
+| Tests réussis (ignorés) | 818 (5) | 939 (5) | aucun perdu |
 | Code exécuté par les tests (`flutter test --coverage`) | 89,4 % | 96,9 % | 92 % |
 | `quiz_page` / `feed_page` / `user_profile_page` | 9 / 38 / 56 % | 99 / 97 / 100 % | 75 % |
 | `main.dart` / `login_page` | 33 / 64 % | 88 / 99 % | 75 % |
@@ -42,7 +42,7 @@ L'utilisateur n'est pas développeur : lui expliquer en français simple, avec d
 | Contrôleurs qui importent une page | 1 | 1 | 0 |
 | Modèles qui importent un service d'accès aux données | 1 | 1 | 0 |
 | Cycles d'imports | 1, admis | 1, admis | 1, admis |
-| Fichiers de test à plat | 61 | 65 | 2 ou 3 |
+| Fichiers de test à plat | 61 | 66 | 2 ou 3 |
 | `CLAUDE.md` | 1 655 mots | inchangé | environ 1 000 |
 
 ## Architecture visée
@@ -80,18 +80,18 @@ Figer le comportement actuel. **`lib/` ne change pas.** Si un défaut apparaît,
 - **Session 1, écrans (faite)** : tests de caractérisation du quiz (réponse, résultat, score, reprise), du fil (compte sans abonnement, recettes suivies, hors connexion au compte), du profil d'un membre (suivre, ne plus suivre, listes), de la connexion (réussie, refusée), des onglets et des adresses de `main.dart`. Réutiliser `fake_account.dart` et `fake_recipe_api.dart`.
   - Fichiers : `quiz_page_test`, `feed_page_test`, `login_page_test`, `main_test` (nouveaux), `user_profile_page_test` (complété). `FakeAccount` sait maintenant répondre pour le quiz, les autres membres et les abonnements, refuser une action et retenir ses réponses.
   - Non testé : le démarrage réussi de `BootstrapApp`, qui demande une vraie initialisation de Supabase. Seul son écran d'erreur l'est.
-- **Session 2, garde-fous** :
-  - un petit échantillon versionné d'ingrédients avec les résultats attendus des scripts Python, pour que la comparaison Dart et Python tourne partout (`ingredient_rules_parity_test.dart` est ignoré sans `BDD/`) ;
-  - `test/architecture_test.dart`, sur le modèle de `error_handling_test.dart`, qui lit `lib/` et contrôle :
+- **Session 2, garde-fous (faite)** :
+  - `test/data/ingredients_attendus.json` : 366 lignes d'ingrédients et leurs résultats, écrits par `scripts/echantillon_ingredients.py` à partir des scripts Python. `ingredient_rules_parity_test` les compare à l'app partout (texte, saison, carbone) ; la comparaison sur toute la base reste, ignorée sans `BDD/`. `nutrition_mapping.py` ne classe aucune ligne : rien à comparer pour lui.
+  - `test/architecture_test.dart` lit `lib/` et la documentation, et contrôle :
     1. `services/`, `models/`, `utils/` et `widgets/` n'importent jamais `pages/` ;
     2. `models/` n'importe pas `ecodiet_api` ;
     3. `Supabase.instance` seulement dans `main.dart`, `supabase_flutter` seulement dans `services/` et `main.dart` ;
     4. aucun `*_controller.dart` n'importe un `*_page.dart` ;
     5. aucun cycle d'imports, sauf `ecodiet_api` ↔ `favorites_service` ;
-    6. liens entre dossiers d'écrans : liste des 21 liens actuels ;
-    7. liens et chemins cités dans la documentation (hors `docs/archives/`) existants.
+    6. liens entre dossiers d'écrans : liste des 21 liens actuels (le contrôleur qui importe une page est compté par la règle 4) ;
+    7. liens et chemins cités dans la documentation (hors `docs/archives/`) existants. Dans ce fichier-ci, seuls les liens et les chemins complets (qui commencent par `lib/`, `test/`…) sont contrôlés : il nomme aussi les fichiers d'avant et d'après.
 
-    Chaque exception actuelle est écrite dans une liste ; le test échoue aussi quand une exception ne sert plus, pour que la liste ne fasse que diminuer.
+    Chaque exception actuelle est écrite dans une liste ; le test échoue aussi quand une exception ne sert plus, pour que la liste ne fasse que diminuer. Aux étapes 2 à 4, un fichier déplacé change de nom dans ces listes : corriger la ligne, sans en ajouter.
 
 Terminé quand : quiz et fil à 70 % au moins, tous les tests verts, `git diff` vide sur `lib/`.
 
@@ -185,6 +185,11 @@ Défauts trouvés pendant l'audit, à corriger dans des commits séparés, avec 
 | Basse | `quiz_page.dart` : score refusé par le serveur, rien n'est dit |
 | Basse | `quiz_page.dart` : si la ligne du quiz est illisible mais pas ses questions, on joue et le score n'est jamais envoyé. Déduit du code, non reproduit |
 | Basse | `social_service.dart` : déjà abonné depuis un autre appareil, « S'abonner » ne fait rien et le bouton ne change pas. Déduit du code, non reproduit |
+| Moyenne | Score carbone : fraise, cerise, melon, pêche, abricot, framboise, panais, blettes, topinambour et d'autres n'ont aucune règle (`carbone_mapping.py`). Au-delà d'un quart de lignes inconnues, la recette n'a ni score carbone ni score santé |
+| Basse | Score carbone : « 2 rougets », « 2 merlans », « 2 boudins noirs » ne sont pas reconnus, alors que le singulier l'est (`carbone_mapping.py`) |
+| Basse | Score carbone : « 1 petite boîte de maïs » compte 400 g au lieu de 140 g : « petite » est retiré avant la lecture de l'unité (`carbone_mapping.py` et `carbon_calculator.dart`) |
+| Basse | Score carbone : « 1 citron vert » est compté comme un citron jaune ; la règle du citron vert ne sert que pour « lime » (`carbone_mapping.py`) |
+| Basse | `fixMojibake` (`recipe_text.dart`) abîme un texte juste : « CAFÉ… » devient « CAFɅ », « CAFÉ» » devient « CAFɻ » (É majuscule collé à un signe) |
 | Basse | `web/manifest.json` : `start_url: "/"` ne convient pas au site public, servi sous `/ecodiet_web/` |
 | À confirmer | `web/index.html`, `robots.txt` et `sitemap.xml` désignent `ecodiet.app` : ce domaine est-il le nôtre ? |
 
@@ -194,3 +199,4 @@ Défauts trouvés pendant l'audit, à corriger dans des commits séparés, avec 
 |---|---|---|
 | 13/12/2026 | 0 | Point de retour, branche et ce fichier. 818 tests réussis, 5 ignorés, aucune alerte |
 | 13/12/2026 | 1, session 1 | 109 tests de plus sur le quiz, le fil, le profil d'un membre, la connexion et les adresses ; `lib/` inchangé, aucun test retiré. 27 défauts introduits exprès dans une copie : tous détectés, le dernier après un test ajouté. 927 tests réussis, 5 ignorés, aucune alerte |
+| 13/12/2026 | 1, session 2 | Échantillon de 366 ingrédients calculé par Python et test des 7 règles d'architecture : 12 tests de plus, `lib/` inchangé, aucun test retiré. Dans une copie, 21 violations ou exceptions inutiles introduites exprès : toutes détectées. 17 changements des règles d'ingrédients : 16 détectés, le dernier ne change aucun résultat. 19 003 lignes tirées au hasard : même résultat en Dart et en Python. Cinq défauts notés hors chantier. 939 tests réussis, 5 ignorés, aucune alerte |
