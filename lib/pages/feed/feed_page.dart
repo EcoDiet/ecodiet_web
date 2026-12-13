@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../models/recipe.dart';
-import '../../services/ecodiet_api.dart';
 import '../../services/favorites_service.dart';
-import '../../services/review_service.dart' show ReviewService;
 import '../../utils/relative_date.dart';
-import '../../services/social_service.dart';
 import '../../utils/responsive.dart';
 import '../../widgets/recipe/carbon_badge.dart';
 import '../../widgets/cover_network_image.dart';
@@ -16,6 +12,7 @@ import '../../models/recipe_display.dart';
 import '../../widgets/recipe/recipe_card.dart' show GoalFitPill;
 import '../../utils/text_labels.dart';
 import '../../utils/app_colors.dart';
+import 'feed_controller.dart';
 
 const _green = AppColors.green;
 const _ink = AppColors.text;
@@ -25,75 +22,41 @@ const _background = AppColors.beige;
 /// ancienne. Tant qu'il est vide, propose les dernières recettes des membres
 /// pour trouver des comptes à suivre.
 class FeedPage extends StatefulWidget {
-  const FeedPage({super.key});
+  const FeedPage({super.key, this.controller});
+
+  /// Injectable pour les tests.
+  final FeedController? controller;
 
   @override
   State<FeedPage> createState() => _FeedPageState();
 }
 
 class _FeedPageState extends State<FeedPage> {
-  final _api = EcoDietApi();
-
-  List<RecipeDisplayModel> _feed = const [];
-  List<RecipeDisplayModel> _discover = const [];
-  bool _loading = true;
-  String? _error;
+  late final FeedController _c = widget.controller ?? FeedController();
 
   @override
   void initState() {
     super.initState();
-    SocialService.changes.addListener(_reload);
-    ReviewService.changes.addListener(_reload);
-    _api.loadGoal();
-    _load();
+    _c.addListener(_onChanged);
+    _c.start();
   }
 
   @override
   void dispose() {
-    SocialService.changes.removeListener(_reload);
-    ReviewService.changes.removeListener(_reload);
+    _c.removeListener(_onChanged);
+    if (widget.controller == null) _c.dispose();
     super.dispose();
   }
 
-  void _reload() => _load();
-
-  Future<void> _load() async {
-    if (_api.social == null) {
-      setState(() => _loading = false);
-      return;
-    }
-    setState(() {
-      _loading = _feed.isEmpty && _discover.isEmpty;
-      _error = null;
-    });
-    try {
-      // Le cœur lit FavoritesService directement : pas besoin des favoris ici.
-      RecipeDisplayModel display(RecipePreview r) =>
-          RecipeDisplayModel.fromPreview(r);
-      final feed = (await _api.getFollowingFeed()).map(display).toList();
-      final discover = feed.isEmpty
-          ? (await _api.getRecentMemberRecipes()).map(display).toList()
-          : const <RecipeDisplayModel>[];
-      if (!mounted) return;
-      setState(() {
-        _feed = feed;
-        _discover = discover;
-        _loading = false;
-      });
-    } on SocialException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.message;
-        _loading = false;
-      });
-    }
+  void _onChanged() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _toggleFavorite(RecipeDisplayModel recipe) async {
+    // Pris avant l'envoi : un refus se dit même si la page est fermée.
     final messenger = ScaffoldMessenger.of(context);
-    final saved = await FavoritesService().setFavorite(
-        recipe.id, !FavoritesService().isFavorite(recipe.id), _api);
-    if (!saved && _api.isLoggedIn) {
+    final saved = await _c.toggleFavorite(recipe);
+    if (!saved && _c.isLoggedIn) {
       messenger.showSnackBar(const SnackBar(content: Text(notSavedMessage)));
     }
   }
@@ -107,7 +70,7 @@ class _FeedPageState extends State<FeedPage> {
         bottom: false,
         child: RefreshIndicator(
           color: _green,
-          onRefresh: _load,
+          onRefresh: _c.load,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(
@@ -140,7 +103,7 @@ class _FeedPageState extends State<FeedPage> {
       const SizedBox(height: 20),
     ];
 
-    if (_api.social == null) {
+    if (!_c.hasAccess) {
       return [
         ...header,
         _Notice(
@@ -152,7 +115,7 @@ class _FeedPageState extends State<FeedPage> {
         ),
       ];
     }
-    if (_loading) {
+    if (_c.isLoading) {
       return [
         ...header,
         const Padding(
@@ -161,18 +124,18 @@ class _FeedPageState extends State<FeedPage> {
         ),
       ];
     }
-    if (_error != null) {
+    if (_c.error case final error?) {
       return [
         ...header,
         _Notice(
           icon: Icons.wifi_off_rounded,
-          text: _error!,
+          text: error,
           action: 'Réessayer',
-          onAction: _load,
+          onAction: _c.load,
         ),
       ];
     }
-    if (_feed.isEmpty) {
+    if (_c.feed.isEmpty) {
       return [
         ...header,
         const _Notice(
@@ -181,24 +144,24 @@ class _FeedPageState extends State<FeedPage> {
               'touche le pseudo d’un auteur pour ouvrir son profil, puis '
               '« Suivre ».',
         ),
-        if (_discover.isNotEmpty) ...[
+        if (_c.suggestions.isNotEmpty) ...[
           const SizedBox(height: 24),
           const Text('Dernières recettes des membres',
               style: TextStyle(
                   fontSize: 18, fontWeight: FontWeight.w700, color: _ink)),
           const SizedBox(height: 12),
-          for (final recipe in _discover) _post(recipe),
+          for (final recipe in _c.suggestions) _post(recipe),
         ],
       ];
     }
     return [
       ...header,
-      for (final recipe in _feed) _post(recipe),
+      for (final recipe in _c.feed) _post(recipe),
       Padding(
         padding: const EdgeInsets.only(top: 8),
         child: Text(
-          _feed.length > 1
-              ? 'Tu as vu les ${_feed.length} recettes de ton fil.'
+          _c.feed.length > 1
+              ? 'Tu as vu les ${_c.feed.length} recettes de ton fil.'
               : 'Tu as vu la recette de ton fil.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 13, color: Colors.grey[600]),

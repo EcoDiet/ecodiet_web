@@ -24,7 +24,7 @@ L'utilisateur n'est pas développeur : lui expliquer en français simple, avec d
 | 2 | Logique à sa place | 1 | oui | **fait** (13/12/2026) |
 | 3 | Grand déplacement | 1 | oui | **fait** (13/12/2026) |
 | 4 | Pièces partagées | 1 | oui | **fait** (13/12/2026) |
-| 5 | Contrôleurs du fil, du profil d'un membre et du quiz | 3 | oui, pour chacun | à faire |
+| 5 | Contrôleurs du fil, du profil d'un membre et du quiz | 3 | oui, pour chacun | en cours : session 1 sur 3 faite, le fil (13/12/2026) |
 | 6 | Finitions du code | 1 | oui | à faire |
 | 7 | Documentation | 1 | non | à faire |
 | 8 | Contrôle final | 1 | globale | à faire |
@@ -33,7 +33,7 @@ L'utilisateur n'est pas développeur : lui expliquer en français simple, avec d
 
 | Indicateur | Départ | Maintenant | Objectif |
 |---|---|---|---|
-| Tests réussis (ignorés) | 818 (5) | 942 (5) | aucun perdu |
+| Tests réussis (ignorés) | 818 (5) | 976 (5) | aucun perdu |
 | Code exécuté par les tests (`flutter test --coverage`) | 89,4 % | 97,0 % | 92 % |
 | `quiz_page` / `feed_page` / `user_profile_page` | 9 / 38 / 56 % | 100 / 98 / 100 % | 75 % |
 | `main.dart` / `login_page` | 33 / 64 % | 77 / 100 % | 75 % |
@@ -135,7 +135,15 @@ Test d'architecture : la règle 6 n'admet plus que les 5 liens prévus. Une règ
 
 ### 5. Contrôleurs du fil, du profil d'un membre et du quiz
 
+- **Session 1, le fil (faite)** : `feed_controller.dart` tient le chargement, l'accès, l'erreur et le favori ; `feed_page.dart` garde l'affichage, la navigation et les messages. `feed_page_test` et `feed_post_test` n'ont pas changé.
+- **Session 2, le profil d'un membre** : à faire.
+- **Session 3, le quiz** : à faire.
+
 Une page par session, sur le modèle de `folder_controller.dart` : contrôleur sans widget ni `BuildContext`, API injectable, test dédié. **Ne pas redécouper l'affichage** : le style « Doux » le refera. Terminé quand : ces pages n'appellent plus `EcoDietApi`, `social` ni `reviews` directement, et sont couvertes à 75 %.
+
+Test d'architecture, une règle de plus :
+
+11. dans les écrans de cette étape, seul le contrôleur importe `ecodiet_api`. Le fil y est ; ajouter `user_profile`, puis `quiz`, à la liste `screens` du test.
 
 ### 6. Finitions du code
 
@@ -189,6 +197,9 @@ Défauts trouvés pendant l'audit, à corriger dans des commits séparés, avec 
 | Basse | `login_page.dart` : `setState` avant le contrôle de `mounted` |
 | Basse | `quiz_page.dart` : score refusé par le serveur, rien n'est dit |
 | Basse | `quiz_page.dart` : si la ligne du quiz est illisible mais pas ses questions, on joue et le score n'est jamais envoyé. Déduit du code, non reproduit |
+| Basse | Fil, deux chargements en même temps (s'abonner puis se désabonner vite) : la dernière réponse reçue l'emporte, même si elle est dépassée ; et un refus reste affiché par-dessus des recettes bien lues. Existait avant le chantier ; `feed_controller_test` fixe ce comportement, à changer avec la correction |
+| Basse | Se connecter depuis le fil : l'ancien fil reste ouvert derrière l'accueil (`login_page.dart` ne remplace que la page de connexion). En revenant en arrière, il affiche encore « Connecte-toi… » |
+| Basse | Fil : une erreur imprévue au premier chargement (autre que `SocialException`) laisse l'attente sans fin. Peu probable, les services attrapent déjà les leurs ; fixé par `feed_controller_test` |
 | Basse | `social_service.dart` : déjà abonné depuis un autre appareil, « S'abonner » ne fait rien et le bouton ne change pas. Déduit du code, non reproduit |
 | Moyenne | Score carbone : fraise, cerise, melon, pêche, abricot, framboise, panais, blettes, topinambour et d'autres n'ont aucune règle (`carbone_mapping.py`). Au-delà d'un quart de lignes inconnues, la recette n'a ni score carbone ni score santé |
 | Basse | Score carbone : « 2 rougets », « 2 merlans », « 2 boudins noirs » ne sont pas reconnus, alors que le singulier l'est (`carbone_mapping.py`) |
@@ -208,3 +219,4 @@ Défauts trouvés pendant l'audit, à corriger dans des commits séparés, avec 
 | 13/12/2026 | 2 | Code déplacé tel quel (comparé ligne à ligne), exceptions 2 et 4 vides, règle 1 étendue à `app/` ; aucun test retiré, tests modifiés seulement pour leurs imports et les règles d'architecture. `main.dart` : 334 → 185 lignes ; moins couvert, car il ne garde que le démarrage, dont la partie Supabase n'est pas testable. Compilation web réussie ; connexion et lien `/reset_password` vus à l'écran, sans compte. Relecture indépendante : aucun changement de comportement, un défaut plus ancien noté hors chantier. 939 tests réussis, 5 ignorés, aucune alerte |
 | 13/12/2026 | 3 | 88 fichiers Dart et les 2 logos déplacés en trois lots, prévus pour trois commits ; seuls les chemins changent, sauf `currentTab`, sorti dans son propre fichier. 21 → 17 liens entre écrans, aucune exception ajoutée, aucun test perdu (noms comparés avant et après). Dans une copie, 6 erreurs de rangement introduites exprès : toutes détectées. Compilation web réussie. Vus à l'écran, sans compte : logos de la connexion et de l'inscription (téléphone et ordinateur) et de la barre de navigation, accueil avec ses scores, `/reset_password`. Relecture indépendante : aucun changement de comportement ; elle a fait compléter cette ligne. 941 tests réussis, 5 ignorés, aucune alerte |
 | 13/12/2026 | 4 | 9 fichiers de `lib/` et un test déplacés, `account_choices` sorti de `onboarding_widgets`. Hors imports, les lignes de `lib/` sont exactement les mêmes avant et après. 17 → 5 liens entre écrans, aucune exception ajoutée, règle 10 en plus ; aucun test perdu (noms comparés avant et après). Dans une copie, 4 erreurs de rangement introduites exprès : toutes détectées. Compilation web réussie. Vus à l'écran, sans compte : connexion et accueil (cartes, badges carbone, santé et saison) ; inscription, profil et fiche non ouverts, couverts par les tests. Relecture indépendante : aucun changement de comportement ; elle a fait corriger un commentaire et les mesures. 942 tests réussis, 5 ignorés, aucune alerte |
+| 13/12/2026 | 5, session 1 | Le fil a son contrôleur (couvert à 100 %) ; `feed_page.dart` : 473 → 436 lignes, plus aucun appel à l'API. 34 tests de plus, aucun retiré ni modifié, règle 11 en plus. Dans une copie, 36 défauts introduits exprès : tous détectés, après des tests corrigés, ajoutés ou élargis pour 12 d'entre eux. Compilation web réussie. Vu à l'écran, sans compte : le fil et son invitation à se connecter ; le fil d'un compte connecté n'est couvert que par les tests. Relecture indépendante : ancienne et nouvelle page comparées sur 400 scénarios au hasard, aucun changement de comportement ; elle a fait ajouter des tests, élargir la règle 11 à tout le dossier de l'écran et noter trois défauts plus anciens hors chantier. 976 tests réussis, 5 ignorés, aucune alerte |

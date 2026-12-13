@@ -183,6 +183,23 @@ void main() {
         },
       );
     });
+
+    test('11. ces écrans lisent les données par leur contrôleur seulement', () {
+      // Écrans de l'étape 5 (docs/ROADMAP.md) : y ajouter user_profile, puis
+      // quiz, quand ils reçoivent leur contrôleur.
+      const screens = {'feed'};
+      for (final screen in screens) {
+        expect(_code.keys,
+            contains('lib/pages/$screen/${screen}_controller.dart'));
+      }
+      _expectOnly(
+        _shortLinks(_links.where((l) =>
+            screens.contains(_screen(l.from)) &&
+            !l.from.endsWith('_controller.dart') &&
+            l.to == 'lib/services/ecodiet_api.dart')),
+        {},
+      );
+    });
   });
 
   test('7. liens et chemins cités dans la documentation : tous existants', () {
