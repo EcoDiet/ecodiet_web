@@ -6,19 +6,15 @@ import '../../services/recipe_publisher.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
 import '../../utils/recipe_image.dart';
-import '../../widgets/account/public_profile_editor.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
-import '../../widgets/app_dialog.dart';
 import '../../widgets/app_empty_state.dart';
 import '../../widgets/app_message.dart';
 import '../../widgets/card_carousel.dart';
+import '../../widgets/confirm_delete.dart';
 import '../../widgets/cover_network_image.dart';
+import '../../widgets/recipe/open_publish.dart';
 import '../../widgets/section_title.dart';
-
-/// Texte de la boîte qui demande un pseudo avant de publier.
-const _publishReason =
-    'Tes recettes seront signées de ton pseudo : choisis-le avant de publier.';
 
 /// « Mes recettes » sur le profil : les recettes publiées par la personne
 /// connectée, pour les ouvrir ou les supprimer, et un bouton pour en publier.
@@ -50,32 +46,21 @@ class _MyRecipesSectionState extends State<MyRecipesSection> {
   }
 
   Future<void> _publish() async {
-    if (!await ensurePublicProfile(context, reason: _publishReason)) return;
-    if (!mounted) return;
-    await Navigator.pushNamed(context, '/publish');
-    if (mounted) await _load();
+    final opened = await openPublish(context);
+    if (opened && mounted) await _load();
   }
 
   Future<void> _delete(RecipePreview recipe) async {
     final publisher = _api.recipePublisher;
     if (publisher == null) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AppDialog(
-        title: 'Supprimer cette recette\u00a0?',
-        content: Text(
-            '« ${recipe.title} » et sa photo seront supprimées pour tout le monde. '
-            'C\'est définitif.'),
-        actions: [
-          AppButton.quiet(
-              label: 'Annuler', onPressed: () => Navigator.pop(context, false)),
-          AppButton.danger(
-              label: 'Supprimer',
-              onPressed: () => Navigator.pop(context, true)),
-        ],
-      ),
+    final confirmed = await confirmDelete(
+      context,
+      title: 'Supprimer cette recette\u00a0?',
+      message:
+          '« ${recipe.title} » et sa photo seront supprimées pour tout le monde. '
+          'C\'est définitif.',
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     setState(() => _deleting.add(recipe.recipeId));
     try {
       await publisher.delete(recipeId: recipe.recipeId, photo: recipe.photo);

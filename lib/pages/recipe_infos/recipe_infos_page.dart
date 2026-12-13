@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../rules/goal_fit.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
+import '../../utils/recipe_image.dart';
 import '../../utils/responsive.dart';
 import '../../utils/text_labels.dart' show notSavedMessage;
 import '../../widgets/account/folder_dialogs.dart';
@@ -12,6 +13,7 @@ import '../../widgets/account/goal_picker.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_empty_state.dart';
 import '../../widgets/app_message.dart';
+import '../../widgets/recipe/recipe_photo.dart';
 import 'carbon_footprint_card.dart';
 import 'folder_sheet.dart';
 import 'goal_fit_card.dart';
@@ -214,7 +216,8 @@ class _RecipeInfosPageState extends State<RecipeInfosPage> {
                   borderRadius: AppRadius.card,
                   child: SizedBox(
                     height: _photoHeight,
-                    child: RecipePhoto(photo: content.photo),
+                    child: RecipePhoto(
+                        imageUrl: recipeImageUrl(content.photo), leafSize: 72),
                   ),
                 ),
                 if (RecipeTags.hasAny(content)) RecipeTags(content, wrap: true),

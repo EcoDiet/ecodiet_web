@@ -5,6 +5,7 @@ import '../../services/social_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
 import '../../utils/text_labels.dart' show countLabel;
+import '../../widgets/account/open_user_profile.dart';
 import '../../widgets/account/profile_avatar.dart';
 import '../../widgets/account/public_profile_editor.dart';
 import '../../widgets/app_button.dart';
@@ -155,8 +156,7 @@ class _PublicProfileCardState extends State<PublicProfileCard> {
                 onPressed: _edit),
             AppButton.quiet(
               label: 'Voir mon profil public',
-              onPressed: () => Navigator.pushNamed(context, '/user',
-                  arguments: {'id': p.userId}),
+              onPressed: () => openUserProfile(context, p.userId),
             ),
           ],
         ),

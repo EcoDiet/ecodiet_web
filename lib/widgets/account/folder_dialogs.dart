@@ -8,6 +8,7 @@ import '../../utils/text_labels.dart' show notSavedMessage;
 import '../app_button.dart';
 import '../app_dialog.dart';
 import '../app_text_field.dart';
+import '../confirm_delete.dart';
 
 final folderColors = <Color, String>{
   Colors.red: 'Rouge',
@@ -216,21 +217,11 @@ class _ColorChoice extends StatelessWidget {
 }
 
 /// Confirmation avant suppression ; `true` si l'utilisateur confirme.
-Future<bool> confirmDeleteFolder(
-    BuildContext context, UserFolder folder) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AppDialog(
-      title: 'Supprimer le dossier\u00a0?',
-      content: Text(
-          'Veux-tu supprimer le dossier "${folder.label}" ? Cette action est irréversible.'),
-      actions: [
-        AppButton.quiet(
-            label: 'Annuler', onPressed: () => Navigator.pop(context, false)),
-        AppButton.danger(
-            label: 'Supprimer', onPressed: () => Navigator.pop(context, true)),
-      ],
-    ),
+Future<bool> confirmDeleteFolder(BuildContext context, UserFolder folder) {
+  return confirmDelete(
+    context,
+    title: 'Supprimer le dossier\u00a0?',
+    message:
+        'Veux-tu supprimer le dossier "${folder.label}" ? Cette action est irréversible.',
   );
-  return confirmed ?? false;
 }

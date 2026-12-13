@@ -8,10 +8,10 @@ import '../../utils/app_style.dart';
 import '../../utils/text_labels.dart';
 import '../account/profile_avatar.dart' show OfficialBadge;
 import '../app_card.dart';
-import '../cover_network_image.dart';
 import 'carbon_badge.dart';
 import 'health_badge.dart';
 import 'open_recipe.dart';
+import 'recipe_photo.dart';
 import 'season_badge.dart';
 
 /// Carte recette (accueil, « Voir tout », profil) : une grande photo avec
@@ -81,22 +81,7 @@ class RecipeCard extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Dégradé affiché si l'image échoue ou est absente.
-        DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [AppColors.green, AppColors.lightGreen],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-          child: Center(
-            child: Icon(Icons.eco,
-                size: 40, color: Colors.white.withValues(alpha: 0.6)),
-          ),
-        ),
-        if (recipe.imageUrl != null)
-          CoverNetworkImage(imageUrl: recipe.imageUrl!),
+        RecipePhoto(imageUrl: recipe.imageUrl, leafSize: 40),
         if (recipe.inSeason)
           const Positioned(
               top: AppSpacing.s, left: AppSpacing.s, child: SeasonBadge()),

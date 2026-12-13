@@ -8,8 +8,8 @@ import '../../services/review_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
 import '../../utils/responsive.dart';
-import '../../widgets/account/public_profile_editor.dart';
 import '../../widgets/app_empty_state.dart';
+import '../../widgets/recipe/open_publish.dart';
 import '../taste/taste_entry.dart';
 import 'all_recipes_page.dart';
 import 'filter_panel.dart';
@@ -121,15 +121,9 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _openPublish() async {
-    if (!await ensurePublicProfile(context,
-        reason:
-            'Tes recettes seront signées de ton pseudo : choisis-le avant de publier.')) {
-      return;
-    }
-    if (!mounted) return;
-    await Navigator.pushNamed(context, '/publish');
+    final opened = await openPublish(context);
     // Une recette publiée vide le cache de l'accueil : on recharge.
-    if (mounted) await _c.load();
+    if (opened && mounted) await _c.load();
   }
 
   /// Change le tri puis remonte en haut de la page : la liste triée y

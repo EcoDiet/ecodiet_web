@@ -7,7 +7,7 @@ import '../../rules/taste_logic.dart';
 import '../../services/ecodiet_api.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_log.dart';
-import '../../widgets/cover_network_image.dart';
+import '../../widgets/recipe/recipe_photo.dart';
 
 /// Charge les étapes de préparation d'une recette (vide si indisponibles).
 typedef StepsLoader = Future<List<String>> Function(String recipeId);
@@ -266,26 +266,7 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: height,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [AppColors.green, AppColors.lightGreen],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-            ),
-            child: Center(
-              child: Icon(Icons.eco,
-                  size: 52, color: Colors.white.withValues(alpha: 0.6)),
-            ),
-          ),
-          if (recipe.imageUrl != null)
-            CoverNetworkImage(imageUrl: recipe.imageUrl!),
-        ],
-      ),
+      child: RecipePhoto(imageUrl: recipe.imageUrl, leafSize: 52),
     );
   }
 }

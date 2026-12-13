@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import '../../models/user.dart' show UserFolder;
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
-import '../../utils/current_tab.dart';
 import '../../utils/responsive.dart';
 import '../../utils/text_labels.dart' show countLabel, notSavedMessage;
 import '../../widgets/account/folder_dialogs.dart';
 import '../../widgets/account/goal_picker.dart';
+import '../../widgets/account/open_login.dart';
 import '../../widgets/app_message.dart';
 import '../../widgets/app_pill.dart';
 import '../taste/taste_entry.dart';
@@ -115,9 +115,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Future<void> _logout() async {
     await _c.logout();
-    currentTab.value = AppTab.home.index;
-    if (!mounted) return;
-    Navigator.pushReplacementNamed(context, '/login');
+    openLoginAfterLogout(mounted ? Navigator.of(context) : null);
   }
 
   @override

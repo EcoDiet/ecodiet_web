@@ -4,7 +4,7 @@ import '../../models/recipe_display.dart';
 import '../../rules/recipe_filtering.dart';
 import '../../rules/taste_logic.dart';
 import '../../utils/app_colors.dart';
-import '../../widgets/cover_network_image.dart';
+import '../../widgets/recipe/recipe_photo.dart';
 
 /// Carte recette du swipe : grande photo, durée, titre, type, régime et
 /// ingrédients principaux. `likeOpacity`, `nopeOpacity` et `loveOpacity`
@@ -56,22 +56,7 @@ class SwipeRecipeCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                // Fond affiché si l'image est absente ou en erreur.
-                Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [AppColors.green, AppColors.lightGreen],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                  ),
-                  child: Center(
-                    child: Icon(Icons.eco,
-                        size: 64, color: Colors.white.withValues(alpha: 0.6)),
-                  ),
-                ),
-                if (recipe.imageUrl != null)
-                  CoverNetworkImage(imageUrl: recipe.imageUrl!),
+                RecipePhoto(imageUrl: recipe.imageUrl, leafSize: 64),
                 if (recipe.duration.isNotEmpty)
                   Positioned(
                     top: 12,

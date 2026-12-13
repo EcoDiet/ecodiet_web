@@ -1,10 +1,10 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/recipe_display.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/text_labels.dart';
 import '../../widgets/recipe/open_recipe.dart';
+import '../../widgets/recipe/recipe_photo.dart';
 import 'folder_controller.dart' show recipeCountLong;
 
 class FolderDesktopHeader extends StatelessWidget {
@@ -134,28 +134,13 @@ class DesktopFolderCard extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Container(
-                  width: 90,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.green, AppColors.lightGreen],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: const BorderRadius.horizontal(
-                        left: Radius.circular(12)),
-                    image: recipe.imageUrl != null
-                        ? DecorationImage(
-                            image: CachedNetworkImageProvider(recipe.imageUrl!),
-                            fit: BoxFit.cover)
-                        : null,
+                ClipRRect(
+                  borderRadius:
+                      const BorderRadius.horizontal(left: Radius.circular(12)),
+                  child: SizedBox(
+                    width: 90,
+                    child: RecipePhoto(imageUrl: recipe.imageUrl, leafSize: 28),
                   ),
-                  child: recipe.imageUrl == null
-                      ? Center(
-                          child: Icon(Icons.eco,
-                              size: 28,
-                              color: Colors.white.withValues(alpha: 0.5)))
-                      : null,
                 ),
                 Expanded(
                   child: Padding(
@@ -434,30 +419,10 @@ class MobileFolderCard extends StatelessWidget {
           onTap: () => openRecipe(context, recipe),
           child: Row(
             children: [
-              // Image / placeholder
-              Container(
+              SizedBox(
                 width: 100,
                 height: 90,
-                decoration: BoxDecoration(
-                  gradient: recipe.imageUrl == null
-                      ? const LinearGradient(
-                          colors: [AppColors.green, AppColors.lightGreen],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        )
-                      : null,
-                  image: recipe.imageUrl != null
-                      ? DecorationImage(
-                          image: CachedNetworkImageProvider(recipe.imageUrl!),
-                          fit: BoxFit.cover)
-                      : null,
-                ),
-                child: recipe.imageUrl == null
-                    ? Center(
-                        child: Icon(Icons.eco_rounded,
-                            size: 32,
-                            color: Colors.white.withValues(alpha: 0.45)))
-                    : null,
+                child: RecipePhoto(imageUrl: recipe.imageUrl, leafSize: 32),
               ),
               // Contenu
               Expanded(

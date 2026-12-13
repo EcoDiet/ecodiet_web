@@ -5,6 +5,7 @@ import '../services/ecodiet_api.dart';
 import '../utils/app_colors.dart';
 import '../utils/current_tab.dart';
 import '../utils/responsive.dart';
+import '../widgets/account/open_login.dart';
 import '../widgets/margin_wheel_scroll.dart';
 
 /// Au-delà de cette largeur de fenêtre, la barre affiche le nom des onglets
@@ -306,9 +307,7 @@ class AppSidebar extends StatelessWidget {
 
   Future<void> _logout() async {
     await EcoDietApi().logout();
-    currentTab.value = AppTab.home.index;
-    appNavigatorKey.currentState
-        ?.pushNamedAndRemoveUntil('/login', (_) => false);
+    openLoginAfterLogout(appNavigatorKey.currentState);
   }
 
   @override

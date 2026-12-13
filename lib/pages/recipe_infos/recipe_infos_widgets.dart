@@ -7,37 +7,9 @@ import '../../widgets/account/profile_avatar.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_pill.dart';
-import '../../widgets/cover_network_image.dart';
+import '../../widgets/recipe/recipe_photo.dart';
 import '../../widgets/section_title.dart';
 import 'recipe_content.dart';
-
-/// Photo de la recette, ou une feuille sur fond vert sans photo.
-class RecipePhoto extends StatelessWidget {
-  const RecipePhoto({super.key, required this.photo});
-
-  final String photo;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [AppColors.green, AppColors.lightGreen],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-          child: Icon(Icons.eco_rounded, size: 72, color: AppColors.paleGreen),
-        ),
-        if (photo.isNotEmpty)
-          CoverNetworkImage(imageUrl: recipeImageUrl(photo)),
-      ],
-    );
-  }
-}
 
 /// Haut de la fiche sur téléphone : la photo, puis une barre verte une fois
 /// la page défilée. Retour et favori restent à portée.
@@ -104,7 +76,7 @@ class RecipePhotoBar extends StatelessWidget {
         background: Stack(
           fit: StackFit.expand,
           children: [
-            RecipePhoto(photo: photo),
+            RecipePhoto(imageUrl: recipeImageUrl(photo), leafSize: 72),
             // Voile sous le titre, lisible sur toutes les photos.
             DecoratedBox(
               decoration: BoxDecoration(

@@ -4,6 +4,7 @@ import 'package:eco_diet_v0/pages/profile/my_recipes_section.dart';
 import 'package:eco_diet_v0/pages/profile/preferences_section.dart';
 import 'package:eco_diet_v0/pages/profile/profile_page.dart';
 import 'package:eco_diet_v0/rules/goal_fit.dart';
+import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/utils/text_labels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -185,18 +186,24 @@ void main() {
       });
 
       testWidgets('mes recettes : publier, ouvrir', (tester) async {
-        await _open(tester, _fullAccount(), size);
+        final account = _fullAccount();
+        await _open(tester, account, size);
         // La plus récente d'abord.
         expect(tester.getTopLeft(find.text('Soupe de lentilles')).dx,
             lessThan(tester.getTopLeft(find.text('Gratin de chou')).dx));
 
         await _tap(tester, find.text('Publier'));
         expect(find.text('page /publish '), findsOneWidget);
+        // Une recette publiée vide ce cache.
+        account.recipes.add(fakeRecipeRow('r3', 'Tarte aux poires', day: 3));
+        EcoDietApi().invalidateCatalogCache();
         tester.state<NavigatorState>(find.byType(Navigator)).pop();
         await tester.pumpAndSettle();
+        expect(find.text('Tarte aux poires'), findsOneWidget,
+            reason: 'liste relue au retour');
 
-        await _tap(tester, find.text('Gratin de chou'));
-        expect(find.text('page /recipe {id: r1}'), findsOneWidget);
+        await _tap(tester, find.text('Soupe de lentilles'));
+        expect(find.text('page /recipe {id: r2}'), findsOneWidget);
       });
 
       testWidgets('mes recettes défilées : rien ne dépasse de la partie',
@@ -238,7 +245,11 @@ void main() {
         await _open(tester, account, size);
 
         await _tap(tester, find.byTooltip('Supprimer').first);
-        expect(find.text('Supprimer cette recette ?'), findsOneWidget);
+        expect(find.text('Supprimer cette recette\u00a0?'), findsOneWidget);
+        expect(
+            find.text('« Soupe de lentilles » et sa photo seront supprimées '
+                "pour tout le monde. C'est définitif."),
+            findsOneWidget);
         await _tap(tester, find.text('Annuler'));
         expect(account.writes, isEmpty);
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
 import '../../utils/recipe_image.dart';
+import 'open_user_profile.dart';
 
 const _green = AppColors.green;
 
@@ -69,8 +70,7 @@ class AuthorLink extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: AppRadius.field,
-        onTap: () =>
-            Navigator.pushNamed(context, '/user', arguments: {'id': userId}),
+        onTap: () => openUserProfile(context, userId),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
           child: Row(

@@ -1,4 +1,5 @@
 import 'package:eco_diet_v0/models/taste_profile.dart';
+import 'package:eco_diet_v0/pages/home/home_controller.dart';
 import 'package:eco_diet_v0/pages/home/home_page.dart';
 import 'package:eco_diet_v0/pages/home/quiz_card.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
@@ -173,12 +174,20 @@ void main() {
         await _open(tester, account, size);
         await _tap(tester, find.byTooltip('Publier une recette'));
         expect(find.textContaining('page /publish'), findsOneWidget);
+        // Une recette publiée vide ce cache.
+        account.recipes.add(_recipe(4));
+        EcoDietApi().invalidateCatalogCache();
+        HomeController.invalidateCache();
         await _back(tester);
+        expect(find.text('Nos recettes (4)'), findsOneWidget,
+            reason: 'accueil rechargé au retour');
 
         account.publicProfile = null;
         await _tap(tester, find.byTooltip('Publier une recette'));
         expect(
-            find.textContaining('choisis-le avant de publier'), findsOneWidget);
+            find.text('Tes recettes seront signées de ton pseudo : '
+                'choisis-le avant de publier.'),
+            findsOneWidget);
       });
 
       testWidgets('ouvrir une recette, « Voir tout » et un quiz',

@@ -1,7 +1,10 @@
 import 'package:eco_diet_v0/app/app_navigation.dart';
+import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/utils/current_tab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/fake_account.dart';
 
 /// Écran principal factice (`/home`) qui affiche l'onglet courant, une page
 /// ouverte par-dessus et la page de connexion, dans le cadre de l'app.
@@ -140,6 +143,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('connexion'), findsOneWidget);
     expect(find.byType(AppBottomBar), findsNothing);
+  });
+
+  testWidgets('déconnexion : plus aucune page derrière la connexion',
+      (tester) async {
+    await FakeAccount().signIn(tester);
+    await _start(tester, const Size(1280, 800));
+    await tester.tap(find.text('Profil'));
+    appNavigatorKey.currentState!.pushNamed('/recipe');
+    await tester.pumpAndSettle();
+
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Déconnexion'));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+    expect(EcoDietApi().isLoggedIn, isFalse);
+    expect(find.text('connexion'), findsOneWidget);
+    expect(appNavigatorKey.currentState!.canPop(), isFalse);
+    expect(currentTab.value, AppTab.home.index);
   });
 
   testWidgets("un onglet de la barre ferme les pages et l'affiche",

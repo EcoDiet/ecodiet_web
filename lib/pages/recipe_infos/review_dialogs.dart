@@ -4,28 +4,20 @@ import '../../services/review_service.dart';
 import '../../utils/app_style.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_dialog.dart';
+import '../../widgets/confirm_delete.dart';
 
 /// Confirmation avant de supprimer un commentaire, le sien ([mine]) ou celui
 /// d'un autre sur sa recette ; `true` si la personne confirme.
 Future<bool> confirmDeleteComment(BuildContext context, RecipeComment comment,
-    {required bool mine}) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AppDialog(
-      title: 'Supprimer le commentaire ?',
-      content: Text(mine
-          ? 'Ton commentaire sera supprimé définitivement.'
-          : 'Le commentaire de @${comment.authorPseudo} sera supprimé '
-              'définitivement de ta recette.'),
-      actions: [
-        AppButton.quiet(
-            label: 'Annuler', onPressed: () => Navigator.pop(context, false)),
-        AppButton.danger(
-            label: 'Supprimer', onPressed: () => Navigator.pop(context, true)),
-      ],
-    ),
+    {required bool mine}) {
+  return confirmDelete(
+    context,
+    title: 'Supprimer le commentaire ?',
+    message: mine
+        ? 'Ton commentaire sera supprimé définitivement.'
+        : 'Le commentaire de @${comment.authorPseudo} sera supprimé '
+            'définitivement de ta recette.',
   );
-  return confirmed ?? false;
 }
 
 /// Motif du signalement d'un commentaire, ou `null` si la personne annule.

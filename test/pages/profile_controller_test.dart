@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:eco_diet_v0/models/recipe.dart';
 import 'package:eco_diet_v0/models/taste_profile.dart';
 import 'package:eco_diet_v0/models/user.dart';
@@ -6,6 +8,7 @@ import 'package:eco_diet_v0/pages/profile/profile_page.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/services/supabase_account.dart'
     show AccountException;
+import 'package:eco_diet_v0/utils/current_tab.dart';
 import 'package:eco_diet_v0/utils/text_labels.dart'
     show countLabel, notSavedMessage;
 import 'package:eco_diet_v0/widgets/app_dialog.dart';
@@ -119,7 +122,13 @@ class _FakeApi implements EcoDietApi {
   }
 
   @override
-  Future<void> logout() async => calls.add('logout');
+  Future<void> logout() async {
+    calls.add('logout');
+    await holdLogout?.future;
+  }
+
+  /// Déconnexion retenue tant que ce `Completer` n'est pas terminé.
+  Completer<void>? holdLogout;
 
   @override
   Future<TasteProfile?> getTasteProfile() async {
@@ -407,6 +416,73 @@ void main() {
 
       expect(api.calls, ['logout']);
       expect(find.text('page login'), findsOneWidget);
+    });
+
+    /// Ouvre le profil par-dessus une autre page, puis touche « Déconnexion ».
+    Future<(_FakeApi, NavigatorState)> logoutOverAnotherPage(
+        WidgetTester tester,
+        {Completer<void>? hold}) async {
+      final api = _FakeApi(user: User(email: 'ana@b.fr', firstName: 'Ana'))
+        ..holdLogout = hold;
+      currentTab.value = AppTab.profile.index;
+      addTearDown(() => currentTab.value = AppTab.home.index);
+      tester.view.physicalSize = const Size(1400, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        home: const Text('page dessous'),
+        routes: {
+          '/login': (_) => const Scaffold(
+              body: Column(children: [Text('page login'), TextField()])),
+          '/profile': (_) =>
+              ProfilePage(controller: ProfileController(api: api)),
+        },
+      ));
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      unawaited(navigator.pushNamed('/profile'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Déconnexion'));
+      await tester.pumpAndSettle();
+      return (api, navigator);
+    }
+
+    testWidgets('déconnexion : plus aucune page derrière la connexion',
+        (tester) async {
+      final (api, navigator) = await logoutOverAnotherPage(tester);
+      expect(api.calls, ['logout']);
+      expect(find.text('page login'), findsOneWidget);
+      expect(navigator.canPop(), isFalse);
+      expect(find.text('page dessous', skipOffstage: false), findsNothing);
+      expect(currentTab.value, AppTab.home.index);
+    });
+
+    testWidgets('déconnexion lente touchée deux fois : la saisie reste',
+        (tester) async {
+      final hold = Completer<void>();
+      final (api, _) = await logoutOverAnotherPage(tester, hold: hold);
+      // Plus de session à fermer : le second appui n'attend pas.
+      api.holdLogout = null;
+      await tester.tap(find.text('Déconnexion'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'ana@b.fr');
+
+      hold.complete();
+      await tester.pumpAndSettle();
+      expect(api.calls, ['logout', 'logout']);
+      expect(find.text('ana@b.fr'), findsOneWidget);
+    });
+
+    testWidgets(
+        'profil quitté pendant la déconnexion : onglet Accueil, sans '
+        'ouvrir la connexion', (tester) async {
+      final hold = Completer<void>();
+      final (_, navigator) = await logoutOverAnotherPage(tester, hold: hold);
+      navigator.pop();
+      await tester.pumpAndSettle();
+      hold.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('page dessous'), findsOneWidget);
+      expect(currentTab.value, AppTab.home.index);
     });
   });
 

@@ -6,12 +6,13 @@ import '../../utils/app_colors.dart';
 import '../../utils/relative_date.dart';
 import '../../utils/responsive.dart';
 import '../../utils/text_labels.dart';
+import '../../widgets/account/open_user_profile.dart';
 import '../../widgets/account/profile_avatar.dart';
-import '../../widgets/cover_network_image.dart';
 import '../../widgets/recipe/carbon_badge.dart';
 import '../../widgets/recipe/health_badge.dart';
 import '../../widgets/recipe/open_recipe.dart';
 import '../../widgets/recipe/recipe_card.dart' show GoalFitPill;
+import '../../widgets/recipe/recipe_photo.dart';
 import '../../widgets/recipe/season_badge.dart';
 import 'feed_controller.dart';
 
@@ -281,8 +282,7 @@ class FeedPost extends StatelessWidget {
           InkWell(
             onTap: authorId == null
                 ? null
-                : () => Navigator.pushNamed(context, '/user',
-                    arguments: {'id': authorId}),
+                : () => openUserProfile(context, authorId),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
               child: Row(
@@ -321,22 +321,7 @@ class FeedPost extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Container(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [AppColors.green, AppColors.lightGreen],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                      ),
-                      child: Center(
-                        child: Icon(Icons.eco,
-                            size: 56,
-                            color: Colors.white.withValues(alpha: 0.6)),
-                      ),
-                    ),
-                    if (recipe.imageUrl != null)
-                      CoverNetworkImage(imageUrl: recipe.imageUrl!),
+                    RecipePhoto(imageUrl: recipe.imageUrl, leafSize: 56),
                     if (recipe.inSeason)
                       const Positioned(top: 10, left: 10, child: SeasonBadge()),
                     Positioned(

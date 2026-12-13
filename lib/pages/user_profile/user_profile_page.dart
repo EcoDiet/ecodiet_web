@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/social_service.dart' show PublicProfile;
 import '../../utils/app_colors.dart';
+import '../../widgets/account/open_user_profile.dart';
 import '../../widgets/account/profile_avatar.dart';
 import '../../widgets/account/public_profile_editor.dart';
 import '../../widgets/recipe/recipe_card.dart';
@@ -528,10 +529,8 @@ class _ProfileListSheet extends StatelessWidget {
                             ProfileAvatar(pseudo: p.pseudo, photo: p.photo),
                         title: Text('@${p.pseudo}'),
                         onTap: () {
-                          final navigator = Navigator.of(context);
-                          navigator.pop();
-                          navigator
-                              .pushNamed('/user', arguments: {'id': p.userId});
+                          Navigator.pop(context);
+                          openUserProfile(context, p.userId);
                         },
                       );
                     },

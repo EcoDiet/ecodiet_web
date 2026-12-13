@@ -34,7 +34,7 @@ Un écran = un dossier de `lib/pages/`, page comprise. Les tests sont dans `test
 | `main.dart` | Démarrage, réglages Supabase, écran d'erreur |
 | `app/` | Adresses, thème, onglets, barre de navigation |
 | `pages/` | Les écrans |
-| `widgets/` | Pièces communes `App…`, qui ne connaissent ni données ni compte ; `recipe/` (carte de recette, badges, ouverture d'une fiche) ; `account/` (avatar, choix du compte, objectif, profil public, dossiers) |
+| `widgets/` | Pièces communes `App…`, qui ne connaissent ni données ni compte ; `recipe/` (carte et photo de recette, badges, ouverture d'une fiche ou de la publication) ; `account/` (avatar, choix du compte, objectif, profil public, dossiers, ouverture du profil d'un membre ou de la connexion) |
 | `services/` | Accès aux données : `EcoDietApi()` et ses domaines dans `api/`, Supabase, favoris, avis, abonnements, publication, photos |
 | `rules/` | Calculs et règles, sans réseau : allergies, régimes, filtres, goûts, scores |
 | `models/` | Descriptions des données |
@@ -114,6 +114,7 @@ Noms de classes, fonctions, variables et fichiers en **anglais**. Restent en fra
 | libellé | `label` | `libelle` |
 | date de publication | `createdAt` | `creeLe` |
 | compte officiel | `official` | `officiel` |
+| feuille de secours (photo absente) | `leaf` | |
 | santé, carbone | `health`, `carbon` | `sante`, `carbone` |
 | pertinence | `relevance` | `pertinence` |
 | saison | `season` | `saison` |
@@ -130,7 +131,7 @@ Idée absente du tableau : chercher d'abord le mot déjà employé dans `lib/`, 
 
 ## Pièces communes et style « Doux »
 
-Réglages : `lib/utils/app_style.dart` (`AppTextStyles`, `AppRadius`, `AppSpacing`, `AppSizes`, `AppShadows`) et `lib/utils/app_colors.dart`. Tests : `test/widgets/common_widgets_test.dart`.
+Réglages : `lib/utils/app_style.dart` (`AppTextStyles`, `AppRadius`, `AppSpacing`, `AppSizes`, `AppShadows`) et `lib/utils/app_colors.dart`. Tests : `test/widgets/`, dont `common_widgets_test.dart` pour les pièces `App…`.
 
 | Besoin | Pièce de `lib/widgets/` |
 |---|---|
@@ -142,9 +143,11 @@ Réglages : `lib/utils/app_style.dart` (`AppTextStyles`, `AppRadius`, `AppSpacin
 | Champ | `AppTextField`, `AppSearchField` (et `SuggestionList`), `AppMessageField` (texte à publier) |
 | Cartes qui défilent | `CardCarousel` |
 | Menu « … », fenêtre, panneau du bas, message bref | `AppMenuButton`, `AppDialog`, `showAppSheet`, `showAppMessage` |
+| Demande avant de supprimer | `confirmDelete` |
 | Page vide | `AppEmptyState` |
-| Photo | `CoverNetworkImage` |
-| Recette | `RecipeCard`, `CarbonBadge`, `HealthBadge`, `SeasonBadge`, `GoalFitPill`, `openRecipe` (ouvre la fiche) |
+| Photo | `CoverNetworkImage` ; pour une recette, `RecipePhoto` (avec la feuille de secours) |
+| Recette | `RecipeCard`, `CarbonBadge`, `HealthBadge`, `SeasonBadge`, `GoalFitPill` |
+| Ouvrir une page | `openRecipe` (fiche), `openUserProfile` (membre), `openPublish` (publication, pseudo demandé avant), `openLoginAfterLogout` (connexion, sans rien derrière) |
 
 - Style choisi le 12/12/2026 ; pages faites : profil, accueil, « Voir tout » et fiche recette.
 - Une page refaite ou nouvelle prend ces pièces et ces réglages, jamais de taille de texte, de couleur ni d'arrondi écrits à la main. Il manque une pièce : la créer dans `lib/widgets/`, avec son test.

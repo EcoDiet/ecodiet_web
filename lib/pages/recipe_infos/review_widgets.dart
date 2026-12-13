@@ -5,6 +5,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
 import '../../utils/relative_date.dart';
 import '../../utils/text_labels.dart' show countLabel, formatRating;
+import '../../widgets/account/open_user_profile.dart';
 import '../../widgets/account/profile_avatar.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
@@ -179,8 +180,7 @@ class CommentTile extends StatelessWidget {
     final date = relativeDate(comment.createdAt);
     return InkWell(
       borderRadius: AppRadius.field,
-      onTap: () => Navigator.pushNamed(context, '/user',
-          arguments: {'id': comment.authorId}),
+      onTap: () => openUserProfile(context, comment.authorId),
       child: Semantics(
         button: true,
         label: 'Profil de @$pseudo, $date',
