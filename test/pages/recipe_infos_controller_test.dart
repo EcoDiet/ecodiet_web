@@ -5,7 +5,7 @@ import 'package:eco_diet_v0/pages/recipe_infos/recipe_infos_controller.dart';
 import 'package:eco_diet_v0/services/favorites_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'fake_recipe_api.dart';
+import '../helpers/fake_recipe_api.dart';
 
 void main() {
   setUp(() => FavoritesService().clear());

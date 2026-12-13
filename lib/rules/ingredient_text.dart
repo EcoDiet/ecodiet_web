@@ -3,7 +3,7 @@ import 'recipe_text.dart' show fixMojibake;
 /// Normalisation d'une ligne d'ingrédient avant d'y appliquer les règles de
 /// saison et de carbone. Copie de `scripts/texte_ingredient.py` : toute
 /// modification doit être faite des deux côtés (vérifié par
-/// `test/ingredient_rules_parity_test.dart`).
+/// `test/rules/ingredient_rules_parity_test.dart`).
 
 const _accents = {
   'à': 'a', 'á': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'å': 'a', 'ç': 'c', //

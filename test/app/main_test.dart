@@ -14,7 +14,7 @@ import 'package:eco_diet_v0/utils/current_tab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'fake_account.dart';
+import '../helpers/fake_account.dart';
 
 // L'app entière, avec ses vraies pages et ses vraies adresses, sur un faux
 // Supabase : démarrage, liens, arguments des pages, onglets.

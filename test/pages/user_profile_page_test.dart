@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'fake_account.dart';
+import '../helpers/fake_account.dart';
 
 // La page d'un membre, sur un faux Supabase : son profil, s'abonner et se
 // désabonner, ses listes, et son propre profil.

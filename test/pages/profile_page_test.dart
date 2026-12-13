@@ -8,7 +8,7 @@ import 'package:eco_diet_v0/utils/text_labels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'fake_account.dart';
+import '../helpers/fake_account.dart';
 
 // La page profil entière, avec un compte connecté : parties, ordre, textes et
 // actions. `profile_controller_test.dart` couvre la logique et les dossiers.

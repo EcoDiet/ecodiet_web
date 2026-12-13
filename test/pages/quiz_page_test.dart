@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'fake_account.dart';
+import '../helpers/fake_account.dart';
 
 // Le quiz joué du début à la fin, sur un faux Supabase : ce que la personne
 // voit, ce qu'elle touche et le score envoyé.

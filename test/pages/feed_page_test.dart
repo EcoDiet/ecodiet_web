@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'fake_account.dart';
+import '../helpers/fake_account.dart';
 
 // Le fil entier, sur un faux Supabase : sans compte, sans abonnement, avec
 // des recettes suivies, en panne. `feed_post_test.dart` couvre une recette.

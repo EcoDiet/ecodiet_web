@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'fake_recipe_api.dart';
+import '../helpers/fake_recipe_api.dart';
 
 // La fiche recette entière : parties, ordre, textes et actions. Les avis et
 // l'objectif sont dans `recipe_infos_account_test.dart`.

@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'fake_account.dart';
+import '../helpers/fake_account.dart';
 
 // La page de connexion, sur un faux Supabase. Les échanges avec le serveur
 // sont couverts par `supabase_account_test.dart`.

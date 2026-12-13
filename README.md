@@ -114,6 +114,7 @@ Autres dossiers :
 | [docs/archives/](docs/archives/) | [Journal du nettoyage](docs/archives/CLEANUP.md) et [migration vers Supabase](docs/archives/MIGRATION_SUPABASE.md) |
 | `assets/logo/` | Logos affichés dans l'app |
 | `assets/data/` | Saison, impact carbone et valeurs nutritionnelles des ingrédients, générés par `scripts/*_mapping.py` |
+| `test/` | Tests, rangés comme `lib/` (`app/`, `pages/`, `rules/`, `services/`, `widgets/`) ; aides communes dans `helpers/`. À la racine, ceux qui contrôlent tout le projet |
 | `supabase/` | Migrations, quiz de démonstration, données de test locales |
 | `scripts/` | Génération des données d'ingrédients, compilation Vercel |
 

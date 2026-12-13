@@ -1,7 +1,7 @@
 """Normalisation d'une ligne d'ingrédient, partagée par saison_mapping.py et carbone_mapping.py.
 
 L'app applique les mêmes règles au chargement (lib/rules/ingredient_text.dart) : toute
-modification ici doit y être reportée. Le test test/ingredient_rules_parity_test.dart
+modification ici doit y être reportée. Le test test/rules/ingredient_rules_parity_test.dart
 compare les deux sur toute la base (BDD/attendu_*.json, écrits par les scripts).
 """
 

@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'fake_account.dart';
+import '../helpers/fake_account.dart';
 
 // L'accueil entier, avec un compte connecté : parties, ordre, textes et
 // actions. `home_controller_test.dart` couvre la logique.

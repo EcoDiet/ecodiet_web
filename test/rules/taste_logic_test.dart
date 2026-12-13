@@ -7,7 +7,7 @@ import 'package:eco_diet_v0/rules/recipe_filtering.dart';
 import 'package:eco_diet_v0/rules/taste_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'lines.dart';
+import '../helpers/lines.dart';
 
 RecipeDisplayModel _r(
   String id, {

@@ -2,7 +2,7 @@
 
 L'app reclasse elle-même les ingrédients en Dart, avec les mêmes règles que les scripts
 Python. La comparaison sur toute la base demande BDD/, non versionné. Cet échantillon la
-rend possible partout : test/ingredient_rules_parity_test.dart compare l'app à
+rend possible partout : test/rules/ingredient_rules_parity_test.dart compare l'app à
 test/data/ingredients_attendus.json, écrit par ce script.
 
 Les résultats viennent des fonctions de texte_ingredient.py, saison_mapping.py et

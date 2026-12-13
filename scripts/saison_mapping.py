@@ -17,7 +17,7 @@ Si BDD/DIM/DIM_INGREDIENTS.csv (non versionné) est présent, le script classe a
 base actuelle et écrit dans BDD/ :
   DIM/DIM_PRODUIT_SAISON.csv, FACT/FACT_PRODUIT_MOIS.csv, FACT/FACT_INGREDIENT_PRODUIT.csv
   attendu_saison.json : résultat attendu par ligne, comparé à l'app par
-                        test/ingredient_rules_parity_test.dart
+                        test/rules/ingredient_rules_parity_test.dart
 
 Usage : python3 scripts/saison_mapping.py
 """

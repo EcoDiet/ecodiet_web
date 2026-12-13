@@ -22,7 +22,7 @@ ajoutées après coup.
 
 Si BDD/DIM/DIM_INGREDIENTS.csv (non versionné) est présent, le script classe aussi la
 base actuelle, écrit BDD/attendu_carbone.json (comparé à l'app par
-test/ingredient_rules_parity_test.dart) et, avec --rapport, liste les lignes inconnues.
+test/rules/ingredient_rules_parity_test.dart) et, avec --rapport, liste les lignes inconnues.
 
 Usage : python3 scripts/carbone_mapping.py [--rapport]
 """

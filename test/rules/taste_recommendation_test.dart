@@ -4,7 +4,7 @@ import 'package:eco_diet_v0/rules/taste_logic.dart';
 import 'package:eco_diet_v0/rules/taste_recommendation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'lines.dart';
+import '../helpers/lines.dart';
 
 RecipeDisplayModel _r(String id, String ingredients,
         {String category = 'plat principal', String diets = 'vegetarian'}) =>
