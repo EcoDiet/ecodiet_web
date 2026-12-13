@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:eco_diet_v0/pages/login_page.dart';
+import 'package:eco_diet_v0/pages/login/login_page.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

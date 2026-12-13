@@ -77,9 +77,9 @@ Idée absente du tableau : chercher d'abord le mot déjà employé dans `lib/`, 
 
 ### Structure d'une page
 
-Modèle à suivre : `folder_page.dart` et `folder/`.
+Un écran = un dossier, page comprise. Modèle à suivre : `lib/pages/folder/`.
 
-- `lib/pages/<nom>_page.dart` : assemble la page, écoute le contrôleur, gère navigation et messages. Pas d'appel à `EcoDietApi`.
+- `lib/pages/<nom>/<nom>_page.dart` : assemble la page, écoute le contrôleur, gère navigation et messages. Pas d'appel à `EcoDietApi`.
 - `lib/pages/<nom>/<nom>_controller.dart` : état et logique, dans un `ChangeNotifier` sans widget ni `BuildContext`. `EcoDietApi` est injectable (`EcoDietApi? api`) pour les tests.
 - `lib/pages/<nom>/<nom>_widgets.dart` : affichage seul ; données et actions reçues en paramètres. Un gros bloc a son propre fichier.
 - Widget utilisé par plusieurs pages : `lib/widgets/`. Règle métier : `lib/services/`.

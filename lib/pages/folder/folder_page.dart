@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../utils/responsive.dart';
-import 'folder/folder_controller.dart';
-import 'folder/folder_widgets.dart';
-import '../utils/app_colors.dart';
-import '../utils/text_labels.dart' show notSavedMessage;
+import '../../utils/responsive.dart';
+import 'folder_controller.dart';
+import 'folder_widgets.dart';
+import '../../utils/app_colors.dart';
+import '../../utils/text_labels.dart' show notSavedMessage;
 
 class FolderPage extends StatefulWidget {
   final String? id;

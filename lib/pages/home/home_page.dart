@@ -1,19 +1,19 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../utils/responsive.dart';
+import '../../utils/responsive.dart';
 import 'all_recipes_page.dart';
-import 'home/filter_panel.dart';
-import 'home/home_controller.dart';
-import '../models/recipe_filters.dart';
-import 'home/home_header.dart';
-import 'home/home_sections.dart';
-import 'profile/public_profile_editor.dart';
-import 'taste/taste_entry.dart';
-import '../services/ecodiet_api.dart';
-import '../services/review_service.dart';
-import '../utils/app_colors.dart';
-import '../utils/app_style.dart';
-import '../widgets/app_empty_state.dart';
+import 'filter_panel.dart';
+import 'home_controller.dart';
+import '../../models/recipe_filters.dart';
+import 'home_header.dart';
+import 'home_sections.dart';
+import '../profile/public_profile_editor.dart';
+import '../taste/taste_entry.dart';
+import '../../services/ecodiet_api.dart';
+import '../../services/review_service.dart';
+import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import '../../widgets/app_empty_state.dart';
 
 class HomePage extends StatefulWidget {
   /// `controller` permet d'injecter un état préparé (tests) ; sinon la page

@@ -1,4 +1,4 @@
-import 'package:eco_diet_v0/pages/recipe_infos_page.dart';
+import 'package:eco_diet_v0/pages/recipe_infos/recipe_infos_page.dart';
 import 'package:eco_diet_v0/services/carbon_calculator.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/services/favorites_service.dart';

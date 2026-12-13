@@ -2,7 +2,7 @@ import 'package:eco_diet_v0/models/recipe.dart';
 import 'package:eco_diet_v0/models/taste_profile.dart';
 import 'package:eco_diet_v0/models/user.dart';
 import 'package:eco_diet_v0/pages/profile/profile_controller.dart';
-import 'package:eco_diet_v0/pages/profile_page.dart';
+import 'package:eco_diet_v0/pages/profile/profile_page.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/services/supabase_account.dart'
     show AccountException;

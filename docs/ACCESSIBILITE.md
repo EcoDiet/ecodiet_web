@@ -27,12 +27,12 @@ Ce document decrit les normes d'accessibilite ciblees et les corrections apporte
 
 **Fichiers modifies** :
 - `lib/main.dart` -- items de navigation (sidebar desktop, barre mobile, bouton deconnexion)
-- `lib/pages/home_page.dart` -- cartes recettes, cartes quiz
-- `lib/pages/quiz_page.dart` -- options de reponse
-- `lib/pages/login_page.dart` -- boutons reseaux sociaux, lien "Creer un compte"
-- `lib/pages/create_account_page.dart` -- chips genre, objectif, regime, allergies, selecteur de date, lien "Se connecter"
-- `lib/pages/folder_page.dart` -- cartes recettes (vue desktop)
-- `lib/pages/profile_page.dart` -- bouton nouveau dossier, color picker
+- `lib/pages/home/home_page.dart` -- cartes recettes, cartes quiz
+- `lib/pages/quiz/quiz_page.dart` -- options de reponse
+- `lib/pages/login/login_page.dart` -- boutons reseaux sociaux, lien "Creer un compte"
+- `lib/pages/create_account/create_account_page.dart` -- chips genre, objectif, regime, allergies, selecteur de date, lien "Se connecter"
+- `lib/pages/folder/folder_page.dart` -- cartes recettes (vue desktop)
+- `lib/pages/profile/profile_page.dart` -- bouton nouveau dossier, color picker
 
 ---
 

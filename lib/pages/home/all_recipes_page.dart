@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../models/recipe_display.dart';
-import '../utils/app_colors.dart';
-import '../utils/app_style.dart';
-import '../utils/responsive.dart';
-import '../widgets/app_button.dart';
-import 'home/recipe_grid.dart';
+import '../../models/recipe_display.dart';
+import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import '../../utils/responsive.dart';
+import '../../widgets/app_button.dart';
+import 'recipe_grid.dart';
 
 /// « Voir tout » : toutes les recettes d'une partie de l'accueil.
 class AllRecipesPage extends StatelessWidget {

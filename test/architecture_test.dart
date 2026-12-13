@@ -136,13 +136,11 @@ void main() {
             _screen(l.from) != _screen(l.to) &&
             !_isControllerToPage(l))),
         {
-          'pages/all_recipes_page → pages/home/recipe_grid',
           'pages/create_account/taste_step → pages/taste/taste_summary',
           'pages/create_account/taste_step → pages/taste/taste_swipe_deck',
-          'pages/feed_page → pages/home/recipe_card',
-          'pages/home_page → pages/all_recipes_page',
-          'pages/home_page → pages/profile/public_profile_editor',
-          'pages/home_page → pages/taste/taste_entry',
+          'pages/feed/feed_page → pages/home/recipe_card',
+          'pages/home/home_page → pages/profile/public_profile_editor',
+          'pages/home/home_page → pages/taste/taste_entry',
           'pages/profile/goal_picker → pages/create_account/onboarding_options',
           'pages/profile/goal_picker → pages/create_account/onboarding_widgets',
           'pages/profile/profile_controller → '
@@ -152,17 +150,23 @@ void main() {
               'pages/create_account/onboarding_options',
           'pages/profile/profile_edit_dialog → '
               'pages/create_account/onboarding_widgets',
-          'pages/profile_page → pages/taste/taste_entry',
+          'pages/profile/profile_page → pages/taste/taste_entry',
           'pages/recipe_infos/reviews_section → '
               'pages/profile/public_profile_editor',
-          'pages/recipe_infos_page → pages/profile/folder_dialogs',
-          'pages/recipe_infos_page → pages/profile/goal_picker',
-          'pages/taste_swipe_page → pages/taste/taste_summary',
-          'pages/taste_swipe_page → pages/taste/taste_swipe_deck',
-          'pages/user_profile_page → pages/home/recipe_card',
-          'pages/user_profile_page → pages/profile/public_profile_editor',
+          'pages/recipe_infos/recipe_infos_page → pages/profile/folder_dialogs',
+          'pages/recipe_infos/recipe_infos_page → pages/profile/goal_picker',
+          'pages/user_profile/user_profile_page → pages/home/recipe_card',
+          'pages/user_profile/user_profile_page → pages/profile/public_profile_editor',
         },
       );
+    });
+
+    test('8. toute page est dans le dossier de son écran', () {
+      _expectOnly({
+        for (final path in _code.keys)
+          if (path.startsWith('lib/pages/') && path.split('/').length < 4)
+            _short(path),
+      }, {});
     });
   });
 
@@ -189,13 +193,12 @@ void main() {
 bool _isControllerToPage(_Link link) =>
     link.from.endsWith('_controller.dart') && link.to.endsWith('_page.dart');
 
-/// Dossier d'écran d'un fichier : « home » pour `pages/home/…` comme pour
-/// `pages/home_page.dart`, `null` hors de `pages/`.
+/// Dossier d'écran d'un fichier : « home » pour `pages/home/…`, `null` hors de
+/// `pages/`.
 String? _screen(String path) {
   const pages = 'lib/pages/';
   if (!path.startsWith(pages)) return null;
-  final name = path.substring(pages.length).split('/').first;
-  return name.replaceFirst(RegExp(r'(_page)?\.dart$'), '');
+  return path.substring(pages.length).split('/').first;
 }
 
 /// Groupes de fichiers qui s'importent en boucle, sous la forme « a ↔ b ».

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../utils/app_colors.dart';
-import '../utils/responsive.dart';
-import 'create_account/account_step.dart';
-import 'create_account/choice_steps.dart';
-import 'create_account/create_account_controller.dart';
-import 'create_account/onboarding_layout.dart';
-import 'create_account/profile_step.dart';
-import 'create_account/taste_step.dart';
+import '../../utils/app_colors.dart';
+import '../../utils/responsive.dart';
+import 'account_step.dart';
+import 'choice_steps.dart';
+import 'create_account_controller.dart';
+import 'onboarding_layout.dart';
+import 'profile_step.dart';
+import 'taste_step.dart';
 
 /// Inscription en six étapes : compte, profil, objectif, régime, allergies et
 /// goûts.

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../pages/feed_page.dart';
-import '../pages/folder_page.dart';
-import '../pages/home_page.dart';
-import '../pages/profile_page.dart';
+import '../pages/feed/feed_page.dart';
+import '../pages/folder/folder_page.dart';
+import '../pages/home/home_page.dart';
+import '../pages/profile/profile_page.dart';
 import '../utils/app_colors.dart';
 import '../widgets/app_navigation.dart';
 

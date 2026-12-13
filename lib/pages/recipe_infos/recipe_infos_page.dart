@@ -2,25 +2,25 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../services/goal_fit.dart';
-import '../utils/app_colors.dart';
-import '../utils/app_style.dart';
-import '../utils/responsive.dart';
-import '../utils/text_labels.dart' show notSavedMessage;
-import '../widgets/app_button.dart';
-import '../widgets/app_empty_state.dart';
-import '../widgets/app_message.dart';
-import 'profile/folder_dialogs.dart';
-import 'profile/goal_picker.dart';
-import 'recipe_infos/carbon_footprint_card.dart';
-import 'recipe_infos/folder_sheet.dart';
-import 'recipe_infos/goal_fit_card.dart';
-import 'recipe_infos/health_score_card.dart';
-import 'recipe_infos/micronutrient_card.dart';
-import 'recipe_infos/recipe_content.dart';
-import 'recipe_infos/recipe_infos_controller.dart';
-import 'recipe_infos/recipe_infos_widgets.dart';
-import 'recipe_infos/reviews_section.dart';
+import '../../services/goal_fit.dart';
+import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import '../../utils/responsive.dart';
+import '../../utils/text_labels.dart' show notSavedMessage;
+import '../../widgets/app_button.dart';
+import '../../widgets/app_empty_state.dart';
+import '../../widgets/app_message.dart';
+import '../profile/folder_dialogs.dart';
+import '../profile/goal_picker.dart';
+import 'carbon_footprint_card.dart';
+import 'folder_sheet.dart';
+import 'goal_fit_card.dart';
+import 'health_score_card.dart';
+import 'micronutrient_card.dart';
+import 'recipe_content.dart';
+import 'recipe_infos_controller.dart';
+import 'recipe_infos_widgets.dart';
+import 'reviews_section.dart';
 
 /// Fiche complète d'une recette.
 class RecipeInfosPage extends StatefulWidget {

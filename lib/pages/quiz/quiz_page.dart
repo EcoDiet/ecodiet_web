@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import '../services/ecodiet_api.dart';
-import '../models/quiz.dart' as quiz_models;
-import '../utils/responsive.dart';
-import '../utils/app_colors.dart';
-import '../utils/app_log.dart';
+import '../../services/ecodiet_api.dart';
+import '../../models/quiz.dart' as quiz_models;
+import '../../utils/responsive.dart';
+import '../../utils/app_colors.dart';
+import '../../utils/app_log.dart';
 
 /// Question telle que l'écran l'affiche.
 class _DisplayedQuestion {

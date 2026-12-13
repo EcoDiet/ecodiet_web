@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:eco_diet_v0/models/recipe.dart';
 import 'package:eco_diet_v0/pages/publish_recipe/publish_recipe_controller.dart';
-import 'package:eco_diet_v0/pages/publish_recipe_page.dart';
+import 'package:eco_diet_v0/pages/publish_recipe/publish_recipe_page.dart';
 import 'package:eco_diet_v0/services/carbon_calculator.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/services/nutrition_calculator.dart';

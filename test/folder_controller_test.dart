@@ -1,6 +1,6 @@
 import 'package:eco_diet_v0/models/recipe.dart';
 import 'package:eco_diet_v0/pages/folder/folder_controller.dart';
-import 'package:eco_diet_v0/pages/folder_page.dart';
+import 'package:eco_diet_v0/pages/folder/folder_page.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/services/favorites_service.dart';
 import 'package:eco_diet_v0/utils/text_labels.dart';

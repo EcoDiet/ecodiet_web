@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 
-import '../models/recipe.dart';
-import '../services/ecodiet_api.dart';
-import '../services/favorites_service.dart';
-import '../services/review_service.dart' show ReviewService;
-import '../utils/relative_date.dart';
-import '../services/social_service.dart';
-import '../utils/responsive.dart';
-import '../widgets/carbon_badge.dart';
-import '../widgets/cover_network_image.dart';
-import '../widgets/health_badge.dart';
-import '../widgets/profile_avatar.dart';
-import '../widgets/season_badge.dart';
-import '../models/recipe_display.dart';
-import 'home/recipe_card.dart' show GoalFitPill;
-import '../utils/text_labels.dart';
-import '../utils/app_colors.dart';
+import '../../models/recipe.dart';
+import '../../services/ecodiet_api.dart';
+import '../../services/favorites_service.dart';
+import '../../services/review_service.dart' show ReviewService;
+import '../../utils/relative_date.dart';
+import '../../services/social_service.dart';
+import '../../utils/responsive.dart';
+import '../../widgets/carbon_badge.dart';
+import '../../widgets/cover_network_image.dart';
+import '../../widgets/health_badge.dart';
+import '../../widgets/profile_avatar.dart';
+import '../../widgets/season_badge.dart';
+import '../../models/recipe_display.dart';
+import '../home/recipe_card.dart' show GoalFitPill;
+import '../../utils/text_labels.dart';
+import '../../utils/app_colors.dart';
 
 const _green = AppColors.green;
 const _ink = AppColors.text;

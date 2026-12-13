@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../pages/create_account_page.dart';
-import '../pages/folder_page.dart';
-import '../pages/login_page.dart';
-import '../pages/profile_page.dart';
-import '../pages/publish_recipe_page.dart';
-import '../pages/quiz_page.dart';
-import '../pages/recipe_infos_page.dart';
-import '../pages/taste_swipe_page.dart';
-import '../pages/user_profile_page.dart';
+import '../pages/create_account/create_account_page.dart';
+import '../pages/folder/folder_page.dart';
+import '../pages/login/login_page.dart';
+import '../pages/profile/profile_page.dart';
+import '../pages/publish_recipe/publish_recipe_page.dart';
+import '../pages/quiz/quiz_page.dart';
+import '../pages/recipe_infos/recipe_infos_page.dart';
+import '../pages/taste/taste_swipe_page.dart';
+import '../pages/user_profile/user_profile_page.dart';
 import 'main_tabs_page.dart';
 
 /// Toutes les pages de l'app, par adresse.

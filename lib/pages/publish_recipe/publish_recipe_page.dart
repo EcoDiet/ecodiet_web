@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../utils/app_colors.dart';
-import '../utils/app_log.dart';
-import 'publish_recipe/ingredient_row.dart';
-import 'publish_recipe/live_scores_card.dart';
-import 'publish_recipe/publish_footer.dart';
-import 'publish_recipe/publish_recipe_controller.dart';
-import 'publish_recipe/publish_recipe_options.dart';
-import 'publish_recipe/publish_recipe_widgets.dart';
-import 'publish_recipe/recipe_preview_card.dart';
+import '../../utils/app_colors.dart';
+import '../../utils/app_log.dart';
+import 'ingredient_row.dart';
+import 'live_scores_card.dart';
+import 'publish_footer.dart';
+import 'publish_recipe_controller.dart';
+import 'publish_recipe_options.dart';
+import 'publish_recipe_widgets.dart';
+import 'recipe_preview_card.dart';
 
 /// Largeur à partir de laquelle l'aperçu passe dans une colonne à gauche.
 const _twoColumnsWidth = 900.0;

@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../models/taste_profile.dart';
-import '../services/ecodiet_api.dart';
-import '../utils/responsive.dart';
-import '../models/recipe_display.dart';
-import '../services/taste_logic.dart';
-import '../services/taste_recommendation.dart';
-import '../services/taste_session.dart';
-import 'taste/taste_summary.dart';
-import 'taste/taste_swipe_deck.dart';
-import '../utils/app_colors.dart';
-import '../utils/app_log.dart';
+import '../../models/taste_profile.dart';
+import '../../services/ecodiet_api.dart';
+import '../../utils/responsive.dart';
+import '../../models/recipe_display.dart';
+import '../../services/taste_logic.dart';
+import '../../services/taste_recommendation.dart';
+import '../../services/taste_session.dart';
+import 'taste_summary.dart';
+import 'taste_swipe_deck.dart';
+import '../../utils/app_colors.dart';
+import '../../utils/app_log.dart';
 
 /// Page « Mes goûts » (route `/taste`), ouverte depuis l'accueil ou le
 /// profil. Renvoie `true` à la fermeture si un profil a été enregistré.

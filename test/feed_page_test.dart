@@ -1,4 +1,4 @@
-import 'package:eco_diet_v0/pages/feed_page.dart';
+import 'package:eco_diet_v0/pages/feed/feed_page.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/services/favorites_service.dart';
 import 'package:eco_diet_v0/utils/text_labels.dart' show notSavedMessage;

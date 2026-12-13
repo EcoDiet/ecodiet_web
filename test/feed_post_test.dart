@@ -1,4 +1,4 @@
-import 'package:eco_diet_v0/pages/feed_page.dart';
+import 'package:eco_diet_v0/pages/feed/feed_page.dart';
 import 'package:eco_diet_v0/models/recipe_display.dart';
 import 'package:eco_diet_v0/services/carbon_calculator.dart';
 import 'package:flutter/material.dart';

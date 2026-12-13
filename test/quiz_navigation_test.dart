@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:eco_diet_v0/pages/quiz_page.dart';
+import 'package:eco_diet_v0/pages/quiz/quiz_page.dart';
 
 void main() {
   testWidgets('QuizPage displays title from arguments',
