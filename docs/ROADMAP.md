@@ -1,6 +1,6 @@
 # Feuille de route
 
-1. Le **chantier d'architecture**, en cours : tout ce qui suit, jusqu'au journal.
+1. Le **chantier d'architecture**, terminé sur sa branche, pas encore fusionné dans `beta` : tout ce qui suit, jusqu'au journal.
 2. Les [fonctions](#fonctions) faites et à venir : à la fin.
 
 ## Le chantier d'architecture
@@ -11,7 +11,9 @@ Rangement du projet, décidé après l'audit du 12/12/2026 et validé par l'util
 
 ## Reprendre le travail
 
-Une étape par session, chaque session avec un contexte neuf :
+Les étapes du chantier sont faites. Restent la fusion dans `beta` puis l'envoi, deux décisions de l'utilisateur, et les défauts de [« Hors chantier »](#hors-chantier), du plus important au moins important.
+
+Méthode suivie, une étape par session, chaque session avec un contexte neuf :
 
 1. Lire [CLAUDE.md](../CLAUDE.md), puis ce fichier. Faire la première étape « à faire » du tableau, et elle seule.
 2. Vérifier la branche (`chantier-architecture`) et que les contrôles passent avant de commencer.
@@ -32,7 +34,7 @@ L'utilisateur n'est pas développeur : lui expliquer en français simple, avec d
 | 5 | Contrôleurs du fil, du profil d'un membre et du quiz | 3 | oui, pour chacun | **fait** (13/12/2026) |
 | 6 | Finitions du code | 1 | oui | **fait** (13/12/2026) |
 | 7 | Documentation | 1 | non | **fait** (13/12/2026) |
-| 8 | Contrôle final | 1 | globale | à faire |
+| 8 | Contrôle final | 1 | globale | **fait** (13/12/2026) |
 
 ## Mesures
 
@@ -174,9 +176,23 @@ Test d'architecture, une règle de plus :
 - `CLAUDE.md` : commandes, règles, erreurs et relecture inchangées ; le vocabulaire, la structure d'un écran et les pièces communes sont partis dans `ARCHITECTURE.md`, avec un résumé et un lien.
 - `test/architecture_test.dart`, règle 7 : l'exception qui attendait `ARCHITECTURE.md` est retirée, avec l'accord de l'utilisateur. Seul fichier modifié hors des `.md`.
 
-### 8. Contrôle final
+### 8. Contrôle final : fait
 
-Comparer les écrans avant (étiquette `avant-chantier-architecture`) et après, sur téléphone et ordinateur ; essai réel avec le compte de test ; mesures et notes refaites ; relecture globale. Puis, avec accord, fusion dans `beta`.
+Version comparée : l'étiquette `avant-chantier-architecture`. Aucun changement dans `lib/` ni dans `test/` pendant cette étape, aucun défaut ajouté par le chantier.
+
+- **Contrôles** : mise en forme, analyse, 1 068 tests, compilation web. Noms des tests comparés : aucun perdu, 3 renommés ou rangés dans un groupe. Fichiers couverts à moins de 80 % : `recipe_image` (60 %), `main.dart` (77 %), `public_profile_editor` (79 %), `taste_swipe_page` (79 %).
+- **Ce qui ne devait pas bouger** : migrations, `web/`, `android/`, `ios/`, déploiement, versions des paquets, `assets/data/`, clés de stockage, adresses des pages, appels à Supabase et règles d'allergies et de régimes identiques. Seul écart visible de l'extérieur : l'adresse des deux logos.
+- **Écrans sans compte**, ancienne et nouvelle version, téléphone et ordinateur : mêmes textes, mêmes positions ; aucune erreur dans la console.
+- **Essai avec le compte de test**, nouvelle version, sur ordinateur : favori ajouté puis retiré, dossier créé, rempli, ouvert puis supprimé, quiz terminé (score envoyé une seule fois), allergie ajoutée puis retirée, session et données retrouvées après rechargement. Chaque envoi accepté par le serveur. Le compte est revenu à son état de départ ; un score de quiz (3 sur 3) y reste.
+- **Relecture indépendante globale** : aucun défaut ajouté.
+
+Non vérifié :
+
+- L'abonnement à un membre : le compte de test n'a pas de pseudo, et en créer un n'était pas autorisé. Vus à l'écran : le profil d'un membre et la demande de pseudo. La suite n'est couverte que par les tests.
+- Le fil d'un compte qui suit des membres ; publier, noter, commenter, signaler, supprimer un compte : tests seulement.
+- Les étapes 2 à 6 de l'inscription à l'écran : tests seulement.
+- Le compte connecté sur téléphone : seul le haut du profil a été regardé. Aucun essai sur un vrai téléphone, ni dans Safari ou Firefox.
+- Objectif manqué : `CLAUDE.md` garde environ 1 300 mots au lieu de 1 000, par choix.
 
 ## À vérifier avant la mise en ligne
 
@@ -205,38 +221,39 @@ Ces points ne se voient qu'en ligne, dans les tableaux de bord :
 
 ## Hors chantier
 
-Défauts trouvés pendant l'audit, à corriger dans des commits séparés, avec accord et test :
+Défauts trouvés pendant l'audit et le chantier, tous plus anciens que lui. À corriger dans des commits séparés, avec accord et test. Classés par importance pour les personnes qui utilisent l'app : d'abord la santé, puis les données perdues, puis les messages et les gestes, enfin ce qui ne se voit presque pas.
 
 | Priorité | Défaut |
 |---|---|
-| Haute | Allergie au gluten : « pâte » au singulier, spaghetti, couscous, boulgour et seigle ne sont pas reconnus dans les ingrédients (`_allergenWords`, `recipe_filtering.dart`) quand l'étiquette manque |
-| Moyenne | Catalogue injoignable affiché comme du vide (« Ton fil est vide ») : `catalog_api.dart` renvoie une liste vide |
+| Haute | Allergie au gluten : « pâte » au singulier, nouilles, spaghetti, couscous, boulgour et seigle ne sont pas reconnus dans les ingrédients (`_allergenWords`, `recipe_filtering.dart`) quand l'étiquette manque. Vu dans l'app : avec « Sans gluten », elle propose « Nouilles chinoises aux légumes et aux épices » |
+| Haute, à décider | L'allergie et le régime du profil n'agissent que sur « Juste pour toi » et « Mes goûts ». La liste complète de l'accueil montre toutes les recettes, sans avertissement, et le filtre « Sans ces allergènes » n'est pas coché d'avance. Vu avec une allergie au gluten : « Spaetzle », « Burger maison ». Existait avant le chantier ; choix ou oubli, à trancher avec l'utilisateur |
 | Moyenne | Session expirée en cours d'usage : un favori peut sembler enregistré (`_pushServerState` répond vrai). Déduit du code, non reproduit |
 | Moyenne | Changement de compte pendant un envoi refusé (`_commitNow`) : favoris du premier compte sous la clé du second. Déduit du code, non reproduit |
 | Moyenne | Coup de cœur perdu : quand le serveur l'a refusé, il attend dans le profil de goûts ; refaire une série de cartes avant le prochain passage à l'accueil l'efface (`saveSwipeResult`, `taste_session.dart`, ne garde que les refus de la nouvelle série). Existait avant le chantier, trouvé par la relecture de l'étape 2 |
-| Moyenne | `ingredientFilterLabel` (`filter_labels.dart`) recrée ses motifs à chaque appel (vitesse non mesurée) |
+| Moyenne | Catalogue injoignable affiché comme du vide (« Ton fil est vide ») : `catalog_api.dart` renvoie une liste vide |
+| Moyenne | Score carbone : fraise, cerise, melon, pêche, abricot, framboise, panais, blettes, topinambour et d'autres n'ont aucune règle (`carbone_mapping.py`). Au-delà d'un quart de lignes inconnues, la recette n'a ni score carbone ni score santé |
 | Basse | Erreur technique affichée : `session_api.dart` (4 messages), écran d'erreur de `main.dart` |
-| Basse | `login_page.dart` : `setState` avant le contrôle de `mounted` |
-| Basse | Quiz : score refusé par le serveur, rien n'est dit (`quiz_controller.dart`). Fixé par `quiz_controller_test` |
-| Basse | Quiz : si la ligne du quiz est illisible mais pas ses questions, on joue et le score n'est jamais envoyé (`quiz_controller.dart`). Fixé par `quiz_controller_test` |
-| Basse | Quiz : deux appuis sur « Question suivante » avant que l'écran change sautent une question ; sur « Voir les résultats », le score part deux fois. Demande un double appui très rapide ou un appareil lent. Existait avant le chantier ; fixé par `quiz_controller_test` |
+| Basse | Profil d'un membre : « S'abonner » reste actif pendant la vérification du pseudo. Un double appui envoie deux demandes ; si la page s'est rechargée entre les deux, la seconde désabonne. Deux envois reproduits, le désabonnement déduit du code |
+| Basse | `social_service.dart` : déjà abonné depuis un autre appareil, « S'abonner » ne fait rien et le bouton ne change pas. Déduit du code, non reproduit |
+| Basse | Profil d'un membre : page fermée pendant la vérification ou la saisie du pseudo, l'abonnement n'est pas envoyé et rien n'est dit. Existait avant le chantier ; fixé par `user_profile_controller_test` |
+| Basse | Profil d'un membre : un rechargement raté ne dit rien, l'ancien profil reste affiché. De même, si le compte change pendant la lecture de son propre profil, une erreur est enregistrée sans être montrée |
+| Basse | Profil d'un membre, deux chargements en même temps : la dernière réponse reçue l'emporte, même dépassée, et le bouton ou les compteurs peuvent revenir en arrière. Existait avant le chantier ; fixé par `user_profile_controller_test` |
 | Basse | Fil, deux chargements en même temps (s'abonner puis se désabonner vite) : la dernière réponse reçue l'emporte, même si elle est dépassée ; et un refus reste affiché par-dessus des recettes bien lues. Existait avant le chantier ; `feed_controller_test` fixe ce comportement, à changer avec la correction |
 | Basse | Se connecter depuis le fil : l'ancien fil reste ouvert derrière l'accueil (`login_page.dart` ne remplace que la page de connexion). En revenant en arrière, il affiche encore « Connecte-toi… » |
 | Basse | Fil : une erreur imprévue au premier chargement (autre que `SocialException`) laisse l'attente sans fin. Peu probable, les services attrapent déjà les leurs ; fixé par `feed_controller_test` |
-| Basse | `social_service.dart` : déjà abonné depuis un autre appareil, « S'abonner » ne fait rien et le bouton ne change pas. Déduit du code, non reproduit |
-| Basse | Profil d'un membre : la liste des abonnés ou des abonnements est relue à chaque fois que son panneau se redessine (souris sur la poignée, fenêtre redimensionnée), car la lecture est lancée dans le `builder` (`user_profile_page.dart`). Existait avant le chantier ; fixé par `user_profile_controller_test` |
-| Basse | Profil d'un membre : page fermée pendant la vérification ou la saisie du pseudo, l'abonnement n'est pas envoyé et rien n'est dit. Existait avant le chantier ; fixé par `user_profile_controller_test` |
-| Basse | Profil d'un membre : « S'abonner » reste actif pendant la vérification du pseudo. Un double appui envoie deux demandes ; si la page s'est rechargée entre les deux, la seconde désabonne. Deux envois reproduits, le désabonnement déduit du code |
-| Basse | Profil d'un membre, deux chargements en même temps : la dernière réponse reçue l'emporte, même dépassée, et le bouton ou les compteurs peuvent revenir en arrière. Existait avant le chantier ; fixé par `user_profile_controller_test` |
-| Basse | Profil d'un membre : un rechargement raté ne dit rien, l'ancien profil reste affiché. De même, si le compte change pendant la lecture de son propre profil, une erreur est enregistrée sans être montrée |
-| Moyenne | Score carbone : fraise, cerise, melon, pêche, abricot, framboise, panais, blettes, topinambour et d'autres n'ont aucune règle (`carbone_mapping.py`). Au-delà d'un quart de lignes inconnues, la recette n'a ni score carbone ni score santé |
-| Basse | Score carbone : « 2 rougets », « 2 merlans », « 2 boudins noirs » ne sont pas reconnus, alors que le singulier l'est (`carbone_mapping.py`) |
+| Basse | Quiz : score refusé par le serveur, rien n'est dit (`quiz_controller.dart`). Fixé par `quiz_controller_test` |
+| Basse | Quiz : deux appuis sur « Question suivante » avant que l'écran change sautent une question ; sur « Voir les résultats », le score part deux fois. Demande un double appui très rapide ou un appareil lent. Existait avant le chantier ; fixé par `quiz_controller_test` |
+| Basse | Quiz : si la ligne du quiz est illisible mais pas ses questions, on joue et le score n'est jamais envoyé (`quiz_controller.dart`). Fixé par `quiz_controller_test` |
 | Basse | Score carbone : « 1 petite boîte de maïs » compte 400 g au lieu de 140 g : « petite » est retiré avant la lecture de l'unité (`carbone_mapping.py` et `carbon_calculator.dart`) |
+| Basse | Score carbone : « 2 rougets », « 2 merlans », « 2 boudins noirs » ne sont pas reconnus, alors que le singulier l'est (`carbone_mapping.py`) |
 | Basse | Score carbone : « 1 citron vert » est compté comme un citron jaune ; la règle du citron vert ne sert que pour « lime » (`carbone_mapping.py`) |
-| Basse | `fixMojibake` (`recipe_text.dart`) abîme un texte juste : « CAFÉ… » devient « CAFɅ », « CAFÉ» » devient « CAFɻ » (É majuscule collé à un signe) |
-| Basse | `web/manifest.json` : `start_url: "/"` ne convient pas au site public, servi sous `/ecodiet_web/` |
 | Basse | Textes trop peu contrastés et logos de l'inscription inaccessibles au clavier : liste dans [ACCESSIBILITE.md](ACCESSIBILITE.md) |
+| Basse | `fixMojibake` (`recipe_text.dart`) abîme un texte juste : « CAFÉ… » devient « CAFɅ », « CAFÉ» » devient « CAFɻ » (É majuscule collé à un signe) |
 | Basse | Inscription : « Verification du pseudo... » s'affiche sans accent (`account_step.dart`) |
+| Basse | Profil d'un membre : la liste des abonnés ou des abonnements est relue à chaque fois que son panneau se redessine (souris sur la poignée, fenêtre redimensionnée), car la lecture est lancée dans le `builder` (`user_profile_page.dart`). Existait avant le chantier ; fixé par `user_profile_controller_test` |
+| Basse | `ingredientFilterLabel` (`filter_labels.dart`) recrée ses motifs à chaque appel (vitesse non mesurée) |
+| Basse | `login_page.dart` : `setState` avant le contrôle de `mounted` |
+| Basse | `web/manifest.json` : `start_url: "/"` ne convient pas au site public, servi sous `/ecodiet_web/` |
 | Basse | Base neuve : la migration du compte officiel s'arrête sur une erreur tant que le compte « ecodiet » n'existe pas. Rejouer toutes les migrations d'un coup, en local par exemple, échoue donc à cette étape. Déduit du code, non essayé |
 | À confirmer | `web/index.html`, `robots.txt` et `sitemap.xml` désignent `ecodiet.app` : ce domaine est-il le nôtre ? |
 
@@ -256,6 +273,7 @@ Défauts trouvés pendant l'audit, à corriger dans des commits séparés, avec 
 | 13/12/2026 | 6 | Les cinq lots sont faits. Libellés : 266 lignes déplacées à l'identique, et `recipe_filtering.dart` ne change que par ses imports. 11 tests de plus, écrits et passés d'abord sur l'ancien code ; aucun perdu, les autres modifiés seulement pour leurs imports et pour des noms (`appTabs` → `AppTab.values`). Dans une copie, 22 défauts introduits exprès : tous détectés. Compilation web réussie. Vus à l'écran, sans compte : les onglets (ordinateur et téléphone), le logo, les filtres et une fiche ; fil rempli, dossiers et déconnexion couverts par les tests seulement. Relecture indépendante : aucun défaut, aucun changement de comportement. 1 068 tests réussis, 5 ignorés, aucune alerte |
 | 13/12/2026 | 6, code sans effet | Retiré avec accord : deux arguments jamais lus et trois éléments des recommandations jamais affichés. Sept fichiers de tests adaptés, aucun test supprimé. Pas de nouvelle relecture indépendante ni de nouveau contrôle à l'écran : rien de ce code n'était affiché. 1 068 tests réussis, 5 ignorés, aucune alerte |
 | 13/12/2026 | 7 | Documents écrits ou corrigés d'après le code. Chaque règle de l'ancien `CLAUDE.md` retrouvée dans le nouveau ou dans `ARCHITECTURE.md` ; liens et chemins contrôlés par un script à part et par la règle 7. Aucune opération distante : ce qui ne se voit qu'en ligne est marqué « à vérifier ». Trois petits défauts notés hors chantier. 1 068 tests réussis, 5 ignorés, aucune alerte |
+| 13/12/2026 | 8 | Contrôle final : ancienne et nouvelle version comparées (code, tests, écrans sans compte), essai réel avec le compte de test, relecture indépendante globale. Aucun défaut ajouté par le chantier, donc aucune correction ; `lib/` et `test/` inchangés. Défauts hors chantier classés par importance, un ajouté (l'allergie du profil n'agit pas sur la liste complète). Non vérifié : voir l'étape 8. 1 068 tests réussis, 5 ignorés, aucune alerte |
 
 ## Fonctions
 
