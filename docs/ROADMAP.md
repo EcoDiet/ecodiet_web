@@ -25,7 +25,7 @@ L'utilisateur n'est pas développeur : lui expliquer en français simple, avec d
 | 3 | Grand déplacement | 1 | oui | **fait** (13/12/2026) |
 | 4 | Pièces partagées | 1 | oui | **fait** (13/12/2026) |
 | 5 | Contrôleurs du fil, du profil d'un membre et du quiz | 3 | oui, pour chacun | **fait** (13/12/2026) |
-| 6 | Finitions du code | 1 | oui | à faire |
+| 6 | Finitions du code | 1 | oui | **fait** (13/12/2026) |
 | 7 | Documentation | 1 | non | à faire |
 | 8 | Contrôle final | 1 | globale | à faire |
 
@@ -33,8 +33,8 @@ L'utilisateur n'est pas développeur : lui expliquer en français simple, avec d
 
 | Indicateur | Départ | Maintenant | Objectif |
 |---|---|---|---|
-| Tests réussis (ignorés) | 818 (5) | 1 057 (5) | aucun perdu |
-| Code exécuté par les tests (`flutter test --coverage`) | 89,4 % | 97,0 % | 92 % |
+| Tests réussis (ignorés) | 818 (5) | 1 068 (5) | aucun perdu |
+| Code exécuté par les tests (`flutter test --coverage`) | 89,4 % | 97,2 % | 92 % |
 | `quiz_page` / `feed_page` / `user_profile_page` | 9 / 38 / 56 % | 100 / 98 / 100 % | 75 % |
 | `main.dart` / `login_page` | 33 / 64 % | 77 / 100 % | 75 % |
 | Pages hors de leur dossier | 12 | 0 | 0 |
@@ -145,14 +145,25 @@ Test d'architecture, une règle de plus :
 
 11. dans les écrans de cette étape, seul le contrôleur importe `ecodiet_api`. Le fil, le profil d'un membre et le quiz y sont (liste `screens` du test).
 
-### 6. Finitions du code
+### 6. Finitions du code : fait
 
-- `recipe_filtering.dart` : sortir seulement les libellés d'ingrédients (environ 280 lignes) dans `rules/filter_labels.dart`.
-- `recipe_draft.dart` → `draft_ingredients.dart` (`RecipeDraft` est dans `recipe_publisher.dart`).
-- Doublons : ouverture d'une fiche (`feed_page`, `recipe_card`, `folder_widgets`, `my_recipes_section`), pluriels à la place de `countLabel` (`public_profile_card`, `user_profile_page`, `filter_panel`), tri par date (`catalog_api`).
-- Onglets : une seule définition, sans numéro écrit ailleurs.
-- Code sans effet gardé à l'étape 2 (voir sa liste) : le retirer demande de modifier des tests (`quiz_navigation_test`, `home_page_test`, `profile_page_test`, `publish_recipe_page_test`, `taste_recommendation_test`), donc l'accord de l'utilisateur.
-- Noms de tests trompeurs : `onboarding_test` (force du mot de passe), `supabase_account_test` (teste `EcoDietApi`).
+- **Libellés** : `ingredientFilterLabel`, `withAccents`, `normalizeAscii`, `asciiFilterLabel` et leurs aides → `rules/filter_labels.dart`, déplacés mot pour mot. `recipe_filtering.dart` les importe, jamais l'inverse ; il passe de 803 à 534 lignes et garde allergies, régimes, filtres et tri, inchangés.
+- **Nom trompeur** : `recipe_draft` → `draft_ingredients` (et son test). `RecipeDraft` est dans `recipe_publisher.dart`.
+- **Doublons** :
+  - ouverture d'une fiche : `openRecipe` (`widgets/recipe/open_recipe.dart`), pour le fil, la carte de recette et les dossiers. `my_recipes_section` et `publish_recipe_page` gardent la leur : pas de `description`, et la seconde remplace la page ;
+  - pluriels : `countLabel` dans `public_profile_card`, `filter_panel`, `recipe_preview_card` et `recipe_card`. `_stat` (`user_profile_page`) reste : il affiche le nombre et le mot dans deux styles ;
+  - tri par date : `_newestFirst`, dans `catalog_api`.
+- **Onglets** : `AppTab` (`utils/current_tab.dart`) est la seule liste : ordre, noms, icônes de l'ordinateur et du téléphone (différentes, gardées). Plus aucun numéro écrit ailleurs dans `lib/` ; ajouter un onglet sans sa page est une erreur de compilation.
+- **Tests renommés** : `onboarding_test` → `password_strength_test`, `supabase_account_test` → `ecodiet_api_test`.
+
+**Reste à trancher par l'utilisateur** : le code sans effet gardé à l'étape 2, vérifié, toujours inutile. Le retirer demande de modifier ces tests, sans en supprimer un entier :
+
+| Code | Tests à modifier |
+|---|---|
+| `QuizPage.description`, et l'argument envoyé par `quiz_card` | `quiz_navigation_test` (un paramètre), `home_page_test` (le texte attendu pour `/quiz`) |
+| Argument `title` envoyé à `/recipe` | `home_page_test`, `profile_page_test`, `publish_recipe_page_test` (deux tests), `open_recipe_test` (l'argument attendu) ; `main_test` (l'argument envoyé) |
+| `recommendationReason`, `Recommendations.reasons` | `taste_recommendation_test`, « donne la raison de chaque recommandation » : deux vérifications sur trois, et son nom |
+| `Recommendations.alreadyLiked` | `taste_recommendation_test`, « mélange : 1 sur 3 déjà aimée… » : une vérification |
 
 ### 7. Documentation
 
@@ -179,6 +190,7 @@ Comparer les écrans avant (étiquette `avant-chantier-architecture`) et après,
 | 13/12/2026 | `MyHomePage` s'appelle `MainTabsPage` | Ne plus la confondre avec `HomePage`, la page d'accueil |
 | 13/12/2026 | `currentTab` (onglet affiché) dans `utils/current_tab.dart`, et non dans `app/` avec la barre de navigation | Choix de l'utilisateur. La page Profil s'en sert après une déconnexion, et une page ne doit pas dépendre de `app/` |
 | 13/12/2026 | Un dossier `test/app/`, non prévu au départ | `test/` suit ainsi `lib/` : y vont les tests de la navigation, des adresses et du démarrage |
+| 13/12/2026 | La liste des onglets (`AppTab`) dans `utils/current_tab.dart`, et non dans `app/` | La page Profil revient au premier onglet après une déconnexion, et une page ne doit pas dépendre de `app/` |
 | 13/12/2026 | Déplacer les options de l'inscription, alors que [CLEANUP.md](archives/CLEANUP.md) notait ce partage comme voulu | Utilisées aussi par le profil et la fiche : règle « plusieurs écrans » |
 
 ## Hors chantier
@@ -192,7 +204,7 @@ Défauts trouvés pendant l'audit, à corriger dans des commits séparés, avec 
 | Moyenne | Session expirée en cours d'usage : un favori peut sembler enregistré (`_pushServerState` répond vrai). Déduit du code, non reproduit |
 | Moyenne | Changement de compte pendant un envoi refusé (`_commitNow`) : favoris du premier compte sous la clé du second. Déduit du code, non reproduit |
 | Moyenne | Coup de cœur perdu : quand le serveur l'a refusé, il attend dans le profil de goûts ; refaire une série de cartes avant le prochain passage à l'accueil l'efface (`saveSwipeResult`, `taste_session.dart`, ne garde que les refus de la nouvelle série). Existait avant le chantier, trouvé par la relecture de l'étape 2 |
-| Moyenne | `ingredientFilterLabel` recrée ses motifs à chaque appel (vitesse non mesurée) |
+| Moyenne | `ingredientFilterLabel` (`filter_labels.dart`) recrée ses motifs à chaque appel (vitesse non mesurée) |
 | Basse | Erreur technique affichée : `session_api.dart` (4 messages), écran d'erreur de `main.dart` |
 | Basse | `login_page.dart` : `setState` avant le contrôle de `mounted` |
 | Basse | Quiz : score refusé par le serveur, rien n'est dit (`quiz_controller.dart`). Fixé par `quiz_controller_test` |
@@ -228,3 +240,4 @@ Défauts trouvés pendant l'audit, à corriger dans des commits séparés, avec 
 | 13/12/2026 | 5, session 1 | Le fil a son contrôleur (couvert à 100 %) ; `feed_page.dart` : 473 → 436 lignes, plus aucun appel à l'API. 34 tests de plus, aucun retiré ni modifié, règle 11 en plus. Dans une copie, 36 défauts introduits exprès : tous détectés, après des tests corrigés, ajoutés ou élargis pour 12 d'entre eux. Compilation web réussie. Vu à l'écran, sans compte : le fil et son invitation à se connecter ; le fil d'un compte connecté n'est couvert que par les tests. Relecture indépendante : ancienne et nouvelle page comparées sur 400 scénarios au hasard, aucun changement de comportement ; elle a fait ajouter des tests, élargir la règle 11 à tout le dossier de l'écran et noter trois défauts plus anciens hors chantier. 976 tests réussis, 5 ignorés, aucune alerte |
 | 13/12/2026 | 5, session 2 | Le profil d'un membre a son contrôleur (page et contrôleur couverts à 100 %) ; `user_profile_page.dart` : 622 → 547 lignes, plus aucun appel direct aux données. 50 tests de plus, aucun retiré ni modifié, hors la liste de la règle 11. Dans une copie, 55 défauts introduits exprès : tous détectés, dont un après un test ajouté, sauf un sans effet (la page a une double protection). Compilation web réussie. Vu à l'écran, sans compte : le message « Connecte-toi pour voir les profils. » ; le profil affiché à un compte connecté n'est couvert que par les tests. Relecture indépendante : ancienne et nouvelle page comparées sur 5 000 scénarios au hasard, aucun changement visible. Seul écart : page fermée pendant la vérification du pseudo, une erreur technique ne part plus dans la console ; l'abonnement n'est toujours pas envoyé. Elle a fait préciser un commentaire et noter des défauts plus anciens hors chantier. 1 026 tests réussis, 5 ignorés, aucune alerte |
 | 13/12/2026 | 5, session 3 | Le quiz a son contrôleur (couvert à 100 % ; la page à 99,6 %, comme avant : une couleur impossible à atteindre) ; `quiz_page.dart` : 716 → 620 lignes, plus aucun appel direct aux données. 31 tests de plus, aucun retiré ni modifié, hors la liste de la règle 11. Dans une copie, 57 défauts introduits exprès : tous détectés, dont un après un test complété. Compilation web réussie. Vu à l'écran, sans compte : une partie entière, les résultats, « Recommencer » et la demande avant de quitter ; l'envoi du score n'est couvert que par les tests. Relecture indépendante : ancienne et nouvelle page comparées sur 390 parties au hasard, aucun changement de comportement ; elle a fait compléter un test et noter un défaut plus ancien hors chantier. 1 057 tests réussis, 5 ignorés, aucune alerte |
+| 13/12/2026 | 6 | Les cinq lots sont faits. Libellés : 266 lignes déplacées à l'identique, et `recipe_filtering.dart` ne change que par ses imports. 11 tests de plus, écrits et passés d'abord sur l'ancien code ; aucun perdu, les autres modifiés seulement pour leurs imports et pour des noms (`appTabs` → `AppTab.values`). Dans une copie, 22 défauts introduits exprès : tous détectés. Compilation web réussie. Vus à l'écran, sans compte : les onglets (ordinateur et téléphone), le logo, les filtres et une fiche ; fil rempli, dossiers et déconnexion couverts par les tests seulement. Relecture indépendante : aucun défaut, aucun changement de comportement. Le code sans effet gardé à l'étape 2 attend une décision. 1 068 tests réussis, 5 ignorés, aucune alerte |

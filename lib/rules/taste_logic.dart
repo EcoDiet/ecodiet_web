@@ -3,6 +3,7 @@ import 'dart:math';
 import '../models/recipe_display.dart';
 import '../models/taste_profile.dart';
 import '../utils/text_labels.dart';
+import 'filter_labels.dart';
 import 'recipe_filtering.dart';
 import 'recipe_text.dart' show fixMojibake, frenchRecipeText;
 

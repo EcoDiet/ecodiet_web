@@ -1,5 +1,5 @@
 // Écrans « Mot de passe oublié » et « Nouveau mot de passe ». Les échanges
-// avec Supabase sont vérifiés dans supabase_account_test.dart ; ici, une
+// avec Supabase sont vérifiés dans ecodiet_api_test.dart ; ici, une
 // fausse API retient ce que les écrans lui demandent.
 import 'package:eco_diet_v0/pages/login/password_reset_dialog.dart';
 import 'package:eco_diet_v0/pages/login/reset_password_page.dart';

@@ -158,13 +158,85 @@ void main() {
     expect(currentTab.value, 1);
   });
 
+  // Les mêmes onglets dans les deux barres, mais leurs propres icônes :
+  // arrondies sur téléphone. (icône, icône de l'onglet affiché, nom)
+  for (final (device, size, bar, tabs) in [
+    (
+      'ordinateur',
+      const Size(1280, 800),
+      AppSidebar,
+      [
+        (Icons.home_outlined, Icons.home, 'Accueil'),
+        (Icons.dynamic_feed_outlined, Icons.dynamic_feed, 'Fil'),
+        (Icons.favorite_border, Icons.favorite, 'Favoris'),
+        (Icons.person_outline, Icons.person, 'Profil'),
+      ]
+    ),
+    (
+      'téléphone',
+      const Size(375, 812),
+      AppBottomBar,
+      [
+        (Icons.home_outlined, Icons.home_rounded, 'Accueil'),
+        (Icons.dynamic_feed_outlined, Icons.dynamic_feed_rounded, 'Fil'),
+        (Icons.favorite_border_rounded, Icons.favorite_rounded, 'Favoris'),
+        (Icons.person_outline_rounded, Icons.person_rounded, 'Profil'),
+      ]
+    ),
+  ]) {
+    testWidgets('$device : ordre, noms et icônes des onglets', (tester) async {
+      await _start(tester, size);
+      final texts =
+          find.descendant(of: find.byType(bar), matching: find.byType(Text));
+      for (var shown = 0; shown < tabs.length; shown++) {
+        final (icon, _, label) = tabs[shown];
+        if (shown > 0) {
+          await tester.tap(find.descendant(
+              of: find.byType(bar), matching: find.byIcon(icon)));
+          await tester.pumpAndSettle();
+        }
+        expect(find.text('onglet $shown'), findsOneWidget);
+        expect([
+          for (final i in tester.widgetList<Icon>(find.descendant(
+              of: find.byType(bar), matching: find.byType(Icon))))
+            if (i.icon != Icons.logout) i.icon,
+        ], [
+          for (final (i, tab) in tabs.indexed) i == shown ? tab.$2 : tab.$1,
+        ]);
+        expect([for (final t in tester.widgetList<Text>(texts)) t.data],
+            contains(label));
+        for (final (i, tab) in tabs.indexed) {
+          expect(
+              find.descendant(
+                  of: find.byType(bar),
+                  matching: find.byWidgetPredicate((w) =>
+                      w is Semantics &&
+                      w.properties.label == tab.$3 &&
+                      w.properties.selected == (i == shown))),
+              findsOneWidget,
+              reason: tab.$3);
+        }
+      }
+    });
+  }
+
+  testWidgets('ordinateur : le logo ramène à l accueil', (tester) async {
+    await _start(tester, const Size(1280, 800));
+    await tester.tap(find.text('Profil'));
+    await tester.pumpAndSettle();
+    expect(find.text('onglet 3'), findsOneWidget);
+    await tester.tap(find.text('Mangez naturellement'));
+    await tester.pumpAndSettle();
+    expect(find.text('onglet 0'), findsOneWidget);
+  });
+
   for (final (w, h) in [(780.0, 360.0), (844.0, 390.0), (1280.0, 400.0)]) {
     testWidgets('téléphone couché, $w × $h : tout le menu est visible',
         (tester) async {
       await _start(tester, Size(w, h));
       expect(tester.takeException(), isNull);
       for (final label in [
-        for (final tab in appTabs) tab.label,
+        for (final tab in AppTab.values) tab.label,
         w < kWideSidebarBreakpoint ? 'Quitter' : 'Déconnexion',
       ]) {
         final text = tester.getRect(find.text(label));

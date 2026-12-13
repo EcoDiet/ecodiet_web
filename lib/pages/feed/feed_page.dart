@@ -7,6 +7,7 @@ import '../../widgets/recipe/carbon_badge.dart';
 import '../../widgets/cover_network_image.dart';
 import '../../widgets/recipe/health_badge.dart';
 import '../../widgets/account/profile_avatar.dart';
+import '../../widgets/recipe/open_recipe.dart';
 import '../../widgets/recipe/season_badge.dart';
 import '../../models/recipe_display.dart';
 import '../../widgets/recipe/recipe_card.dart' show GoalFitPill;
@@ -248,16 +249,6 @@ class FeedPost extends StatelessWidget {
   final RecipeDisplayModel recipe;
   final VoidCallback onToggleFavorite;
 
-  void _openRecipe(BuildContext context) => Navigator.pushNamed(
-        context,
-        '/recipe',
-        arguments: {
-          'id': recipe.id,
-          'title': recipe.title,
-          'description': recipe.category,
-        },
-      );
-
   @override
   Widget build(BuildContext context) {
     final pseudo = recipe.authorPseudo;
@@ -324,7 +315,7 @@ class FeedPost extends StatelessWidget {
             button: true,
             label: 'Ouvrir la recette ${recipe.title}',
             child: InkWell(
-              onTap: () => _openRecipe(context),
+              onTap: () => openRecipe(context, recipe),
               child: AspectRatio(
                 aspectRatio: 4 / 3,
                 child: Stack(
@@ -380,7 +371,7 @@ class FeedPost extends StatelessWidget {
               children: [
                 Expanded(
                   child: InkWell(
-                    onTap: () => _openRecipe(context),
+                    onTap: () => openRecipe(context, recipe),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

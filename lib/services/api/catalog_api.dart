@@ -2,12 +2,14 @@ part of '../ecodiet_api.dart';
 
 // Catalogue : recettes, fiches, recettes des membres et ingrédients.
 mixin _CatalogApi on _ApiCore {
+  /// Ordre de la plus récente à la plus ancienne ; sans date, à la fin.
+  static int _newestFirst(RecipePreview a, RecipePreview b) =>
+      (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0));
+
   /// Recettes publiées par [userId], de la plus récente à la plus ancienne.
   Future<List<RecipePreview>> getRecipesByAuthor(String userId) async {
     final all = await _catalogPreviews() ?? const <RecipePreview>[];
-    return all.where((r) => r.authorId == userId).toList()
-      ..sort((a, b) =>
-          (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
+    return all.where((r) => r.authorId == userId).toList()..sort(_newestFirst);
   }
 
   /// Fil : recettes des comptes que la personne connectée suit, de la plus
@@ -20,8 +22,7 @@ mixin _CatalogApi on _ApiCore {
     if (ids.isEmpty) return const [];
     final all = await _catalogPreviews() ?? const <RecipePreview>[];
     return all.where((r) => ids.contains(r.authorId)).toList()
-      ..sort((a, b) =>
-          (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
+      ..sort(_newestFirst);
   }
 
   /// Dernières recettes des autres membres, pour trouver des comptes à suivre.
@@ -32,8 +33,7 @@ mixin _CatalogApi on _ApiCore {
     final members = all
         .where((r) => r.isUserRecipe && r.authorId != me)
         .toList()
-      ..sort((a, b) =>
-          (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
+      ..sort(_newestFirst);
     return members.take(limit).toList();
   }
 

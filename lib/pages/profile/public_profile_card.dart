@@ -4,6 +4,7 @@ import '../../services/ecodiet_api.dart';
 import '../../services/social_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
+import '../../utils/text_labels.dart' show countLabel;
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_empty_state.dart';
@@ -111,7 +112,6 @@ class _PublicProfileCardState extends State<PublicProfileCard> {
   }
 
   Widget _summary(PublicProfile p) {
-    String plural(int n, String word) => '$n $word${n > 1 ? 's' : ''}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -127,9 +127,9 @@ class _PublicProfileCardState extends State<PublicProfileCard> {
                       style: AppTextStyles.sectionTitle
                           .copyWith(color: AppColors.green)),
                   Text(
-                    '${plural(p.recipeCount, 'recette')} · '
-                    '${plural(p.followerCount, 'abonné')} · '
-                    '${plural(p.followingCount, 'abonnement')}',
+                    '${countLabel(p.recipeCount, 'recette')} · '
+                    '${countLabel(p.followerCount, 'abonné')} · '
+                    '${countLabel(p.followingCount, 'abonnement')}',
                     style: AppTextStyles.detail,
                   ),
                 ],

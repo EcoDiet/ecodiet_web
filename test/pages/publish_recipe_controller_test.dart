@@ -8,7 +8,7 @@ import 'package:eco_diet_v0/pages/publish_recipe/publish_recipe_controller.dart'
 import 'package:eco_diet_v0/pages/publish_recipe/publish_recipe_options.dart';
 import 'package:eco_diet_v0/rules/carbon_calculator.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
-import 'package:eco_diet_v0/rules/recipe_draft.dart';
+import 'package:eco_diet_v0/rules/draft_ingredients.dart';
 import 'package:eco_diet_v0/services/recipe_publisher.dart';
 import 'package:eco_diet_v0/services/social_service.dart';
 import 'package:eco_diet_v0/utils/text_labels.dart';

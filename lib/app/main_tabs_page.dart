@@ -18,7 +18,7 @@ class MainTabsPage extends StatefulWidget {
 
 class _MainTabsPageState extends State<MainTabsPage> {
   /// Onglet affiché, partagé avec la barre compacte des autres pages.
-  int get selectedIndex => currentTab.value;
+  AppTab get selectedTab => AppTab.values[currentTab.value];
 
   @override
   void initState() {
@@ -36,16 +36,16 @@ class _MainTabsPageState extends State<MainTabsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final Widget page = switch (selectedIndex) {
-      0 => const HomePage(),
-      1 => const FeedPage(),
-      2 => const FolderPage(
+    final Widget page = switch (selectedTab) {
+      AppTab.home => const HomePage(),
+      AppTab.feed => const FeedPage(),
+      AppTab.favorites => const FolderPage(
           id: 'favorites',
           label: 'Favoris',
           color: AppColors.orangeDark,
           showBackButton: false,
         ),
-      _ => const ProfilePage(),
+      AppTab.profile => const ProfilePage(),
     };
 
     // La barre de navigation (à gauche sur ordinateur, en bas sur téléphone)

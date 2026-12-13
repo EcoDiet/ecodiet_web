@@ -7,6 +7,7 @@ import '../../models/recipe_filters.dart';
 import '../../rules/recipe_filtering.dart' show isDietLabel;
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
+import '../../utils/text_labels.dart' show countLabel;
 import '../../widgets/app_button.dart';
 import '../../widgets/app_pill.dart';
 import '../../widgets/choice_widgets.dart';
@@ -22,9 +23,8 @@ String minRatingLabel(double rating) =>
     '★ ${rating.toStringAsFixed(rating == rating.roundToDouble() ? 0 : 1).replaceAll('.', ',')} et plus';
 
 /// « Voir 42 recettes », « Voir 1 recette », « Aucune recette ».
-String showRecipesLabel(int count) => count == 0
-    ? 'Aucune recette'
-    : 'Voir $count recette${count > 1 ? 's' : ''}';
+String showRecipesLabel(int count) =>
+    count == 0 ? 'Aucune recette' : 'Voir ${countLabel(count, 'recette')}';
 
 /// Tranches de temps proposées : (libellé, minimum, maximum) en minutes.
 const _timeRanges = <(String, int?, int?)>[

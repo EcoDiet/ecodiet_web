@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../rules/recipe_draft.dart';
+import '../../rules/draft_ingredients.dart';
 import '../../utils/app_colors.dart';
 import '../../widgets/choice_widgets.dart';
 import 'publish_recipe_controller.dart' show IngredientInput;

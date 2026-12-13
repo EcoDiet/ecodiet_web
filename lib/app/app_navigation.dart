@@ -26,35 +26,11 @@ const _pagesWithoutNavigation = {
   '/reset_password',
 };
 
-/// Un onglet de la navigation principale.
-class AppTab {
-  const AppTab(this.icon, this.selectedIcon, this.label);
-
-  final IconData icon;
-  final IconData selectedIcon;
-  final String label;
-}
-
-const appTabs = [
-  AppTab(Icons.home_outlined, Icons.home, 'Accueil'),
-  AppTab(Icons.dynamic_feed_outlined, Icons.dynamic_feed, 'Fil'),
-  AppTab(Icons.favorite_border, Icons.favorite, 'Favoris'),
-  AppTab(Icons.person_outline, Icons.person, 'Profil'),
-];
-
-/// Les mêmes onglets, en icônes arrondies, pour la barre du bas du téléphone.
-const _mobileTabs = [
-  AppTab(Icons.home_outlined, Icons.home_rounded, 'Accueil'),
-  AppTab(Icons.dynamic_feed_outlined, Icons.dynamic_feed_rounded, 'Fil'),
-  AppTab(Icons.favorite_border_rounded, Icons.favorite_rounded, 'Favoris'),
-  AppTab(Icons.person_outline_rounded, Icons.person_rounded, 'Profil'),
-];
-
-/// Affiche l'onglet [index] de l'écran principal, en fermant les pages
+/// Affiche l'onglet [tab] de l'écran principal, en fermant les pages
 /// ouvertes par-dessus (recette, profil d'un membre…). Si l'app a été ouverte
 /// directement sur une autre page, l'écran principal la remplace.
-void goToTab(int index) {
-  currentTab.value = index;
+void goToTab(AppTab tab) {
+  currentTab.value = tab.index;
   final navigator = appNavigatorKey.currentState;
   if (navigator == null) return;
   var homeFound = false;
@@ -221,11 +197,11 @@ class AppBottomBar extends StatelessWidget {
               builder: (context, selected, _) => Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  for (var i = 0; i < _mobileTabs.length; i++)
+                  for (final tab in AppTab.values)
                     _PillItem(
-                      tab: _mobileTabs[i],
-                      selected: selected == i,
-                      onTap: () => goToTab(i),
+                      tab: tab,
+                      selected: selected == tab.index,
+                      onTap: () => goToTab(tab),
                     ),
                 ],
               ),
@@ -277,7 +253,7 @@ class _PillItem extends StatelessWidget {
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
                 child: Icon(
-                  selected ? tab.selectedIcon : tab.icon,
+                  selected ? tab.mobileSelectedIcon : tab.mobileIcon,
                   key: ValueKey(selected),
                   color:
                       selected ? AppColors.orangeDark : const Color(0xFFB0B0B0),
@@ -330,7 +306,7 @@ class AppSidebar extends StatelessWidget {
 
   Future<void> _logout() async {
     await EcoDietApi().logout();
-    currentTab.value = 0;
+    currentTab.value = AppTab.home.index;
     appNavigatorKey.currentState
         ?.pushNamedAndRemoveUntil('/login', (_) => false);
   }
@@ -375,15 +351,14 @@ class AppSidebar extends StatelessWidget {
           valueListenable: currentTab,
           builder: (context, selected, _) => Column(
             children: [
-              for (var i = 0; i < appTabs.length; i++)
+              for (final tab in AppTab.values)
                 _SidebarItem(
-                  icon:
-                      selected == i ? appTabs[i].selectedIcon : appTabs[i].icon,
-                  label: appTabs[i].label,
-                  selected: selected == i,
+                  icon: selected == tab.index ? tab.selectedIcon : tab.icon,
+                  label: tab.label,
+                  selected: selected == tab.index,
                   wide: wide,
                   tight: tight,
-                  onTap: () => goToTab(i),
+                  onTap: () => goToTab(tab),
                 ),
             ],
           ),
@@ -430,7 +405,7 @@ class AppSidebar extends StatelessWidget {
       label: "Logo EcoDiet, retour à l'accueil",
       excludeSemantics: true,
       child: InkWell(
-        onTap: () => goToTab(0),
+        onTap: () => goToTab(AppTab.home),
         child: Padding(
           padding: _logoPadding(tight: tight),
           child: Column(

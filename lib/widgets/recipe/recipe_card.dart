@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_card.dart';
 import 'carbon_badge.dart';
 import 'health_badge.dart';
+import 'open_recipe.dart';
 import '../../rules/goal_fit.dart';
 import '../../rules/recipe_filtering.dart' show recipeGoalFit;
 import 'season_badge.dart';
@@ -39,15 +40,11 @@ class RecipeCard extends StatelessWidget {
       '${recipe.inSeason ? ', de saison' : ''}'
       '${recipe.carbon != null ? ', impact carbone ${recipe.carbon!.grade.label.toLowerCase()}' : ''}'
       '${recipe.health != null ? ', score santé ${recipe.health!.grade.letter}' : ''}'
-      '${recipe.rating != null ? ', notée ${formatRating(recipe.rating!)} sur 5 par ${recipe.ratingCount} membre${recipe.ratingCount > 1 ? 's' : ''}' : ''}';
+      '${recipe.rating != null ? ', notée ${formatRating(recipe.rating!)} sur 5 par ${countLabel(recipe.ratingCount, 'membre')}' : ''}';
 
   @override
   Widget build(BuildContext context) {
-    void open() => Navigator.pushNamed(context, '/recipe', arguments: {
-          'id': recipe.id,
-          'title': recipe.title,
-          'description': recipe.category,
-        });
+    void open() => openRecipe(context, recipe);
     return Semantics(
       label: _semanticsLabel,
       button: true,

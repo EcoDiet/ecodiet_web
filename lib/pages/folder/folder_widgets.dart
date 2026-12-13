@@ -5,14 +5,7 @@ import '../../models/recipe_display.dart';
 import 'folder_controller.dart' show recipeCountLong;
 import '../../utils/text_labels.dart';
 import '../../utils/app_colors.dart';
-
-void openRecipe(BuildContext context, RecipeDisplayModel recipe) {
-  Navigator.pushNamed(context, '/recipe', arguments: {
-    'id': recipe.id,
-    'title': recipe.title,
-    'description': recipe.category,
-  });
-}
+import '../../widgets/recipe/open_recipe.dart';
 
 class FolderDesktopHeader extends StatelessWidget {
   const FolderDesktopHeader(

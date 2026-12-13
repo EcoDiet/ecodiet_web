@@ -13,6 +13,7 @@ import '../../utils/text_labels.dart';
 import '../../rules/taste_recommendation.dart';
 import '../../models/recipe_display.dart';
 import '../../models/recipe_filters.dart';
+import '../../rules/filter_labels.dart';
 import '../../rules/recipe_filtering.dart';
 
 /// Données brutes de l'accueil gardées en mémoire entre deux visites.

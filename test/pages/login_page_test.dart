@@ -9,7 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../helpers/fake_account.dart';
 
 // La page de connexion, sur un faux Supabase. Les échanges avec le serveur
-// sont couverts par `supabase_account_test.dart`.
+// sont couverts par `ecodiet_api_test.dart`.
 
 const _devices = [
   ('téléphone', Size(400, 900)),

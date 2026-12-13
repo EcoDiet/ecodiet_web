@@ -270,6 +270,29 @@ void main() {
     });
   }
 
+  // Depuis le profil sur téléphone, depuis la barre sur ordinateur.
+  for (final (device, size) in _devices) {
+    testWidgets('déconnexion, $device : la prochaine fois, l accueil',
+        (tester) async {
+      await _launch(tester, size: size);
+      await _tap(tester, _tab('Profil'));
+      expect(currentTab.value, 3);
+      final bar = find.byType(AppSidebar);
+      final button = bar.evaluate().isEmpty
+          ? find.text('Déconnexion')
+          : find.descendant(of: bar, matching: find.text('Déconnexion'));
+      await tester.runAsync(() async {
+        await tester.ensureVisible(button);
+        await tester.pump();
+        await tester.tap(button);
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginPage), findsOneWidget);
+      expect(currentTab.value, 0);
+    });
+  }
+
   testWidgets('du fil au profil, s abonner : le fil se met à jour',
       (tester) async {
     await _launch(tester);

@@ -73,6 +73,31 @@ void main() {
     }
   });
 
+  testWidgets('carte, lecteur d écran : nombre de membres qui ont noté',
+      (tester) async {
+    for (final (count, text) in [(1, '1 membre'), (2, '2 membres')]) {
+      await tester.pumpWidget(_wrap(SizedBox(
+        width: 260,
+        height: 220,
+        child: RecipeCard(
+          recipe: RecipeDisplayModel(
+            id: 'r1',
+            title: 'Curry',
+            category: 'plat principal',
+            ingredients: const ['lentilles'],
+            durationMinutes: 30,
+            rating: 4.5,
+            ratingCount: count,
+          ),
+        ),
+      )));
+      expect(
+          find.bySemanticsLabel(
+              'Recette : Curry, Plat principal, 30 min, notée 4,5 sur 5 par $text'),
+          findsOneWidget);
+    }
+  });
+
   testWidgets(
       'titre sur deux lignes réservées : photos alignées, rien ne déborde',
       (tester) async {

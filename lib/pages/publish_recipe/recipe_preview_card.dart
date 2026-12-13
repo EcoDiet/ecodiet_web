@@ -4,6 +4,7 @@ import 'dart:ui' show PathMetric;
 import 'package:flutter/material.dart';
 
 import '../../utils/app_colors.dart';
+import '../../utils/text_labels.dart' show countLabel;
 import 'publish_recipe_widgets.dart';
 
 /// La carte telle qu'elle apparaîtra dans le catalogue ; la photo se
@@ -38,7 +39,7 @@ class RecipePreviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final meta = [
       if (durationMinutes != null) '$durationMinutes min',
-      if (portions != null) '$portions portion${portions! > 1 ? 's' : ''}',
+      if (portions != null) countLabel(portions!, 'portion'),
     ];
     return Container(
       decoration: publishCardDecoration,

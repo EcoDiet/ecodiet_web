@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show FocusNode, TextEditingController;
 
 import '../../services/ecodiet_api.dart';
-import '../../rules/recipe_draft.dart';
+import '../../rules/draft_ingredients.dart';
 import '../../services/recipe_publisher.dart';
 import '../../rules/season_calendar.dart';
 import '../../services/social_service.dart' show SocialException;

@@ -115,7 +115,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Future<void> _logout() async {
     await _c.logout();
-    currentTab.value = 0;
+    currentTab.value = AppTab.home.index;
     if (!mounted) return;
     Navigator.pushReplacementNamed(context, '/login');
   }

@@ -1,4 +1,4 @@
-import 'package:eco_diet_v0/rules/recipe_filtering.dart';
+import 'package:eco_diet_v0/rules/filter_labels.dart';
 import 'package:eco_diet_v0/rules/recipe_text.dart';
 import 'package:eco_diet_v0/utils/text_labels.dart';
 import 'package:flutter_test/flutter_test.dart';
