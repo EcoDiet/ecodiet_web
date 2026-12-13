@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:eco_diet_v0/pages/home/home_controller.dart';
@@ -15,9 +16,10 @@ const fakeAccountId = '11111111-2222-3333-4444-555555555555';
 /// entière, avec les parties qui lisent elles-mêmes `EcoDietApi()` (profil
 /// public, « Mes recettes », objectif, avis). Personne et données inventées.
 ///
-/// Lecture seulement pour les dossiers et favoris : `EcoDietApi()` enchaîne
-/// leurs enregistrements dans une file gardée d'un test à l'autre, qu'un
-/// `testWidgets` ne peut pas attendre.
+/// Enregistrer un dossier ou un favori demande des précautions : `EcoDietApi()`
+/// enchaîne ces envois dans une file gardée d'un test à l'autre, qui n'avance
+/// pas dans l'horloge simulée d'un `testWidgets`. Créer `EcoDietApi()` au
+/// début de `main` et toucher le cœur dans `runAsync` (`feed_page_test.dart`).
 class FakeAccount {
   /// Ligne de la table `utilisateurs`.
   Map<String, dynamic> user = {
@@ -43,11 +45,30 @@ class FakeAccount {
   /// Faux si `v_profil` ne répond plus.
   bool publicProfileReadable = true;
 
+  /// Autres membres : lignes de `v_profil`, par identifiant. Les compteurs
+  /// d'abonnés et d'abonnements suivent [follows] s'ils ne sont pas donnés.
+  Map<String, Map<String, dynamic>> members = {};
+
+  /// Abonnements de tout le monde, du plus récent au plus ancien.
+  List<({String follower, String followed})> follows = [];
+
+  /// Faux si `abonnements` ne répond plus.
+  bool followsReadable = true;
+
+  /// Faux si la base refuse de s'abonner ou de se désabonner.
+  bool acceptsFollows = true;
+
   /// Lignes de `v_recette_preview`.
   List<Map<String, dynamic>> recipes = [];
 
   /// Lignes de la table `quiz`.
   List<Map<String, dynamic>> quizzes = [];
+
+  /// Lignes de `quiz_question`, chacune avec ses réponses (`quiz_option`).
+  List<Map<String, dynamic>> quizQuestions = [];
+
+  /// Faux si `quiz_question` ne répond plus.
+  bool quizQuestionsReadable = true;
 
   /// Faux si `v_recette_preview` ne répond plus.
   bool recipesReadable = true;
@@ -73,6 +94,15 @@ class FakeAccount {
   /// Message du refus de `supprimer_recette`, ou `null` si elle accepte.
   String? deleteRefusal;
 
+  /// Code du refus de la connexion (`invalid_credentials`…), ou `null`.
+  String? loginRefusal;
+
+  /// Réponses retenues tant que ce `Completer` n'est pas terminé.
+  Completer<void>? hold;
+
+  /// Faux si la base refuse d'enregistrer les favoris et les dossiers.
+  bool acceptsState = true;
+
   /// Requêtes reçues qui modifient des données : « PATCH utilisateurs {…} ».
   final writes = <String>[];
 
@@ -95,6 +125,10 @@ class FakeAccount {
   http.Response _answer(http.Request request) {
     final path = request.url.path.split('/').last;
     if (path == 'token') {
+      final refusal = loginRefusal;
+      if (refusal != null) {
+        return _json(400, {'error_code': refusal, 'msg': refusal});
+      }
       return _json(200, {
         'access_token': _jwt(),
         'token_type': 'bearer',
@@ -140,6 +174,10 @@ class FakeAccount {
           if (comments.length < before) {'commentaire_id': id},
         ]);
       }
+      if (path == 'user_state' && !acceptsState) {
+        return _json(500, {'message': 'panne'});
+      }
+      if (path == 'abonnements') return _changeFollow(request);
       if (path == 'utilisateurs') {
         user.addAll(jsonDecode(request.body) as Map<String, dynamic>);
         return _json(200, [user]);
@@ -152,7 +190,9 @@ class FakeAccount {
       'utilisateurs' => _json(200, [user]),
       'v_profil' when !publicProfileReadable =>
         _json(500, {'message': 'panne'}),
-      'v_profil' => _json(200, [if (publicProfile != null) publicProfile]),
+      'v_profil' => _json(200, _profileRows(request)),
+      'abonnements' when !followsReadable => _json(500, {'message': 'panne'}),
+      'abonnements' => _json(200, _followRows(request)),
       'user_state' => _json(200, [
           {'state': state}
         ]),
@@ -176,8 +216,65 @@ class FakeAccount {
           for (final id in reported) {'commentaire_id': id},
         ]),
       'quiz' => _json(200, quizzes),
+      'quiz_question' when !quizQuestionsReadable =>
+        _json(500, {'message': 'panne'}),
+      'quiz_question' => _json(200, quizQuestions),
       _ => _json(200, <Object>[]),
     };
+  }
+
+  /// Valeur du filtre `colonne=eq.valeur`, ou `null`.
+  static String? _filter(http.Request request, String column) =>
+      request.url.queryParameters[column]?.replaceFirst('eq.', '');
+
+  List<Object?> _profileRows(http.Request request) {
+    final row = members[_filter(request, 'user_id')] ?? publicProfile;
+    if (row == null) return const [];
+    final id = row['user_id'];
+    return [
+      {
+        'nb_abonnes': follows.where((f) => f.followed == id).length,
+        'nb_abonnements': follows.where((f) => f.follower == id).length,
+        ...row,
+      },
+    ];
+  }
+
+  /// Abonnements demandés : les identifiants suivis ou, avec `abonne:profils`
+  /// et `suivi:profils`, les profils des deux listes.
+  List<Object?> _followRows(http.Request request) {
+    final columns = request.url.queryParameters['select'] ?? '';
+    final follower = _filter(request, 'abonne_id');
+    final followed = _filter(request, 'suivi_id');
+    return [
+      for (final f in follows)
+        if ((follower == null || f.follower == follower) &&
+            (followed == null || f.followed == followed))
+          if (columns.startsWith('abonne:'))
+            {'abonne': members[f.follower] ?? publicProfile}
+          else if (columns.startsWith('suivi:'))
+            {'suivi': members[f.followed] ?? publicProfile}
+          else
+            {'suivi_id': f.followed},
+    ];
+  }
+
+  /// S'abonne (`POST`) ou se désabonne (`DELETE`).
+  http.Response _changeFollow(http.Request request) {
+    if (!acceptsFollows) {
+      return _json(403, {'message': 'refus', 'code': '42501'});
+    }
+    if (request.method == 'DELETE') {
+      follows.remove((
+        follower: _filter(request, 'abonne_id')!,
+        followed: _filter(request, 'suivi_id')!,
+      ));
+    } else {
+      final body = jsonDecode(request.body) as Map;
+      follows.insert(
+          0, (follower: fakeAccountId, followed: body['suivi_id'] as String));
+    }
+    return http.Response('', 204);
   }
 
   /// Note, commente ou signale, comme les fonctions de la base.
@@ -208,12 +305,17 @@ class FakeAccount {
     }
   }
 
-  /// Connecte `EcoDietApi()` à ce compte, jusqu'à la fin du test.
-  Future<void> signIn(WidgetTester tester) async {
+  /// Branche `EcoDietApi()` sur ce faux Supabase jusqu'à la fin du test, sans
+  /// connecter personne.
+  void connect(WidgetTester tester) {
     FlutterSecureStorage.setMockInitialValues({});
     final api = EcoDietApi()..invalidateCatalogCache();
     HomeController.invalidateCache();
     http.Client client() => MockClient((request) async {
+          // Déjà terminé : ne plus l'attendre. Sa réponse resterait dans
+          // l'horloge simulée du test, et la déconnexion finale avec elle.
+          final pending = hold;
+          if (pending != null && !pending.isCompleted) await pending.future;
           final answer = _answer(request);
           // La bibliothèque lit la requête d'origine dans la réponse.
           return http.Response.bytes(answer.bodyBytes, answer.statusCode,
@@ -237,6 +339,12 @@ class FakeAccount {
       await tester.runAsync(api.logout);
       api.configureSupabase(url: '', anonKey: '');
     });
+  }
+
+  /// Connecte `EcoDietApi()` à ce compte, jusqu'à la fin du test.
+  Future<void> signIn(WidgetTester tester) async {
+    connect(tester);
+    final api = EcoDietApi();
     await tester.runAsync(() async {
       final result =
           await api.login(email: 'camille@exemple.fr', password: 'secret123');
@@ -273,6 +381,28 @@ Map<String, dynamic> fakeRecipeRow(String id, String title,
 /// Dossier tel qu'il est gardé dans `user_state`.
 Map<String, dynamic> fakeFolder(int id, String label, int color) =>
     {'folder_id': id, 'user_id': fakeAccountId, 'label': label, 'color': color};
+
+/// Question d'un quiz ; [answers] dans l'ordre affiché, [correct] la position
+/// de la bonne, ou `null` sans bonne réponse.
+Map<String, dynamic> fakeQuizQuestion(int id, String text, List<String> answers,
+        {required int? correct, String? explanation}) =>
+    {
+      'question_id': id,
+      'quiz_id': 7,
+      'question_text': text,
+      'explanation': explanation,
+      'order_index': id,
+      'quiz_option': [
+        for (final (i, answer) in answers.indexed)
+          {
+            'option_id': id * 10 + i,
+            'question_id': id,
+            'option_text': answer,
+            'is_correct': i == correct,
+            'order_index': i,
+          },
+      ],
+    };
 
 /// Commentaire tel que la table `commentaires` le donne.
 Map<String, dynamic> fakeComment(int id, String text,

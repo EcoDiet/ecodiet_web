@@ -20,7 +20,7 @@ L'utilisateur n'est pas développeur : lui expliquer en français simple, avec d
 | # | Étape | Sessions | Relecture | État |
 |---|---|---|---|---|
 | 0 | Préalables | 1 | non | **fait** (13/12/2026) |
-| 1 | Filet de sécurité | 2 | non | à faire |
+| 1 | Filet de sécurité | 2 | non | **session 1 sur 2 faite** (13/12/2026) ; reste la session 2, garde-fous |
 | 2 | Logique à sa place | 1 | oui | à faire |
 | 3 | Grand déplacement | 1 | oui | à faire |
 | 4 | Pièces partagées | 1 | oui | à faire |
@@ -31,19 +31,19 @@ L'utilisateur n'est pas développeur : lui expliquer en français simple, avec d
 
 ## Mesures
 
-| Indicateur | Départ | Objectif |
-|---|---|---|
-| Tests réussis (ignorés) | 818 (5) | aucun perdu |
-| Code exécuté par les tests (`flutter test --coverage`) | 89,4 % | 92 % |
-| `quiz_page` / `feed_page` / `user_profile_page` | 9 / 38 / 56 % | 75 % |
-| `main.dart` / `login_page` | 33 / 64 % | 75 % |
-| Pages hors de leur dossier | 12 | 0 |
-| Liens entre dossiers d'écrans | 21 | 5 |
-| Contrôleurs qui importent une page | 1 | 0 |
-| Modèles qui importent un service d'accès aux données | 1 | 0 |
-| Cycles d'imports | 1, admis | 1, admis |
-| Fichiers de test à plat | 61 | 2 ou 3 |
-| `CLAUDE.md` | 1 655 mots | environ 1 000 |
+| Indicateur | Départ | Maintenant | Objectif |
+|---|---|---|---|
+| Tests réussis (ignorés) | 818 (5) | 927 (5) | aucun perdu |
+| Code exécuté par les tests (`flutter test --coverage`) | 89,4 % | 96,9 % | 92 % |
+| `quiz_page` / `feed_page` / `user_profile_page` | 9 / 38 / 56 % | 99 / 97 / 100 % | 75 % |
+| `main.dart` / `login_page` | 33 / 64 % | 88 / 99 % | 75 % |
+| Pages hors de leur dossier | 12 | 12 | 0 |
+| Liens entre dossiers d'écrans | 21 | 21 | 5 |
+| Contrôleurs qui importent une page | 1 | 1 | 0 |
+| Modèles qui importent un service d'accès aux données | 1 | 1 | 0 |
+| Cycles d'imports | 1, admis | 1, admis | 1, admis |
+| Fichiers de test à plat | 61 | 65 | 2 ou 3 |
+| `CLAUDE.md` | 1 655 mots | inchangé | environ 1 000 |
 
 ## Architecture visée
 
@@ -77,7 +77,9 @@ Liens entre écrans admis à la fin : `create_account/taste_step` → `taste/tas
 
 Figer le comportement actuel. **`lib/` ne change pas.** Si un défaut apparaît, le noter dans « Hors chantier », sans le corriger.
 
-- **Session 1, écrans** : tests de caractérisation du quiz (réponse, résultat, score, reprise), du fil (compte sans abonnement, recettes suivies, hors connexion au compte), du profil d'un membre (suivre, ne plus suivre, listes), de la connexion (réussie, refusée), des onglets et des adresses de `main.dart`. Réutiliser `fake_account.dart` et `fake_recipe_api.dart`.
+- **Session 1, écrans (faite)** : tests de caractérisation du quiz (réponse, résultat, score, reprise), du fil (compte sans abonnement, recettes suivies, hors connexion au compte), du profil d'un membre (suivre, ne plus suivre, listes), de la connexion (réussie, refusée), des onglets et des adresses de `main.dart`. Réutiliser `fake_account.dart` et `fake_recipe_api.dart`.
+  - Fichiers : `quiz_page_test`, `feed_page_test`, `login_page_test`, `main_test` (nouveaux), `user_profile_page_test` (complété). `FakeAccount` sait maintenant répondre pour le quiz, les autres membres et les abonnements, refuser une action et retenir ses réponses.
+  - Non testé : le démarrage réussi de `BootstrapApp`, qui demande une vraie initialisation de Supabase. Seul son écran d'erreur l'est.
 - **Session 2, garde-fous** :
   - un petit échantillon versionné d'ingrédients avec les résultats attendus des scripts Python, pour que la comparaison Dart et Python tourne partout (`ingredient_rules_parity_test.dart` est ignoré sans `BDD/`) ;
   - `test/architecture_test.dart`, sur le modèle de `error_handling_test.dart`, qui lit `lib/` et contrôle :
@@ -181,6 +183,8 @@ Défauts trouvés pendant l'audit, à corriger dans des commits séparés, avec 
 | Basse | Erreur technique affichée : `session_api.dart` (4 messages), écran d'erreur de `main.dart` |
 | Basse | `login_page.dart` : `setState` avant le contrôle de `mounted` |
 | Basse | `quiz_page.dart` : score refusé par le serveur, rien n'est dit |
+| Basse | `quiz_page.dart` : si la ligne du quiz est illisible mais pas ses questions, on joue et le score n'est jamais envoyé. Déduit du code, non reproduit |
+| Basse | `social_service.dart` : déjà abonné depuis un autre appareil, « S'abonner » ne fait rien et le bouton ne change pas. Déduit du code, non reproduit |
 | Basse | `web/manifest.json` : `start_url: "/"` ne convient pas au site public, servi sous `/ecodiet_web/` |
 | À confirmer | `web/index.html`, `robots.txt` et `sitemap.xml` désignent `ecodiet.app` : ce domaine est-il le nôtre ? |
 
@@ -189,3 +193,4 @@ Défauts trouvés pendant l'audit, à corriger dans des commits séparés, avec 
 | Date | Étape | Résultat |
 |---|---|---|
 | 13/12/2026 | 0 | Point de retour, branche et ce fichier. 818 tests réussis, 5 ignorés, aucune alerte |
+| 13/12/2026 | 1, session 1 | 109 tests de plus sur le quiz, le fil, le profil d'un membre, la connexion et les adresses ; `lib/` inchangé, aucun test retiré. 27 défauts introduits exprès dans une copie : tous détectés, le dernier après un test ajouté. 927 tests réussis, 5 ignorés, aucune alerte |
