@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:eco_diet_v0/services/carbon_calculator.dart';
-import 'package:eco_diet_v0/services/nutrition_calculator.dart';
+import 'package:eco_diet_v0/rules/carbon_calculator.dart';
+import 'package:eco_diet_v0/rules/nutrition_calculator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

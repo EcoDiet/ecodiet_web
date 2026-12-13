@@ -23,7 +23,7 @@ class OnboardingBrandingPanel extends StatelessWidget {
         children: [
           GestureDetector(
             onTap: onLogoTap,
-            child: Image.asset('lib/assets/logo/EcoDiet-Logo-beige.png',
+            child: Image.asset('assets/logo/EcoDiet-Logo-beige.png',
                 height: 200, semanticLabel: 'Logo EcoDiet'),
           ),
           const SizedBox(height: 20),
@@ -114,7 +114,7 @@ class OnboardingMobileHeader extends StatelessWidget {
                 child: GestureDetector(
                   onTap: onLogoTap,
                   child: Image.asset(
-                    'lib/assets/logo/EcoDiet-Logo.png',
+                    'assets/logo/EcoDiet-Logo.png',
                     height: 36,
                     semanticLabel: 'Logo EcoDiet - retour à la connexion',
                   ),

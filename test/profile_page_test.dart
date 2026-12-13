@@ -3,7 +3,7 @@ import 'package:eco_diet_v0/pages/profile/folders_section.dart';
 import 'package:eco_diet_v0/pages/profile/my_recipes_section.dart';
 import 'package:eco_diet_v0/pages/profile/preferences_section.dart';
 import 'package:eco_diet_v0/pages/profile/profile_page.dart';
-import 'package:eco_diet_v0/services/goal_fit.dart';
+import 'package:eco_diet_v0/rules/goal_fit.dart';
 import 'package:eco_diet_v0/utils/text_labels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

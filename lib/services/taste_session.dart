@@ -2,7 +2,7 @@ import '../models/recipe_display.dart';
 import '../models/taste_profile.dart';
 import 'ecodiet_api.dart';
 import 'favorites_service.dart';
-import 'taste_logic.dart';
+import '../rules/taste_logic.dart';
 
 /// Cartes à swiper et catalogue complet (pour relire les recettes votées).
 class SwipeSession {

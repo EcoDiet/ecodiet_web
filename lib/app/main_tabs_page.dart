@@ -5,7 +5,7 @@ import '../pages/folder/folder_page.dart';
 import '../pages/home/home_page.dart';
 import '../pages/profile/profile_page.dart';
 import '../utils/app_colors.dart';
-import '../widgets/app_navigation.dart';
+import '../utils/current_tab.dart';
 
 /// Écran principal : la page de l'onglet choisi (Accueil, Fil, Favoris ou
 /// Profil).

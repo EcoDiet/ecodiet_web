@@ -75,11 +75,20 @@ void main() {
           isEmpty);
     });
 
-    test('1. services, modèles, outils et pièces : ni page, ni app/', () {
+    test('1. services, règles, modèles, outils et pièces : ni page, ni app/',
+        () {
       _expectOnly(
         _shortLinks(_links.where((l) =>
-            _isIn(l.from, ['services', 'models', 'utils', 'widgets']) &&
+            _isIn(
+                l.from, ['services', 'rules', 'models', 'utils', 'widgets']) &&
             _isIn(l.to, ['pages', 'app']))),
+        {},
+      );
+      // Une page n'importe pas ce qui l'assemble : elle lit l'onglet affiché
+      // dans utils/current_tab.
+      _expectOnly(
+        _shortLinks(_links
+            .where((l) => _isIn(l.from, ['pages']) && _isIn(l.to, ['app']))),
         {},
       );
     });
@@ -168,6 +177,15 @@ void main() {
             _short(path),
       }, {});
     });
+
+    test('9. les règles n\'importent ni service, ni page, ni pièce', () {
+      _expectOnly(
+        _shortLinks(_links.where((l) =>
+            _isIn(l.from, ['rules']) &&
+            _isIn(l.to, ['services', 'pages', 'widgets']))),
+        {},
+      );
+    });
   });
 
   test('7. liens et chemins cités dans la documentation : tous existants', () {
@@ -182,9 +200,7 @@ void main() {
         // Réglages personnels, jamais dans Git.
         'CLAUDE.md : .claude/beta.env',
         // Prévus par le chantier, pas encore créés.
-        'docs/ROADMAP.md : assets/logo/',
         'docs/ROADMAP.md : docs/ARCHITECTURE.md',
-        'docs/ROADMAP.md : lib/rules/',
       },
     );
   });

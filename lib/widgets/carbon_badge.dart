@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../services/carbon_calculator.dart';
+import '../rules/carbon_calculator.dart';
 
 /// Pastille d'impact carbone (« CO₂ B ») posée sur la photo d'une carte recette.
 class CarbonBadge extends StatelessWidget {

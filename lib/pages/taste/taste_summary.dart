@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../models/taste_profile.dart';
-import '../../services/taste_logic.dart';
-import '../../services/taste_recommendation.dart';
+import '../../rules/taste_logic.dart';
+import '../../rules/taste_recommendation.dart';
 import '../../utils/app_colors.dart';
 
 /// Écran de fin du swipe : goûts les plus marqués et action principale.

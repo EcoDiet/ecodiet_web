@@ -74,7 +74,7 @@ Semantics(
 
 ```dart
 Image.asset(
-  'lib/assets/logo/EcoDiet-Logo-beige.png',
+  'assets/logo/EcoDiet-Logo-beige.png',
   semanticLabel: 'Logo EcoDiet',
 )
 ```

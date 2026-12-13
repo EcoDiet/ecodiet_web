@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:eco_diet_v0/services/carbon_calculator.dart';
-import 'package:eco_diet_v0/services/nutrition_calculator.dart';
+import 'package:eco_diet_v0/rules/carbon_calculator.dart';
+import 'package:eco_diet_v0/rules/nutrition_calculator.dart';
 import 'package:eco_diet_v0/services/photo_storage.dart';
-import 'package:eco_diet_v0/services/recipe_draft.dart';
-import 'package:eco_diet_v0/services/season_calendar.dart';
+import 'package:eco_diet_v0/rules/recipe_draft.dart';
+import 'package:eco_diet_v0/rules/season_calendar.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

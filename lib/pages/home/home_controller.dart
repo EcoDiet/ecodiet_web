@@ -7,13 +7,13 @@ import '../../models/taste_profile.dart';
 import '../../models/user.dart' show UserPreferences;
 import '../../services/ecodiet_api.dart';
 import '../../services/favorites_service.dart';
-import '../../services/goal_fit.dart';
+import '../../rules/goal_fit.dart';
 import '../../utils/app_log.dart';
 import '../../utils/text_labels.dart';
-import '../../services/taste_recommendation.dart';
+import '../../rules/taste_recommendation.dart';
 import '../../models/recipe_display.dart';
 import '../../models/recipe_filters.dart';
-import '../../services/recipe_filtering.dart';
+import '../../rules/recipe_filtering.dart';
 
 /// Données brutes de l'accueil gardées en mémoire entre deux visites.
 /// Quiz et préférences gardés entre deux affichages de l'accueil. Le

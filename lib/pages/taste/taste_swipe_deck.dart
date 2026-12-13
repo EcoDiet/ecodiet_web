@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import '../../models/recipe_display.dart';
 import 'swipe_card.dart';
 import 'swipe_recipe_details.dart';
-import '../../services/taste_logic.dart';
+import '../../rules/taste_logic.dart';
 import '../../utils/app_colors.dart';
 
 /// Pile de cartes à swiper.

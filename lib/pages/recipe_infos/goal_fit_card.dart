@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../services/carbon_calculator.dart';
-import '../../services/goal_fit.dart';
-import '../../services/nutrition_calculator.dart';
+import '../../rules/carbon_calculator.dart';
+import '../../rules/goal_fit.dart';
+import '../../rules/nutrition_calculator.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
 import '../../widgets/app_button.dart';

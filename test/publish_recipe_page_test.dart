@@ -5,11 +5,11 @@ import 'dart:io';
 import 'package:eco_diet_v0/models/recipe.dart';
 import 'package:eco_diet_v0/pages/publish_recipe/publish_recipe_controller.dart';
 import 'package:eco_diet_v0/pages/publish_recipe/publish_recipe_page.dart';
-import 'package:eco_diet_v0/services/carbon_calculator.dart';
+import 'package:eco_diet_v0/rules/carbon_calculator.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
-import 'package:eco_diet_v0/services/nutrition_calculator.dart';
+import 'package:eco_diet_v0/rules/nutrition_calculator.dart';
 import 'package:eco_diet_v0/services/recipe_publisher.dart';
-import 'package:eco_diet_v0/services/season_calendar.dart';
+import 'package:eco_diet_v0/rules/season_calendar.dart';
 import 'package:eco_diet_v0/services/social_service.dart';
 import 'package:eco_diet_v0/widgets/carbon_badge.dart';
 import 'package:eco_diet_v0/widgets/choice_widgets.dart';
@@ -77,7 +77,7 @@ class _Publisher implements RecipePublisher {
 }
 
 /// Image lue à la place de celle que la personne choisirait.
-const _photoPath = 'lib/assets/logo/EcoDiet-Logo.png';
+const _photoPath = 'assets/logo/EcoDiet-Logo.png';
 
 /// Le sélecteur de photo du téléphone ou de l'ordinateur répond [path]
 /// (`null` : choix annulé).

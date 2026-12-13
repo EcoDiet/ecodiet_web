@@ -9,7 +9,8 @@ import 'package:eco_diet_v0/pages/quiz/quiz_page.dart';
 import 'package:eco_diet_v0/pages/recipe_infos/recipe_infos_page.dart';
 import 'package:eco_diet_v0/pages/taste/taste_swipe_page.dart';
 import 'package:eco_diet_v0/pages/user_profile/user_profile_page.dart';
-import 'package:eco_diet_v0/widgets/app_navigation.dart';
+import 'package:eco_diet_v0/app/app_navigation.dart';
+import 'package:eco_diet_v0/utils/current_tab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

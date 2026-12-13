@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../services/nutrition_calculator.dart';
+import '../rules/nutrition_calculator.dart';
 
 /// Pastille du score santé (« Santé B ») posée sur la photo d'une carte recette.
 class HealthBadge extends StatelessWidget {

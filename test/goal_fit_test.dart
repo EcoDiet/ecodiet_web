@@ -1,7 +1,7 @@
 import 'package:eco_diet_v0/pages/create_account/onboarding_options.dart';
-import 'package:eco_diet_v0/services/carbon_calculator.dart';
-import 'package:eco_diet_v0/services/goal_fit.dart';
-import 'package:eco_diet_v0/services/nutrition_calculator.dart';
+import 'package:eco_diet_v0/rules/carbon_calculator.dart';
+import 'package:eco_diet_v0/rules/goal_fit.dart';
+import 'package:eco_diet_v0/rules/nutrition_calculator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Recette de [grams] g ; valeurs pour 100 g.

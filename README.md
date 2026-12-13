@@ -83,25 +83,26 @@ flutter test
 ```
 lib/
 ├── main.dart              # Démarrage, configuration Supabase, écran d'erreur
-├── app/                   # Adresses des pages, thème, écran à onglets
-├── models/                # Recette, utilisateur, quiz, profil de goûts, modèles d'affichage
+├── app/                   # Adresses des pages, thème, écran à onglets, barre de navigation
+├── pages/                 # Un écran = un dossier, page comprise
+├── widgets/               # Composants partagés (boutons, cartes, badges, images)
+├── rules/                 # Calculs et règles, sans réseau
+│   ├── recipe_filtering.dart, taste_logic.dart, taste_recommendation.dart
+│   │                      # Filtres, allergies, régimes, tri, recommandations
+│   └── carbon_calculator.dart, nutrition_calculator.dart, season_calendar.dart, goal_fit.dart
+│                          # Scores carbone, santé, saison, adéquation à l'objectif
 ├── services/
 │   ├── ecodiet_api.dart   # Point d'entrée unique EcoDietApi() : configuration et état partagé
 │   ├── api/               # Ses domaines : session et profil, catalogue, favoris et dossiers, goûts, quiz
 │   ├── supabase_*.dart    # Accès au catalogue (REST) et aux comptes (client Supabase)
-│   ├── recipe_filtering.dart, taste_logic.dart, taste_recommendation.dart, taste_session.dart
-│   │                      # Règles métier : filtres, allergies, régimes, tri, recommandations
-│   ├── carbon_calculator.dart, nutrition_calculator.dart, season_calendar.dart, goal_fit.dart
-│   │                      # Scores carbone, santé, saison, adéquation à l'objectif
-│   └── favorites_service.dart, review_service.dart, social_service.dart, recipe_publisher.dart
-├── pages/                 # Écrans ; chaque dossier regroupe les morceaux d'un écran
-├── widgets/               # Composants partagés (navigation, badges, images)
-└── utils/                 # Couleurs (app_colors), textes affichés, dates, journal, mise en page, adresses des photos
+│   └── favorites_service.dart, review_service.dart, social_service.dart, recipe_publisher.dart, taste_session.dart
+├── models/                # Recette, utilisateur, quiz, profil de goûts, modèles d'affichage
+└── utils/                 # Couleurs (app_colors), textes affichés, dates, journal, mise en page, adresses des photos, onglet affiché
 ```
 
 Règles de rangement :
 
-- un écran garde son état et sa mise en page ; la logique sans widget va dans `services/` et est testée dans `test/` ;
+- un écran garde son état et sa mise en page ; les calculs et règles sans réseau vont dans `rules/`, l'accès aux données dans `services/`, et sont testés dans `test/` ;
 - les couleurs viennent de `AppColors` (`lib/utils/app_colors.dart`) ;
 - tout accès aux données passe par `EcoDietApi()`. Les tests remplacent l'API par une fausse (`_FakeApi implements EcoDietApi`).
 
@@ -111,6 +112,7 @@ Autres dossiers :
 |---|---|
 | [docs/](docs/) | Guide de la bêta et [accessibilité](docs/ACCESSIBILITE.md) |
 | [docs/archives/](docs/archives/) | [Journal du nettoyage](docs/archives/CLEANUP.md) et [migration vers Supabase](docs/archives/MIGRATION_SUPABASE.md) |
+| `assets/logo/` | Logos affichés dans l'app |
 | `assets/data/` | Saison, impact carbone et valeurs nutritionnelles des ingrédients, générés par `scripts/*_mapping.py` |
 | `supabase/` | Migrations, quiz de démonstration, données de test locales |
 | `scripts/` | Génération des données d'ingrédients, compilation Vercel |

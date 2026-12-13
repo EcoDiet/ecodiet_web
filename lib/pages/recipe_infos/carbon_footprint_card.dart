@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../services/carbon_calculator.dart';
+import '../../rules/carbon_calculator.dart';
 import '../../utils/app_style.dart';
 import 'score_card.dart';
 

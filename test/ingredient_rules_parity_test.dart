@@ -8,9 +8,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:eco_diet_v0/services/carbon_calculator.dart';
-import 'package:eco_diet_v0/services/ingredient_text.dart';
-import 'package:eco_diet_v0/services/season_calendar.dart';
+import 'package:eco_diet_v0/rules/carbon_calculator.dart';
+import 'package:eco_diet_v0/rules/ingredient_text.dart';
+import 'package:eco_diet_v0/rules/season_calendar.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic>? _read(String path) {

@@ -1,7 +1,7 @@
 import 'package:eco_diet_v0/models/taste_profile.dart';
 import 'package:eco_diet_v0/models/recipe_display.dart';
-import 'package:eco_diet_v0/services/taste_logic.dart';
-import 'package:eco_diet_v0/services/taste_recommendation.dart';
+import 'package:eco_diet_v0/rules/taste_logic.dart';
+import 'package:eco_diet_v0/rules/taste_recommendation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'lines.dart';

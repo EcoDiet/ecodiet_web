@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../services/ecodiet_api.dart';
-import '../../services/goal_fit.dart';
+import '../../rules/goal_fit.dart';
 import '../../utils/app_style.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_dialog.dart';

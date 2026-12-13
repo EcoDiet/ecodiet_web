@@ -5,13 +5,13 @@ import 'package:supabase_flutter/supabase_flutter.dart'
 import 'app/app_routes.dart';
 import 'app/app_theme.dart';
 import 'pages/login/reset_password_page.dart';
-import 'services/carbon_calculator.dart';
-import 'services/nutrition_calculator.dart';
+import 'rules/carbon_calculator.dart';
+import 'rules/nutrition_calculator.dart';
 import 'services/ecodiet_api.dart';
-import 'services/season_calendar.dart';
+import 'rules/season_calendar.dart';
 import 'services/supabase_settings.dart';
 import 'utils/app_log.dart';
-import 'widgets/app_navigation.dart';
+import 'app/app_navigation.dart';
 import 'utils/app_colors.dart';
 
 /// Adresse demandée au lancement (ex. `/reset_password?token=…`), lue avant
@@ -150,7 +150,7 @@ class MyApp extends StatelessWidget {
       navigatorKey: appNavigatorKey,
       navigatorObservers: [appPageTracker],
       // Sur ordinateur, barre de navigation fixe à gauche de toutes les
-      // pages (lib/widgets/app_navigation.dart).
+      // pages (lib/app/app_navigation.dart).
       builder: (context, child) =>
           AppFrame(child: child ?? const SizedBox.shrink()),
       theme: buildAppTheme(),

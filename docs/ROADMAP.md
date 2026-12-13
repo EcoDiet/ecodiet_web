@@ -111,7 +111,7 @@ Les exceptions 2 et 4 du test d'architecture sont vides.
 Déplacer avec `git mv`, **sans autre changement que les chemins**, en trois lots qui feront trois commits :
 
 1. `lib/pages/` : chaque `x_page.dart` dans `x/` ; `taste_swipe_page` → `taste/`, `all_recipes_page` → `home/`.
-2. `lib/rules/` : `carbon_calculator`, `season_calendar`, `nutrition_calculator`, `micronutrients`, `goal_fit`, `ingredient_text`, `recipe_text`, `recipe_filtering`, `taste_logic`, `taste_recommendation`, `recipe_draft` ; `widgets/app_navigation` → `app/` ; `lib/assets/logo/` → `assets/logo/`.
+2. `lib/rules/` : `carbon_calculator`, `season_calendar`, `nutrition_calculator`, `micronutrients`, `goal_fit`, `ingredient_text`, `recipe_text`, `recipe_filtering`, `taste_logic`, `taste_recommendation`, `recipe_draft` ; `widgets/app_navigation` → `app/` ; logos, de `lib/` → `assets/logo/`.
 3. `test/` : `helpers/`, `pages/`, `rules/`, `services/`, `widgets/`. Les tests qui contrôlent tout le projet restent à la racine.
 
 À trancher avant le lot 2 : `profile_page` importe `app_navigation` (pour `currentTab`). Une fois celui-ci dans `app/`, une page importerait `app/`, à l'inverse du sens des dépendances.

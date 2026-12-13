@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../services/nutrition_calculator.dart';
-import '../../services/recipe_draft.dart';
-import '../../services/season_calendar.dart';
+import '../../rules/nutrition_calculator.dart';
+import '../../rules/recipe_draft.dart';
+import '../../rules/season_calendar.dart';
 import '../../utils/app_colors.dart';
 import '../../widgets/carbon_badge.dart';
 import '../../widgets/health_badge.dart';

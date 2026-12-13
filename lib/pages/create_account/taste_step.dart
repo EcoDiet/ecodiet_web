@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../models/recipe_display.dart';
-import '../../services/taste_logic.dart';
-import '../../services/taste_recommendation.dart';
+import '../../rules/taste_logic.dart';
+import '../../rules/taste_recommendation.dart';
 import '../../utils/app_colors.dart';
 import '../taste/taste_summary.dart';
 import '../taste/taste_swipe_deck.dart';

@@ -70,7 +70,7 @@ class _LoginPageState extends State<LoginPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Image.asset(
-                      'lib/assets/logo/EcoDiet-Logo-beige.png',
+                      'assets/logo/EcoDiet-Logo-beige.png',
                       height: 200,
                       semanticLabel: 'Logo EcoDiet',
                     ),
@@ -139,7 +139,7 @@ class _LoginPageState extends State<LoginPage> {
       children: [
         if (!desktop) ...[
           Center(
-              child: Image.asset('lib/assets/logo/EcoDiet-Logo.png',
+              child: Image.asset('assets/logo/EcoDiet-Logo.png',
                   height: 200, semanticLabel: 'Logo EcoDiet')),
           const SizedBox(height: 10),
         ],

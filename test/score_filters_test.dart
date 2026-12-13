@@ -2,10 +2,10 @@ import 'package:eco_diet_v0/pages/home/filter_panel.dart'
     show gradeRangeLabel, minRatingLabel;
 import 'package:eco_diet_v0/models/recipe_display.dart';
 import 'package:eco_diet_v0/models/recipe_filters.dart';
-import 'package:eco_diet_v0/services/recipe_filtering.dart';
-import 'package:eco_diet_v0/services/carbon_calculator.dart';
-import 'package:eco_diet_v0/services/goal_fit.dart';
-import 'package:eco_diet_v0/services/nutrition_calculator.dart';
+import 'package:eco_diet_v0/rules/recipe_filtering.dart';
+import 'package:eco_diet_v0/rules/carbon_calculator.dart';
+import 'package:eco_diet_v0/rules/goal_fit.dart';
+import 'package:eco_diet_v0/rules/nutrition_calculator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Valeurs pour 100 g d'un plat de 1 kg.

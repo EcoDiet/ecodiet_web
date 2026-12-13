@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../models/user.dart' show UserFolder;
 import '../../utils/app_colors.dart';
+import '../../utils/current_tab.dart';
 import '../../utils/app_style.dart';
 import '../../utils/responsive.dart';
 import '../../utils/text_labels.dart' show countLabel, notSavedMessage;
 import '../../widgets/app_message.dart';
-import '../../widgets/app_navigation.dart';
 import '../../widgets/app_pill.dart';
 import 'folder_dialogs.dart';
 import 'folders_section.dart';

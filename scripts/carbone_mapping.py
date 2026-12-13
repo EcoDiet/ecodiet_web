@@ -17,7 +17,7 @@ en carbone et leur masse diluerait l'intensité du plat.
 
 Sortie : assets/data/carbone.json. Il contient les règles, les unités et les valeurs
 Agribalyse (pas une liste de lignes déjà classées) : l'app classe elle-même chaque ligne
-au chargement (lib/services/carbon_calculator.dart), y compris celles des recettes
+au chargement (lib/rules/carbon_calculator.dart), y compris celles des recettes
 ajoutées après coup.
 
 Si BDD/DIM/DIM_INGREDIENTS.csv (non versionné) est présent, le script classe aussi la

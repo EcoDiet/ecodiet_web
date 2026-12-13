@@ -4,7 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 import 'favorites_service.dart';
-import 'goal_fit.dart';
+import '../rules/goal_fit.dart';
 import 'recipe_publisher.dart';
 import 'review_service.dart';
 import 'social_service.dart';

@@ -6,9 +6,9 @@ import 'package:flutter/widgets.dart' show TextEditingController;
 
 import '../../models/recipe_display.dart';
 import '../../services/ecodiet_api.dart';
-import '../../services/recipe_filtering.dart' show dietLevelFromLabel;
+import '../../rules/recipe_filtering.dart' show dietLevelFromLabel;
 import '../../services/social_service.dart' show pseudoFormatError;
-import '../../services/taste_logic.dart';
+import '../../rules/taste_logic.dart';
 import '../../services/taste_session.dart'
     show loadSwipeSession, saveSwipeResult;
 import '../../utils/app_log.dart';

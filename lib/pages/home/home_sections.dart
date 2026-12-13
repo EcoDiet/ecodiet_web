@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/recipe_display.dart';
 import '../../models/quiz.dart';
-import '../../services/taste_recommendation.dart'
+import '../../rules/taste_recommendation.dart'
     show IngredientPreference, topIngredients;
 import '../../utils/app_style.dart';
 import '../../widgets/app_button.dart';

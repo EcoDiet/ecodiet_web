@@ -2,17 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../services/ecodiet_api.dart';
+import '../utils/current_tab.dart';
 import '../utils/responsive.dart';
-import 'margin_wheel_scroll.dart';
+import '../widgets/margin_wheel_scroll.dart';
 import '../utils/app_colors.dart';
 
 /// Au-delà de cette largeur de fenêtre, la barre affiche le nom des onglets
 /// à côté des icônes ; en dessous, elle est repliée (nom en petit dessous).
 const double kWideSidebarBreakpoint = 1100;
-
-/// Onglet affiché par l'écran principal (`MainTabsPage`) : 0 Accueil, 1 Fil,
-/// 2 Favoris, 3 Profil. Partagé avec la barre de navigation.
-final ValueNotifier<int> currentTab = ValueNotifier<int>(0);
 
 /// Navigateur de l'app : la barre est en dehors des pages, elle passe par
 /// cette clé pour changer de page.
@@ -439,7 +436,7 @@ class AppSidebar extends StatelessWidget {
           child: Column(
             children: [
               Image.asset(
-                'lib/assets/logo/EcoDiet-Logo-beige.png',
+                'assets/logo/EcoDiet-Logo-beige.png',
                 height: wide && !tight ? 52 : 38,
               ),
               if (wide && !tight) ...[

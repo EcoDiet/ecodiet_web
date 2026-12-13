@@ -10,7 +10,7 @@ alternative (« … ou en boîte », « (surgelé hors saison) ») n'écarte pas
 
 Sortie principale : assets/data/saison.json, embarqué dans l'app. Il contient le
 calendrier et les règles (pas une liste de lignes déjà classées) : l'app classe
-elle-même chaque ligne au chargement (lib/services/season_calendar.dart), y compris
+elle-même chaque ligne au chargement (lib/rules/season_calendar.dart), y compris
 celles des recettes ajoutées après coup.
 
 Si BDD/DIM/DIM_INGREDIENTS.csv (non versionné) est présent, le script classe aussi la

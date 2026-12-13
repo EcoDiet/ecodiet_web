@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show FocusNode, TextEditingController;
 
 import '../../services/ecodiet_api.dart';
-import '../../services/recipe_draft.dart';
+import '../../rules/recipe_draft.dart';
 import '../../services/recipe_publisher.dart';
-import '../../services/season_calendar.dart';
+import '../../rules/season_calendar.dart';
 import '../../services/social_service.dart' show SocialException;
 import '../../utils/app_log.dart';
 import '../../utils/text_labels.dart' show joinFrench;

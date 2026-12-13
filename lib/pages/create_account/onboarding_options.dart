@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../services/goal_fit.dart' show UserGoal;
+import '../../rules/goal_fit.dart' show UserGoal;
 
 // ── Modèles de données des options ──────────────────────────────────────────
 

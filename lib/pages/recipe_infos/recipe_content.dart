@@ -1,9 +1,9 @@
 import '../../models/recipe.dart';
-import '../../services/carbon_calculator.dart';
-import '../../services/nutrition_calculator.dart';
-import '../../services/recipe_text.dart';
-import '../../services/season_calendar.dart';
-import '../../services/taste_logic.dart' show recipeIngredientLines;
+import '../../rules/carbon_calculator.dart';
+import '../../rules/nutrition_calculator.dart';
+import '../../rules/recipe_text.dart';
+import '../../rules/season_calendar.dart';
+import '../../rules/taste_logic.dart' show recipeIngredientLines;
 import '../../utils/text_labels.dart';
 
 /// Une recette prête à afficher : textes nettoyés, libellés en français et

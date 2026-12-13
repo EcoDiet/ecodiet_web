@@ -25,8 +25,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - lib/assets/logo/EcoDiet-Logo.png
-    - lib/assets/logo/EcoDiet-Logo-beige.png
+    - assets/logo/EcoDiet-Logo.png
+    - assets/logo/EcoDiet-Logo-beige.png
     # Calendrier de saison des ingrédients (généré par scripts/saison_mapping.py).
     - assets/data/saison.json
     # Impact carbone des ingrédients (généré par scripts/carbone_mapping.py).

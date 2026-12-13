@@ -1,8 +1,8 @@
 import 'recipe.dart';
-import '../services/carbon_calculator.dart';
-import '../services/nutrition_calculator.dart';
-import '../services/recipe_text.dart' show formatDuration;
-import '../services/season_calendar.dart';
+import '../rules/carbon_calculator.dart';
+import '../rules/nutrition_calculator.dart';
+import '../rules/recipe_text.dart' show formatDuration;
+import '../rules/season_calendar.dart';
 import '../utils/recipe_image.dart';
 import '../utils/text_labels.dart';
 

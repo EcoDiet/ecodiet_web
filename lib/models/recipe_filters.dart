@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../services/carbon_calculator.dart';
-import '../services/nutrition_calculator.dart';
+import '../rules/carbon_calculator.dart';
+import '../rules/nutrition_calculator.dart';
 
 enum RecipeSortMode {
   relevance,

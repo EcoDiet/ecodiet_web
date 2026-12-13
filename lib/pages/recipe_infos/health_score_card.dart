@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../services/nutrition_calculator.dart';
+import '../../rules/nutrition_calculator.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
 import 'score_card.dart';
