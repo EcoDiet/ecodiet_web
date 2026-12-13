@@ -1,6 +1,6 @@
 # Bêta d'EcoDiet
 
-La bêta sert à construire et essayer les nouvelles fonctions (profils, recettes postées par les utilisateurs, abonnements, recherche, reels) avec quelques testeurs, **sans toucher au site public**. Elle a sa propre branche, son propre site et sa propre base.
+La bêta sert à construire et essayer les nouvelles fonctions avec quelques testeurs, **sans toucher au site public**. Elle a sa propre branche, son propre site et sa propre base.
 
 | | Site public | Bêta |
 |---|---|---|
@@ -10,34 +10,14 @@ La bêta sert à construire et essayer les nouvelles fonctions (profils, recette
 | Projet Supabase | `pugsudoddjlmiyzjdcxq` (Irlande) | `ecodiet-beta`, `acmiombeweljucnhbjts` (Paris) |
 | Inscriptions | ouvertes | **fermées** : seuls les comptes créés à la main peuvent se connecter |
 
-## Feuille de route
-
-Le but : un réseau social de la cuisine, où chaque recette reçoit automatiquement des scores (carbone, saison, santé, et adéquation à l'objectif de chacun).
-
-| # | Étape | Contenu | État |
-|---|---|---|---|
-| 1 | Publier une recette | Photo, ingrédients avec quantités, étapes ; scores carbone et saison calculés à la création | **fait** |
-| 2 | Profils et abonnements | Pseudo et bio, page publique de chaque utilisateur avec ses recettes, bouton « S'abonner », « par @pseudo » sur les recettes | **fait** |
-| 3 | Score santé et portions | Valeurs nutritionnelles des ingrédients depuis la table **Ciqual 2025** de l'ANSES (licence Etalab 2.0 ; extrait de 209 aliments dans `scripts/ciqual2025_extrait.json`, regénéré par `scripts/nutrition_mapping.py`), note A à E calculée avec la méthode du **Nutri-Score** 2023, sous le nom « Score santé » (le logo officiel est une marque de Santé publique France). Pastille sur les cartes, détail pour 100 g et par portion sur la fiche, score en direct dans le formulaire ; nombre de portions demandé à la publication. Calcul aussi pour les 301 recettes du catalogue : toutes notées depuis le 10 décembre (aliments ajoutés aux règles de `scripts/carbone_mapping.py`, comme le gouda, et lignes d'ingrédients coupées à la virgule réparées par la migration `20261210150000_reparation_lignes_coupees.sql`). **Vitamines et minéraux** (19, `lib/rules/micronutrients.dart`) : comparés aux valeurs nutritionnelles de référence européennes (VNR) ; repères « riche en » (30 % de la VNR pour 100 g) et « source de » (15 %) sur la fiche, détail par portion en dépliant. Quand Ciqual n'a pas mesuré une valeur, elle est prise chez un aliment proche (liste `COMPLEMENTS` de `scripts/nutrition_mapping.py`, par exemple tomme de Savoie pour une tomme de vache), et les vitamines B12 et D comptent 0 pour les végétaux ; sinon elle compte 0, et l'apport n'est affiché que si 90 % de la masse des ingrédients est connue. Résultat sur le catalogue : 260 des 301 recettes ont les 19 valeurs, toutes en ont au moins 11. Ils ne changent pas le score santé | **fait** |
-| 4 | Notes et commentaires | Note de 1 à 5 étoiles (privée ; moyenne publique sur la fiche et les cartes ; pas sur sa propre recette), commentaires signés du pseudo. On supprime ses commentaires et ceux de ses recettes ; un commentaire signalé trois fois est masqué (voir « Modérer les commentaires ») | **fait** |
-| 5 | Score « adapté à mon objectif » | Calculé à l'affichage, pour la personne qui regarde (`lib/rules/goal_fit.dart`), à partir de son objectif (choisi à l'inscription ou dans Profil > Mon objectif) : calories et protéines pour 100 g et par portion, fibres, score santé, ou impact carbone et saison pour l'objectif carbone. Verdict « très / moyennement / peu adaptée » avec ses raisons sur la fiche, pastille « Pour toi » sur les cartes. Présenté comme une indication, pas comme un conseil médical. Pas de migration : l'objectif est dans `utilisateurs.objectif` | **fait** |
-| 6 | Fil et recherche | Onglet « Fil » (`lib/pages/feed/feed_page.dart`) : les recettes des comptes suivis, de la plus récente à la plus ancienne ; tant qu'il est vide, les dernières recettes des autres membres pour trouver qui suivre. Recherche : filtres « Scores » (impact carbone, score santé, très adaptées à mon objectif) et « Communauté » (note minimale, recettes des membres uniquement), tris par score santé, note, objectif et date. Pas de migration : le fil filtre le catalogue déjà chargé avec la liste de ses abonnements | **fait** |
-| 7 | Reels | Vidéos courtes du résultat, avec un lien vers la recette et le profil. Demande d'abord de choisir un hébergement vidéo : le plan gratuit de Supabase (1 Go de stockage, 5 Go de trafic par mois) ne tient que quelques dizaines de vidéos | à faire |
-
-Pourquoi Ciqual plutôt qu'Open Food Facts : Open Food Facts décrit surtout des produits emballés (code-barres), alors que les recettes utilisent des ingrédients de base (tomate, farine, poulet), que Ciqual décrit avec leurs macro et micronutriments.
+La liste des fonctions faites et à venir est dans [ROADMAP.md](ROADMAP.md#fonctions).
 
 ## Travailler sur la bêta
 
 1. **Le code** se modifie sur la branche `beta`. Chaque envoi (`git push`) sur `beta` contrôle la mise en forme, lance l'analyse et les tests, puis recompile le site bêta en quelques minutes. Si une étape échoue, rien n'est publié et la version précédente reste en ligne : le détail est dans le journal de compilation Vercel. Les autres branches ne déclenchent rien sur Vercel.
-2. **La base** se modifie, comme toujours, par une nouvelle migration dans [supabase/migrations](../supabase/migrations) (voir [supabase/README.md](../supabase/README.md)). On l'applique **d'abord et seulement** sur la bêta :
-
-   ```bash
-   supabase db push --remote=acmiombeweljucnhbjts
-   ```
-
-   Ne pas l'appliquer au projet public tant que le code qui s'en sert n'est pas sur `main`.
+2. **La base** se modifie, comme toujours, par une nouvelle migration. On l'applique **d'abord et seulement** à la bêta : commande et précautions dans [supabase/README.md](../supabase/README.md). Ne pas l'appliquer au projet public tant que le code qui s'en sert n'est pas sur `main`.
 3. **Récupérer une correction faite sur `main`** : sur la branche `beta`, `git merge main`.
-4. **Passer une fonction de la bêta au site public** : une pull request de `beta` (ou d'une branche partie de `beta`) vers `main`, puis, au moment de la fusion, appliquer les nouvelles migrations au projet public (`supabase db push --remote=pugsudoddjlmiyzjdcxq`).
+4. **Passer une fonction de la bêta au site public** : une pull request de `beta` (ou d'une branche partie de `beta`) vers `main`, puis, au moment de la fusion, appliquer les nouvelles migrations au projet public.
 
 ## Ajouter un testeur
 
@@ -83,7 +63,17 @@ Les 300 recettes du catalogue d'origine sont publiées par le compte des dévelo
 
 ## Réglages faits dans les tableaux de bord
 
-Ils ne sont pas dans le code : à refaire à la main si le projet est recréé.
+Ils ne sont pas dans le code : à refaire à la main si un projet est recréé. Les noter ici à chaque changement.
+
+**Supabase, projet public `pugsudoddjlmiyzjdcxq`**
+
+État noté le 9 décembre 2026, **à vérifier en ligne** :
+
+| Où | Réglage |
+|---|---|
+| Création du projet, Data access | Data API activée ; droits automatiques sur les nouvelles tables : **non** (les migrations les donnent) ; RLS automatique sur les nouvelles tables : **oui** |
+| Authentication > URL Configuration | Site URL `https://ecodiet.github.io/ecodiet_web/` ; Redirect URLs `https://ecodiet.github.io/ecodiet_web/**`, `http://localhost:8099/**` et `https://*-cc1337xs-projects.vercel.app/**` (anciens aperçus Vercel, à retirer s'ils ne servent plus) |
+| Authentication > Sign In / Providers | Inscriptions ouvertes |
 
 **Supabase, projet `ecodiet-beta`**
 
@@ -91,6 +81,15 @@ Ils ne sont pas dans le code : à refaire à la main si le projet est recréé.
 |---|---|
 | Authentication > Sign In / Providers | « Allow new users to sign up » désactivé ; « Confirm email » activé |
 | Authentication > URL Configuration | Site URL `https://ecodiet-beta.vercel.app/` ; Redirect URLs `https://ecodiet-beta.vercel.app/**` et `http://localhost:8099/**` |
+
+**E-mails et mots de passe, réglages à faire ou à vérifier en ligne**
+
+| Où | Réglage |
+|---|---|
+| Authentication > Emails > SMTP Settings | Notre propre serveur d'envoi. Sans lui, Supabase envoie au plus 2 e-mails par heure pour tout le projet, et ses modèles ne sont pas modifiables. Pas encore réglé sur le projet public le 9 décembre 2026 |
+| Authentication > Rate Limits | Avec notre serveur d'envoi, la limite passe à 30 e-mails par heure, réglable |
+| Authentication > Emails > Templates > « Reset password » | Remplacer le lien `{{ .ConfirmationURL }}` par `{{ .RedirectTo }}#/reset_password?token={{ .TokenHash }}`. Sans cela, le lien « mot de passe oublié » n'ouvre pas la bonne page. Possible seulement après le SMTP |
+| Authentication, mots de passe | Minimum 8 caractères, comme dans l'app |
 
 **Vercel, projet `ecodiet_app`**
 
@@ -102,6 +101,8 @@ Ils ne sont pas dans le code : à refaire à la main si le projet est recréé.
 | Settings > Domains | `ecodiet-beta.vercel.app`, relié à Production |
 
 Les anciennes variables de l'environnement Preview (qui pointent vers le projet public) ne servent plus, puisque les aperçus ne sont plus compilés.
+
+**GitHub, site public** : les secrets `SUPABASE_URL` et `SUPABASE_ANON_KEY` (clé publique) du projet public, lus par [deploy.yml](../.github/workflows/deploy.yml).
 
 ## Limites du plan gratuit de Supabase
 

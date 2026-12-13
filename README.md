@@ -1,6 +1,6 @@
 # EcoDiet Web
 
-Application web Flutter de recettes saines et durables : catalogue avec scores (impact carbone, saison, santé, adéquation à son objectif), swipe de goûts, favoris et dossiers, quiz nutritionnels, et, sur la bêta, recettes publiées par les membres, abonnements, notes et commentaires.
+Application web Flutter de recettes saines et durables : catalogue avec scores (impact carbone, saison, santé, adéquation à son objectif), swipe de goûts, favoris et dossiers, quiz nutritionnels, recettes publiées par les membres, abonnements, notes et commentaires. Les nouveautés passent d'abord par la bêta.
 
 | | Site public | Bêta |
 |---|---|---|
@@ -9,15 +9,24 @@ Application web Flutter de recettes saines et durables : catalogue avec scores (
 | Hébergement | GitHub Pages ([deploy.yml](.github/workflows/deploy.yml)) | Vercel ([scripts/vercel_build.sh](scripts/vercel_build.sh)) |
 | Projet Supabase | `pugsudoddjlmiyzjdcxq` | `acmiombeweljucnhbjts` |
 
-Le [guide de la bêta](docs/BETA.md) décrit les deux environnements et la procédure de publication. Les dossiers `android/` et `ios/` restent disponibles pour une future application mobile.
+### Par où commencer
+
+| Je veux… | Document |
+|---|---|
+| Retrouver un écran, ranger du code, choisir un nom | [ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Savoir ce qui est fait, en cours ou à venir | [ROADMAP.md](docs/ROADMAP.md) |
+| Publier, ajouter un testeur, modérer, régler Supabase ou Vercel | [BETA.md](docs/BETA.md) |
+| Changer la base de données | [supabase/README.md](supabase/README.md) |
+| Vérifier l'accessibilité | [ACCESSIBILITE.md](docs/ACCESSIBILITE.md) |
+| Connaître les règles de travail (aussi lues par Claude) | [CLAUDE.md](CLAUDE.md) |
 
 ---
 
 ## Données : Supabase uniquement
 
-Toutes les données viennent de Supabase : catalogue (vues `v_recette_preview` et `v_recette_complete`), photos (bucket `recettes`), comptes, données des comptes (`utilisateurs`, `user_state`, `user_swipe`), quiz, et sur la bêta profils, avis et recettes des membres.
+Toutes les données viennent de Supabase : catalogue (vues `v_recette_preview` et `v_recette_complete`), photos (bucket `recettes`), comptes, données des comptes (`utilisateurs`, `user_state`, `user_swipe`), quiz, profils, avis et recettes des membres.
 
-La base est décrite entièrement par les migrations de [supabase/migrations](supabase/migrations) : voir [supabase/README.md](supabase/README.md). Une migration déjà appliquée ne se modifie jamais : on en ajoute une nouvelle.
+La base est décrite entièrement par des migrations : voir [supabase/README.md](supabase/README.md).
 
 ### Configuration
 
@@ -82,46 +91,24 @@ flutter test
 
 ```
 lib/
-├── main.dart              # Démarrage, configuration Supabase, écran d'erreur
-├── app/                   # Adresses des pages, thème, écran à onglets, barre de navigation
-├── pages/                 # Un écran = un dossier, page comprise
-├── widgets/               # Composants partagés (boutons, cartes, champs, images)
-│   ├── recipe/            # Carte de recette et badges de scores
-│   └── account/           # Avatar, choix du compte, objectif, profil public, dossiers
-├── rules/                 # Calculs et règles, sans réseau
-│   ├── recipe_filtering.dart, taste_logic.dart, taste_recommendation.dart
-│   │                      # Filtres, allergies, régimes, tri, recommandations
-│   └── carbon_calculator.dart, nutrition_calculator.dart, season_calendar.dart, goal_fit.dart
-│                          # Scores carbone, santé, saison, adéquation à l'objectif
-├── services/
-│   ├── ecodiet_api.dart   # Point d'entrée unique EcoDietApi() : configuration et état partagé
-│   ├── api/               # Ses domaines : session et profil, catalogue, favoris et dossiers, goûts, quiz
-│   ├── supabase_*.dart    # Accès au catalogue (REST) et aux comptes (client Supabase)
-│   └── favorites_service.dart, review_service.dart, social_service.dart, recipe_publisher.dart, taste_session.dart
-├── models/                # Recette, utilisateur, quiz, profil de goûts, options du compte, modèles d'affichage
-└── utils/                 # Couleurs (app_colors), textes affichés, dates, journal, mise en page, adresses des photos, onglet affiché
+├── main.dart     démarrage
+├── app/          adresses des pages, thème, onglets, barre de navigation
+├── pages/        un écran = un dossier
+├── widgets/      pièces communes (boutons, cartes, champs) ; recipe/, account/
+├── services/     accès aux données : EcoDietApi() et Supabase
+├── rules/        calculs et règles, sans réseau : allergies, filtres, goûts, scores
+├── models/       descriptions des données
+└── utils/        couleurs, styles, textes affichés, journal
 ```
 
-Règles de rangement :
+Le détail (chaque écran et ses tests, qui peut utiliser qui, où ranger un nouveau fichier) est dans [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-- un écran garde son état et sa mise en page ; les calculs et règles sans réseau vont dans `rules/`, l'accès aux données dans `services/`, et sont testés dans `test/` ;
-- les couleurs viennent de `AppColors` (`lib/utils/app_colors.dart`) ;
-- tout accès aux données passe par `EcoDietApi()`. Les tests remplacent l'API par une fausse (`_FakeApi implements EcoDietApi`).
-
-Autres dossiers :
-
-| Dossier | Contenu |
+| Autre dossier | Contenu |
 |---|---|
-| [docs/](docs/) | Guide de la bêta et [accessibilité](docs/ACCESSIBILITE.md) |
-| [docs/archives/](docs/archives/) | [Journal du nettoyage](docs/archives/CLEANUP.md) et [migration vers Supabase](docs/archives/MIGRATION_SUPABASE.md) |
-| `assets/logo/` | Logos affichés dans l'app |
-| `assets/data/` | Saison, impact carbone et valeurs nutritionnelles des ingrédients, générés par `scripts/*_mapping.py` |
-| `test/` | Tests, rangés comme `lib/` (`app/`, `pages/`, `rules/`, `services/`, `widgets/`) ; aides communes dans `helpers/`. À la racine, ceux qui contrôlent tout le projet |
+| `assets/` | Logos, polices, et données des ingrédients (saison, carbone, nutrition) générées par `scripts/*_mapping.py` |
+| `test/` | Tests, rangés comme `lib/` ; à la racine, ceux qui contrôlent tout le projet |
 | `supabase/` | Migrations, quiz de démonstration, données de test locales |
 | `scripts/` | Génération des données d'ingrédients, compilation Vercel |
-
----
-
-## Accessibilité
-
-L'app vise le niveau WCAG 2.1 AA : navigation au clavier, libellés pour les lecteurs d'écran, contrastes, tailles des cibles. Détail dans [ACCESSIBILITE.md](docs/ACCESSIBILITE.md).
+| `web/` | Page d'accueil du site et icônes |
+| `android/`, `ios/` | Gardés pour une future application mobile |
+| `docs/archives/` | Historique : [nettoyage](docs/archives/CLEANUP.md) et [passage à Supabase](docs/archives/MIGRATION_SUPABASE.md) |

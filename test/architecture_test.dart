@@ -212,8 +212,6 @@ void main() {
       {
         // Réglages personnels, jamais dans Git.
         'CLAUDE.md : .claude/beta.env',
-        // Prévus par le chantier, pas encore créés.
-        'docs/ROADMAP.md : docs/ARCHITECTURE.md',
       },
     );
   });

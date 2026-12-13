@@ -1,6 +1,11 @@
-# Chantier d'architecture
+# Feuille de route
 
-Suivi du rangement du projet, décidé après l'audit du 12/12/2026 et validé par l'utilisateur le 13/12/2026. La feuille de route des fonctions reste dans [BETA.md](BETA.md) jusqu'à l'étape 7.
+1. Le **chantier d'architecture**, en cours : tout ce qui suit, jusqu'au journal.
+2. Les [fonctions](#fonctions) faites et à venir : à la fin.
+
+## Le chantier d'architecture
+
+Rangement du projet, décidé après l'audit du 12/12/2026 et validé par l'utilisateur le 13/12/2026. Le résultat est décrit dans [ARCHITECTURE.md](ARCHITECTURE.md) ; ici, le suivi.
 
 **But** : une place évidente pour chaque fichier, sans rien changer au design, au comportement, aux données ni aux déploiements.
 
@@ -26,7 +31,7 @@ L'utilisateur n'est pas développeur : lui expliquer en français simple, avec d
 | 4 | Pièces partagées | 1 | oui | **fait** (13/12/2026) |
 | 5 | Contrôleurs du fil, du profil d'un membre et du quiz | 3 | oui, pour chacun | **fait** (13/12/2026) |
 | 6 | Finitions du code | 1 | oui | **fait** (13/12/2026) |
-| 7 | Documentation | 1 | non | à faire |
+| 7 | Documentation | 1 | non | **fait** (13/12/2026) |
 | 8 | Contrôle final | 1 | globale | à faire |
 
 ## Mesures
@@ -43,7 +48,7 @@ L'utilisateur n'est pas développeur : lui expliquer en français simple, avec d
 | Modèles qui importent un service d'accès aux données | 1 | 0 | 0 |
 | Cycles d'imports | 1, admis | 1, admis | 1, admis |
 | Fichiers de test à plat | 61 | 2 | 2 ou 3 |
-| `CLAUDE.md` | 1 655 mots | environ 155 de plus | environ 1 000 |
+| `CLAUDE.md` | 1 655 mots | environ 1 300 : les règles de sécurité restent mot pour mot | environ 1 000 |
 
 ## Architecture visée
 
@@ -158,16 +163,28 @@ Test d'architecture, une règle de plus :
 
 **Code sans effet gardé à l'étape 2 : retiré**, avec l'accord de l'utilisateur, pour un commit à part : `QuizPage.description` et l'argument envoyé par `quiz_card`, l'argument `title` envoyé à `/recipe`, `recommendationReason`, `Recommendations.reasons` et `Recommendations.alreadyLiked`. Aucun test supprimé ; modifiés : `quiz_navigation_test`, `home_page_test`, `profile_page_test`, `publish_recipe_page_test`, `open_recipe_test`, `main_test` et `taste_recommendation_test` (un test y change aussi de nom). Conséquence, laissée telle quelle : le titre rendu par `PublishRecipeController.publish` ne sert plus qu'à son test.
 
-### 7. Documentation
+### 7. Documentation : fait
 
-- `docs/ARCHITECTURE.md` : carte écran → fichiers → tests, sens des dépendances, conventions de rangement, vocabulaire, décisions.
-- `docs/ROADMAP.md` : accueille la feuille de route des fonctions (aujourd'hui dans `BETA.md`).
-- `CLAUDE.md` : commandes, interdits et liens. Montrer à l'utilisateur ce qui en sort.
-- Corriger : `ACCESSIBILITE.md` (navigation, boutons de réseaux sociaux disparus), `supabase/README.md` (3 migrations du 10/12 absentes, commande `db push` différente de `BETA.md`), `BETA.md` (nombre d'aliments Ciqual) ; sortir de l'archive les réglages Supabase du site public.
+- `docs/ARCHITECTURE.md`, nouveau : écrans et tests, dossiers, sens des dépendances, rangement, vocabulaire, pièces communes, décisions.
+- `docs/ROADMAP.md` : accueille la feuille de route des fonctions, qui était dans `BETA.md`.
+- `docs/BETA.md` : réglages Supabase du site public repris de l'archive, nombre d'aliments Ciqual (258).
+- `docs/ACCESSIBILITE.md` : réécrit d'après le code.
+- `supabase/README.md` : les 3 migrations du 10/12, l'état des deux projets, une seule commande `db push`, qui nomme le projet.
+- `README.md` : structure et liens à jour.
+- `CLAUDE.md` : commandes, règles, erreurs et relecture inchangées ; le vocabulaire, la structure d'un écran et les pièces communes sont partis dans `ARCHITECTURE.md`, avec un résumé et un lien.
+- `test/architecture_test.dart`, règle 7 : l'exception qui attendait `ARCHITECTURE.md` est retirée, avec l'accord de l'utilisateur. Seul fichier modifié hors des `.md`.
 
 ### 8. Contrôle final
 
 Comparer les écrans avant (étiquette `avant-chantier-architecture`) et après, sur téléphone et ordinateur ; essai réel avec le compte de test ; mesures et notes refaites ; relecture globale. Puis, avec accord, fusion dans `beta`.
+
+## À vérifier avant la mise en ligne
+
+Ces points ne se voient qu'en ligne, dans les tableaux de bord :
+
+- **Logos des e-mails.** Leur adresse sur le site change avec ce chantier : `…/assets/lib/assets/logo/EcoDiet-Logo.png` devient `…/assets/assets/logo/EcoDiet-Logo.png` (même chose pour `EcoDiet-Logo-beige.png`). Si un modèle d'e-mail Supabase affiche le logo depuis le site, corriger son adresse au moment de la publication.
+- **Migrations du site public** : celle du compte officiel y est-elle appliquée ? Voir [supabase/README.md](../supabase/README.md).
+- **« Mot de passe oublié »** : le lien de l'e-mail ouvre-t-il bien `/reset_password` ? Voir les réglages des e-mails dans [BETA.md](BETA.md).
 
 ## Décisions
 
@@ -218,6 +235,9 @@ Défauts trouvés pendant l'audit, à corriger dans des commits séparés, avec 
 | Basse | Score carbone : « 1 citron vert » est compté comme un citron jaune ; la règle du citron vert ne sert que pour « lime » (`carbone_mapping.py`) |
 | Basse | `fixMojibake` (`recipe_text.dart`) abîme un texte juste : « CAFÉ… » devient « CAFɅ », « CAFÉ» » devient « CAFɻ » (É majuscule collé à un signe) |
 | Basse | `web/manifest.json` : `start_url: "/"` ne convient pas au site public, servi sous `/ecodiet_web/` |
+| Basse | Textes trop peu contrastés et logos de l'inscription inaccessibles au clavier : liste dans [ACCESSIBILITE.md](ACCESSIBILITE.md) |
+| Basse | Inscription : « Verification du pseudo... » s'affiche sans accent (`account_step.dart`) |
+| Basse | Base neuve : la migration du compte officiel s'arrête sur une erreur tant que le compte « ecodiet » n'existe pas. Rejouer toutes les migrations d'un coup, en local par exemple, échoue donc à cette étape. Déduit du code, non essayé |
 | À confirmer | `web/index.html`, `robots.txt` et `sitemap.xml` désignent `ecodiet.app` : ce domaine est-il le nôtre ? |
 
 ## Journal
@@ -235,3 +255,26 @@ Défauts trouvés pendant l'audit, à corriger dans des commits séparés, avec 
 | 13/12/2026 | 5, session 3 | Le quiz a son contrôleur (couvert à 100 % ; la page à 99,6 %, comme avant : une couleur impossible à atteindre) ; `quiz_page.dart` : 716 → 620 lignes, plus aucun appel direct aux données. 31 tests de plus, aucun retiré ni modifié, hors la liste de la règle 11. Dans une copie, 57 défauts introduits exprès : tous détectés, dont un après un test complété. Compilation web réussie. Vu à l'écran, sans compte : une partie entière, les résultats, « Recommencer » et la demande avant de quitter ; l'envoi du score n'est couvert que par les tests. Relecture indépendante : ancienne et nouvelle page comparées sur 390 parties au hasard, aucun changement de comportement ; elle a fait compléter un test et noter un défaut plus ancien hors chantier. 1 057 tests réussis, 5 ignorés, aucune alerte |
 | 13/12/2026 | 6 | Les cinq lots sont faits. Libellés : 266 lignes déplacées à l'identique, et `recipe_filtering.dart` ne change que par ses imports. 11 tests de plus, écrits et passés d'abord sur l'ancien code ; aucun perdu, les autres modifiés seulement pour leurs imports et pour des noms (`appTabs` → `AppTab.values`). Dans une copie, 22 défauts introduits exprès : tous détectés. Compilation web réussie. Vus à l'écran, sans compte : les onglets (ordinateur et téléphone), le logo, les filtres et une fiche ; fil rempli, dossiers et déconnexion couverts par les tests seulement. Relecture indépendante : aucun défaut, aucun changement de comportement. 1 068 tests réussis, 5 ignorés, aucune alerte |
 | 13/12/2026 | 6, code sans effet | Retiré avec accord : deux arguments jamais lus et trois éléments des recommandations jamais affichés. Sept fichiers de tests adaptés, aucun test supprimé. Pas de nouvelle relecture indépendante ni de nouveau contrôle à l'écran : rien de ce code n'était affiché. 1 068 tests réussis, 5 ignorés, aucune alerte |
+| 13/12/2026 | 7 | Documents écrits ou corrigés d'après le code. Chaque règle de l'ancien `CLAUDE.md` retrouvée dans le nouveau ou dans `ARCHITECTURE.md` ; liens et chemins contrôlés par un script à part et par la règle 7. Aucune opération distante : ce qui ne se voit qu'en ligne est marqué « à vérifier ». Trois petits défauts notés hors chantier. 1 068 tests réussis, 5 ignorés, aucune alerte |
+
+## Fonctions
+
+Le but : un réseau social de la cuisine, où chaque recette reçoit automatiquement des scores (carbone, saison, santé, et adéquation à l'objectif de chacun).
+
+| # | Étape | Contenu | État |
+|---|---|---|---|
+| 1 | Publier une recette | Photo, ingrédients avec quantités, étapes ; scores carbone et saison calculés à la création | **fait** |
+| 2 | Profils et abonnements | Pseudo et bio, page publique de chaque utilisateur avec ses recettes, bouton « S'abonner », « par @pseudo » sur les recettes | **fait** |
+| 3 | Score santé et portions | Note A à E, vitamines et minéraux, nombre de portions : voir « Score santé » | **fait** |
+| 4 | Notes et commentaires | Note de 1 à 5 étoiles (privée ; moyenne publique sur la fiche et les cartes ; pas sur sa propre recette), commentaires signés du pseudo. On supprime ses commentaires et ceux de ses recettes ; un commentaire signalé trois fois est masqué (voir « Modérer les commentaires » dans [BETA.md](BETA.md)) | **fait** |
+| 5 | Score « adapté à mon objectif » | Calculé à l'affichage, pour la personne qui regarde (`lib/rules/goal_fit.dart`), à partir de son objectif (choisi à l'inscription ou dans Profil > Mon objectif) : calories et protéines pour 100 g et par portion, fibres, score santé, ou impact carbone et saison pour l'objectif carbone. Verdict « très / moyennement / peu adaptée » avec ses raisons sur la fiche, pastille « Pour toi » sur les cartes. Une indication, pas un conseil médical | **fait** |
+| 6 | Fil et recherche | Onglet « Fil » : les recettes des comptes suivis, de la plus récente à la plus ancienne ; tant qu'il est vide, les dernières recettes des autres membres pour trouver qui suivre. Recherche : filtres « Scores » (impact carbone, score santé, très adaptées à mon objectif) et « Communauté » (note minimale, recettes des membres uniquement), tris par score santé, note, objectif et date | **fait** |
+| 7 | Reels | Vidéos courtes du résultat, avec un lien vers la recette et le profil. Demande d'abord de choisir un hébergement vidéo : le plan gratuit de Supabase (1 Go de stockage, 5 Go de trafic par mois) ne tient que quelques dizaines de vidéos | à faire |
+
+### Score santé
+
+- **Source** : table **Ciqual 2025** de l'ANSES (licence Etalab 2.0). Extrait de 258 aliments dans `scripts/ciqual2025_extrait.json` ; `scripts/nutrition_mapping.py` en tire les données de l'app, `assets/data/nutrition.json`. Pourquoi pas Open Food Facts : il décrit surtout des produits emballés (code-barres), alors que les recettes utilisent des ingrédients de base (tomate, farine, poulet).
+- **Note** : méthode du **Nutri-Score** 2023, sous le nom « Score santé » (le logo officiel est une marque de Santé publique France). Pastille sur les cartes, détail pour 100 g et par portion sur la fiche, score en direct dans le formulaire ; nombre de portions demandé à la publication.
+- **Vitamines et minéraux** (19, `lib/rules/micronutrients.dart`) : comparés aux valeurs nutritionnelles de référence européennes (VNR) ; repères « riche en » (30 % de la VNR pour 100 g) et « source de » (15 %) sur la fiche, détail par portion en dépliant. Ils ne changent pas le score santé.
+- **Valeur absente de Ciqual** : prise chez un aliment proche (liste `COMPLEMENTS` de `scripts/nutrition_mapping.py`, par exemple tomme de Savoie pour une tomme de vache) ; les vitamines B12 et D comptent 0 pour les végétaux. Sinon elle compte 0, et l'apport n'est affiché que si 90 % de la masse des ingrédients est connue.
+- **Catalogue, au 10 décembre 2026** : les 301 recettes ont une note ; 260 ont les 19 vitamines et minéraux, toutes en ont au moins 11.

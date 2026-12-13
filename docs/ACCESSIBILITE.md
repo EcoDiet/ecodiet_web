@@ -1,254 +1,65 @@
-# Accessibilite -- EcoDiet Web
-
-Ce document decrit les normes d'accessibilite ciblees et les corrections apportees a l'application Flutter Web EcoDiet.
-
----
-
-## Normes de reference
-
-| Norme | Description |
-|-------|-------------|
-| **WCAG 2.1 AA** | Web Content Accessibility Guidelines -- niveau AA (minimum requis) |
-| **Section 508** | Norme federale americaine, alignee sur WCAG 2.1 |
-| **EN 301 549** | Norme europeenne d'accessibilite numerique |
-
----
-
-## Ce qui a ete corrige
-
-### 1. Navigation au clavier (WCAG 2.1 -- Critere 2.1.1)
-
-**Probleme** : Les elements interactifs utilisaient `GestureDetector`, qui ne repond pas aux evenements clavier (Tab, Entree, Espace). Les utilisateurs navigant sans souris ne pouvaient pas interagir avec l'application.
-
-**Correction** : Remplacement systematique de `GestureDetector` par `InkWell` (ou `Material + InkWell`), qui gere nativement :
-- La traversee au clavier via la touche **Tab**
-- L'activation via **Entree** et **Espace**
-- L'indicateur visuel de focus
-
-**Fichiers modifies** :
-- `lib/main.dart` -- items de navigation (sidebar desktop, barre mobile, bouton deconnexion)
-- `lib/pages/home/home_page.dart` -- cartes recettes, cartes quiz
-- `lib/pages/quiz/quiz_page.dart` -- options de reponse
-- `lib/pages/login/login_page.dart` -- boutons reseaux sociaux, lien "Creer un compte"
-- `lib/pages/create_account/create_account_page.dart` -- chips genre, objectif, regime, allergies, selecteur de date, lien "Se connecter"
-- `lib/pages/folder/folder_page.dart` -- cartes recettes (vue desktop)
-- `lib/pages/profile/profile_page.dart` -- bouton nouveau dossier, color picker
-
----
-
-### 2. Lecteurs d'ecran -- Labels semantiques (WCAG 2.1 -- Criteres 1.1.1, 4.1.2)
-
-**Probleme** : Les elements interactifs complexes (cartes, boutons icone, images) n'avaient pas de description textuelle pour les lecteurs d'ecran (VoiceOver, TalkBack, NVDA).
-
-**Corrections apportees** :
-
-#### Wrapper `Semantics` sur les elements interactifs
-
-Chaque carte cliquable annonce maintenant son contenu complet :
-
-```dart
-// Carte recette
-Semantics(
-  label: 'Recette : Salade de quinoa, Entree, 15 min',
-  button: true,
-  child: InkWell(...)
-)
-
-// Option quiz (avec feedback apres reponse)
-Semantics(
-  label: 'Kiwi, bonne reponse',
-  button: false, // desactive apres reponse
-  child: InkWell(...)
-)
-
-// Chip de selection
-Semantics(
-  label: 'Vegetarien',
-  selected: true,  // annonce comme "selectionne"
-  button: true,
-  child: InkWell(...)
-)
-```
-
-#### `semanticLabel` sur les images
-
-```dart
-Image.asset(
-  'assets/logo/EcoDiet-Logo-beige.png',
-  semanticLabel: 'Logo EcoDiet',
-)
-```
-
-#### `tooltip` sur les boutons icone
-
-Les `IconButton` sans texte visible ont maintenant un `tooltip` qui sert a la fois d'info-bulle et de label pour les lecteurs d'ecran :
-
-```dart
-IconButton(
-  tooltip: 'Ajouter aux favoris',  // ou 'Retirer des favoris'
-  icon: Icon(Icons.favorite_border_rounded),
-  onPressed: _toggleFavorite,
-)
-
-IconButton(
-  tooltip: 'Quitter le quiz',
-  icon: Icon(Icons.close),
-  onPressed: _showExitDialog,
-)
-```
-
-#### Etat `selected` sur les elements de navigation
-
-```dart
-Semantics(
-  button: true,
-  selected: isSelected,  // annonce "selectionne" ou non
-  label: 'Accueil',
-  child: InkWell(...)
-)
-```
-
----
-
-### 3. Formulaires accessibles (WCAG 2.1 -- Criteres 1.3.5, 3.3.2)
-
-**Probleme** : Les champs de formulaire utilisaient uniquement `hintText`, qui disparait des que l'utilisateur commence a saisir. Le lecteur d'ecran ne peut plus lire le contexte du champ.
-
-**Correction** : Ajout de `labelText` sur les champs critiques (email, mot de passe) pour un label persistant visible en permanence.
-
-```dart
-// Avant
-decoration: InputDecoration(hintText: 'Email')
-
-// Apres
-decoration: InputDecoration(
-  labelText: 'Email',
-  hintText: 'votre@email.com',
-)
-```
-
-Le bouton afficher/masquer le mot de passe est enveloppe dans un `Tooltip` pour annoncer son action aux lecteurs d'ecran.
-
----
-
-### 4. Barre de progression -- Information d'etat (WCAG 2.1 -- Critere 4.1.3)
-
-**Probleme** : La `LinearProgressIndicator` du quiz etait invisible pour les lecteurs d'ecran.
-
-**Correction** :
-
-```dart
-Semantics(
-  label: 'Progression : question 2 sur 5',
-  child: LinearProgressIndicator(value: progress),
-)
-```
-
-Le compteur de question est egalement enrichi :
-
-```dart
-Semantics(
-  label: 'Question 2 sur 5',  // "sur" au lieu de "/" pour une meilleure lecture
-  child: Text('Question 2/5'),
-)
-```
-
----
-
-### 5. Indicateur de chargement (WCAG 2.1 -- Critere 4.1.3)
-
-**Probleme** : Le `CircularProgressIndicator` ne communiquait rien aux lecteurs d'ecran.
-
-**Correction** :
-
-```dart
-Semantics(
-  label: 'Chargement en cours',
-  child: const CircularProgressIndicator(),
-)
-```
-
----
-
-### 6. Contraste des couleurs (WCAG 2.1 -- Critere 1.4.3)
-
-**Exigence WCAG AA** : ratio minimum de **4.5:1** pour le texte normal, **3:1** pour le texte large (>= 18pt ou >= 14pt gras).
-
-**Probleme** : Les textes secondaires utilisaient `Colors.grey[500]` (`#9E9E9E`), qui donne un ratio de seulement **2.85:1** sur fond blanc -- insuffisant.
-
-**Correction** : Remplacement par `Colors.grey[700]` (`#616161`), ratio **5.9:1**.
-
-| Couleur | Valeur hex | Ratio sur blanc | Resultat |
-|---------|-----------|----------------|---------|
-| `grey[500]` (avant) | `#9E9E9E` | 2.85:1 | Echec WCAG AA |
-| `grey[700]` (apres) | `#616161` | 5.90:1 | Conforme WCAG AA |
-
-**Fichiers modifies** : `home_page.dart`, `quiz_page.dart`, `folder_page.dart`, `profile_page.dart`, `recipe_infos_page.dart`, `create_account_page.dart`
-
----
-
-### 7. Color picker accessible (WCAG 2.1 -- Criteres 1.3.3, 1.4.1)
-
-**Probleme** : Le selecteur de couleur du dialog "Creer un dossier" n'utilisait que la couleur comme identifiant -- inaccessible pour les utilisateurs daltoniens ou avec lecteur d'ecran.
-
-**Correction** : Chaque cercle colore est maintenant nomme et annonce son etat de selection :
-
-```dart
-Semantics(
-  label: 'Rouge, selectionne',  // ou simplement 'Bleu'
-  button: true,
-  child: InkWell(...)
-)
-```
-
----
-
-### 8. Taille minimale des cibles tactiles (WCAG 2.1 -- Critere 2.5.5)
-
-**Exigence** : Les cibles interactives doivent faire au minimum **44 x 44 dp**.
-
-**Correction** sur le bouton favori des cartes recettes :
-
-```dart
-// Avant
-minimumSize: const Size(40, 40)
-
-// Apres
-minimumSize: const Size(44, 44)
-```
-
----
-
-## Ce qui reste a faire (backlog)
-
-Ces points n'ont pas ete corriges dans cette iteration mais sont recommandes :
-
-| Priorite | Probleme | Critere WCAG |
-|----------|---------|-------------|
-| Moyenne | Contraste du badge duree sur image (texte blanc sur overlay semi-transparent) | 1.4.3 |
-| Moyenne | Ordre de focus explicite sur les formulaires multi-etapes | 2.4.3 |
-| Faible | `ExcludeSemantics` sur les icones purement decoratives | 1.1.1 |
-| Faible | `SemanticsService.announce` pour les messages de succes/erreur dynamiques | 4.1.3 |
-| Faible | Respect de la taille de police systeme (`textScaleFactor`) | 1.4.4 |
-
----
-
-## Outils de test recommandes
-
-| Outil | Plateforme | Usage |
-|-------|-----------|-------|
-| **VoiceOver** | macOS / iOS | Lecteur d'ecran natif Apple |
-| **TalkBack** | Android | Lecteur d'ecran natif Google |
-| **NVDA** | Windows | Lecteur d'ecran open source (gratuit) |
-| **axe DevTools** | Chrome/Firefox | Audit automatique WCAG |
-| **Colour Contrast Analyser** | macOS/Windows | Verification des ratios de contraste |
-| `flutter test --accessibility` | CI/CD | Tests d'accessibilite automatises |
-
----
-
-## Ressources
-
-- [WCAG 2.1 -- W3C](https://www.w3.org/TR/WCAG21/)
-- [Flutter Accessibility Guide](https://docs.flutter.dev/development/accessibility-and-localization/accessibility)
-- [Semantics widget -- Flutter API](https://api.flutter.dev/flutter/widgets/Semantics-class.html)
-- [RGAA 4.1 -- Referentiel General d'Amelioration de l'Accessibilite](https://www.numerique.gouv.fr/publications/rgaa-accessibilite/)
+# Accessibilité
+
+But : que l'app s'utilise au clavier, avec un lecteur d'écran et avec une vue faible. Niveau visé : **WCAG 2.1 AA** (équivalent européen : EN 301 549 ; français : RGAA). Pas encore atteint partout : voir « Reste à faire ».
+
+État relevé dans le code le 13/12/2026. Pas d'essai avec un vrai lecteur d'écran à cette date.
+
+## Règles à suivre
+
+| Sujet | Règle | Exemple dans le code |
+|---|---|---|
+| Clavier (2.1.1) | Un élément cliquable est un bouton ou un `InkWell`, pas un `GestureDetector` : Tab, Entrée et Espace marchent alors d'office | `lib/widgets/app_card.dart` |
+| Lecteur d'écran (1.1.1, 4.1.2) | Une carte ou un bouton sans texte a un nom : `Semantics(label: …)` ou `tooltip` | « Recette : Salade de quinoa, Entrée, 15 min… », `lib/widgets/recipe/recipe_card.dart` |
+| Choix sélectionné | L'état est annoncé (`selected`, ou « , sélectionné ») et se voit autrement que par la couleur (1.4.1) | Coche et nom des couleurs de dossier, `lib/widgets/account/folder_dialogs.dart` |
+| Image décorative, bouton en double | Cachés au lecteur d'écran : `ExcludeSemantics` | `lib/pages/home/quiz_card.dart` |
+| Champ (3.3.2) | Un nom qui reste quand on écrit : `labelText`, ou `AppTextField` | `lib/widgets/app_text_field.dart` |
+| Message qui apparaît (4.1.3) | `showAppMessage`, annoncé d'office ; ailleurs, `liveRegion` | `lib/widgets/app_message.dart` |
+| Attente (4.1.3) | `Semantics(label: 'Chargement en cours')` | `lib/pages/home/home_page.dart` |
+| Contraste (1.4.3) | 4,5:1 pour un texte, 3:1 pour un grand texte ou une icône | Tableau ci-dessous |
+| Taille des cibles | 44 px au moins : `AppSizes.touchTarget` | `lib/widgets/app_button.dart` |
+| Grand texte (1.4.4) | La taille choisie par la personne est suivie d'office ; vérifier que la page ne déborde pas | `test/pages/profile_page_test.dart` |
+
+Les pièces communes `App…` respectent déjà ces règles : les utiliser suffit presque toujours ([ARCHITECTURE.md](ARCHITECTURE.md)).
+
+### Contraste des textes
+
+| Couleur | Sur blanc | Sur beige | Pour un texte |
+|---|---|---|---|
+| `AppColors.text` | 14,3 | 12,2 | oui |
+| `AppColors.muted` (texte secondaire) | 5,7 | 4,8 | oui |
+| `AppColors.green` | 6,4 | 5,4 | oui |
+| `Colors.grey[700]` (pages pas encore refaites) | 6,2 | 5,3 | oui |
+| `Colors.grey[600]` | 4,6 | 3,9 | seulement sur blanc |
+| `Colors.grey`, `grey[500]` | 2,7 | 2,3 | non |
+| `AppColors.orangeDark` | 2,7 | 2,3 | non |
+
+## Où en sont les écrans
+
+- **Navigation** (`lib/app/app_navigation.dart`) : barre de gauche et barre du bas au clavier, onglets nommés et annoncés « sélectionné ».
+- **Connexion** : champs nommés, bouton « Afficher » ou « Masquer » le mot de passe expliqué.
+- **Quiz** : progression annoncée (« question 2 sur 5 »), réponses annoncées bonnes ou mauvaises.
+- **Goûts** : flèches du clavier pour voter, Retour arrière pour annuler, Entrée pour la fiche, et des boutons nommés ; la nouvelle carte est annoncée.
+
+## Reste à faire
+
+| Priorité | Problème | Critère |
+|---|---|---|
+| Moyenne | Textes en `Colors.grey` trop clairs : « Bienvenue sur EcoDiet » (connexion), détails de la fiche des goûts ; nom de l'onglet choisi, en orange, dans la barre du téléphone | 1.4.3 |
+| Moyenne | `Colors.grey[600]` sur fond beige : à vérifier écran par écran (inscription, fil, dossiers, publication) | 1.4.3 |
+| Moyenne | Durée sur la photo des cartes : texte blanc sur un voile à 35 %, illisible sur une photo claire | 1.4.3 |
+| Moyenne | Inscription : le nom du champ est écrit au-dessus, mais pas relié au champ ; le lecteur d'écran n'annonce que l'exemple | 3.3.2 |
+| Moyenne | Inscription : les logos cliquables (retour à la connexion) ne marchent pas au clavier (`lib/pages/create_account/onboarding_layout.dart`) | 2.1.1 |
+| Faible | La plupart des ronds d'attente n'ont pas de nom (seuls l'accueil et les goûts en ont un) | 4.1.3 |
+| Faible | Message d'erreur de la connexion : affiché, mais pas annoncé | 4.1.3 |
+| Faible | Ordre du clavier jamais vérifié sur les formulaires en plusieurs étapes | 2.4.3 |
+
+Les corriger change l'affichage : avec l'accord de l'utilisateur, au plus simple en passant ces pages au style « Doux ».
+
+## Vérifier
+
+- **Au clavier** : parcourir une page avec Tab, Entrée et Espace, sans souris.
+- **Avec un lecteur d'écran** : VoiceOver (Mac, iPhone), NVDA (Windows), TalkBack (Android). Sur le web, Flutter attend d'abord qu'on active son bouton caché « Enable accessibility », le premier élément de la page.
+- **Contraste** : Colour Contrast Analyser.
+- **Dans les tests** : `find.bySemanticsLabel` retrouve un élément par son nom lu. Exemples dans `test/widgets/common_widgets_test.dart`.
+
+Références : [WCAG 2.1](https://www.w3.org/TR/WCAG21/), [RGAA](https://accessibilite.numerique.gouv.fr/), [accessibilité dans Flutter](https://docs.flutter.dev/ui/accessibility).

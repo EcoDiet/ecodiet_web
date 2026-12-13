@@ -1,8 +1,13 @@
 # EcoDiet : consignes de travail
 
-Application web Flutter (paquet `eco_diet_v0`, Flutter 3.44.0) et Supabase. Présentation, déploiement et structure : [README.md](README.md). Bêta : [BETA.md](docs/BETA.md).
+Application web Flutter (paquet `eco_diet_v0`, Flutter 3.44.0) et Supabase.
 
-**Chantier en cours** (rangement de l'architecture, branche `chantier-architecture`) : plan, décisions et avancement dans [ROADMAP.md](docs/ROADMAP.md), à lire avant de déplacer ou de restructurer du code.
+| Document | À lire |
+|---|---|
+| [README.md](README.md) | Présentation, lancement, déploiement |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | **Avant de créer, déplacer, nommer ou restyler du code** : écrans, dossiers, vocabulaire, pièces communes |
+| [ROADMAP.md](docs/ROADMAP.md) | **Avant de restructurer du code** : chantier en cours (branche `chantier-architecture`), décisions, défauts connus, fonctions à venir |
+| [BETA.md](docs/BETA.md) | Les deux sites, publication, réglages Supabase et Vercel |
 
 ## Commandes
 
@@ -37,65 +42,15 @@ Les deux lisent l'adresse, la clé publique et le compte de test dans `.claude/b
 
 ## Conventions de code
 
-Elles valent pour tout code nouveau ou modifié. Le vocabulaire est appliqué partout ; la structure et les erreurs, pas encore : ne pas mettre le code existant en conformité au passage, mais dans un commit à part, avec accord.
+Elles valent pour tout code nouveau ou modifié. Détail dans [ARCHITECTURE.md](docs/ARCHITECTURE.md) ; l'essentiel :
 
-### Vocabulaire : une idée, un mot
+- **Noms** : anglais pour le code ; français pour les textes affichés, les commentaires, la base et les clés de stockage. Une idée, un mot : suivre le tableau du vocabulaire.
+- **Place** : un écran = un dossier de `lib/pages/` ; pièce partagée dans `lib/widgets/`, règle sans réseau dans `lib/rules/`, données dans `lib/services/`.
+- **Page** : pas d'appel à `EcoDietApi`. État et logique dans un contrôleur sans widget, avec son test. Modèle : `lib/pages/folder/`.
+- **Style « Doux »** : une page refaite ou nouvelle prend les pièces `App…` et les réglages de `lib/utils/app_style.dart`, jamais de taille de texte, de couleur ni d'arrondi écrits à la main.
+- `test/architecture_test.dart` contrôle le rangement et les liens de la documentation : ne pas allonger ses listes d'exceptions sans accord.
 
-Noms de classes, fonctions, variables et fichiers en **anglais**. Restent en français : les textes affichés, les commentaires, les colonnes et fonctions Supabase (`titre`, `publier_recette`), les clés JSON et les clés de stockage. La traduction se fait à un seul endroit, à la lecture ou à l'envoi des données (`fromMap`, `fromRow`, `params`).
-
-| Idée | Mot du code | À ne plus introduire |
-|---|---|---|
-| recette | `recipe` ; `RecipePreview` (vignette), `RecipeDetails` (fiche complète) | `recette` |
-| dossier, favori | `folder`, `favorite` | |
-| régime | `diet` | `regime` |
-| allergène | `allergen` | `allergene` |
-| auteur | `author` | `auteur` |
-| étape | `step` | `etape`, `instruction` |
-| durée | `duration` (`durationMinutes`), `timeBin` (tranche de durée) | `duree`, `dureeMinute`, `temps` |
-| titre | `title` | `titre` |
-| ustensile | `utensil` | `equipement`, `equipment` |
-| type de plat | `dishType` | `typePlat` |
-| objectif | `goal` | `objectif` |
-| goûts | `taste` | |
-| avis (note et commentaire) | `review` ; `rating`, `ratingCount` (note), `comment`, `commentCount` (commentaire) | `note` (au sens de `rating`), `commentaire` |
-| libellé | `label` | `libelle` |
-| date de publication | `createdAt` | `creeLe` |
-| compte officiel | `official` | `officiel` |
-| santé, carbone | `health`, `carbon` | `sante`, `carbone` |
-| pertinence | `relevance` | `pertinence` |
-| saison | `season` | `saison` |
-| nom, prénom | `lastName`, `firstName` | `nom`, `prenom` |
-| pseudo, portions, occasion | `pseudo`, `portions`, `occasion` | `username`, `servings` |
-| photo | `photo` (fichier ou chemin), `imageUrl` (adresse prête à afficher) | |
-
-Exceptions :
-
-- les constantes de `Micronutrient` (`vitamineC`, `cuivre`…) sont aussi les clés lues dans `assets/data/` : ne pas les traduire ;
-- `RecipeDisplayModel.category` est le type de plat, et `RecipeFilters.diets` mélange régimes et types de plat (`isDietLabel` les sépare) : noms anciens, à revoir avec le découpage des pages.
-
-Idée absente du tableau : chercher d'abord le mot déjà employé dans `lib/`, puis l'ajouter ici.
-
-### Structure d'une page
-
-Un écran = un dossier, page comprise. Modèle à suivre : `lib/pages/folder/`.
-
-- `lib/pages/<nom>/<nom>_page.dart` : assemble la page, écoute le contrôleur, gère navigation et messages. Pas d'appel à `EcoDietApi`.
-- `lib/pages/<nom>/<nom>_controller.dart` : état et logique, dans un `ChangeNotifier` sans widget ni `BuildContext`. `EcoDietApi` est injectable (`EcoDietApi? api`) pour les tests.
-- `lib/pages/<nom>/<nom>_widgets.dart` : affichage seul ; données et actions reçues en paramètres. Un gros bloc a son propre fichier.
-- Widget utilisé par plusieurs pages : `lib/widgets/`. À la racine, les pièces communes (`App…`), qui ne connaissent ni données ni compte ; `recipe/` : carte de recette et badges ; `account/` : avatar, choix du compte, objectif, profil public, dossiers. Seuls deux parcours de `account/` appellent l'API : `goal_picker` et `public_profile_editor` ; ne pas en ajouter.
-- Calcul ou règle métier, sans réseau : `lib/rules/`. Accès aux données : `lib/services/`.
-- Viser moins de 400 lignes par fichier. Une petite page sans logique n'a pas besoin de contrôleur.
-- Chaque contrôleur a son test : `test/pages/<nom>_controller_test.dart`.
-
-### Style et pièces communes
-
-Style « Doux », choisi le 12/12/2026 ; pages faites : profil, accueil, « Voir tout » et fiche recette.
-
-- Réglages : `lib/utils/app_style.dart` (`AppTextStyles`, `AppRadius`, `AppSpacing`, `AppSizes`, `AppShadows`) et `lib/utils/app_colors.dart`.
-- Pièces, dans `lib/widgets/` : `AppButton` (`primary`, `secondary`, `quiet`, `danger`, `onDark`), `AppIconButton`, `AppCard`, `AppListCard` et `AppListRow`, `SectionTitle`, `AppPill` (verte, `strong`, `neutral`, `orange`, `red`), `AppEmptyState`, `AppTextField`, `AppSearchField`, `AppMessageField` (texte à publier), `RemovableChip`, `CardCarousel`, `AppMenuButton` (menu « … »), `AppDialog`, `showAppSheet`, `showAppMessage`. Tests : `test/widgets/common_widgets_test.dart`.
-- **Règle** : une page refaite ou nouvelle prend ces pièces et ces réglages, jamais de taille de texte, de couleur ni d'arrondi écrits à la main. Il manque une pièce : la créer dans `lib/widgets/`, avec son test.
-- Une seule version d'une pièce pour téléphone et ordinateur ; elle s'adapte à la largeur reçue (`LayoutBuilder`).
-- Les pages pas encore refaites gardent leur style : ne pas les convertir au passage, ni toucher au thème (`lib/app/app_theme.dart`), sans accord.
+Quelques pages appellent encore l'API ou gardent leur ancien style, quelques messages d'erreur restent techniques (listes dans ARCHITECTURE.md et ROADMAP.md). Ne pas mettre le code existant en conformité au passage, mais dans un commit à part, avec accord.
 
 ### Erreurs
 
@@ -121,17 +76,16 @@ Consignes au relecteur : lecture seule (ni modification, ni commit, ni opératio
 
 | Sujet | Référence |
 |---|---|
+| Écrans, adresses, onglets, style, où ranger un fichier | [ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Accès aux données | `EcoDietApi()` (`lib/services/ecodiet_api.dart`), découpé par domaine dans `lib/services/api/` (fichiers `part`). Les tests le remplacent par `_FakeApi implements EcoDietApi` : retirer une méthode de l'API oblige à mettre à jour ces fausses API. |
-| Allergies, régimes, filtres, tri | `lib/rules/recipe_filtering.dart` (`isRecipeAllowed`, `allergyKeywords`, `DietLevel`) |
+| Allergies, régimes, filtres, tri | `lib/rules/recipe_filtering.dart` (`isRecipeAllowed`, `allergyKeywords`, `DietLevel`) ; libellés des filtres : `lib/rules/filter_labels.dart` |
 | Goûts et recommandations | `lib/rules/taste_logic.dart`, `lib/rules/taste_recommendation.dart` ; cartes à swiper et enregistrement des votes : `lib/services/taste_session.dart` |
 | Scores | `carbon_calculator`, `season_calendar`, `nutrition_calculator`, `micronutrients`, `goal_fit` dans `lib/rules/` ; données dans `assets/data/`, générées par `scripts/*_mapping.py` |
 | Normalisation des ingrédients pour les scores | `lib/rules/ingredient_text.dart`, copie de `scripts/texte_ingredient.py` : modifier les deux côtés |
 | Libellés affichés | `lib/utils/text_labels.dart` (« Végan » partout) |
-| Couleurs, textes, arrondis, espaces | `lib/utils/app_colors.dart`, `lib/utils/app_style.dart` |
 | Objectifs, régimes et allergies proposés (codes enregistrés dans les profils) | `lib/models/account_options.dart` ; leurs cartes et puces : `lib/widgets/account/account_choices.dart` |
 | Modèle d'une carte de recette | `RecipeDisplayModel` (`lib/models/recipe_display.dart`) ; filtres et tri choisis : `lib/models/recipe_filters.dart` |
 | Adresse des photos de recettes | `recipeImageUrl` (`lib/utils/recipe_image.dart`) |
-| Adresses des pages, thème, onglets, navigation | `lib/app/` (`app_routes`, `app_theme`, `main_tabs_page`, `app_navigation`) ; onglet affiché : `lib/utils/current_tab.dart` |
 | Favoris affichés | `FavoritesService` ; enregistrement par `EcoDietApi.toggleFavorite` (appareil et table `user_state`) |
 | Préférences (régime, allergies), nom, objectif | table `utilisateurs` |
 | Schéma de la base | `supabase/migrations/` (RLS partout) |
@@ -145,4 +99,4 @@ Consignes au relecteur : lecture seule (ni modification, ni commit, ni opératio
 
 - [CLEANUP.md](docs/archives/CLEANUP.md) : journal du nettoyage du 11/12/2026, chantiers C1 à C8.
 - [MIGRATION_SUPABASE.md](docs/archives/MIGRATION_SUPABASE.md) : historique du passage à Supabase.
-- Ce sont des archives : les règles utiles sont ici.
+- Ce sont des archives : les règles utiles sont ici et dans [ARCHITECTURE.md](docs/ARCHITECTURE.md).
