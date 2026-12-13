@@ -1,35 +1,22 @@
 import 'package:flutter/material.dart';
-import '../../services/ecodiet_api.dart';
-import '../../models/quiz.dart' as quiz_models;
 import '../../utils/responsive.dart';
 import '../../utils/app_colors.dart';
-import '../../utils/app_log.dart';
-
-/// Question telle que l'écran l'affiche.
-class _DisplayedQuestion {
-  final String question;
-  final List<String> options;
-  final int correctAnswerIndex;
-  final String? explanation;
-
-  _DisplayedQuestion({
-    required this.question,
-    required this.options,
-    required this.correctAnswerIndex,
-    this.explanation,
-  });
-}
+import 'quiz_controller.dart';
 
 class QuizPage extends StatefulWidget {
   final String? id;
   final String? title;
   final String? description;
 
+  /// Injectable pour les tests ; il porte alors son propre identifiant.
+  final QuizController? controller;
+
   const QuizPage({
     super.key,
     this.id,
     this.title,
     this.description,
+    this.controller,
   });
 
   @override
@@ -37,121 +24,39 @@ class QuizPage extends StatefulWidget {
 }
 
 class _QuizPageState extends State<QuizPage> {
-  final EcoDietApi _api = EcoDietApi();
-
-  int currentQuestionIndex = 0;
-  int? selectedAnswerIndex;
-  bool hasAnswered = false;
-  int score = 0;
-  bool quizCompleted = false;
-  bool isLoading = true;
-  bool loadFailed = false;
-
-  List<_DisplayedQuestion> questions = [];
-  quiz_models.Quiz? quiz;
+  late final QuizController _c =
+      widget.controller ?? QuizController(id: widget.id);
 
   @override
   void initState() {
     super.initState();
-    final quizId = widget.id != null ? int.tryParse(widget.id!) : null;
-    if (quizId == null) {
-      // No valid quiz id: nothing to load, show empty state immediately.
-      isLoading = false;
-    } else {
-      _loadQuestions(quizId);
-    }
+    _c.addListener(_onChanged);
+    _c.load();
   }
 
-  Future<void> _loadQuestions(int quizId) async {
-    try {
-      final quizResult = await _api.getQuizById(quizId);
-      final questionsResult = await _api.getQuizQuestions(quizId);
-
-      if (!mounted) return;
-      setState(() {
-        quiz = quizResult;
-        // Une question sans bonne réponse valable est écartée, plutôt que de
-        // désigner la première option par défaut.
-        questions = [
-          for (final q in questionsResult)
-            if (q.correctAnswerIndex != null &&
-                q.correctAnswerIndex! >= 0 &&
-                q.correctAnswerIndex! < q.options.length)
-              _DisplayedQuestion(
-                question: q.questionText,
-                options: q.options.map((o) => o.optionText).toList(),
-                correctAnswerIndex: q.correctAnswerIndex!,
-                explanation: q.explanation,
-              ),
-        ];
-        isLoading = false;
-      });
-    } catch (error, stack) {
-      appLog.w('Erreur chargement quiz $quizId',
-          error: error, stackTrace: stack);
-      if (!mounted) return;
-      setState(() {
-        isLoading = false;
-        loadFailed = true;
-      });
-    }
+  @override
+  void dispose() {
+    _c.removeListener(_onChanged);
+    if (widget.controller == null) _c.dispose();
+    super.dispose();
   }
 
-  Future<void> _saveScore() async {
-    if (quiz != null && quiz!.quizId != null) {
-      await _api.saveQuizScore(quiz!.quizId!, score, questions.length);
-    }
-  }
-
-  void _selectAnswer(int index) {
-    if (hasAnswered || questions.isEmpty) return;
-
-    setState(() {
-      selectedAnswerIndex = index;
-      hasAnswered = true;
-      if (index == questions[currentQuestionIndex].correctAnswerIndex) {
-        score++;
-      }
-    });
-  }
-
-  void _nextQuestion() {
-    if (currentQuestionIndex < questions.length - 1) {
-      setState(() {
-        currentQuestionIndex++;
-        selectedAnswerIndex = null;
-        hasAnswered = false;
-      });
-    } else {
-      _saveScore();
-      setState(() {
-        quizCompleted = true;
-      });
-    }
-  }
-
-  void _restartQuiz() {
-    setState(() {
-      currentQuestionIndex = 0;
-      selectedAnswerIndex = null;
-      hasAnswered = false;
-      score = 0;
-      quizCompleted = false;
-    });
+  void _onChanged() {
+    if (mounted) setState(() {});
   }
 
   Color _getOptionColor(int index) {
-    if (!hasAnswered) {
-      return selectedAnswerIndex == index
+    if (!_c.hasAnswered) {
+      return _c.selectedAnswerIndex == index
           ? AppColors.green.withValues(alpha: 0.1)
           : Colors.white;
     }
 
-    if (index == questions[currentQuestionIndex].correctAnswerIndex) {
+    if (index == _c.currentQuestion.correctAnswerIndex) {
       return Colors.green.withValues(alpha: 0.2);
     }
 
-    if (index == selectedAnswerIndex) {
+    if (index == _c.selectedAnswerIndex) {
       return Colors.red.withValues(alpha: 0.2);
     }
 
@@ -159,17 +64,17 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   Color _getOptionBorderColor(int index) {
-    if (!hasAnswered) {
-      return selectedAnswerIndex == index
+    if (!_c.hasAnswered) {
+      return _c.selectedAnswerIndex == index
           ? AppColors.green
           : Colors.grey.shade300;
     }
 
-    if (index == questions[currentQuestionIndex].correctAnswerIndex) {
+    if (index == _c.currentQuestion.correctAnswerIndex) {
       return AppColors.green;
     }
 
-    if (index == selectedAnswerIndex) {
+    if (index == _c.selectedAnswerIndex) {
       return Colors.red;
     }
 
@@ -177,14 +82,14 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   IconData? _getOptionIcon(int index) {
-    if (!hasAnswered) return null;
+    if (!_c.hasAnswered) return null;
 
-    if (index == questions[currentQuestionIndex].correctAnswerIndex) {
+    if (index == _c.currentQuestion.correctAnswerIndex) {
       return Icons.check_circle;
     }
 
-    if (index == selectedAnswerIndex &&
-        index != questions[currentQuestionIndex].correctAnswerIndex) {
+    if (index == _c.selectedAnswerIndex &&
+        index != _c.currentQuestion.correctAnswerIndex) {
       return Icons.cancel;
     }
 
@@ -193,31 +98,31 @@ class _QuizPageState extends State<QuizPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (isLoading) {
+    if (_c.isLoading) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       );
     }
 
-    if (questions.isEmpty) {
+    if (_c.questions.isEmpty) {
       return Scaffold(
         appBar: AppBar(
           title: Text(widget.title ?? 'Quiz'),
         ),
         body: Center(
-          child: Text(loadFailed
+          child: Text(_c.loadFailed
               ? 'Le quiz n\'a pas pu être chargé. Réessaie dans quelques instants.'
               : 'Aucune question disponible'),
         ),
       );
     }
 
-    if (quizCompleted) {
+    if (_c.isCompleted) {
       return _buildResultScreen();
     }
 
     final desktop = isDesktop(context);
-    final question = questions[currentQuestionIndex];
+    final question = _c.currentQuestion;
 
     return Scaffold(
       body: SafeArea(
@@ -245,9 +150,9 @@ class _QuizPageState extends State<QuizPage> {
                         // Numéro de question
                         Semantics(
                           label:
-                              'Question ${currentQuestionIndex + 1} sur ${questions.length}',
+                              'Question ${_c.currentQuestionIndex + 1} sur ${_c.questions.length}',
                           child: Text(
-                            'Question ${currentQuestionIndex + 1}/${questions.length}',
+                            'Question ${_c.currentQuestionIndex + 1}/${_c.questions.length}',
                             style: TextStyle(
                               fontSize: 14,
                               color: Colors.grey[700],
@@ -293,7 +198,7 @@ class _QuizPageState extends State<QuizPage> {
                           }),
 
                         // Explication (après réponse)
-                        if (hasAnswered && question.explanation != null) ...[
+                        if (_c.hasAnswered && question.explanation != null) ...[
                           const SizedBox(height: 16),
                           Container(
                             padding: const EdgeInsets.all(16),
@@ -332,7 +237,7 @@ class _QuizPageState extends State<QuizPage> {
                 ),
 
                 // Bouton suivant
-                if (hasAnswered)
+                if (_c.hasAnswered)
                   Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: desktop ? 32 : 16,
@@ -341,7 +246,7 @@ class _QuizPageState extends State<QuizPage> {
                     child: SizedBox(
                       width: desktop ? 300 : double.infinity,
                       child: ElevatedButton(
-                        onPressed: _nextQuestion,
+                        onPressed: _c.nextQuestion,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.green,
                           foregroundColor: Colors.white,
@@ -351,9 +256,9 @@ class _QuizPageState extends State<QuizPage> {
                           ),
                         ),
                         child: Text(
-                          currentQuestionIndex < questions.length - 1
-                              ? 'Question suivante'
-                              : 'Voir les résultats',
+                          _c.isLastQuestion
+                              ? 'Voir les résultats'
+                              : 'Question suivante',
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -398,14 +303,14 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   Widget _buildProgressBar() {
-    final progress = (currentQuestionIndex + 1) / questions.length;
+    final progress = (_c.currentQuestionIndex + 1) / _c.questions.length;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         children: [
           Semantics(
             label:
-                'Progression : question ${currentQuestionIndex + 1} sur ${questions.length}',
+                'Progression : question ${_c.currentQuestionIndex + 1} sur ${_c.questions.length}',
             child: ClipRRect(
               borderRadius: BorderRadius.circular(10),
               child: LinearProgressIndicator(
@@ -426,10 +331,9 @@ class _QuizPageState extends State<QuizPage> {
   Widget _buildOptionCard(int index, String option) {
     final icon = _getOptionIcon(index);
     String semanticsLabel = option;
-    if (hasAnswered) {
-      final isCorrect =
-          index == questions[currentQuestionIndex].correctAnswerIndex;
-      final isSelected = index == selectedAnswerIndex;
+    if (_c.hasAnswered) {
+      final isCorrect = index == _c.currentQuestion.correctAnswerIndex;
+      final isSelected = index == _c.selectedAnswerIndex;
       if (isCorrect) {
         semanticsLabel += ', bonne réponse';
       } else if (isSelected) {
@@ -439,9 +343,9 @@ class _QuizPageState extends State<QuizPage> {
 
     return Semantics(
       label: semanticsLabel,
-      button: !hasAnswered,
+      button: !_c.hasAnswered,
       child: InkWell(
-        onTap: () => _selectAnswer(index),
+        onTap: () => _c.selectAnswer(index),
         borderRadius: BorderRadius.circular(12),
         child: Container(
           padding: const EdgeInsets.all(16),
@@ -506,7 +410,7 @@ class _QuizPageState extends State<QuizPage> {
 
   Widget _buildResultScreen() {
     final desktop = isDesktop(context);
-    final percentage = (score / questions.length * 100).round();
+    final percentage = (_c.score / _c.questions.length * 100).round();
     String message;
     Color messageColor;
     IconData messageIcon;
@@ -570,7 +474,7 @@ class _QuizPageState extends State<QuizPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '$score/${questions.length}',
+                    '${_c.score}/${_c.questions.length}',
                     style: const TextStyle(
                       fontSize: 48,
                       fontWeight: FontWeight.bold,
@@ -591,7 +495,7 @@ class _QuizPageState extends State<QuizPage> {
                       children: [
                         Expanded(
                           child: ElevatedButton(
-                            onPressed: _restartQuiz,
+                            onPressed: _c.restart,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.green,
                               foregroundColor: Colors.white,
@@ -636,7 +540,7 @@ class _QuizPageState extends State<QuizPage> {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: _restartQuiz,
+                        onPressed: _c.restart,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.green,
                           foregroundColor: Colors.white,

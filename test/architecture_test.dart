@@ -185,9 +185,8 @@ void main() {
     });
 
     test('11. ces écrans lisent les données par leur contrôleur seulement', () {
-      // Écrans de l'étape 5 (docs/ROADMAP.md) : y ajouter quiz quand il reçoit
-      // son contrôleur.
-      const screens = {'feed', 'user_profile'};
+      // Écrans de l'étape 5 (docs/ROADMAP.md).
+      const screens = {'feed', 'quiz', 'user_profile'};
       for (final screen in screens) {
         expect(_code.keys,
             contains('lib/pages/$screen/${screen}_controller.dart'));
