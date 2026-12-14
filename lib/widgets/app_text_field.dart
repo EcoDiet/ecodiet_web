@@ -10,14 +10,38 @@ class AppTextField extends StatelessWidget {
     required this.controller,
     required this.label,
     this.hint,
+    this.helper,
+    this.error,
+    this.prefix,
+    this.busy = false,
+    this.maxLength,
+    this.minLines,
+    this.maxLines = 1,
     this.autofocus = false,
+    this.autocorrect = true,
     this.textCapitalization = TextCapitalization.none,
   });
 
   final TextEditingController controller;
   final String label;
   final String? hint;
+
+  /// Explication sous le champ ; [error] prend sa place, en rouge.
+  final String? helper;
+  final String? error;
+
+  /// Texte fixe avant la saisie (« @ »).
+  final String? prefix;
+
+  /// Vérification en cours : un rond d'attente à droite.
+  final bool busy;
+
+  /// Limite de caractères, avec un compteur sous le champ.
+  final int? maxLength;
+  final int? minLines;
+  final int maxLines;
   final bool autofocus;
+  final bool autocorrect;
   final TextCapitalization textCapitalization;
 
   @override
@@ -33,11 +57,33 @@ class AppTextField extends StatelessWidget {
           child: TextField(
             controller: controller,
             autofocus: autofocus,
+            autocorrect: autocorrect,
+            maxLength: maxLength,
+            minLines: minLines,
+            maxLines: maxLines,
             textCapitalization: textCapitalization,
             style: AppTextStyles.body,
             decoration: InputDecoration(
               hintText: hint,
               hintStyle: AppTextStyles.body.copyWith(color: AppColors.muted),
+              prefixText: prefix,
+              prefixStyle: AppTextStyles.body,
+              suffixIcon: busy
+                  ? const Padding(
+                      padding: EdgeInsets.all(AppSpacing.m),
+                      child: SizedBox.square(
+                        dimension: AppSizes.smallIcon,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    )
+                  : null,
+              helperText: helper,
+              helperMaxLines: 4,
+              helperStyle: AppTextStyles.detail,
+              errorText: error,
+              errorMaxLines: 4,
+              errorStyle: AppTextStyles.detail.copyWith(color: AppColors.error),
+              counterStyle: AppTextStyles.detail,
               filled: true,
               fillColor: Colors.white,
               // Sur ordinateur, Material dessinerait sinon un cadre plus petit.
@@ -47,6 +93,8 @@ class AppTextField extends StatelessWidget {
                   horizontal: 14, vertical: AppSpacing.m),
               enabledBorder: AppBorders.field,
               focusedBorder: AppBorders.focusedField,
+              errorBorder: AppBorders.errorField,
+              focusedErrorBorder: AppBorders.errorField,
             ),
           ),
         ),

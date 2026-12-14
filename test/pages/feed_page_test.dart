@@ -100,6 +100,17 @@ void main() {
     expect(find.textContaining('page /login'), findsOneWidget);
   });
 
+  testWidgets('lecteurs d écran : « Fil » est un titre à lui seul',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    await _open(tester, _account());
+    for (final title in ['Fil', _suggestions]) {
+      expect(tester.getSemantics(find.bySemanticsLabel(title)),
+          isSemantics(label: title, isHeader: true));
+    }
+    handle.dispose();
+  });
+
   testWidgets('chargement : attente, sans dire que le fil est vide',
       (tester) async {
     final account = _account();

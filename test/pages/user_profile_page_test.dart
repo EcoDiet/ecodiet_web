@@ -1,4 +1,9 @@
+import 'dart:async';
+
+import 'package:eco_diet_v0/models/public_profile.dart';
 import 'package:eco_diet_v0/pages/user_profile/user_profile_page.dart';
+import 'package:eco_diet_v0/pages/user_profile/user_profile_widgets.dart';
+import 'package:eco_diet_v0/widgets/account/profile_avatar.dart';
 import 'package:eco_diet_v0/widgets/recipe/recipe_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,7 +63,7 @@ Future<void> _open(WidgetTester tester, FakeAccount account,
   await tester.pumpAndSettle();
 }
 
-/// Compteur de l'en-tête sur ordinateur : « 1 abonné ».
+/// Compteur de l'en-tête : « 1 abonné ».
 Finder _count(String text) => find.text(text, findRichText: true);
 
 void main() {
@@ -125,6 +130,76 @@ void main() {
     expect(_count('2 recettes'), findsOneWidget);
     expect(_count('2 abonnés'), findsOneWidget);
     expect(_count('1 abonnement'), findsOneWidget);
+  });
+
+  testWidgets('« Retour » : seulement s il y a une page derrière',
+      (tester) async {
+    await _open(tester, _account());
+    expect(find.text('Retour'), findsNothing);
+
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    unawaited(navigator.push(MaterialPageRoute<void>(
+        builder: (_) => const UserProfilePage(userId: 'tom'))));
+    await tester.pumpAndSettle();
+    expect(find.text('@tom'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Retour'));
+    expect(find.text('@lea'), findsOneWidget);
+  });
+
+  for (final (device, size) in [
+    ('petit téléphone', const Size(320, 568)),
+    ('tablette couchée', const Size(800, 360)),
+  ]) {
+    testWidgets('textes longs et doublés, $device : rien ne déborde',
+        (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      const pseudo = 'un_pseudo_vraiment_tres_long_30';
+      final account = _account();
+      account.members['lea']!
+          .addAll({'pseudo': pseudo, 'bio': 'Longue bio. ' * 20});
+      account.members['tom']!['pseudo'] = pseudo;
+      await _open(tester, account..recipes.clear(), size: size);
+      expect(tester.takeException(), isNull);
+
+      await tester.ensureVisible(_count('1 abonné'));
+      await tapAndSettle(tester, _count('1 abonné'));
+      expect(find.text('Abonnés'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // La fenêtre du profil public, ouverte depuis sa propre page.
+      await tester.pumpWidget(const SizedBox());
+      account.publicProfile = {
+        'user_id': _me,
+        'pseudo': pseudo,
+        'bio': 'Longue bio. ' * 20,
+      };
+      await _open(tester, account, userId: _me, size: size);
+      await tester.ensureVisible(find.text('Modifier le profil'));
+      await tapAndSettle(tester, find.text('Modifier le profil'));
+      expect(find.text('Modifier mon profil public'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('lecteurs d écran : seuls le pseudo et « Recettes » sont titres',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    await _open(tester, _account());
+    for (final title in ['@lea', 'Recettes']) {
+      expect(tester.getSemantics(find.bySemanticsLabel(title)),
+          isSemantics(label: title, isHeader: true));
+    }
+    expect(find.bySemanticsLabel('Cuisine du jardin.'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('bio : pas plus large qu une colonne de texte', (tester) async {
+    final account = _account();
+    account.members['lea']!['bio'] = 'Longue bio. ' * 20;
+    await _open(tester, account);
+    expect(tester.getSize(find.textContaining('Longue bio')).width,
+        lessThanOrEqualTo(620));
   });
 
   testWidgets('compte officiel : c est écrit', (tester) async {
@@ -250,6 +325,31 @@ void main() {
       expect(find.text('@lea'), findsOneWidget);
     });
 
+    testWidgets('longue liste : construite au fil du défilement',
+        (tester) async {
+      setScreenSize(tester, _phone);
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ProfileList(
+              emptyText: '',
+              load: Future.value([
+                for (var i = 0; i < 500; i++)
+                  PublicProfile(userId: 'm$i', pseudo: 'membre$i'),
+              ]),
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfileAvatar, skipOffstage: false).evaluate().length,
+          inInclusiveRange(5, 30));
+      await tester.fling(find.text('@membre3'), const Offset(0, -300), 2000);
+      await tester.pumpAndSettle();
+      expect(find.text('@membre0'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('abonnements : les membres suivis', (tester) async {
       await _open(tester, _account());
       await tapAndSettle(tester, _count('1 abonnement'));
@@ -261,7 +361,7 @@ void main() {
     testWidgets('sur téléphone, les compteurs ouvrent aussi leur liste',
         (tester) async {
       await _open(tester, _account(), size: _phone);
-      await tapAndSettle(tester, find.text('abonné'));
+      await tapAndSettle(tester, _count('1 abonné'));
       expect(find.text('@tom'), findsOneWidget);
     });
 

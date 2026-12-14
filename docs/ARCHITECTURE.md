@@ -135,7 +135,7 @@ Réglages : `lib/utils/app_style.dart` (`AppTextStyles`, `AppRadius`, `AppBorder
 
 | Besoin | Pièce de `lib/widgets/` |
 |---|---|
-| Bouton | `AppButton` (`primary`, `secondary`, `quiet`, `danger`, `onDark`), `AppIconButton` |
+| Bouton | `AppButton` (`primary`, `secondary`, `quiet`, `danger`, `onDark`), `AppIconButton`, `AppBackButton` (« Retour ») |
 | Carte, liste dans une carte | `AppCard`, `AppListCard` et `AppListRow` |
 | Titre d'une partie | `SectionTitle` |
 | Pastille | `AppPill` (verte, `strong`, `neutral`, `orange`, `red`) |
@@ -149,7 +149,7 @@ Réglages : `lib/utils/app_style.dart` (`AppTextStyles`, `AppRadius`, `AppBorder
 | Recette | `RecipeCard`, `CarbonBadge`, `HealthBadge`, `SeasonBadge`, `GoalFitPill` |
 | Ouvrir une page | `openRecipe` (fiche), `openUserProfile` (membre), `openPublish` (publication, pseudo demandé avant), `openLoginAfterLogout` (connexion, sans rien derrière) |
 
-- Style choisi le 12/12/2026 ; pages faites : profil, accueil, « Voir tout », fiche recette, dossiers et favoris, quiz, fil.
+- Style choisi le 12/12/2026 ; pages faites : profil, accueil, « Voir tout », fiche recette, dossiers et favoris, quiz, fil, profil d'un membre.
 - Une page refaite ou nouvelle prend ces pièces et ces réglages, jamais de taille de texte, de couleur ni d'arrondi écrits à la main. Il manque une pièce : la créer dans `lib/widgets/`, avec son test.
 - Une seule version d'une pièce pour téléphone et ordinateur ; elle s'adapte à la largeur reçue (`LayoutBuilder`).
 - Les pages pas encore refaites gardent leur style : ne pas les convertir au passage, ni toucher au thème (`lib/app/app_theme.dart`), sans accord.

@@ -86,6 +86,12 @@ abstract final class AppBorders {
     borderRadius: AppRadius.field,
     borderSide: BorderSide(color: AppColors.green, width: 2),
   );
+
+  /// Champ dont la saisie est refusée.
+  static const errorField = OutlineInputBorder(
+    borderRadius: AppRadius.field,
+    borderSide: BorderSide(color: AppColors.error, width: 2),
+  );
 }
 
 /// Espaces entre les éléments et marges intérieures.

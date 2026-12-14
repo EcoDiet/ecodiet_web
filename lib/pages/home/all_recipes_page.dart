@@ -16,27 +16,15 @@ class AllRecipesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final desktop = isDesktop(context);
-    final side = desktop ? AppSpacing.xxl : AppSpacing.l;
-    void back() => Navigator.pop(context);
+    final side = isDesktop(context) ? AppSpacing.xxl : AppSpacing.l;
     return Scaffold(
       backgroundColor: AppColors.beige,
       appBar: AppBar(
         backgroundColor: AppColors.beige,
         scrolledUnderElevation: 0,
-        leadingWidth: desktop ? 136 : 56,
+        leadingWidth: AppBackButton.leadingWidth(context),
         leading: Center(
-          child: desktop
-              ? AppButton.quiet(
-                  label: 'Retour',
-                  icon: Icons.arrow_back_rounded,
-                  onPressed: back)
-              : AppIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: 'Retour',
-                  color: AppColors.green,
-                  onPressed: back),
-        ),
+            child: AppBackButton(onPressed: () => Navigator.pop(context))),
         title: Text(title, style: AppTextStyles.largeTitle),
       ),
       body: RecipeGrid(

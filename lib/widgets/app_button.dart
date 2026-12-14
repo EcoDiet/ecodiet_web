@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../utils/app_colors.dart';
 import '../utils/app_style.dart';
+import '../utils/responsive.dart';
 
 enum _ButtonKind { primary, secondary, quiet, danger, onDark }
 
@@ -161,5 +162,31 @@ class AppIconButton extends StatelessWidget {
             )
           : Icon(icon),
     );
+  }
+}
+
+/// « Retour » en haut d'une page : avec son texte sur ordinateur, réduit à la
+/// flèche sur téléphone.
+class AppBackButton extends StatelessWidget {
+  const AppBackButton({super.key, required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  /// Place à lui laisser dans une `AppBar`.
+  static double leadingWidth(BuildContext context) =>
+      isDesktop(context) ? 136 : 56;
+
+  @override
+  Widget build(BuildContext context) {
+    return isDesktop(context)
+        ? AppButton.quiet(
+            label: 'Retour',
+            icon: Icons.arrow_back_rounded,
+            onPressed: onPressed)
+        : AppIconButton(
+            icon: Icons.arrow_back_rounded,
+            tooltip: 'Retour',
+            color: AppColors.green,
+            onPressed: onPressed);
   }
 }

@@ -427,6 +427,46 @@ void main() {
     expect(find.text('Carte 0'), findsNothing);
   });
 
+  testWidgets('AppBackButton : texte sur ordinateur, flèche sur téléphone',
+      (tester) async {
+    var back = 0;
+    await _pump(tester, AppBackButton(onPressed: () => back++), width: 1200);
+    await tester.tap(find.text('Retour'));
+    await _pump(tester, AppBackButton(onPressed: () => back++));
+    expect(find.text('Retour'), findsNothing);
+    await tester.tap(find.byTooltip('Retour'));
+    expect(back, 2);
+  });
+
+  testWidgets('AppTextField : aide, erreur à sa place, limite et attente',
+      (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    Widget field({String? error, bool busy = false}) => AppTextField(
+        controller: controller,
+        label: 'Pseudo',
+        prefix: '@',
+        helper: 'Visible par tous',
+        error: error,
+        busy: busy,
+        maxLength: 5);
+    await _pump(tester, field());
+    expect(find.text('Visible par tous'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await tester.enterText(find.byType(TextField), 'camille');
+    expect(controller.text, 'camil');
+    await tester.pump();
+    expect(find.text('5/5'), findsOneWidget);
+
+    // Sans attendre la fin : le rond tourne toujours.
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(body: field(error: 'Déjà pris', busy: true))));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Déjà pris'), findsOneWidget);
+    expect(find.text('Visible par tous'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  });
+
   testWidgets('AppTextField : libellé visible et lu avec le champ',
       (tester) async {
     final controller = TextEditingController();

@@ -10,9 +10,12 @@ import '../../services/ecodiet_api.dart';
 import '../../services/social_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_log.dart';
+import '../../utils/app_style.dart';
+import '../app_button.dart';
+import '../app_dialog.dart';
+import '../app_message.dart';
+import '../app_text_field.dart';
 import 'profile_avatar.dart';
-
-const _green = AppColors.green;
 
 /// Vérifie que la personne connectée a un profil public ; sinon propose de
 /// le créer, avec [reason] en tête. Vrai si elle en a un à la fin.
@@ -23,10 +26,7 @@ Future<bool> ensurePublicProfile(BuildContext context,
   try {
     if (await social.myProfile() != null) return true;
   } on SocialException catch (e) {
-    if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.message)));
-    }
+    if (context.mounted) showAppMessage(context, e.message);
     return false;
   }
   if (!context.mounted) return false;
@@ -185,106 +185,76 @@ class _PublicProfileEditorState extends State<_PublicProfileEditor> {
   Widget build(BuildContext context) {
     final hasPhoto =
         _newPhoto != null || (!_removePhoto && widget.current?.photo != null);
-    return AlertDialog(
-      title: Text(widget.current == null
+    return AppDialog(
+      title: widget.current == null
           ? 'Créer mon profil public'
-          : 'Modifier mon profil public'),
-      content: SizedBox(
-        width: 420,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+          : 'Modifier mon profil public',
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.intro case final intro?) ...[
+            Text(intro, style: AppTextStyles.body),
+            const SizedBox(height: AppSpacing.l),
+          ],
+          Center(child: _avatar()),
+          const SizedBox(height: AppSpacing.s),
+          Wrap(
+            alignment: WrapAlignment.center,
             children: [
-              if (widget.intro != null) ...[
-                Text(widget.intro!,
-                    style: TextStyle(color: Colors.grey[800], height: 1.4)),
-                const SizedBox(height: 16),
-              ],
-              Center(child: _avatar()),
-              const SizedBox(height: 8),
-              Center(
-                child: Wrap(
-                  spacing: 8,
-                  children: [
-                    TextButton.icon(
-                      onPressed: _saving ? null : _pickPhoto,
-                      icon: const Icon(Icons.photo_camera_outlined, size: 18),
-                      label: Text(
-                          hasPhoto ? 'Changer la photo' : 'Ajouter une photo'),
-                    ),
-                    if (hasPhoto)
-                      TextButton(
-                        onPressed: _saving
-                            ? null
-                            : () => setState(() {
-                                  _newPhoto = null;
-                                  _removePhoto = true;
-                                }),
-                        child: const Text('Retirer'),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _pseudo,
-                maxLength: 30,
-                autocorrect: false,
-                decoration: InputDecoration(
-                  labelText: 'Pseudo',
-                  prefixText: '@',
-                  helperText:
-                      'Visible par tous : lettres sans accent, chiffres, point et tiret bas.',
-                  helperMaxLines: 2,
-                  errorText: _pseudoMessage,
-                  errorMaxLines: 2,
-                  suffixIcon: _checking
-                      ? const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2)),
-                        )
-                      : null,
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _bio,
-                maxLength: maxBioLength,
-                maxLines: 3,
-                minLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'Bio (facultatif)',
-                  hintText: 'Ce que tu aimes cuisiner, ta région…',
-                ),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 8),
-                Text(_error!, style: const TextStyle(color: AppColors.error)),
-              ],
+              AppButton.quiet(
+                  label: hasPhoto ? 'Changer la photo' : 'Ajouter une photo',
+                  icon: Icons.photo_camera_outlined,
+                  onPressed: _saving ? null : _pickPhoto),
+              if (hasPhoto)
+                AppButton.quiet(
+                    label: 'Retirer',
+                    onPressed: _saving
+                        ? null
+                        : () => setState(() {
+                              _newPhoto = null;
+                              _removePhoto = true;
+                            })),
             ],
           ),
-        ),
+          const SizedBox(height: AppSpacing.m),
+          AppTextField(
+            controller: _pseudo,
+            label: 'Pseudo',
+            prefix: '@',
+            maxLength: 30,
+            autocorrect: false,
+            helper: 'Visible par tous : lettres sans accent, chiffres, point '
+                'et tiret bas.',
+            error: _pseudoMessage,
+            busy: _checking,
+          ),
+          const SizedBox(height: AppSpacing.m),
+          AppTextField(
+            controller: _bio,
+            label: 'Bio (facultatif)',
+            hint: 'Ce que tu aimes cuisiner, ta région…',
+            maxLength: maxBioLength,
+            minLines: 2,
+            maxLines: 3,
+          ),
+          if (_error case final error?) ...[
+            const SizedBox(height: AppSpacing.m),
+            Semantics(
+              liveRegion: true,
+              child: Text(error,
+                  style: AppTextStyles.detail.copyWith(color: AppColors.error)),
+            ),
+          ],
+        ],
       ),
       actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.pop(context, false),
-          child: const Text('Annuler'),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: _green),
-          onPressed: _saving ? null : _save,
-          child: _saving
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                      strokeWidth: 2, color: Colors.white))
-              : const Text('Enregistrer'),
-        ),
+        AppButton.quiet(
+            label: 'Annuler',
+            onPressed: _saving ? null : () => Navigator.pop(context, false)),
+        AppButton.primary(
+            label: _saving ? 'Enregistrement…' : 'Enregistrer',
+            onPressed: _saving ? null : _save),
       ],
     );
   }

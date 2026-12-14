@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../models/recipe_display.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
-import '../../utils/responsive.dart';
 import '../../utils/text_labels.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
@@ -39,17 +38,7 @@ class FolderHeader extends StatelessWidget {
     return Row(
       children: [
         if (onBack case final onBack?) ...[
-          if (isDesktop(context))
-            AppButton.quiet(
-                label: 'Retour',
-                icon: Icons.arrow_back_rounded,
-                onPressed: onBack)
-          else
-            AppIconButton(
-                icon: Icons.arrow_back_rounded,
-                tooltip: 'Retour',
-                color: AppColors.green,
-                onPressed: onBack),
+          AppBackButton(onPressed: onBack),
           const SizedBox(width: AppSpacing.s),
         ],
         Icon(isFavorites ? Icons.favorite_rounded : Icons.folder_rounded,
