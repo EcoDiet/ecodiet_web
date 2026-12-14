@@ -65,14 +65,12 @@ class QuizQuestion {
 
 /// Modèle représentant une option de réponse
 class QuizOption {
-  final int? optionId;
   final int questionId;
   final String optionText;
   final bool isCorrect;
   final int orderIndex;
 
   QuizOption({
-    this.optionId,
     required this.questionId,
     required this.optionText,
     this.isCorrect = false,
@@ -82,7 +80,6 @@ class QuizOption {
   factory QuizOption.fromMap(Map<String, dynamic> map) {
     final rawIsCorrect = map['is_correct'];
     return QuizOption(
-      optionId: map['option_id'] as int?,
       questionId: map['question_id'] as int,
       optionText: map['option_text'] as String,
       isCorrect: rawIsCorrect == true || rawIsCorrect == 1,

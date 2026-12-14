@@ -20,12 +20,6 @@ class AppTextField extends StatelessWidget {
   final bool autofocus;
   final TextCapitalization textCapitalization;
 
-  static OutlineInputBorder _border(Color color, double width) =>
-      OutlineInputBorder(
-        borderRadius: AppRadius.field,
-        borderSide: BorderSide(color: color, width: width),
-      );
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -51,8 +45,8 @@ class AppTextField extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: AppSizes.field),
               contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14, vertical: AppSpacing.m),
-              enabledBorder: _border(AppColors.fieldBorder, 1),
-              focusedBorder: _border(AppColors.green, 2),
+              enabledBorder: AppBorders.field,
+              focusedBorder: AppBorders.focusedField,
             ),
           ),
         ),

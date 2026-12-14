@@ -59,6 +59,20 @@ class EcoDietApi extends _ApiCore
   }
 }
 
+/// Lecture des préférences pour un écran qui s'affiche aussi sans elles.
+extension ReadPreferences on EcoDietApi {
+  /// `null` si elles sont illisibles, à ne pas confondre avec « aucune
+  /// allergie » : l'écran doit le dire.
+  Future<UserPreferences?> readPreferencesOrNull() async {
+    try {
+      return await getUserPreferences();
+    } catch (error, stack) {
+      appLog.w('Préférences illisibles', error: error, stackTrace: stack);
+      return null;
+    }
+  }
+}
+
 /// État partagé par les parties de [EcoDietApi] (configuration, compte
 /// connecté, caches). Chaque domaine est dans `api/`.
 abstract class _ApiCore {

@@ -7,7 +7,7 @@ import '../utils/text_labels.dart';
 import 'recipe.dart';
 
 /// Recette telle qu'affichée par les cartes. Qu'elle soit en favori se lit
-/// dans [FavoritesService], la seule source.
+/// dans `FavoritesService`, la seule source.
 class RecipeDisplayModel {
   final String id;
   final String title;

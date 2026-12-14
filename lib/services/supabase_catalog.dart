@@ -12,7 +12,7 @@ const supabaseMaxRows = 1000;
 /// Lecture du catalogue de recettes dans Supabase, par son API REST publique.
 ///
 /// Le catalogue est public : la clé publique (`anon` ou `publishable`) suffit,
-/// sans connexion. [EcoDietApi] convertit les lignes des deux vues
+/// sans connexion. `EcoDietApi` convertit les lignes des deux vues
 /// (`v_recette_preview`, `v_recette_complete`) en modèles de l'app.
 class SupabaseCatalog {
   SupabaseCatalog({

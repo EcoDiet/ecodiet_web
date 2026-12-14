@@ -25,12 +25,6 @@ class AppMessageField extends StatelessWidget {
   final int? maxLength;
   final bool busy;
 
-  static OutlineInputBorder _border(Color color, double width) =>
-      OutlineInputBorder(
-        borderRadius: AppRadius.field,
-        borderSide: BorderSide(color: color, width: width),
-      );
-
   @override
   Widget build(BuildContext context) {
     return TextField(
@@ -50,8 +44,8 @@ class AppMessageField extends StatelessWidget {
         visualDensity: VisualDensity.standard,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: AppSpacing.m),
-        enabledBorder: _border(AppColors.fieldBorder, 1),
-        focusedBorder: _border(AppColors.green, 2),
+        enabledBorder: AppBorders.field,
+        focusedBorder: AppBorders.focusedField,
         suffixIcon: ValueListenableBuilder(
           valueListenable: controller,
           builder: (context, value, _) => AppIconButton(

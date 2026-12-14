@@ -1,11 +1,11 @@
-import 'package:flutter/painting.dart';
+import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-// Réglages du style « Doux », à un seul endroit : textes, arrondis, espaces,
-// tailles et ombre. Les couleurs sont dans `app_colors.dart`, les pièces qui
-// les appliquent (bouton, carte, ligne…) dans `lib/widgets/`.
+// Réglages du style « Doux », à un seul endroit : textes, arrondis, contours,
+// espaces, tailles et ombre. Les couleurs sont dans `app_colors.dart`, les
+// pièces qui les appliquent (bouton, carte, ligne…) dans `lib/widgets/`.
 
 /// Les textes de l'app : titres en Montserrat, le reste en Inter.
 ///
@@ -72,6 +72,20 @@ abstract final class AppRadius {
 
   /// Bord d'un panneau qui s'ouvre sur la page (filtres).
   static const sheet = Radius.circular(24);
+}
+
+/// Contours des champs de saisie.
+abstract final class AppBorders {
+  static const field = OutlineInputBorder(
+    borderRadius: AppRadius.field,
+    borderSide: BorderSide(color: AppColors.fieldBorder),
+  );
+
+  /// Champ en cours de saisie.
+  static const focusedField = OutlineInputBorder(
+    borderRadius: AppRadius.field,
+    borderSide: BorderSide(color: AppColors.green, width: 2),
+  );
 }
 
 /// Espaces entre les éléments et marges intérieures.

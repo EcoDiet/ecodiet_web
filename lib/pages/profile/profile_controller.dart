@@ -51,7 +51,7 @@ String allergyCodesLabel(Iterable<String> codes) => [
 /// Ligne affichée dans « Mes préférences ».
 typedef PreferenceRow = ({String label, String value});
 
-/// Saisie de la boîte « Modifier le profil ». [preferencesKnown] : faux si
+/// Saisie de la boîte « Modifier le profil ». `preferencesKnown` : faux si
 /// régime et allergies n'ont pas pu être lus ; ils sont alors vides faute de
 /// mieux, et ne doivent être ni proposés ni enregistrés.
 typedef ProfileEdit = ({
@@ -151,7 +151,8 @@ class ProfileController extends ChangeNotifier {
   Future<void> load() async {
     try {
       final folders = await _api.getFolders();
-      final preferences = await _readPreferences();
+      // Illisibles : le reste du profil s'affiche.
+      final preferences = await _api.readPreferencesOrNull();
       final favorites = await _api.getFavorites();
       _folders = folders;
       _preferences = preferences;
@@ -168,16 +169,6 @@ class ProfileController extends ChangeNotifier {
       _notify();
     } catch (error, stack) {
       appLog.w('Profil de goûts illisible', error: error, stackTrace: stack);
-    }
-  }
-
-  /// `null` si elles sont illisibles : le reste du profil s'affiche.
-  Future<UserPreferences?> _readPreferences() async {
-    try {
-      return await _api.getUserPreferences();
-    } catch (error, stack) {
-      appLog.w('Préférences illisibles', error: error, stackTrace: stack);
-      return null;
     }
   }
 

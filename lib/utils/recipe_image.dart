@@ -1,7 +1,7 @@
 const String kMarmitonImageBaseUrl = 'https://assets.afcdn.com/recipe/';
 
 /// Adresse de base des photos de recettes : le bucket `recettes` de Supabase
-/// (voir [EcoDietApi.configureSupabase]) ; vide sans Supabase.
+/// (voir `EcoDietApi.configureSupabase`) ; vide sans Supabase.
 String recipeImageBaseUrl = '';
 
 /// Retourne l'URL complète d'une image recette à partir du nom de fichier stocké en BDD.

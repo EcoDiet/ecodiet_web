@@ -21,12 +21,6 @@ class AppSearchField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final VoidCallback? onClear;
 
-  static OutlineInputBorder _border(Color color, double width) =>
-      OutlineInputBorder(
-        borderRadius: AppRadius.field,
-        borderSide: BorderSide(color: color, width: width),
-      );
-
   @override
   Widget build(BuildContext context) {
     return TextField(
@@ -56,8 +50,8 @@ class AppSearchField extends StatelessWidget {
         isDense: true,
         constraints: const BoxConstraints(minHeight: AppSizes.field),
         contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
-        enabledBorder: _border(AppColors.fieldBorder, 1),
-        focusedBorder: _border(AppColors.green, 2),
+        enabledBorder: AppBorders.field,
+        focusedBorder: AppBorders.focusedField,
       ),
     );
   }

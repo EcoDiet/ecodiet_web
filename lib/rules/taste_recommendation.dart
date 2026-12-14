@@ -22,9 +22,8 @@ class IngredientPreference {
   /// Part (0–1) des recettes rejetées qui contiennent l'ingrédient.
   final double dislikedShare;
 
-  /// Nombre de recettes aimées / rejetées qui le contiennent.
+  /// Nombre de recettes aimées qui le contiennent.
   final int likedCount;
-  final int dislikedCount;
 
   const IngredientPreference({
     required this.key,
@@ -32,7 +31,6 @@ class IngredientPreference {
     required this.likedShare,
     required this.dislikedShare,
     required this.likedCount,
-    required this.dislikedCount,
   });
 
   /// Affinité nette dans [−1, 1] : aimé moins rejeté.
@@ -85,7 +83,6 @@ List<IngredientPreference> ingredientPreferences(
         dislikedShare:
             dislikedTotal == 0 ? 0 : (disliked[key] ?? 0) / dislikedTotal,
         likedCount: likedCount[key] ?? 0,
-        dislikedCount: disliked[key] ?? 0,
       ),
   ];
   prefs.sort((a, b) {

@@ -131,7 +131,7 @@ Idée absente du tableau : chercher d'abord le mot déjà employé dans `lib/`, 
 
 ## Pièces communes et style « Doux »
 
-Réglages : `lib/utils/app_style.dart` (`AppTextStyles`, `AppRadius`, `AppSpacing`, `AppSizes`, `AppShadows`) et `lib/utils/app_colors.dart`. Tests : `test/widgets/`, dont `common_widgets_test.dart` pour les pièces `App…`.
+Réglages : `lib/utils/app_style.dart` (`AppTextStyles`, `AppRadius`, `AppBorders`, `AppSpacing`, `AppSizes`, `AppShadows`) et `lib/utils/app_colors.dart`. Tests : `test/widgets/`, dont `common_widgets_test.dart` pour les pièces `App…`.
 
 | Besoin | Pièce de `lib/widgets/` |
 |---|---|

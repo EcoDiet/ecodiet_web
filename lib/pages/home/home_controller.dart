@@ -272,7 +272,8 @@ class HomeController extends ChangeNotifier {
         _api.getFavoriteIds(),
         _api.getAllIngredients(),
         if (!cached) _api.getAllQuizzes(),
-        if (!cached) _readPreferences(),
+        // Illisibles : le catalogue s'affiche quand même.
+        if (!cached) _api.readPreferencesOrNull(),
       ]);
       _tasteProfile = await tasteFuture;
 
@@ -310,16 +311,6 @@ class HomeController extends ChangeNotifier {
   String? get _cacheOwner {
     final user = _api.currentUser;
     return user == null ? null : (user.userId ?? user.email);
-  }
-
-  /// `null` si elles sont illisibles : le catalogue s'affiche quand même.
-  Future<UserPreferences?> _readPreferences() async {
-    try {
-      return await _api.getUserPreferences();
-    } catch (error, stack) {
-      appLog.w('Préférences illisibles', error: error, stackTrace: stack);
-      return null;
-    }
   }
 
   Future<TasteProfile?> _loadTasteProfile() async {

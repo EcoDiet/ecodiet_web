@@ -210,8 +210,8 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
                         spacing: 6,
                         runSpacing: 6,
                         children: allergens
-                            .map((a) => _Tag(a, const Color(0xFFFCE8E6),
-                                const Color(0xFF8C2A1E),
+                            .map((a) => _Tag(
+                                a, AppColors.redTint, AppColors.redText,
                                 icon: Icons.warning_amber_rounded))
                             .toList(),
                       ),
