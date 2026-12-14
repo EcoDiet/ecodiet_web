@@ -6,6 +6,7 @@ import 'package:eco_diet_v0/pages/recipe_infos/recipe_infos_widgets.dart';
 import 'package:eco_diet_v0/pages/taste/swipe_card.dart';
 import 'package:eco_diet_v0/pages/taste/swipe_recipe_details.dart';
 import 'package:eco_diet_v0/utils/app_colors.dart';
+import 'package:eco_diet_v0/utils/app_style.dart';
 import 'package:eco_diet_v0/widgets/cover_network_image.dart';
 import 'package:eco_diet_v0/widgets/recipe/recipe_card.dart';
 import 'package:eco_diet_v0/widgets/recipe/recipe_photo.dart';
@@ -108,16 +109,16 @@ void main() {
     (
       'dossier sur ordinateur',
       const Size(558, 159),
-      28,
-      const Rect.fromLTWH(0, 0, 90, 159),
-      (r) => DesktopFolderCard(recipe: r, onRemove: () {}),
+      32,
+      const Rect.fromLTWH(0, 0, 104, 159),
+      (r) => FolderRecipeCard(recipe: r, onRemove: () {}),
     ),
     (
       'dossier sur téléphone',
       const Size(360, 90),
       32,
-      const Rect.fromLTWH(0, 0, 100, 90),
-      (r) => MobileFolderCard(recipe: r),
+      const Rect.fromLTWH(0, 0, 104, 90),
+      (r) => FolderRecipeCard(recipe: r),
     ),
     (
       'fil',
@@ -139,17 +140,15 @@ void main() {
     }
   }
 
-  testWidgets('dossier sur ordinateur : coins arrondis à gauche seulement',
+  testWidgets('dossier : la carte arrondit les coins de la photo',
       (tester) async {
-    await show(
-        tester,
-        DesktopFolderCard(
-            recipe: recipe('https://x.test/a.jpg'), onRemove: () {}),
-        const Size(558, 159));
-    final clip = tester.widget<ClipRRect>(find.ancestor(
-        of: find.byType(RecipePhoto), matching: find.byType(ClipRRect)));
-    expect(clip.borderRadius,
-        const BorderRadius.horizontal(left: Radius.circular(12)));
+    await show(tester, FolderRecipeCard(recipe: recipe('https://x.test/a.jpg')),
+        const Size(360, 90));
+    final card = tester.widget<Material>(find
+        .ancestor(of: find.byType(RecipePhoto), matching: find.byType(Material))
+        .first);
+    expect((card.borderRadius, card.clipBehavior),
+        (AppRadius.card, Clip.antiAlias));
   });
 
   for (final (name, leafSize, child) in <(String, double, Widget)>[

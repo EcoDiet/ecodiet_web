@@ -482,6 +482,34 @@ void main() {
     });
   }
 
+  testWidgets('showAppMessage : un bouton dans le message', (tester) async {
+    var undone = 0;
+    await _pump(
+        tester,
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showAppMessage(context, 'Recette retirée.',
+                actionLabel: 'Annuler', onAction: () => undone++),
+            child: const Text('montrer'),
+          ),
+        ));
+    await tester.tap(find.text('montrer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(undone, 1);
+    expect(find.text('Recette retirée.'), findsNothing);
+
+    // Sans réponse, le message part seul au bout de quelques secondes.
+    await tester.tap(find.text('montrer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recette retirée.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Recette retirée.'), findsNothing);
+    expect(undone, 1);
+  });
+
   test('textes lisibles : contraste de 4,5 au moins', () {
     double contrast(Color a, Color b) {
       final l = [a.computeLuminance(), b.computeLuminance()]..sort();
@@ -492,6 +520,7 @@ void main() {
       (Colors.white, AppColors.green),
       (Colors.white, AppColors.error),
       (Colors.white, AppColors.text),
+      (AppColors.paleGreen, AppColors.text),
       (AppColors.green, Colors.white),
       (AppColors.green, AppColors.beige),
       (AppColors.error, Colors.white),

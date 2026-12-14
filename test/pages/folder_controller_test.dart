@@ -23,9 +23,10 @@ class _FakeApi implements EcoDietApi {
   @override
   bool get isLoggedIn => true;
 
-  _FakeApi({this.failLoad = false});
+  _FakeApi({this.failLoad = false, this.longTitles = false});
 
   final bool failLoad;
+  final bool longTitles;
   final List<String> calls = [];
 
   /// Faux si le serveur refuse les envois.
@@ -44,7 +45,7 @@ class _FakeApi implements EcoDietApi {
   @override
   Future<List<RecipePreview>> getRecipesInFolder(int folderId) async {
     calls.add('folder $folderId');
-    return [_r('d1')];
+    return [_r(longTitles ? 'au nom vraiment interminable' : 'd1')];
   }
 
   @override
@@ -231,9 +232,124 @@ void main() {
       expect(api.calls, ['favorites', 'unfav f1', 'fav f1']);
     });
 
+    testWidgets('mobile : deux balayages, « Annuler » remet le dernier',
+        (tester) async {
+      final api = await pump(tester, const Size(400, 860), back: false);
+      for (final title in ['Recette f1', 'Recette f2']) {
+        await tester.drag(find.text(title), const Offset(-500, 0));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Aucune recette'), findsOneWidget);
+
+      await tester.tap(find.text('Annuler'));
+      await tester.pumpAndSettle();
+      expect(find.text('Recette f2'), findsOneWidget);
+      expect(find.text('Recette f1'), findsNothing);
+      expect(api.calls.last, 'fav f2');
+    });
+
+    testWidgets('mobile : deux balayages refusés, le refus reste affiché',
+        (tester) async {
+      final api = await pump(tester, const Size(400, 860), back: false);
+      api.saves = false;
+      for (final title in ['Recette f1', 'Recette f2']) {
+        await tester.drag(find.text(title), const Offset(-500, 0));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('2 recettes'), findsOneWidget);
+      expect(find.text(notSavedMessage), findsOneWidget);
+      expect(find.textContaining('retiré'), findsNothing);
+    });
+
     testWidgets('dossier vide : message dédié', (tester) async {
       await pump(tester, const Size(400, 860), id: 'abc');
       expect(find.text('Dossier vide'), findsOneWidget);
+      expect(find.text('Aucune recette'), findsOneWidget);
     });
+
+    testWidgets('retour : seulement dans un dossier, pas sur l onglet Favoris',
+        (tester) async {
+      await pump(tester, const Size(400, 860), id: '7');
+      expect(find.byTooltip('Retour'), findsOneWidget);
+      await pump(tester, const Size(1400, 900), id: '7');
+      expect(find.text('Retour'), findsOneWidget);
+    });
+
+    testWidgets('onglet Favoris : pas de retour', (tester) async {
+      await pump(tester, const Size(400, 860), back: false);
+      expect(find.byTooltip('Retour'), findsNothing);
+    });
+
+    testWidgets('pendant le chargement : pas encore de nombre de recettes',
+        (tester) async {
+      setScreenSize(tester, const Size(400, 860));
+      await tester.pumpWidget(MaterialApp(
+        home: FolderPage(
+          label: 'Favoris',
+          controller:
+              FolderController(folderId: favoritesFolderId, api: _FakeApi()),
+        ),
+      ));
+      expect(find.text('Favoris'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.textContaining('recette'), findsNothing);
+      await tester.pumpAndSettle();
+      expect(find.text('2 recettes'), findsOneWidget);
+    });
+
+    for (final (device, size) in [
+      ('téléphone', const Size(400, 860)),
+      ('ordinateur', const Size(1400, 900)),
+    ]) {
+      testWidgets('retrait refusé, $device : la recette revient, on le dit',
+          (tester) async {
+        final api = await pump(tester, size);
+        api.saves = false;
+        if (size.width < 768) {
+          await tester.drag(find.text('Recette f1'), const Offset(-500, 0));
+        } else {
+          await tester.tap(find.byTooltip('Retirer de la liste').first);
+        }
+        await tester.pumpAndSettle();
+        expect(find.text('Recette f1'), findsOneWidget);
+        expect(find.text('2 recettes'), findsOneWidget);
+        expect(find.text(notSavedMessage), findsOneWidget);
+        expect(find.textContaining('retiré'), findsNothing);
+      });
+    }
+
+    testWidgets('carte : annoncée avec sa durée et son type', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester, const Size(400, 860));
+      expect(find.text('1h 30min · Dessert'), findsOneWidget);
+      expect(find.bySemanticsLabel('Recette : Recette f2, 1h 30min · Dessert'),
+          findsOneWidget);
+      handle.dispose();
+    });
+
+    for (final (device, size) in [
+      ('petit téléphone', const Size(320, 640)),
+      ('tablette', const Size(768, 1024)),
+    ]) {
+      testWidgets('noms longs et texte doublé, $device : rien ne déborde',
+          (tester) async {
+        setScreenSize(tester, size);
+        await tester.pumpWidget(MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: FolderPage(
+            label: 'Les recettes préférées de toute la famille en hiver',
+            controller: FolderController(
+                folderId: '7', api: _FakeApi(longTitles: true)),
+          ),
+        ));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('interminable'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }

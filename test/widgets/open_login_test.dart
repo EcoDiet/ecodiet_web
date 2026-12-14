@@ -1,5 +1,6 @@
 import 'package:eco_diet_v0/utils/current_tab.dart';
 import 'package:eco_diet_v0/widgets/account/open_login.dart';
+import 'package:eco_diet_v0/widgets/app_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,5 +32,24 @@ void main() {
     expect(find.text('recette', skipOffstage: false), findsNothing);
     expect(find.text('accueil', skipOffstage: false), findsNothing);
     expect(currentTab.value, AppTab.home.index);
+  });
+
+  // Sinon « Annuler » agirait sur le compte de la personne suivante.
+  testWidgets('après la déconnexion : le message en cours disparaît',
+      (tester) async {
+    addTearDown(() => currentTab.value = AppTab.home.index);
+    await tester.pumpWidget(MaterialApp(
+      home: const Scaffold(body: Text('accueil')),
+      routes: {'/login': (_) => const Scaffold(body: Text('connexion'))},
+    ));
+    showAppMessage(tester.element(find.text('accueil')), 'Recette retirée.',
+        actionLabel: 'Annuler', onAction: () {});
+    await tester.pumpAndSettle();
+    expect(find.text('Annuler'), findsOneWidget);
+
+    openLoginAfterLogout(tester.state<NavigatorState>(find.byType(Navigator)));
+    await tester.pumpAndSettle();
+    expect(find.text('connexion'), findsOneWidget);
+    expect(find.text('Annuler'), findsNothing);
   });
 }

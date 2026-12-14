@@ -10,7 +10,7 @@ import '../../utils/text_labels.dart' show countLabel;
 /// Identifiant de route du dossier virtuel « Favoris ».
 const favoritesFolderId = 'favorites';
 
-/// « Aucune recette », « 1 recette », « 2 recettes » (hero mobile).
+/// « Aucune recette », « 1 recette », « 2 recettes ».
 String recipeCountLong(int count) =>
     count == 0 ? 'Aucune recette' : countLabel(count, 'recette');
 

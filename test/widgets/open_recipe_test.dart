@@ -21,9 +21,9 @@ void main() {
     ('recette du fil', FeedPost(recipe: recipe, onToggleFavorite: () {})),
     (
       'recette d un dossier, ordinateur',
-      DesktopFolderCard(recipe: recipe, onRemove: () {})
+      FolderRecipeCard(recipe: recipe, onRemove: () {})
     ),
-    ('recette d un dossier, téléphone', MobileFolderCard(recipe: recipe)),
+    ('recette d un dossier, téléphone', FolderRecipeCard(recipe: recipe)),
   ]) {
     testWidgets('$name : ouvre la fiche, avec le type de plat', (tester) async {
       Object? received;
