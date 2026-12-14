@@ -3,6 +3,10 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../utils/app_colors.dart';
 import '../../utils/app_log.dart';
+import '../../utils/app_style.dart';
+import '../../widgets/app_list_card.dart';
+import '../../widgets/app_message.dart';
+import '../../widgets/app_text_field.dart';
 import 'ingredient_row.dart';
 import 'live_scores_card.dart';
 import 'publish_footer.dart';
@@ -70,9 +74,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
   Future<void> _publish() async {
     final recipe = await _c.publish();
     if (recipe == null || !mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Recette publiée !')),
-    );
+    showAppMessage(context, 'Recette publiée\u00a0!');
     Navigator.pushReplacementNamed(context, '/recipe',
         arguments: {'id': recipe.id});
   }
@@ -84,7 +86,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
       body: SafeArea(
         child: LayoutBuilder(builder: (context, constraints) {
           final wide = constraints.maxWidth >= _twoColumnsWidth;
-          final hPad = wide ? 24.0 : 16.0;
+          final hPad = wide ? AppSpacing.xl : AppSpacing.l;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -121,22 +123,26 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
         children: [
           SizedBox(
             width: 340,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _preview(),
-                  const SizedBox(height: 12),
-                  _scores(),
-                ],
+            // Au clavier, toute la colonne avant le formulaire, même si le
+            // bouton de la photo est plus bas que le titre.
+            child: FocusTraversalGroup(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _preview(),
+                    const SizedBox(height: AppSpacing.m),
+                    _scores(),
+                  ],
+                ),
               ),
             ),
           ),
-          const SizedBox(width: 20),
+          const SizedBox(width: AppSpacing.xl),
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: 24),
+              padding: const EdgeInsets.only(bottom: AppSpacing.xl),
               child: _form(scoresInside: false),
             ),
           ),
@@ -148,10 +154,10 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
   /// Téléphone : tout se suit, les scores juste sous les ingrédients.
   Widget _oneColumn(double hPad) {
     return ListView(
-      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 24),
+      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, AppSpacing.xl),
       children: [
         _preview(),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.m),
         _form(scoresInside: true),
       ],
     );
@@ -179,33 +185,47 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
   }
 
   Widget _form({required bool scoresInside}) {
-    return PublishFormCard(sections: [
+    final sections = [
       _titleFields(),
       _typeFields(),
       [
         ..._ingredientFields(),
         if (scoresInside) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.s),
           _scores(embedded: true),
         ],
       ],
       _stepFields(),
       _tagFields(),
+    ];
+    return AppListCard(children: [
+      for (final section in sections)
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.l),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: section,
+          ),
+        ),
     ]);
   }
 
   List<Widget> _titleFields() => [
         const PublishFieldLabel('Titre'),
-        TextField(
-          controller: _c.titleField,
-          textAlignVertical: TextAlignVertical.center,
-          maxLength: 120,
-          textCapitalization: TextCapitalization.sentences,
-          onChanged: (_) => _c.fieldChanged(),
-          decoration:
-              publishFieldDecoration(hint: 'Ex. Curry de lentilles corail'),
+        Semantics(
+          label: 'Titre',
+          child: TextField(
+            controller: _c.titleField,
+            textAlignVertical: TextAlignVertical.center,
+            maxLength: 120,
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: (_) => _c.fieldChanged(),
+            style: AppTextStyles.body,
+            decoration: appFieldDecoration(
+                hint: 'Ex. Curry de lentilles corail', counter: false),
+          ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.l),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -214,18 +234,22 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const PublishFieldLabel('Durée totale'),
-                  TextField(
-                    controller: _c.durationField,
-                    textAlignVertical: TextAlignVertical.center,
-                    keyboardType: TextInputType.number,
-                    onChanged: (_) => _c.fieldChanged(),
-                    decoration:
-                        publishFieldDecoration(hint: '30', suffix: 'min'),
+                  Semantics(
+                    label: 'Durée totale',
+                    child: TextField(
+                      controller: _c.durationField,
+                      textAlignVertical: TextAlignVertical.center,
+                      keyboardType: TextInputType.number,
+                      onChanged: (_) => _c.fieldChanged(),
+                      style: AppTextStyles.body,
+                      decoration:
+                          appFieldDecoration(hint: 'Ex. 30', suffix: 'min'),
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -253,7 +277,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
           selected: {if (_c.dishTypeId case final id?) id},
           onToggle: _c.toggleDishType,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.l),
         const PublishFieldLabel('Régime'),
         PublishChoices(
           choices: dietChoices,
@@ -305,7 +329,7 @@ class _PublishRecipePageState extends State<PublishRecipePage> {
           selected: _c.allergens,
           onToggle: _c.toggleAllergen,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.l),
         const PublishFieldLabel('Occasions (facultatif)'),
         PublishChoices(
           choices: occasionChoices,

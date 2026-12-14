@@ -4,9 +4,10 @@ import '../../rules/draft_ingredients.dart';
 import '../../rules/nutrition_calculator.dart';
 import '../../rules/season_calendar.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/recipe/carbon_badge.dart';
 import '../../widgets/recipe/health_badge.dart';
-import 'publish_recipe_widgets.dart';
 
 const _months = [
   'janvier', 'février', 'mars', 'avril', 'mai', 'juin', //
@@ -43,59 +44,45 @@ class LiveScoresCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final health = scores.health;
     final season = scores.season;
+    final lines = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.s,
+      children: [
+        Text('Scores en direct', style: AppTextStyles.label),
+        _carbonLine(),
+        if (health != null) _healthLine(health),
+        if (season != null) _seasonLine(season),
+      ],
+    );
+    if (!embedded) return AppCard(child: lines);
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: embedded
-          ? BoxDecoration(
-              color: const Color(0xFFF8F4EC),
-              borderRadius: BorderRadius.circular(12),
-            )
-          : publishCardDecoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Scores en direct',
-            style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppColors.mutedOlive),
-          ),
-          const SizedBox(height: 10),
-          _carbonLine(),
-          if (health != null) ...[
-            const SizedBox(height: 8),
-            _healthLine(health),
-          ],
-          if (season != null) ...[
-            const SizedBox(height: 8),
-            _seasonLine(season),
-          ],
-        ],
-      ),
+      padding: const EdgeInsets.all(AppSpacing.m),
+      decoration: const BoxDecoration(
+          color: AppColors.sand, borderRadius: AppRadius.field),
+      child: lines,
     );
   }
 
   Widget _carbonLine() {
     if (!hasIngredients) {
       return Text('Ajoute des ingrédients pour voir les scores.',
-          style: TextStyle(fontSize: 13, color: Colors.grey[600]));
+          style: AppTextStyles.detail);
     }
     final carbon = scores.carbon;
     if (carbon == null) {
       return Text(
         'Pas encore de score carbone : ${scores.recognized} ingrédient(s) '
         'reconnu(s) sur ${scores.counted}. Il en faut au moins les trois quarts.',
-        style: const TextStyle(fontSize: 13),
+        style: AppTextStyles.body,
       );
     }
     return Row(children: [
       CarbonBadge(carbon: carbon),
-      const SizedBox(width: 8),
+      const SizedBox(width: AppSpacing.s),
       Expanded(
         child: Text(
           'Impact ${carbon.grade.label.toLowerCase()} : ${carbon.intensityLabel}',
-          style: const TextStyle(fontSize: 13),
+          style: AppTextStyles.body,
         ),
       ),
     ]);
@@ -108,12 +95,12 @@ class LiveScoresCard extends StatelessWidget {
         portions != null ? health.perPortion(portions!).kcal.round() : null;
     return Row(children: [
       HealthBadge(nutrition: health),
-      const SizedBox(width: 8),
+      const SizedBox(width: AppSpacing.s),
       Expanded(
         child: Text(
           'Note santé ${health.grade.label.toLowerCase()} : $per100g kcal pour 100 g'
           '${perPortion != null ? ', $perPortion kcal par portion' : ''}.',
-          style: const TextStyle(fontSize: 13),
+          style: AppTextStyles.body,
         ),
       ),
     ]);
@@ -131,10 +118,10 @@ class LiveScoresCard extends StatelessWidget {
                 '${season.hasImported ? ', et la recette contient un produit importé' : ''}.';
     return Row(children: [
       Icon(Icons.eco_outlined,
-          size: 18,
-          color: season.inSeason ? AppColors.green : Colors.grey[500]),
-      const SizedBox(width: 8),
-      Expanded(child: Text(text, style: const TextStyle(fontSize: 13))),
+          size: AppSizes.smallIcon,
+          color: season.inSeason ? AppColors.green : AppColors.muted),
+      const SizedBox(width: AppSpacing.s),
+      Expanded(child: Text(text, style: AppTextStyles.body)),
     ]);
   }
 }

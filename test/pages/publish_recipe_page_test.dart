@@ -5,8 +5,10 @@ import 'dart:io';
 import 'package:eco_diet_v0/models/public_profile.dart';
 import 'package:eco_diet_v0/models/recipe.dart';
 import 'package:eco_diet_v0/models/recipe_draft.dart';
+import 'package:eco_diet_v0/pages/publish_recipe/publish_footer.dart';
 import 'package:eco_diet_v0/pages/publish_recipe/publish_recipe_controller.dart';
 import 'package:eco_diet_v0/pages/publish_recipe/publish_recipe_page.dart';
+import 'package:eco_diet_v0/pages/publish_recipe/publish_recipe_widgets.dart';
 import 'package:eco_diet_v0/rules/carbon_calculator.dart';
 import 'package:eco_diet_v0/rules/nutrition_calculator.dart';
 import 'package:eco_diet_v0/rules/season_calendar.dart';
@@ -18,6 +20,7 @@ import 'package:eco_diet_v0/widgets/recipe/health_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../helpers/fake_publish_api.dart';
 import '../helpers/screen.dart';
@@ -125,7 +128,7 @@ Future<void> _fillAll(WidgetTester tester) async {
   await _pickPhoto(tester, _photoPath);
   await tester.enterText(
       _field('Ex. Curry de lentilles corail'), '  Curry de lentilles ');
-  await tester.enterText(_field('30'), '25');
+  await tester.enterText(_field('Ex. 30'), '25');
   await tester.tap(find.text('Plat principal'));
   await tester.tap(find.text('Végan'));
   await tester.enterText(_field('Qté'), '200');
@@ -180,7 +183,7 @@ void main() {
 
     await tester.enterText(
         _field('Ex. Curry de lentilles corail'), 'Curry de lentilles');
-    await tester.enterText(_field('30'), '30');
+    await tester.enterText(_field('Ex. 30'), '30');
     await tester.pump();
     expect(find.text('Curry de lentilles'), findsNWidgets(2)); // champ + aperçu
     expect(find.text('30 min  ·  4 portions'), findsOneWidget);
@@ -241,6 +244,134 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final (device, size) in [
+    ('petit téléphone', const Size(320, 640)),
+    ('ordinateur', const Size(1000, 800)),
+  ]) {
+    testWidgets('texte doublé et erreur affichée, $device : rien ne déborde',
+        (tester) async {
+      _useRealScores();
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      setScreenSize(tester, Size(size.width, 9000));
+      await tester.pumpWidget(MaterialApp(
+        // La police de l'app : celle des tests, très large, fausse les mesures.
+        theme: ThemeData(textTheme: GoogleFonts.interTextTheme()),
+        home: _page(FakePublishApi()),
+      ));
+      await tester.pumpAndSettle();
+      await _pickPhoto(tester, 'fichier/absent.jpg');
+      await tester.enterText(
+          _field('Ingrédient (ex. tomate)'), 'lentilles corail du Puy bio');
+      await tester.enterText(_field('Qté'), '1250,5');
+      await tester.tap(find.text('Publier'));
+      await tester.pumpAndSettle();
+      expect(find.text('Impossible d\'ouvrir cette photo.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('petit téléphone, texte doublé : l\'envoi en cours tient en bas',
+      (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    setScreenSize(tester, const Size(320, 640));
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(textTheme: GoogleFonts.interTextTheme()),
+      home: Scaffold(
+        body: PublishFooter(
+          horizontalPadding: 16,
+          missing: const [],
+          tried: false,
+          isSending: true,
+          error: null,
+          onPublish: () {},
+        ),
+      ),
+    ));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Publication…'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('« Durée » et « Portions » : même hauteur, texte agrandi',
+      (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    setScreenSize(tester, _tall);
+    await tester.pumpWidget(MaterialApp(
+      // Ordinateur : là où Material resserre les champs.
+      theme: ThemeData(
+          platform: TargetPlatform.macOS,
+          visualDensity: VisualDensity.compact,
+          textTheme: GoogleFonts.interTextTheme()),
+      home: _page(FakePublishApi()),
+    ));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(PortionsStepper)).height,
+        tester.getSize(_field('Ex. 30')).height);
+  });
+
+  testWidgets('clavier : la photo, puis le titre, puis la durée',
+      (tester) async {
+    await _pump(tester, _tall);
+    await _pickPhoto(tester, _photoPath);
+    bool focused(Finder finder) =>
+        Focus.of(tester.element(finder), scopeOk: true).hasFocus;
+    FocusManager.instance.primaryFocus?.unfocus();
+    final order = <String>[];
+    for (var i = 0; i < 6; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      if (focused(find.text('Changer'))) order.add('photo');
+      for (final (name, hint) in [
+        ('titre', 'Ex. Curry de lentilles corail'),
+        ('durée', 'Ex. 30'),
+      ]) {
+        final editable = tester.widget<EditableText>(find.descendant(
+            of: _field(hint), matching: find.byType(EditableText)));
+        if (editable.focusNode.hasFocus) order.add(name);
+      }
+    }
+    expect(order, ['photo', 'titre', 'durée']);
+  });
+
+  testWidgets('lecteurs d\'écran : chaque champ rempli garde son nom',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, _tall);
+    await _fillAll(tester);
+    for (final (name, value) in [
+      ('Titre', '  Curry de lentilles '),
+      ('Durée totale', '25'),
+      ('Portions', '4'),
+      ('Quantité', '200'),
+      ('Ingrédient', 'lentilles'),
+      ('Étape 1', 'Cuire. '),
+    ]) {
+      final field = find.ancestor(
+          of: find.byWidgetPredicate(
+              (w) => w is EditableText && w.controller.text == value),
+          matching: find.byType(TextField));
+      expect(tester.getSemantics(field.first).label, contains(name));
+    }
+    handle.dispose();
+  });
+
+  testWidgets('étapes : les champs restent alignés à partir de la dixième',
+      (tester) async {
+    await _pump(tester, const Size(1300, 4000));
+    for (var i = 0; i < 9; i++) {
+      await tester.tap(find.text('Ajouter une étape'));
+      await tester.pumpAndSettle();
+    }
+    expect(tester.getTopLeft(_field('Étape 10')).dx,
+        tester.getTopLeft(_field('Étape 2')).dx);
+  });
+
   // ── Ce qui manque ────────────────────────────────────────────────────────
 
   testWidgets('la phrase du bas suit la saisie, puis « Prête »',
@@ -250,7 +381,7 @@ void main() {
     expect(find.text('Prête à être publiée'), findsOneWidget);
 
     // Trois éléments ou moins : tous cités, même avant un essai.
-    await tester.enterText(_field('30'), '1441');
+    await tester.enterText(_field('Ex. 30'), '1441');
     await tester.enterText(
         _field('Ex. Curry de lentilles corail'), ' ab '); // trop court
     await tester.pump();
@@ -261,7 +392,7 @@ void main() {
         findsOneWidget);
     await tester.tap(find.text('Plat principal'));
 
-    await tester.enterText(_field('30'), '1440');
+    await tester.enterText(_field('Ex. 30'), '1440');
     await tester.enterText(_field('Ex. Curry de lentilles corail'), 'abc');
     await tester.pump();
     expect(find.text('Prête à être publiée'), findsOneWidget);
@@ -368,11 +499,12 @@ void main() {
     expect(publisher.drafts, hasLength(1));
 
     // Ni changement de photo pendant l'envoi.
+    expect(find.text('Changer'), findsNothing);
     expect(
         tester
             .widget<InkWell>(find
                 .ancestor(
-                    of: find.text('Changer'), matching: find.byType(InkWell))
+                    of: find.byType(Image), matching: find.byType(InkWell))
                 .first)
             .onTap,
         isNull);
@@ -496,7 +628,7 @@ void main() {
             profile: () async =>
                 const PublicProfile(userId: 'u', pseudo: 'marie')));
     expect(find.text('@marie  ·  4 portions'), findsOneWidget);
-    await tester.enterText(_field('30'), '30');
+    await tester.enterText(_field('Ex. 30'), '30');
     await tester.pump();
     expect(find.text('@marie  ·  30 min  ·  4 portions'), findsOneWidget);
   });
@@ -554,7 +686,7 @@ void main() {
         tester,
         FakePublishApi(
             previews: () => previews.future, profile: () => profile.future));
-    await tester.tap(find.byTooltip('Retour'));
+    await tester.tap(find.text('Retour'));
     await tester.pumpAndSettle();
     expect(find.text('Nouvelle recette'), findsNothing);
     previews.complete([
@@ -784,10 +916,10 @@ void main() {
     await resize(899);
     expect(tester.getTopLeft(find.text('Titre')).dx, lessThan(340));
 
-    // 70 px de marges entre le bord de la page et les champs.
-    await resize(480 + 70);
+    // 64 px de marges entre le bord de la page et les champs.
+    await resize(480 + 64);
     expect(top('Qté'), top('Ingrédient (ex. tomate)'));
-    await resize(479 + 70);
+    await resize(479 + 64);
     expect(top('Qté'), greaterThan(top('Ingrédient (ex. tomate)')));
   });
 

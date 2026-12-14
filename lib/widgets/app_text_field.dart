@@ -3,6 +3,55 @@ import 'package:flutter/material.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_style.dart';
 
+/// Aspect des champs de saisie. À employer seul pour un champ sans libellé
+/// propre, dans une ligne de formulaire ; sinon, prendre [AppTextField].
+InputDecoration appFieldDecoration({
+  String? hint,
+  String? helper,
+  String? error,
+  String? prefix,
+  String? suffix,
+  bool busy = false,
+  bool counter = true,
+}) {
+  return InputDecoration(
+    hintText: hint,
+    hintStyle: AppTextStyles.body.copyWith(color: AppColors.muted),
+    prefixText: prefix,
+    prefixStyle: AppTextStyles.body,
+    suffixText: suffix,
+    suffixStyle: AppTextStyles.detail,
+    suffixIcon: busy
+        ? const Padding(
+            padding: EdgeInsets.all(AppSpacing.m),
+            child: SizedBox.square(
+              dimension: AppSizes.smallIcon,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          )
+        : null,
+    helperText: helper,
+    helperMaxLines: 4,
+    helperStyle: AppTextStyles.detail,
+    errorText: error,
+    errorMaxLines: 4,
+    errorStyle: AppTextStyles.detail.copyWith(color: AppColors.error),
+    counterText: counter ? null : '',
+    counterStyle: AppTextStyles.detail,
+    filled: true,
+    fillColor: Colors.white,
+    // Sur ordinateur, Material dessinerait sinon un cadre plus petit.
+    visualDensity: VisualDensity.standard,
+    constraints: const BoxConstraints(minHeight: AppSizes.field),
+    contentPadding:
+        const EdgeInsets.symmetric(horizontal: 14, vertical: AppSpacing.m),
+    enabledBorder: AppBorders.field,
+    focusedBorder: AppBorders.focusedField,
+    errorBorder: AppBorders.errorField,
+    focusedErrorBorder: AppBorders.errorField,
+  );
+}
+
 /// Champ de saisie blanc à bordure fine, avec son libellé au-dessus.
 class AppTextField extends StatelessWidget {
   const AppTextField({
@@ -63,38 +112,12 @@ class AppTextField extends StatelessWidget {
             maxLines: maxLines,
             textCapitalization: textCapitalization,
             style: AppTextStyles.body,
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: AppTextStyles.body.copyWith(color: AppColors.muted),
-              prefixText: prefix,
-              prefixStyle: AppTextStyles.body,
-              suffixIcon: busy
-                  ? const Padding(
-                      padding: EdgeInsets.all(AppSpacing.m),
-                      child: SizedBox.square(
-                        dimension: AppSizes.smallIcon,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    )
-                  : null,
-              helperText: helper,
-              helperMaxLines: 4,
-              helperStyle: AppTextStyles.detail,
-              errorText: error,
-              errorMaxLines: 4,
-              errorStyle: AppTextStyles.detail.copyWith(color: AppColors.error),
-              counterStyle: AppTextStyles.detail,
-              filled: true,
-              fillColor: Colors.white,
-              // Sur ordinateur, Material dessinerait sinon un cadre plus petit.
-              visualDensity: VisualDensity.standard,
-              constraints: const BoxConstraints(minHeight: AppSizes.field),
-              contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14, vertical: AppSpacing.m),
-              enabledBorder: AppBorders.field,
-              focusedBorder: AppBorders.focusedField,
-              errorBorder: AppBorders.errorField,
-              focusedErrorBorder: AppBorders.errorField,
+            decoration: appFieldDecoration(
+              hint: hint,
+              helper: helper,
+              error: error,
+              prefix: prefix,
+              busy: busy,
             ),
           ),
         ),

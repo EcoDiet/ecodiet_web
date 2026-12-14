@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
 import '../../utils/text_labels.dart' show joinFrench;
+import '../../widgets/app_button.dart';
 import 'publish_recipe_widgets.dart';
 
 /// Barre fixe du bas : ce qui manque encore, puis « Publier ».
@@ -44,70 +46,51 @@ class PublishFooter extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(top: BorderSide(color: publishLineColor)),
+        border: Border(top: BorderSide(color: AppColors.cardDivider)),
       ),
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
       child: PublishContentWidth(
         horizontalPadding: horizontalPadding,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (error != null) _ErrorBox(message: error!),
+            if (error case final error?) _ErrorBox(message: error),
             Row(
               children: [
-                if (ready)
-                  const Padding(
-                    padding: EdgeInsets.only(right: 6),
-                    child: Icon(Icons.check_circle_rounded,
-                        color: AppColors.green, size: 18),
+                if (isSending || ready) ...[
+                  SizedBox.square(
+                    dimension: AppSizes.smallIcon,
+                    child: isSending
+                        ? const CircularProgressIndicator(strokeWidth: 2)
+                        : const Icon(Icons.check_circle_rounded,
+                            color: AppColors.green, size: AppSizes.smallIcon),
                   ),
+                  const SizedBox(width: AppSpacing.s),
+                ],
                 Expanded(
                   child: Text(
                     status,
                     maxLines: tried ? 4 : 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight:
-                          ready || tried ? FontWeight.w600 : FontWeight.w400,
-                      color: ready
-                          ? AppColors.green
-                          : tried
-                              ? AppColors.error
-                              : Colors.grey[700],
-                    ),
+                    style: ready
+                        ? AppTextStyles.label.copyWith(color: AppColors.green)
+                        : tried
+                            ? AppTextStyles.label
+                                .copyWith(color: AppColors.error)
+                            : AppTextStyles.detail,
                   ),
                 ),
-                const SizedBox(width: 12),
-                _publishButton(),
+                const SizedBox(width: AppSpacing.m),
+                AppButton.primary(
+                    label: isSending ? 'Publication…' : 'Publier',
+                    icon: isSending ? null : Icons.publish_rounded,
+                    onPressed: isSending ? null : onPublish),
               ],
             ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _publishButton() {
-    return FilledButton.icon(
-      style: FilledButton.styleFrom(
-        backgroundColor: AppColors.green,
-        minimumSize: const Size(0, 46),
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        shape: const StadiumBorder(),
-        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-      ),
-      onPressed: isSending ? null : onPublish,
-      icon: isSending
-          ? const SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(
-                  strokeWidth: 2, color: Colors.white),
-            )
-          : const Icon(Icons.publish_rounded, size: 18),
-      label: Text(isSending ? 'Publication…' : 'Publier'),
     );
   }
 }
@@ -119,18 +102,20 @@ class _ErrorBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFDECEA),
-        borderRadius: BorderRadius.circular(10),
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: AppSpacing.m),
+        padding: const EdgeInsets.all(AppSpacing.m),
+        decoration: const BoxDecoration(
+            color: AppColors.redTint, borderRadius: AppRadius.field),
+        child: Row(children: [
+          const Icon(Icons.error_outline_rounded,
+              color: AppColors.error, size: AppSizes.icon),
+          const SizedBox(width: AppSpacing.s),
+          Expanded(child: Text(message, style: AppTextStyles.body)),
+        ]),
       ),
-      child: Row(children: [
-        const Icon(Icons.error_outline, color: AppColors.error, size: 20),
-        const SizedBox(width: 8),
-        Expanded(child: Text(message, style: const TextStyle(fontSize: 13))),
-      ]),
     );
   }
 }

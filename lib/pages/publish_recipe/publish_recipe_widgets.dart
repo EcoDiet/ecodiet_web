@@ -1,42 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_pill.dart';
+import '../../widgets/app_text_field.dart';
 import '../../widgets/choice_widgets.dart';
 
-// Briques du formulaire « Nouvelle recette » : titre de page, sections,
-// champs, pastilles et étapes. Affichage seul.
-
-/// Trait entre deux sections et au-dessus de la barre du bas.
-const publishLineColor = Color(0xFFECE4D3);
-
-/// Cartes blanches de la page : aperçu, scores et formulaire.
-final publishCardDecoration = BoxDecoration(
-  color: Colors.white,
-  borderRadius: BorderRadius.circular(14),
-  border: Border.all(color: const Color(0xFFE2D8C4)),
-);
-
-/// Aspect commun des champs de texte.
-InputDecoration publishFieldDecoration({String? hint, String? suffix}) =>
-    InputDecoration(
-      hintText: hint,
-      hintStyle: TextStyle(color: Colors.grey[400], fontSize: 14),
-      suffixText: suffix,
-      isDense: true,
-      filled: true,
-      fillColor: Colors.white,
-      hoverColor: const Color(0xFFFBF8F2),
-      counterText: '',
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AppColors.beigeBorder),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AppColors.green, width: 1.5),
-      ),
-    );
+// Briques du formulaire « Nouvelle recette » : titre de page, champs,
+// pastilles et étapes. Affichage seul.
 
 /// Contenu centré, à la même largeur du titre à la barre du bas.
 class PublishContentWidth extends StatelessWidget {
@@ -72,60 +44,22 @@ class PublishHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 10, bottom: 12),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
       child: Row(
         children: [
-          if (onBack != null)
-            IconButton(
-              tooltip: 'Retour',
-              icon: const Icon(Icons.arrow_back_rounded,
-                  color: AppColors.mutedOlive),
-              onPressed: onBack,
-            ),
-          const SizedBox(width: 4),
-          const Flexible(
-            child: Text(
-              'Nouvelle recette',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: AppColors.text,
-                letterSpacing: -0.3,
-              ),
+          if (onBack case final onBack?) ...[
+            AppBackButton(onPressed: onBack),
+            const SizedBox(width: AppSpacing.s),
+          ],
+          Flexible(
+            child: Semantics(
+              header: true,
+              child: Text('Nouvelle recette',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.largeTitle),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// La carte du formulaire, en sections séparées par un trait.
-class PublishFormCard extends StatelessWidget {
-  const PublishFormCard({super.key, required this.sections});
-
-  /// Contenu de chaque section, de haut en bas.
-  final List<List<Widget>> sections;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: publishCardDecoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, section) in sections.indexed) ...[
-            if (i > 0) const Divider(height: 1, color: publishLineColor),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: section,
-              ),
-            ),
-          ],
         ],
       ),
     );
@@ -142,24 +76,12 @@ class PublishFieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: AppSpacing.s),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            text,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.mutedOlive,
-            ),
-          ),
-          if (hint != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(hint!,
-                  style: TextStyle(fontSize: 12, color: Colors.grey[600])),
-            ),
+          Text(text, style: AppTextStyles.label),
+          if (hint case final hint?) Text(hint, style: AppTextStyles.detail),
         ],
       ),
     );
@@ -188,28 +110,34 @@ class PortionsStepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Pas de hauteur fixe : comme le champ « Durée », la hauteur vient du
-    // texte, pour que les deux restent alignés quelle que soit la police.
+    // texte, pour que les deux restent alignés même agrandis.
     return Container(
+      constraints: const BoxConstraints(minHeight: AppSizes.field),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: AppColors.beigeBorder),
-        borderRadius: BorderRadius.circular(10),
+        border: Border.fromBorderSide(AppBorders.field.borderSide),
+        borderRadius: AppRadius.field,
       ),
       child: Row(
         children: [
           _button(Icons.remove_rounded, 'Une portion de moins', fewer),
           Expanded(
-            child: TextField(
-              controller: field,
-              textAlign: TextAlign.center,
-              keyboardType: TextInputType.number,
-              onChanged: (_) => onTyped(),
-              style: const TextStyle(fontWeight: FontWeight.w600),
-              // 11 + 1 px de bordure = les 12 px du champ « Durée ».
-              decoration: const InputDecoration(
-                isDense: true,
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(vertical: 11),
+            child: Semantics(
+              label: 'Portions',
+              child: TextField(
+                controller: field,
+                textAlign: TextAlign.center,
+                keyboardType: TextInputType.number,
+                onChanged: (_) => onTyped(),
+                style: AppTextStyles.bodyStrong,
+                // 11 + 1 px de bordure = les 12 px du champ « Durée ».
+                decoration: const InputDecoration(
+                  isDense: true,
+                  // Comme les autres champs, même sur ordinateur.
+                  visualDensity: VisualDensity.standard,
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.symmetric(vertical: 11),
+                ),
               ),
             ),
           ),
@@ -219,10 +147,9 @@ class PortionsStepper extends StatelessWidget {
     );
   }
 
-  Widget _button(IconData icon, String tooltip, int? value) => IconButton(
+  Widget _button(IconData icon, String tooltip, int? value) => AppIconButton(
+        icon: icon,
         tooltip: tooltip,
-        visualDensity: VisualDensity.compact,
-        icon: Icon(icon, size: 18),
         color: AppColors.green,
         onPressed: value == null ? null : () => onSet(value),
       );
@@ -245,8 +172,8 @@ class PublishChoices extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 6,
-      runSpacing: 6,
+      spacing: AppSpacing.s,
+      runSpacing: AppSpacing.s,
       children: [
         for (final (id, label) in choices)
           ToggleChip(
@@ -280,44 +207,44 @@ class StepRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: AppSpacing.m),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            margin: const EdgeInsets.only(top: 10),
-            width: 24,
-            height: 24,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-                color: AppColors.green, shape: BoxShape.circle),
-            child: Text(
-              '$number',
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700),
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.m),
+            // Place de deux chiffres : les champs restent alignés.
+            child: SizedBox(
+              width: MediaQuery.textScalerOf(context).scale(18) + 20,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: AppPill.strong(label: '$number'),
+              ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpacing.s),
           Expanded(
-            child: TextField(
-              controller: field,
-              minLines: 2,
-              maxLines: 6,
-              maxLength: 1000,
-              textCapitalization: TextCapitalization.sentences,
-              onChanged: (_) => onTyped(),
-              decoration: publishFieldDecoration(
-                  hint: number == 1
-                      ? 'Ex. Rincer les lentilles, puis…'
-                      : 'Étape $number'),
+            child: Semantics(
+              label: 'Étape $number',
+              child: TextField(
+                controller: field,
+                minLines: 2,
+                maxLines: 6,
+                maxLength: 1000,
+                textCapitalization: TextCapitalization.sentences,
+                onChanged: (_) => onTyped(),
+                style: AppTextStyles.body,
+                decoration: appFieldDecoration(
+                    counter: false,
+                    hint: number == 1
+                        ? 'Ex. Rincer les lentilles, puis…'
+                        : 'Étape $number'),
+              ),
             ),
           ),
-          IconButton(
+          AppIconButton(
+            icon: Icons.close_rounded,
             tooltip: 'Retirer cette étape',
-            icon: const Icon(Icons.close_rounded, size: 18),
-            color: AppColors.mutedOlive,
             onPressed: onRemove,
           ),
         ],
@@ -337,12 +264,8 @@ class AddRowButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Align(
       alignment: Alignment.centerLeft,
-      child: TextButton.icon(
-        onPressed: onPressed,
-        style: TextButton.styleFrom(foregroundColor: AppColors.green),
-        icon: const Icon(Icons.add_rounded, size: 18),
-        label: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-      ),
+      child: AppButton.quiet(
+          label: label, icon: Icons.add_rounded, onPressed: onPressed),
     );
   }
 }

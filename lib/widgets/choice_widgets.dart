@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
+
 import '../utils/app_colors.dart';
+import '../utils/app_style.dart';
 
 // Pastilles et liste de suggestions partagées par le panneau de filtres et
 // la page « Nouvelle recette ».
-
-const _green = AppColors.green;
-const _dark = AppColors.text;
-const _sand = AppColors.sand;
-const _chipText = Color(0xFF3D4A39);
 
 /// Pastille à cocher : sable, puis verte avec une coche une fois choisie.
 class ToggleChip extends StatelessWidget {
@@ -37,36 +34,33 @@ class ToggleChip extends StatelessWidget {
       label: semanticsLabel,
       excludeSemantics: semanticsLabel != null,
       child: Material(
-        color: selected ? _green : _sand,
+        color: selected ? AppColors.green : AppColors.sand,
         shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.m, vertical: AppSpacing.s),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (selected) ...[
                   const Icon(Icons.check_rounded,
-                      size: 14, color: Colors.white),
-                  const SizedBox(width: 4),
+                      size: 15, color: Colors.white),
+                  const SizedBox(width: AppSpacing.xs),
                 ],
                 Flexible(
                   child: Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: selected || accent
-                          ? FontWeight.w600
-                          : FontWeight.w500,
+                    style: AppTextStyles.label.copyWith(
                       color: selected
                           ? Colors.white
                           : accent
-                              ? _green
-                              : _chipText,
+                              ? AppColors.green
+                              : AppColors.text,
                     ),
                   ),
                 ),
@@ -94,17 +88,17 @@ class SuggestionList extends StatelessWidget {
     return Align(
       alignment: Alignment.topLeft,
       child: Padding(
-        padding: const EdgeInsets.only(top: 4),
+        padding: const EdgeInsets.only(top: AppSpacing.xs),
         child: Material(
           color: Colors.white,
           elevation: 6,
           shadowColor: Colors.black26,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: AppRadius.field,
           clipBehavior: Clip.antiAlias,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 248),
             child: ListView.builder(
-              padding: const EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
               shrinkWrap: true,
               itemCount: options.length,
               itemBuilder: (context, i) {
@@ -112,13 +106,10 @@ class SuggestionList extends StatelessWidget {
                 return InkWell(
                   onTap: () => onSelected(option),
                   child: Container(
-                    color: i == highlighted ? _sand : null,
+                    color: i == highlighted ? AppColors.sand : null,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 10),
-                    child: Text(
-                      option,
-                      style: const TextStyle(fontSize: 14, color: _dark),
-                    ),
+                        horizontal: 14, vertical: AppSpacing.m),
+                    child: Text(option, style: AppTextStyles.body),
                   ),
                 );
               },

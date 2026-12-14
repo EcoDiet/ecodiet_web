@@ -4,8 +4,10 @@ import 'dart:ui' show PathMetric;
 import 'package:flutter/material.dart';
 
 import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
 import '../../utils/text_labels.dart' show countLabel;
-import 'publish_recipe_widgets.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_card.dart';
 
 /// La carte telle qu'elle apparaîtra dans le catalogue ; la photo se
 /// choisit en touchant son emplacement.
@@ -41,9 +43,8 @@ class RecipePreviewCard extends StatelessWidget {
       if (durationMinutes != null) '$durationMinutes min',
       if (portions != null) countLabel(portions!, 'portion'),
     ];
-    return Container(
-      decoration: publishCardDecoration,
-      clipBehavior: Clip.antiAlias,
+    return AppCard(
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -54,7 +55,7 @@ class RecipePreviewCard extends StatelessWidget {
                 : _ChosenPhoto(photo: photo!, onTap: onPickPhoto),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+            padding: const EdgeInsets.all(AppSpacing.m),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -62,22 +63,19 @@ class RecipePreviewCard extends StatelessWidget {
                   title.isEmpty ? 'Titre de ta recette' : title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    height: 1.25,
-                    color: title.isEmpty ? Colors.grey[400] : AppColors.text,
-                  ),
+                  style: title.isEmpty
+                      ? AppTextStyles.bodyStrong
+                          .copyWith(color: AppColors.muted)
+                      : AppTextStyles.bodyStrong,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.xs),
                 Text.rich(
                   TextSpan(children: [
                     if (pseudo != null)
                       TextSpan(
                         text: '@$pseudo',
-                        style: const TextStyle(
-                            color: AppColors.green,
-                            fontWeight: FontWeight.w600),
+                        style: AppTextStyles.label
+                            .copyWith(color: AppColors.green),
                       ),
                     if (pseudo != null && meta.isNotEmpty)
                       const TextSpan(text: '  ·  '),
@@ -85,7 +83,7 @@ class RecipePreviewCard extends StatelessWidget {
                   ]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12.5, color: Colors.grey[700]),
+                  style: AppTextStyles.detail,
                 ),
               ],
             ),
@@ -96,6 +94,8 @@ class RecipePreviewCard extends StatelessWidget {
   }
 }
 
+/// La photo entière se touche ; le bouton dit à quoi ça sert, et c'est lui
+/// seul que voient le clavier et les lecteurs d'écran.
 class _ChosenPhoto extends StatelessWidget {
   const _ChosenPhoto({required this.photo, required this.onTap});
 
@@ -104,40 +104,23 @@ class _ChosenPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      child: InkWell(
-        onTap: onTap,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.memory(photo, fit: BoxFit.cover),
+    return InkWell(
+      onTap: onTap,
+      canRequestFocus: false,
+      excludeFromSemantics: true,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.memory(photo, fit: BoxFit.cover),
+          // Pendant l'envoi, la photo ne change plus.
+          if (onTap != null)
             Positioned(
-              right: 10,
-              bottom: 10,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.92),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.edit_rounded, size: 14, color: AppColors.text),
-                    SizedBox(width: 4),
-                    Text('Changer',
-                        style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.text)),
-                  ],
-                ),
-              ),
+              right: AppSpacing.m,
+              bottom: AppSpacing.m,
+              child: AppButton.onDark(
+                  label: 'Changer', icon: Icons.edit_rounded, onPressed: onTap),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -153,31 +136,36 @@ class _EmptyPhoto extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = missing ? AppColors.error : AppColors.green;
     return Padding(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(AppSpacing.s),
       child: CustomPaint(
         foregroundPainter: _DashedBorder(
-            color: missing ? AppColors.error : const Color(0xFFB9AE98)),
+            color: missing ? AppColors.error : AppColors.fieldBorder),
         child: Material(
-          color: const Color(0xFFFBF8F2),
-          borderRadius: BorderRadius.circular(10),
+          color: AppColors.sand,
+          borderRadius: AppRadius.field,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.add_a_photo_outlined, size: 30, color: color),
-                const SizedBox(height: 6),
-                Text(
-                  'Ajouter une photo',
-                  style: TextStyle(color: color, fontWeight: FontWeight.w600),
+            child: Center(
+              // Rétrécit au lieu de déborder quand le texte est agrandi.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.s),
+                  child: Column(
+                    children: [
+                      Icon(Icons.add_a_photo_outlined,
+                          size: AppSizes.largeIcon, color: color),
+                      const SizedBox(height: AppSpacing.s),
+                      Text('Ajouter une photo',
+                          style:
+                              AppTextStyles.bodyStrong.copyWith(color: color)),
+                      Text('Format paysage, plat bien éclairé',
+                          style: AppTextStyles.detail),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  'Format paysage, plat bien éclairé',
-                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -198,9 +186,7 @@ class _DashedBorder extends CustomPainter {
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
-    final path = Path()
-      ..addRRect(RRect.fromRectAndRadius(
-          Offset.zero & size, const Radius.circular(10)));
+    final path = Path()..addRRect(AppRadius.field.toRRect(Offset.zero & size));
     for (final PathMetric metric in path.computeMetrics()) {
       for (double d = 0; d < metric.length; d += 10) {
         canvas.drawPath(metric.extractPath(d, d + 5), paint);
