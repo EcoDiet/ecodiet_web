@@ -474,7 +474,7 @@ void main() {
           MaterialApp(home: QuizPage(title: 'Les saisons', controller: c)));
       await tester.pumpAndSettle();
       expect(api.calls, ['quiz 7', 'questions 7']);
-      expect(find.text('Légume d\'été ?'), findsOneWidget);
+      expect(find.text('Légume d\'été\u00a0?'), findsOneWidget);
 
       c.selectAnswer(0);
       await tester.pump();

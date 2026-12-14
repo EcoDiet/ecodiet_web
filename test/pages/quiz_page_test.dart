@@ -104,7 +104,8 @@ void main() {
 
     await tester.pumpAndSettle();
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.text('Quel légume pousse en été ?'), findsOneWidget);
+    // Espace insécable : le « ? » ne passe jamais seul à la ligne.
+    expect(find.text('Quel légume pousse en été\u00a0?'), findsOneWidget);
   });
 
   for (final (device, size) in _devices) {
@@ -149,8 +150,9 @@ void main() {
         await _tap(tester, 'Tomate');
         await _tap(tester, 'Question suivante');
         expect(find.text('Question 2/3'), findsOneWidget);
-        expect(find.text('Quel fruit se cueille en automne ?'), findsOneWidget);
-        expect(find.text('Quel légume pousse en été ?'), findsNothing);
+        expect(find.text('Quel fruit se cueille en automne\u00a0?'),
+            findsOneWidget);
+        expect(find.text('Quel légume pousse en été\u00a0?'), findsNothing);
         expect(_anyMark, findsNothing);
 
         await _tap(tester, 'Fraise');
@@ -274,12 +276,96 @@ void main() {
       (tester) async {
     await _open(tester, _account()..quizQuestionsReadable = false);
     expect(find.text('Les saisons'), findsOneWidget);
-    expect(
-        find.text('Le quiz n\'a pas pu être chargé. '
-            'Réessaie dans quelques instants.'),
-        findsOneWidget);
+    expect(find.text('Le quiz n\'a pas pu être chargé.'), findsOneWidget);
+    expect(find.text('Réessaie dans quelques instants.'), findsOneWidget);
     expect(find.text('Aucune question disponible'), findsNothing);
+
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+    expect(find.text('accueil'), findsOneWidget);
+    expect(find.byType(QuizPage), findsNothing);
   });
+
+  testWidgets('réponse : annoncée une seule fois, avec son verdict',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    await _open(tester, _account());
+    expect(find.bySemanticsLabel('Question 1 sur 3'), findsOneWidget);
+    expect(find.bySemanticsLabel('Tomate'), findsOneWidget);
+    await _tap(tester, 'Tomate');
+    expect(find.bySemanticsLabel('Tomate, bonne réponse'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('question suivante : ouverte en haut, même après avoir défilé',
+      (tester) async {
+    await _open(tester, _account(), size: const Size(320, 300));
+    await _tap(tester, 'Poireau');
+    await tester.drag(
+        find.byType(SingleChildScrollView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    ScrollPosition position() =>
+        tester.state<ScrollableState>(find.byType(Scrollable)).position;
+    expect(position().pixels, greaterThan(0));
+
+    await tester.tap(find.text('Question suivante'));
+    await tester.pumpAndSettle();
+    expect(find.text('Question 2/3'), findsOneWidget);
+    expect(position().maxScrollExtent, greaterThan(0));
+    expect(position().pixels, 0);
+  });
+
+  testWidgets('question jouée : les réponses ne réagissent plus au doigt',
+      (tester) async {
+    await _open(tester, _account());
+    InkWell card(String answer) => tester.widget<InkWell>(
+        find.ancestor(of: find.text(answer), matching: find.byType(InkWell)));
+    expect(card('Poireau').hoverColor, isNull);
+
+    await _tap(tester, 'Tomate');
+    for (final answer in ['Poireau', 'Tomate']) {
+      expect(card(answer).hoverColor, Colors.transparent);
+      expect(card(answer).highlightColor, Colors.transparent);
+      expect(card(answer).splashColor, Colors.transparent);
+      // Toujours atteinte au clavier : sinon le focus sauterait ailleurs.
+      expect(card(answer).onTap, isNotNull);
+    }
+  });
+
+  for (final (device, size) in [
+    ('petit téléphone', const Size(320, 480)),
+    ('tablette couchée', const Size(800, 360)),
+  ]) {
+    testWidgets('textes longs et doublés, $device : rien ne déborde',
+        (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      const long = 'Une réponse particulièrement longue, avec des détails';
+      final account = FakeAccount()
+        ..quizzes = [
+          {'quiz_id': 7, 'title': 'Les saisons'},
+        ]
+        ..quizQuestions = [
+          fakeQuizQuestion(1, 'Quel légume pousse en été dans le potager ?',
+              ['$long A', '$long B', '$long C'],
+              correct: 1, explanation: long * 4),
+        ];
+      await _open(tester, account, size: size);
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.text('$long A'));
+      await _tap(tester, '$long A');
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byTooltip('Quitter le quiz'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await _tap(tester, 'Continuer');
+
+      await _tap(tester, 'Voir les résultats');
+      expect(find.text('0/1'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('question sans bonne réponse : écartée', (tester) async {
     final account = _account();
@@ -307,6 +393,8 @@ void main() {
     testWidgets('quiz sans question : le dit', (tester) async {
       await show(tester, const QuizPage(id: '999', title: 'Quiz Vide'));
       expect(find.text('Aucune question disponible'), findsOneWidget);
+      // Rien derrière cette page : pas de bouton qui ne mènerait nulle part.
+      expect(find.byTooltip('Retour'), findsNothing);
     });
 
     testWidgets('ouvert sans argument : titre « Quiz », aucune question',

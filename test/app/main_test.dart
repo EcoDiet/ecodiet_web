@@ -203,7 +203,7 @@ void main() {
       await _launch(tester);
       await _go(tester, '/quiz', {'id': '7', 'title': 'Mon quiz'});
       expect(find.text('Mon quiz'), findsOneWidget);
-      expect(find.text('Quel légume pousse en été ?'), findsOneWidget);
+      expect(find.text('Quel légume pousse en été\u00a0?'), findsOneWidget);
     });
 
     testWidgets('/folder : le dossier demandé, son nom et sa couleur',
