@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:eco_diet_v0/pages/login/login_page.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
+import 'package:eco_diet_v0/widgets/app_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -36,7 +37,9 @@ Future<void> _open(WidgetTester tester, FakeAccount account,
 Future<void> _tap(WidgetTester tester, String text) =>
     tapAndSettle(tester, find.text(text));
 
-Finder _field(String label) => find.widgetWithText(TextField, label);
+Finder _field(String label) => find.descendant(
+    of: find.widgetWithText(AppTextField, label),
+    matching: find.byType(TextField));
 
 Future<void> _signIn(WidgetTester tester, String email, String password) async {
   await tester.enterText(_field('E-mail'), email);
@@ -122,13 +125,65 @@ void main() {
     await tester.tap(find.text('Se connecter'));
     await tester.pump();
     expect(find.text('Remplis tous les champs'), findsNothing);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.text('Se connecter'), findsNothing);
+    final waiting = find.ancestor(
+        of: find.text('Connexion…'),
+        matching: find.bySubtype<ButtonStyleButton>());
+    expect(tester.widget<ButtonStyleButton>(waiting).enabled, isFalse);
     expect(find.text('page /home'), findsNothing);
 
     hold.complete();
     await tester.pumpAndSettle();
     expect(find.text('page /home'), findsOneWidget);
+  });
+
+  testWidgets('page quittée pendant l attente : aucune erreur', (tester) async {
+    final account = FakeAccount();
+    await _open(tester, account);
+    final hold = account.hold = Completer<void>();
+    await tester.enterText(_field('E-mail'), 'camille@exemple.fr');
+    await tester.enterText(_field('Mot de passe'), 'secret123');
+    await tester.tap(find.text('Se connecter'));
+    await tester.pump();
+    unawaited(tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .pushReplacement(MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(body: Text('autre page')))));
+    await tester.pumpAndSettle();
+    hold.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('autre page'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final (device, size) in [
+    ('petit téléphone', const Size(320, 480)),
+    ('ordinateur bas', const Size(800, 400)),
+  ]) {
+    testWidgets('texte doublé et erreur affichée, $device : rien ne déborde',
+        (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _open(tester, FakeAccount(), size: size);
+      await tester.ensureVisible(find.text('Se connecter'));
+      await _tap(tester, 'Se connecter');
+      expect(find.text('Remplis tous les champs'), findsOneWidget);
+      await tester.ensureVisible(find.text('Mot de passe oublié\u00a0?'));
+      await _tap(tester, 'Mot de passe oublié\u00a0?');
+      expect(find.text('Envoyer le lien'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  // Avec le remplissage automatique de Flutter, le navigateur perd les lettres
+  // tapées après « Afficher », ou les écrit dans l'autre champ. Invisible ici :
+  // à refaire à la main dans un navigateur si ce réglage change.
+  testWidgets('remplissage automatique coupé sur les deux champs',
+      (tester) async {
+    await _open(tester, FakeAccount());
+    for (final label in ['E-mail', 'Mot de passe']) {
+      expect(tester.widget<TextField>(_field(label)).autofillHints, isNull);
+    }
   });
 
   testWidgets('mot de passe masqué, affiché à la demande', (tester) async {

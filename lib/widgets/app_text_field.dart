@@ -11,6 +11,7 @@ InputDecoration appFieldDecoration({
   String? error,
   String? prefix,
   String? suffix,
+  Widget? trailing,
   bool busy = false,
   bool counter = true,
 }) {
@@ -29,7 +30,7 @@ InputDecoration appFieldDecoration({
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
           )
-        : null,
+        : trailing,
     helperText: helper,
     helperMaxLines: 4,
     helperStyle: AppTextStyles.detail,
@@ -62,12 +63,17 @@ class AppTextField extends StatelessWidget {
     this.helper,
     this.error,
     this.prefix,
+    this.trailing,
     this.busy = false,
     this.maxLength,
     this.minLines,
     this.maxLines = 1,
     this.autofocus = false,
     this.autocorrect = true,
+    this.obscureText = false,
+    this.keyboardType,
+    this.autofillHints = const [],
+    this.onSubmitted,
     this.textCapitalization = TextCapitalization.none,
   });
 
@@ -82,6 +88,9 @@ class AppTextField extends StatelessWidget {
   /// Texte fixe avant la saisie (« @ »).
   final String? prefix;
 
+  /// Bouton à droite, dans le champ (« Afficher » le mot de passe).
+  final Widget? trailing;
+
   /// Vérification en cours : un rond d'attente à droite.
   final bool busy;
 
@@ -91,6 +100,16 @@ class AppTextField extends StatelessWidget {
   final int maxLines;
   final bool autofocus;
   final bool autocorrect;
+
+  /// Saisie masquée (mot de passe).
+  final bool obscureText;
+  final TextInputType? keyboardType;
+
+  /// `null` coupe le remplissage automatique. Nécessaire quand le champ change
+  /// pendant la saisie (mot de passe affiché puis masqué) : sinon, dans un
+  /// navigateur, les lettres tapées ensuite se perdent.
+  final Iterable<String>? autofillHints;
+  final ValueChanged<String>? onSubmitted;
   final TextCapitalization textCapitalization;
 
   @override
@@ -107,6 +126,10 @@ class AppTextField extends StatelessWidget {
             controller: controller,
             autofocus: autofocus,
             autocorrect: autocorrect,
+            obscureText: obscureText,
+            keyboardType: keyboardType,
+            autofillHints: autofillHints,
+            onSubmitted: onSubmitted,
             maxLength: maxLength,
             minLines: minLines,
             maxLines: maxLines,
@@ -117,6 +140,7 @@ class AppTextField extends StatelessWidget {
               helper: helper,
               error: error,
               prefix: prefix,
+              trailing: trailing,
               busy: busy,
             ),
           ),

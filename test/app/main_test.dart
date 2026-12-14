@@ -11,6 +11,7 @@ import 'package:eco_diet_v0/pages/recipe_infos/recipe_infos_page.dart';
 import 'package:eco_diet_v0/pages/taste/taste_swipe_page.dart';
 import 'package:eco_diet_v0/pages/user_profile/user_profile_page.dart';
 import 'package:eco_diet_v0/utils/current_tab.dart';
+import 'package:eco_diet_v0/widgets/app_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -142,7 +143,7 @@ void main() {
                 .widget<ResetPasswordPage>(find.byType(ResetPasswordPage))
                 .token,
             'abc123');
-        expect(find.widgetWithText(TextField, 'Nouveau mot de passe'),
+        expect(find.widgetWithText(AppTextField, 'Nouveau mot de passe'),
             findsOneWidget);
         // Ni barre de navigation, ni page en dessous.
         expect(find.byType(AppBottomBar), findsNothing);

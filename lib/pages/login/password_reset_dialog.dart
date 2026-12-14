@@ -2,7 +2,10 @@ import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/ecodiet_api.dart';
-import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_dialog.dart';
+import '../../widgets/app_text_field.dart';
 
 /// « Mot de passe oublié ? » : demande d'un lien de réinitialisation.
 Future<void> showPasswordResetDialog(
@@ -42,6 +45,8 @@ class _PasswordResetDialogState extends State<_PasswordResetDialog> {
   }
 
   Future<void> _send() async {
+    // « Entrée » pendant l'attente : déjà envoyé.
+    if (_sending) return;
     final email = _email.text.trim();
     if (!EmailValidator.validate(email)) {
       setState(() => _error = 'Saisis une adresse e-mail valide.');
@@ -62,60 +67,44 @@ class _PasswordResetDialogState extends State<_PasswordResetDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Mot de passe oublié'),
-      content: SizedBox(
-        width: 400,
-        child: _sent
-            ? const Text(
-                'Si un compte existe pour cette adresse, un e-mail vient de '
-                'partir avec un lien valable une heure. Pense à vérifier les '
-                'courriers indésirables.',
-              )
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Indique ton adresse : tu recevras un lien pour choisir '
-                    'un nouveau mot de passe.',
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: _email,
-                    autofocus: true,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: InputDecoration(
-                      labelText: 'E-mail',
-                      errorText: _error,
-                    ),
-                    onSubmitted: (_) => _send(),
-                  ),
-                ],
-              ),
-      ),
+    return AppDialog(
+      title: 'Mot de passe oublié',
+      content: _sent
+          ? const Text(
+              'Si un compte existe pour cette adresse, un e-mail vient de '
+              'partir avec un lien valable une heure. Pense à vérifier les '
+              'courriers indésirables.',
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Indique ton adresse : tu recevras un lien pour choisir '
+                  'un nouveau mot de passe.',
+                ),
+                const SizedBox(height: AppSpacing.l),
+                AppTextField(
+                  controller: _email,
+                  label: 'E-mail',
+                  error: _error,
+                  autofocus: true,
+                  keyboardType: TextInputType.emailAddress,
+                  onSubmitted: (_) => _send(),
+                ),
+              ],
+            ),
       actions: _sent
           ? [
-              FilledButton(
-                onPressed: () => Navigator.pop(context),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.green,
-                ),
-                child: const Text('OK'),
-              ),
+              AppButton.primary(
+                  label: 'OK', onPressed: () => Navigator.pop(context)),
             ]
           : [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Annuler'),
-              ),
-              FilledButton(
-                onPressed: _sending ? null : _send,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.green,
-                ),
-                child: Text(_sending ? 'Envoi…' : 'Envoyer le lien'),
-              ),
+              AppButton.quiet(
+                  label: 'Annuler', onPressed: () => Navigator.pop(context)),
+              AppButton.primary(
+                  label: _sending ? 'Envoi…' : 'Envoyer le lien',
+                  onPressed: _sending ? null : _send),
             ],
     );
   }

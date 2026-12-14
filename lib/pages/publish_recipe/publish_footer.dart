@@ -4,6 +4,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
 import '../../utils/text_labels.dart' show joinFrench;
 import '../../widgets/app_button.dart';
+import '../../widgets/app_error_box.dart';
 import 'publish_recipe_widgets.dart';
 
 /// Barre fixe du bas : ce qui manque encore, puis « Publier ».
@@ -55,7 +56,10 @@ class PublishFooter extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (error case final error?) _ErrorBox(message: error),
+            if (error case final error?) ...[
+              AppErrorBox(error),
+              const SizedBox(height: AppSpacing.m),
+            ],
             Row(
               children: [
                 if (isSending || ready) ...[
@@ -90,31 +94,6 @@ class PublishFooter extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _ErrorBox extends StatelessWidget {
-  const _ErrorBox({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: AppSpacing.m),
-        padding: const EdgeInsets.all(AppSpacing.m),
-        decoration: const BoxDecoration(
-            color: AppColors.redTint, borderRadius: AppRadius.field),
-        child: Row(children: [
-          const Icon(Icons.error_outline_rounded,
-              color: AppColors.error, size: AppSizes.icon),
-          const SizedBox(width: AppSpacing.s),
-          Expanded(child: Text(message, style: AppTextStyles.body)),
-        ]),
       ),
     );
   }

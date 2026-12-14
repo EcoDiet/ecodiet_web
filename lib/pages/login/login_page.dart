@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../services/ecodiet_api.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
 import '../../utils/responsive.dart';
+import '../../widgets/account/branding_panel.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_error_box.dart';
+import '../../widgets/app_text_field.dart';
 import 'password_reset_dialog.dart';
 
 class LoginPage extends StatefulWidget {
@@ -36,9 +41,8 @@ class _LoginPageState extends State<LoginPage> {
 
     final result = await _api.login(email: email, password: password);
 
-    setState(() => _isLoading = false);
-
     if (!mounted) return;
+    setState(() => _isLoading = false);
 
     if (result.isSuccess) {
       Navigator.pushReplacementNamed(context, '/home');
@@ -56,245 +60,114 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final desktop = isDesktop(context);
-    if (desktop) {
-      return Scaffold(
-        backgroundColor: AppColors.beige,
-        body: Row(
-          children: [
-            // Panneau branding gauche
-            Expanded(
-              flex: 5,
-              child: Container(
-                color: AppColors.darkGreen,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Image.asset(
-                      'assets/logo/EcoDiet-Logo-beige.png',
-                      height: 200,
-                      semanticLabel: 'Logo EcoDiet',
-                    ),
-                    const SizedBox(height: 20),
-                    const Text(
-                      'Mangez sainement, naturellement.',
-                      style: TextStyle(
-                        color: AppColors.paleGreen,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 48),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 10),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.sidebarDivider),
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: const Text(
-                        'Des recettes saines pour la planète',
-                        style:
-                            TextStyle(color: AppColors.paleGreen, fontSize: 13),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            // Panneau formulaire droite
-            Expanded(
-              flex: 4,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 400),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 48),
-                    child: _buildForm(context),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return Scaffold(
-      backgroundColor: AppColors.beige,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 32.0),
-            child: _buildForm(context),
+    final form = SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: _form(),
           ),
         ),
       ),
     );
+    return Scaffold(
+      backgroundColor: AppColors.beige,
+      body: isDesktop(context)
+          ? Row(children: [
+              const Expanded(flex: 5, child: BrandingPanel()),
+              Expanded(flex: 4, child: form),
+            ])
+          : form,
+    );
   }
 
-  Widget _buildForm(BuildContext context) {
-    final desktop = isDesktop(context);
+  Widget _form() {
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!desktop) ...[
-          Center(
-              child: Image.asset('assets/logo/EcoDiet-Logo.png',
-                  height: 200, semanticLabel: 'Logo EcoDiet')),
-          const SizedBox(height: 10),
+        ..._heading(),
+        const SizedBox(height: AppSpacing.xl),
+        if (_errorMessage case final error?) ...[
+          AppErrorBox(error),
+          const SizedBox(height: AppSpacing.l),
         ],
-
-        Text(
-          desktop ? 'Connexion' : 'Connecte-toi à ton compte',
-          style: TextStyle(
-            fontSize: desktop ? 28 : 16,
-            fontWeight: desktop ? FontWeight.bold : FontWeight.normal,
-            color: desktop ? AppColors.text : Colors.black54,
-          ),
-        ),
-        if (desktop) ...[
-          const SizedBox(height: 4),
-          const Text(
-            'Bienvenue sur EcoDiet',
-            style: TextStyle(fontSize: 14, color: Colors.grey),
-          ),
-        ],
-        const SizedBox(height: 28),
-
-        if (_errorMessage != null) ...[
-          Container(
-            padding: const EdgeInsets.all(10),
-            margin: const EdgeInsets.only(bottom: 12),
-            decoration: BoxDecoration(
-              color: Colors.red[50],
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.red[200]!),
-            ),
-            child: Text(_errorMessage!,
-                style: TextStyle(color: Colors.red[700], fontSize: 13)),
-          ),
-        ],
-
-        // Champ Email
-        TextFormField(
+        AppTextField(
           controller: _emailController,
-          decoration: InputDecoration(
-            labelText: 'E-mail',
-            hintText: 'ton@email.com',
-            filled: true,
-            fillColor: Colors.white,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Colors.grey),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Colors.grey),
-            ),
-          ),
+          label: 'E-mail',
+          hint: 'ton@email.com',
           keyboardType: TextInputType.emailAddress,
+          autofillHints: null,
         ),
-        const SizedBox(height: 15),
-
-        // Champ Mot de passe
-        TextFormField(
+        const SizedBox(height: AppSpacing.l),
+        AppTextField(
           controller: _passwordController,
+          label: 'Mot de passe',
+          hint: 'Ton mot de passe',
           obscureText: _obscurePassword,
-          decoration: InputDecoration(
-            labelText: 'Mot de passe',
-            hintText: 'Ton mot de passe',
-            filled: true,
-            fillColor: Colors.white,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Colors.grey),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Colors.grey),
-            ),
-            suffixIcon: Tooltip(
-              message: _obscurePassword
-                  ? 'Afficher le mot de passe'
-                  : 'Masquer le mot de passe',
-              child: TextButton(
-                onPressed: () {
-                  setState(() {
-                    _obscurePassword = !_obscurePassword;
-                  });
-                },
-                child: Text(
-                  _obscurePassword ? 'Afficher' : 'Masquer',
-                  style: const TextStyle(color: Colors.black54),
-                ),
-              ),
+          autofillHints: null,
+          trailing: Tooltip(
+            message: _obscurePassword
+                ? 'Afficher le mot de passe'
+                : 'Masquer le mot de passe',
+            child: AppButton.quiet(
+              label: _obscurePassword ? 'Afficher' : 'Masquer',
+              onPressed: () =>
+                  setState(() => _obscurePassword = !_obscurePassword),
             ),
           ),
         ),
         if (_api.canResetPassword)
           Align(
             alignment: Alignment.centerRight,
-            child: TextButton(
+            child: AppButton.quiet(
+              label: 'Mot de passe oublié\u00a0?',
               onPressed: () => showPasswordResetDialog(
                 context,
                 initialEmail: _emailController.text.trim(),
               ),
-              child: const Text(
-                'Mot de passe oublié\u00a0?',
-                style: TextStyle(color: AppColors.green),
-              ),
-            ),
-          )
-        else
-          const SizedBox(height: 25),
-
-        // Bouton Se connecter
-        ElevatedButton(
-          onPressed: _isLoading ? null : _login,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.green,
-            minimumSize: const Size(double.infinity, 50),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
             ),
           ),
-          child: _isLoading
-              ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                      strokeWidth: 2, color: Colors.white))
-              : const Text('Se connecter',
-                  style: TextStyle(color: Colors.white)),
-        ),
-        const SizedBox(height: 32),
-
-        // Lien vers la création de compte
+        const SizedBox(height: AppSpacing.l),
+        AppButton.primary(
+            label: _isLoading ? 'Connexion…' : 'Se connecter',
+            onPressed: _isLoading ? null : _login),
+        const SizedBox(height: AppSpacing.l),
         Wrap(
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            const Text("Pas encore de compte ? "),
-            InkWell(
-              onTap: () {
-                Navigator.pushNamed(context, '/create_account');
-              },
-              borderRadius: BorderRadius.circular(4),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                child: Text(
-                  'Créer un compte',
-                  style: TextStyle(
-                    color: AppColors.green,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
+            Text('Pas encore de compte\u00a0?', style: AppTextStyles.body),
+            AppButton.quiet(
+                label: 'Créer un compte',
+                onPressed: () =>
+                    Navigator.pushNamed(context, '/create_account')),
           ],
         ),
       ],
     );
+  }
+
+  /// Sur ordinateur, le logo est déjà dans le panneau vert.
+  List<Widget> _heading() {
+    if (isDesktop(context)) {
+      return [
+        Semantics(
+          header: true,
+          child: Text('Connexion', style: AppTextStyles.pageTitle),
+        ),
+        Text('Bienvenue sur EcoDiet', style: AppTextStyles.detail),
+      ];
+    }
+    return [
+      Image.asset('assets/logo/EcoDiet-Logo.png',
+          height: 200, semanticLabel: 'Logo EcoDiet'),
+      const SizedBox(height: AppSpacing.l),
+      Semantics(
+        header: true,
+        child: Text('Connecte-toi à ton compte',
+            textAlign: TextAlign.center, style: AppTextStyles.sectionTitle),
+      ),
+    ];
   }
 }

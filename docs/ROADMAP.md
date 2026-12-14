@@ -45,7 +45,6 @@ Défauts trouvés pendant l'audit du 12/12/2026 et le chantier d'architecture, t
 | Basse | Inscription : « Verification du pseudo... » s'affiche sans accent (`account_step.dart`) |
 | Basse | Profil d'un membre : la liste des abonnés ou des abonnements est relue à chaque fois que son panneau se redessine (souris sur la poignée, fenêtre redimensionnée), car la lecture est lancée dans le `builder` (`user_profile_page.dart`). Existait avant le chantier ; fixé par `user_profile_controller_test` |
 | Basse | `ingredientFilterLabel` (`filter_labels.dart`) recrée ses motifs à chaque appel (vitesse non mesurée) |
-| Basse | `login_page.dart` : `setState` avant le contrôle de `mounted` |
 | Basse | `web/manifest.json` : `start_url: "/"` ne convient pas au site public, servi sous `/ecodiet_web/` |
 | Basse | Base neuve : la migration du compte officiel s'arrête sur une erreur tant que le compte « ecodiet » n'existe pas. Rejouer toutes les migrations d'un coup, en local par exemple, échoue donc à cette étape. Déduit du code, non essayé |
 | À confirmer | `web/index.html`, `robots.txt` et `sitemap.xml` désignent `ecodiet.app` : ce domaine est-il le nôtre ? |

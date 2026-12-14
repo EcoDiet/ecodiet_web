@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../services/ecodiet_api.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_text_field.dart';
 
 /// Page ouverte depuis le lien reçu par e-mail (`#/reset_password?token=…`).
 class ResetPasswordPage extends StatefulWidget {
@@ -29,6 +32,8 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   }
 
   Future<void> _save() async {
+    // « Entrée » pendant l'attente : déjà envoyé.
+    if (_saving) return;
     // Espaces de début et de fin retirés, comme à l'inscription et à la
     // connexion.
     final password = _password.text.trim();
@@ -56,76 +61,69 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
-    const green = AppColors.green;
-    final missingToken = widget.token.isEmpty;
     return Scaffold(
       backgroundColor: AppColors.beige,
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Nouveau mot de passe',
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 24),
-                if (missingToken)
-                  const Text(
-                    'Ce lien est incomplet. Refais une demande depuis l\'écran '
-                    'de connexion.',
-                  )
-                else if (_done)
-                  const Text(
-                    'Mot de passe enregistré. Tu peux te connecter.',
-                  )
-                else ...[
-                  TextField(
-                    controller: _password,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                        labelText: 'Nouveau mot de passe'),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text('Nouveau mot de passe',
+                        style: AppTextStyles.largeTitle),
                   ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: _confirm,
-                    obscureText: true,
-                    decoration: InputDecoration(
-                      labelText: 'Confirmer le mot de passe',
-                      errorText: _error,
-                    ),
-                    onSubmitted: (_) => _save(),
-                  ),
-                  const SizedBox(height: 24),
-                  ElevatedButton(
-                    onPressed: _saving ? null : _save,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: green,
-                      minimumSize: const Size(double.infinity, 50),
-                    ),
-                    child: Text(
-                      _saving ? 'Enregistrement…' : 'Enregistrer',
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  ..._content(),
+                  const SizedBox(height: AppSpacing.s),
+                  AppButton.quiet(
+                      label: 'Retour à la connexion',
+                      onPressed: () =>
+                          Navigator.pushReplacementNamed(context, '/login')),
                 ],
-                const SizedBox(height: 16),
-                TextButton(
-                  onPressed: () =>
-                      Navigator.pushReplacementNamed(context, '/login'),
-                  child: const Text(
-                    'Retour à la connexion',
-                    style: TextStyle(color: green),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  List<Widget> _content() {
+    if (widget.token.isEmpty) {
+      return [
+        Text(
+            'Ce lien est incomplet. Refais une demande depuis l\'écran '
+            'de connexion.',
+            style: AppTextStyles.body),
+      ];
+    }
+    if (_done) {
+      return [
+        Text('Mot de passe enregistré. Tu peux te connecter.',
+            style: AppTextStyles.body),
+      ];
+    }
+    return [
+      AppTextField(
+          controller: _password,
+          label: 'Nouveau mot de passe',
+          obscureText: true),
+      const SizedBox(height: AppSpacing.l),
+      AppTextField(
+          controller: _confirm,
+          label: 'Confirmer le mot de passe',
+          error: _error,
+          obscureText: true,
+          onSubmitted: (_) => _save()),
+      const SizedBox(height: AppSpacing.xl),
+      AppButton.primary(
+          label: _saving ? 'Enregistrement…' : 'Enregistrer',
+          onPressed: _saving ? null : _save),
+    ];
   }
 }

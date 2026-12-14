@@ -4,6 +4,7 @@ import 'package:eco_diet_v0/widgets/app_button.dart';
 import 'package:eco_diet_v0/widgets/app_card.dart';
 import 'package:eco_diet_v0/widgets/app_dialog.dart';
 import 'package:eco_diet_v0/widgets/app_empty_state.dart';
+import 'package:eco_diet_v0/widgets/app_error_box.dart';
 import 'package:eco_diet_v0/widgets/app_list_card.dart';
 import 'package:eco_diet_v0/widgets/app_menu_button.dart';
 import 'package:eco_diet_v0/widgets/app_message.dart';
@@ -465,6 +466,38 @@ void main() {
     expect(find.text('Déjà pris'), findsOneWidget);
     expect(find.text('Visible par tous'), findsNothing);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  });
+
+  testWidgets('AppTextField : saisie masquée, bouton et validation',
+      (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final events = <String>[];
+    await _pump(
+        tester,
+        AppTextField(
+            controller: controller,
+            label: 'Mot de passe',
+            obscureText: true,
+            trailing: AppButton.quiet(
+                label: 'Afficher', onPressed: () => events.add('bouton')),
+            onSubmitted: events.add));
+    expect(
+        tester.widget<TextField>(find.byType(TextField)).obscureText, isTrue);
+    await tester.tap(find.text('Afficher'));
+    await tester.enterText(find.byType(TextField), 'secret');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    expect(events, ['bouton', 'secret']);
+  });
+
+  testWidgets('AppErrorBox : annoncé, sans déborder', (tester) async {
+    final handle = tester.ensureSemantics();
+    const message = 'Connexion impossible : vérifie ton réseau et réessaie.';
+    await _pump(tester, const AppErrorBox(message), width: 200, textScale: 2);
+    expect(tester.takeException(), isNull);
+    expect(tester.getSemantics(find.text(message)),
+        isSemantics(isLiveRegion: true, label: message));
+    handle.dispose();
   });
 
   testWidgets('AppTextField : libellé visible et lu avec le champ',
