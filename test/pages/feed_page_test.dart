@@ -3,6 +3,7 @@ import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/services/favorites_service.dart';
 import 'package:eco_diet_v0/utils/text_labels.dart' show notSavedMessage;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -149,6 +150,48 @@ void main() {
       });
     });
   }
+
+  for (final (device, size) in [
+    ('petit téléphone', const Size(320, 568)),
+    ('tablette couchée', const Size(800, 360)),
+  ]) {
+    testWidgets('noms longs et texte doublé, $device : rien ne déborde',
+        (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      const author = 'un_pseudo_vraiment_tres_long_30';
+      const title = 'Gratin de chou-fleur rôti aux épices douces et noisettes';
+      final account = _account()
+        ..recipes = [_recipe('r1', title, author, day: 1)];
+      for (final signedIn in [false, true]) {
+        // Page neuve à chaque fois, sinon l'ancienne garderait son contenu.
+        await tester.pumpWidget(const SizedBox());
+        await _open(tester, account, size: size, signedIn: signedIn);
+        expect(tester.takeException(), isNull);
+      }
+      expect(find.textContaining('Ton fil est vide'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      account.follows = [(follower: _me, followed: author)];
+      await _open(tester, account, size: size);
+      await tester.ensureVisible(find.text(title));
+      await tester.pumpAndSettle();
+      expect(find.text('@$author'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('titre long sur un petit téléphone : en entier', (tester) async {
+    const title = 'Gratin de chou-fleur rôti aux épices douces et noisettes';
+    final account = _account()
+      ..recipes = [_recipe('r1', title, 'tom', day: 1)]
+      ..follows = [(follower: _me, followed: 'tom')];
+    await _open(tester, account, size: const Size(320, 568));
+    final text = tester.renderObject<RenderParagraph>(find.descendant(
+        of: find.text(title, skipOffstage: false),
+        matching: find.byType(RichText, skipOffstage: false)));
+    expect(text.didExceedMaxLines, isFalse);
+  });
 
   testWidgets('une seule recette suivie : fin du fil au singulier',
       (tester) async {

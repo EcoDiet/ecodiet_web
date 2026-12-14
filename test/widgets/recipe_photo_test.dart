@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:eco_diet_v0/models/recipe_display.dart';
-import 'package:eco_diet_v0/pages/feed/feed_page.dart';
+import 'package:eco_diet_v0/pages/feed/feed_widgets.dart';
 import 'package:eco_diet_v0/pages/folder/folder_widgets.dart';
 import 'package:eco_diet_v0/pages/recipe_infos/recipe_infos_widgets.dart';
 import 'package:eco_diet_v0/pages/taste/swipe_card.dart';
@@ -124,7 +124,7 @@ void main() {
       'fil',
       const Size(400, 600),
       56,
-      const Rect.fromLTWH(0, 54, 400, 300),
+      const Rect.fromLTWH(0, 60, 400, 300),
       (r) => FeedPost(recipe: r, onToggleFavorite: () {}),
     ),
   ]) {

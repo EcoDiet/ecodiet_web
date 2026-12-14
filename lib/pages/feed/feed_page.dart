@@ -1,24 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../models/recipe_display.dart';
-import '../../services/favorites_service.dart';
 import '../../utils/app_colors.dart';
-import '../../utils/relative_date.dart';
+import '../../utils/app_style.dart';
 import '../../utils/responsive.dart';
 import '../../utils/text_labels.dart';
-import '../../widgets/account/open_user_profile.dart';
-import '../../widgets/account/profile_avatar.dart';
-import '../../widgets/recipe/carbon_badge.dart';
-import '../../widgets/recipe/health_badge.dart';
-import '../../widgets/recipe/open_recipe.dart';
-import '../../widgets/recipe/recipe_card.dart' show GoalFitPill;
-import '../../widgets/recipe/recipe_photo.dart';
-import '../../widgets/recipe/season_badge.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_empty_state.dart';
+import '../../widgets/app_message.dart';
+import '../../widgets/section_title.dart';
 import 'feed_controller.dart';
-
-const _green = AppColors.green;
-const _ink = AppColors.text;
-const _background = AppColors.beige;
+import 'feed_widgets.dart';
 
 /// Fil : les recettes des comptes que l'on suit, de la plus récente à la plus
 /// ancienne. Tant qu'il est vide, propose les dernières recettes des membres
@@ -55,35 +47,43 @@ class _FeedPageState extends State<FeedPage> {
   }
 
   Future<void> _toggleFavorite(RecipeDisplayModel recipe) async {
-    // Pris avant l'envoi : un refus se dit même si la page est fermée.
-    final messenger = ScaffoldMessenger.of(context);
+    // Préparé avant l'envoi : un refus se dit même si la page est fermée.
+    final say = appMessenger(context);
     final saved = await _c.toggleFavorite(recipe);
-    if (!saved && _c.isLoggedIn) {
-      messenger.showSnackBar(const SnackBar(content: Text(notSavedMessage)));
-    }
+    if (!saved && _c.isLoggedIn) say(notSavedMessage);
   }
 
   @override
   Widget build(BuildContext context) {
     final desktop = isDesktop(context);
+    final side = desktop ? AppSpacing.xxl : AppSpacing.l;
     return Scaffold(
-      backgroundColor: _background,
+      backgroundColor: AppColors.beige,
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
-          color: _green,
+          color: AppColors.green,
           onRefresh: _c.load,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(
-                desktop ? 32 : 16, desktop ? 32 : 20, desktop ? 32 : 16, 32),
+            padding: EdgeInsets.fromLTRB(side,
+                desktop ? AppSpacing.xl : AppSpacing.l, side, AppSpacing.xxl),
             children: [
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 560),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: _content(),
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text('Fil', style: AppTextStyles.pageTitle),
+                      ),
+                      Text('Les nouvelles recettes des membres que tu suis',
+                          style: AppTextStyles.detail),
+                      const SizedBox(height: AppSpacing.l),
+                      ..._content(),
+                    ],
                   ),
                 ),
               ),
@@ -95,318 +95,65 @@ class _FeedPageState extends State<FeedPage> {
   }
 
   List<Widget> _content() {
-    final header = [
-      const Text('Fil',
-          style: TextStyle(
-              fontSize: 28, fontWeight: FontWeight.bold, color: _ink)),
-      const SizedBox(height: 4),
-      Text('Les nouvelles recettes des membres que tu suis',
-          style: TextStyle(fontSize: 14, color: Colors.grey[700])),
-      const SizedBox(height: 20),
-    ];
-
     if (!_c.hasAccess) {
       return [
-        ...header,
-        _Notice(
+        AppEmptyState(
           icon: Icons.person_outline_rounded,
-          text: 'Connecte-toi pour suivre des membres et voir leurs recettes '
+          title: 'Connecte-toi pour suivre des membres et voir leurs recettes '
               'ici.',
-          action: 'Se connecter',
-          onAction: () => Navigator.pushNamed(context, '/login'),
+          action: AppButton.primary(
+              label: 'Se connecter',
+              onPressed: () => Navigator.pushNamed(context, '/login')),
         ),
       ];
     }
     if (_c.isLoading) {
-      return [
-        ...header,
-        const Padding(
-          padding: EdgeInsets.only(top: 40),
-          child: Center(child: CircularProgressIndicator(color: _green)),
+      return const [
+        Padding(
+          padding: EdgeInsets.only(top: AppSpacing.xxl),
+          child: Center(child: CircularProgressIndicator()),
         ),
       ];
     }
     if (_c.error case final error?) {
       return [
-        ...header,
-        _Notice(
-          icon: Icons.wifi_off_rounded,
-          text: error,
-          action: 'Réessayer',
-          onAction: _c.load,
-        ),
+        AppEmptyState(
+            icon: Icons.wifi_off_rounded, title: error, onRetry: _c.load),
       ];
     }
     if (_c.feed.isEmpty) {
       return [
-        ...header,
-        const _Notice(
+        const AppEmptyState(
           icon: Icons.group_add_outlined,
-          text: 'Ton fil est vide pour le moment. Abonne-toi à des membres : '
-              'touche le pseudo d’un auteur pour ouvrir son profil, puis '
-              '« Suivre ».',
+          title: 'Ton fil est vide pour le moment.',
+          message: 'Abonne-toi à des membres : touche le pseudo d’un auteur '
+              'pour ouvrir son profil, puis « Suivre ».',
         ),
         if (_c.suggestions.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          const Text('Dernières recettes des membres',
-              style: TextStyle(
-                  fontSize: 18, fontWeight: FontWeight.w700, color: _ink)),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.l),
+          const SectionTitle('Dernières recettes des membres'),
+          const SizedBox(height: AppSpacing.s),
           for (final recipe in _c.suggestions) _post(recipe),
         ],
       ];
     }
     return [
-      ...header,
       for (final recipe in _c.feed) _post(recipe),
-      Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: Text(
-          _c.feed.length > 1
-              ? 'Tu as vu les ${_c.feed.length} recettes de ton fil.'
-              : 'Tu as vu la recette de ton fil.',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 13, color: Colors.grey[600]),
-        ),
+      Text(
+        _c.feed.length > 1
+            ? 'Tu as vu les ${_c.feed.length} recettes de ton fil.'
+            : 'Tu as vu la recette de ton fil.',
+        textAlign: TextAlign.center,
+        style: AppTextStyles.detail,
       ),
     ];
   }
 
   Widget _post(RecipeDisplayModel recipe) => Padding(
-        padding: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.only(bottom: AppSpacing.l),
         child: FeedPost(
           recipe: recipe,
           onToggleFavorite: () => _toggleFavorite(recipe),
         ),
       );
-}
-
-/// Message du fil (vide, hors ligne, sans compte), avec un bouton éventuel.
-class _Notice extends StatelessWidget {
-  const _Notice({
-    required this.icon,
-    required this.text,
-    this.action,
-    this.onAction,
-  });
-
-  final IconData icon;
-  final String text;
-  final String? action;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: _green.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: _green),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(text,
-                    style: const TextStyle(
-                        fontSize: 14, height: 1.4, color: _ink)),
-                if (action != null) ...[
-                  const SizedBox(height: 10),
-                  FilledButton(
-                    onPressed: onAction,
-                    style: FilledButton.styleFrom(backgroundColor: _green),
-                    child: Text(action!),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Une recette du fil : l'auteur, la photo avec ses notes, le titre.
-class FeedPost extends StatelessWidget {
-  const FeedPost({
-    super.key,
-    required this.recipe,
-    required this.onToggleFavorite,
-  });
-
-  final RecipeDisplayModel recipe;
-  final VoidCallback onToggleFavorite;
-
-  @override
-  Widget build(BuildContext context) {
-    final pseudo = recipe.authorPseudo;
-    final authorId = recipe.authorId;
-    final date = recipe.createdAt;
-    final details = [
-      if (recipe.rating != null)
-        '★ ${formatRating(recipe.rating!)} (${recipe.ratingCount})',
-      typeDisplayLabel(recipe.category),
-      if (recipe.duration.isNotEmpty) recipe.duration,
-    ].where((part) => part.isNotEmpty).join(' · ');
-
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Auteur et date.
-          InkWell(
-            onTap: authorId == null
-                ? null
-                : () => openUserProfile(context, authorId),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-              child: Row(
-                children: [
-                  ProfileAvatar(
-                      pseudo: pseudo ?? '?',
-                      photo: recipe.authorPhoto,
-                      radius: 17),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(pseudo == null ? 'Un membre' : '@$pseudo',
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w700, color: _ink)),
-                        if (date != null)
-                          Text(relativeDate(date.toLocal()),
-                              style: TextStyle(
-                                  fontSize: 12, color: Colors.grey[600])),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          // Photo et notes.
-          Semantics(
-            button: true,
-            label: 'Ouvrir la recette ${recipe.title}',
-            child: InkWell(
-              onTap: () => openRecipe(context, recipe),
-              child: AspectRatio(
-                aspectRatio: 4 / 3,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    RecipePhoto(imageUrl: recipe.imageUrl, leafSize: 56),
-                    if (recipe.inSeason)
-                      const Positioned(top: 10, left: 10, child: SeasonBadge()),
-                    Positioned(
-                      bottom: 10,
-                      left: 10,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (recipe.carbon != null)
-                            CarbonBadge(carbon: recipe.carbon!),
-                          if (recipe.carbon != null && recipe.health != null)
-                            const SizedBox(width: 4),
-                          if (recipe.health != null)
-                            HealthBadge(nutrition: recipe.health!),
-                        ],
-                      ),
-                    ),
-                    Positioned(
-                      bottom: 10,
-                      right: 10,
-                      child: GoalFitPill(recipe: recipe),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          // Titre, note, catégorie, favori.
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 10, 4, 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: InkWell(
-                    onTap: () => openRecipe(context, recipe),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(recipe.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: _ink)),
-                        const SizedBox(height: 3),
-                        Text(details,
-                            style:
-                                const TextStyle(fontSize: 13, color: _green)),
-                      ],
-                    ),
-                  ),
-                ),
-                _FavoriteIcon(recipeId: recipe.id, onToggle: onToggleFavorite),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Cœur des favoris, à jour quand un favori change ailleurs.
-class _FavoriteIcon extends StatelessWidget {
-  const _FavoriteIcon({required this.recipeId, required this.onToggle});
-
-  final String recipeId;
-  final VoidCallback onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: FavoritesService(),
-      builder: (context, _) {
-        final favorite = FavoritesService().isFavorite(recipeId);
-        return IconButton(
-          tooltip: favorite ? 'Retirer des favoris' : 'Ajouter aux favoris',
-          onPressed: onToggle,
-          icon: Icon(
-            favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-            color: AppColors.orangeDark,
-          ),
-        );
-      },
-    );
-  }
 }

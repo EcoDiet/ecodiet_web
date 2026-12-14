@@ -312,6 +312,21 @@ void main() {
     expect(tester.getSize(find.byType(AppCard)).width, 400);
   });
 
+  testWidgets('AppEmptyState : une autre action que « Réessayer »',
+      (tester) async {
+    var opened = 0;
+    await _pump(
+        tester,
+        AppEmptyState(
+            icon: Icons.person_outline,
+            title: 'Connecte-toi',
+            action: AppButton.primary(
+                label: 'Se connecter', onPressed: () => opened++)));
+    await tester.tap(find.text('Se connecter'));
+    expect(opened, 1);
+    expect(find.text('Réessayer'), findsNothing);
+  });
+
   testWidgets('AppEmptyState : « Réessayer » si on peut recommencer',
       (tester) async {
     var retries = 0;

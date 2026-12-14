@@ -13,11 +13,15 @@ class AppEmptyState extends StatelessWidget {
       required this.icon,
       required this.title,
       this.message,
+      this.action,
       this.onRetry});
 
   final IconData icon;
   final String title;
   final String? message;
+
+  /// Bouton sous le texte, pour une autre action que « Réessayer ».
+  final Widget? action;
   final VoidCallback? onRetry;
 
   @override
@@ -37,6 +41,10 @@ class AppEmptyState extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(message,
                   textAlign: TextAlign.center, style: AppTextStyles.detail),
+            ],
+            if (action case final action?) ...[
+              const SizedBox(height: AppSpacing.l),
+              action,
             ],
             if (onRetry case final onRetry?) ...[
               const SizedBox(height: AppSpacing.l),
