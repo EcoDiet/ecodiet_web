@@ -106,6 +106,26 @@ void main() {
         isTrue);
   });
 
+  test('ingrédient avec ou sans accents : même libellé de filtre', () {
+    for (final (accented, plain, label) in [
+      ('250 g de pâtes', '250 g de pates', 'Pates'),
+      ('300 g de bœuf haché', '300 g de boeuf hache', 'Boeuf'),
+      ('3 œufs', '3 oeufs', 'Oeuf'),
+      ('1 œuf', '1 oeuf', 'Oeuf'),
+      ('gruyère râpé', 'gruyere rape', 'Gruyere'),
+      ('20 cl de crème', '20 cl de creme', 'Creme'),
+      (
+        '2 cuillères à café de maïzena',
+        '2 cuilleres a cafe de maizena',
+        'Maizena'
+      ),
+      ('1 pincée de piment émincé', '1 pincee de piment emince', 'Piment'),
+    ]) {
+      expect(ingredientFilterLabel(accented), label, reason: accented);
+      expect(ingredientFilterLabel(plain), label, reason: plain);
+    }
+  });
+
   group('ingrédients avec « d\' »', () {
     test('apostrophe perdue par les données remise dans le libellé', () {
       expect(ingredientFilterLabel('huile darachide'), "Huile d'arachide");

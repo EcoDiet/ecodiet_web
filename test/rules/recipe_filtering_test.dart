@@ -156,11 +156,7 @@ void main() {
     test('durée : même format que la fiche, minutes pour filtres et tri', () {
       RecipeDisplayModel of(String id, int minutes) =>
           RecipeDisplayModel.fromPreview(RecipePreview(
-              recipeId: id,
-              title: id,
-              photo: '',
-              durationMinutes: minutes,
-              timeBinId: 0));
+              recipeId: id, title: id, photo: '', durationMinutes: minutes));
       final long = of('long', 285);
       final short = of('court', 30);
 

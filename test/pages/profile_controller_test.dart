@@ -88,11 +88,7 @@ class _FakeApi implements EcoDietApi {
   Future<List<RecipePreview>> getFavorites() async => [
         for (var i = 0; i < favoriteCount; i++)
           RecipePreview(
-              recipeId: '$i',
-              title: 'R$i',
-              photo: '',
-              durationMinutes: 10,
-              timeBinId: 0),
+              recipeId: '$i', title: 'R$i', photo: '', durationMinutes: 10),
       ];
 
   @override

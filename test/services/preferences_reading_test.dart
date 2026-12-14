@@ -444,7 +444,7 @@ void main() {
     test('bouton « Déconnexion » : régime et allergies, pas les favoris',
         () async {
       await signIn('ana');
-      await api.addToFavorites('r1');
+      await api.toggleFavorite('r1', favorite: true);
       expect(await copyOf(_ana), isNotNull);
 
       await api.logout();

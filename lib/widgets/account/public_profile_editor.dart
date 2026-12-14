@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../models/public_profile.dart';
+import '../../rules/pseudo.dart';
 import '../../services/ecodiet_api.dart';
 import '../../services/social_service.dart';
 import '../../utils/app_colors.dart';

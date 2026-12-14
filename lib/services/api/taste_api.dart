@@ -64,7 +64,6 @@ mixin _TasteApi on _ApiCore {
   Future<bool> _pushSwipes(
     List<SwipeVote> votes, {
     required String userId,
-    required String email,
     String source = 'swipe',
   }) async {
     if (votes.isEmpty || !usesSupabaseAccounts) return false;
@@ -107,8 +106,7 @@ mixin _TasteApi on _ApiCore {
     }
 
     if (profile != null && profile.needsSync) {
-      final ok = await _pushSwipes(profile.votes,
-          userId: user.userId!, email: user.email);
+      final ok = await _pushSwipes(profile.votes, userId: user.userId!);
       if (ok) profile = profile.copyWith(syncedAt: DateTime.now());
     }
     if (profile != null) await _writeLocalTaste(key, profile);
@@ -130,8 +128,7 @@ mixin _TasteApi on _ApiCore {
     final uid = userId ?? _currentUser?.userId;
     var saved = profile;
     if (saved.needsSync && uid != null && mail.isNotEmpty) {
-      final ok = await _pushSwipes(saved.votes,
-          userId: uid, email: mail, source: source);
+      final ok = await _pushSwipes(saved.votes, userId: uid, source: source);
       if (ok) saved = saved.copyWith(syncedAt: DateTime.now());
     }
     if (key != null) await _writeLocalTaste(key, saved);

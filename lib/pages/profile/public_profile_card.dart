@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../models/public_profile.dart';
 import '../../services/ecodiet_api.dart';
 import '../../services/social_service.dart';
 import '../../utils/app_colors.dart';

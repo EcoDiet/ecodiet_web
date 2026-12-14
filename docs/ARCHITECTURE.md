@@ -104,7 +104,7 @@ Noms de classes, fonctions, variables et fichiers en **anglais**. Restent en fra
 | auteur | `author` | `auteur` |
 | recette publiée par un membre | `byMember` | `isUserRecipe` |
 | étape | `step` | `etape`, `instruction` |
-| durée | `duration` (`durationMinutes`), `timeBin` (tranche de durée) | `duree`, `dureeMinute`, `temps` |
+| durée | `duration` (`durationMinutes`) | `duree`, `dureeMinute`, `temps` |
 | titre | `title` | `titre` |
 | ustensile | `utensil` | `equipement`, `equipment` |
 | type de plat | `dishType` | `typePlat` |

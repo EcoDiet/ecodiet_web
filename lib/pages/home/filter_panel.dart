@@ -18,10 +18,6 @@ import 'filter_choices.dart';
 String gradeRangeLabel(int index) =>
     const ['A', 'A ou B', 'A à C', 'A à D', 'A à E'][index];
 
-/// « ★ 4 et plus ».
-String minRatingLabel(double rating) =>
-    '★ ${rating.toStringAsFixed(rating == rating.roundToDouble() ? 0 : 1).replaceAll('.', ',')} et plus';
-
 /// « Voir 42 recettes », « Voir 1 recette », « Aucune recette ».
 String showRecipesLabel(int count) =>
     count == 0 ? 'Aucune recette' : 'Voir ${countLabel(count, 'recette')}';

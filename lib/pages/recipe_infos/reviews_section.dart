@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../models/review.dart';
 import '../../services/review_service.dart';
 import '../../utils/app_style.dart';
 import '../../widgets/account/public_profile_editor.dart';

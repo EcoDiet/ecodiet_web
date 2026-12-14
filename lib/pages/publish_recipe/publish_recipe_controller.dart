@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show FocusNode, TextEditingController;
 
+import '../../models/recipe_draft.dart';
 import '../../rules/draft_ingredients.dart';
 import '../../rules/season_calendar.dart';
 import '../../services/ecodiet_api.dart';

@@ -1,26 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../models/public_profile.dart';
 import '../utils/app_log.dart';
 import 'photo_storage.dart';
 import 'supabase_catalog.dart' show supabaseMaxRows;
 import 'supabase_client_x.dart';
-
-/// Même règle que la base (migration 20261209180000) : 3 à 30 caractères,
-/// lettres sans accent, chiffres, point et tiret bas.
-final pseudoPattern = RegExp(r'^[A-Za-z0-9_.]{3,30}$');
-
-/// Message à afficher si [pseudo] n'a pas le bon format, `null` sinon.
-String? pseudoFormatError(String pseudo) {
-  final p = pseudo.trim();
-  if (p.isEmpty) return 'Choisis un pseudo.';
-  if (p.length < 3) return '3 caractères au moins.';
-  if (p.length > 30) return '30 caractères au plus.';
-  if (!pseudoPattern.hasMatch(p)) {
-    return 'Lettres sans accent, chiffres, point ou tiret bas, sans espace.';
-  }
-  return null;
-}
 
 const maxBioLength = 300;
 
@@ -31,48 +16,6 @@ class SocialException implements Exception {
 
   @override
   String toString() => message;
-}
-
-/// Ce que tout le monde voit d'un compte : pseudo, bio, photo et compteurs.
-class PublicProfile {
-  const PublicProfile({
-    required this.userId,
-    required this.pseudo,
-    this.bio = '',
-    this.photo,
-    this.followerCount = 0,
-    this.followingCount = 0,
-    this.recipeCount = 0,
-    this.official = false,
-  });
-
-  factory PublicProfile.fromRow(Map<String, dynamic> row) {
-    int count(String key) => (row[key] as num?)?.toInt() ?? 0;
-    final photo = (row['photo'] as String?)?.trim();
-    return PublicProfile(
-      userId: row['user_id'] as String,
-      pseudo: row['pseudo'] as String,
-      bio: (row['bio'] as String?) ?? '',
-      photo: photo == null || photo.isEmpty ? null : photo,
-      followerCount: count('nb_abonnes'),
-      followingCount: count('nb_abonnements'),
-      recipeCount: count('nb_recettes'),
-      official: row['officiel'] == true,
-    );
-  }
-
-  final String userId;
-  final String pseudo;
-  final String bio;
-
-  /// Chemin dans le bucket `recettes`, ou `null` sans photo.
-  final String? photo;
-  final int followerCount;
-  final int followingCount;
-  final int recipeCount;
-
-  /// Compte officiel d'EcoDiet (il publie le catalogue d'origine).
-  final bool official;
 }
 
 /// Profils publics et abonnements (tables `profils` et `abonnements`).

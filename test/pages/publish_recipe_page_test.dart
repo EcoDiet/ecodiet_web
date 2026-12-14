@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:eco_diet_v0/models/public_profile.dart';
 import 'package:eco_diet_v0/models/recipe.dart';
+import 'package:eco_diet_v0/models/recipe_draft.dart';
 import 'package:eco_diet_v0/pages/publish_recipe/publish_recipe_controller.dart';
 import 'package:eco_diet_v0/pages/publish_recipe/publish_recipe_page.dart';
 import 'package:eco_diet_v0/rules/carbon_calculator.dart';
@@ -105,7 +107,6 @@ RecipePreview _preview(List<String> ingredients) => RecipePreview(
     title: 'Recette',
     photo: '',
     durationMinutes: 20,
-    timeBinId: 0,
     dishTypeLabel: 'dessert',
     ingredients: ingredients);
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../services/review_service.dart';
+import '../../models/review.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
 import '../../utils/relative_date.dart';

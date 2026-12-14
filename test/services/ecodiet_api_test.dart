@@ -234,7 +234,7 @@ void main() {
       await signIn();
       requests.clear();
 
-      expect(await api.addToFavorites('r2'), isTrue);
+      expect(await api.toggleFavorite('r2', favorite: true), isTrue);
 
       final upsert = only('POST', '/rest/v1/user_state');
       expect(jsonDecode(upsert.body), {
@@ -275,10 +275,10 @@ void main() {
         'favori refusé : rien ne reste sur l\'appareil, la lecture n\'envoie '
         'rien', () async {
       await signIn();
-      expect(await api.addToFavorites('r1'), isTrue);
+      expect(await api.toggleFavorite('r1', favorite: true), isTrue);
       routes['POST /rest/v1/user_state'] = (_) => http.Response('panne', 503);
-      expect(await api.addToFavorites('r2'), isFalse);
-      expect(await api.removeFromFavorites('r1'), isFalse);
+      expect(await api.toggleFavorite('r2', favorite: true), isFalse);
+      expect(await api.toggleFavorite('r1', favorite: false), isFalse);
       routes['POST /rest/v1/user_state'] = (_) => http.Response('', 201);
       requests.clear();
 
@@ -301,8 +301,10 @@ void main() {
       routes['POST /rest/v1/user_state'] = (_) =>
           ++posts == 1 ? http.Response('panne', 503) : http.Response('', 201);
 
-      final results = await Future.wait(
-          [api.addToFavorites('r1'), api.addToFavorites('r2')]);
+      final results = await Future.wait([
+        api.toggleFavorite('r1', favorite: true),
+        api.toggleFavorite('r2', favorite: true)
+      ]);
 
       expect(results, [isFalse, isTrue]);
       expect(await api.getFavoriteIds(), {'r2'});
@@ -320,7 +322,7 @@ void main() {
       routes['POST /rest/v1/user_state'] = (_) => http.Response('', 201);
 
       expect((await api.getFolders()).map((f) => f.label), ['Soirs']);
-      expect(await api.addToFavorites('r9'), isTrue);
+      expect(await api.toggleFavorite('r9', favorite: true), isTrue);
       expect(lastState()['folders'], hasLength(1));
       expect(
           lastState()['folder_recipes'] ?? const <String, dynamic>{}, isEmpty);
@@ -412,7 +414,7 @@ void main() {
       });
       requests.clear();
 
-      await api.addToFavorites('r2');
+      await api.toggleFavorite('r2', favorite: true);
       expect(lastState(), {
         'favorites': ['r2'],
         'preferences': {'regime': 'vegan', 'allergies': <String>[]},
@@ -434,7 +436,7 @@ void main() {
         'compte vide sur le serveur : les données de l\'appareil y sont '
         'envoyées', () async {
       await signIn();
-      await api.addToFavorites('r3');
+      await api.toggleFavorite('r3', favorite: true);
       await api.logout();
       requests.clear();
 

@@ -5,10 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show TextEditingController;
 
 import '../../models/recipe_display.dart';
+import '../../rules/pseudo.dart';
 import '../../rules/recipe_filtering.dart' show dietLevelFromLabel;
 import '../../rules/taste_logic.dart';
 import '../../services/ecodiet_api.dart';
-import '../../services/social_service.dart' show pseudoFormatError;
 import '../../services/taste_session.dart'
     show loadSwipeSession, saveSwipeResult;
 import '../../utils/app_log.dart';

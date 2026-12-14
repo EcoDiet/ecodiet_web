@@ -118,7 +118,6 @@ void main() {
         title: 'Bœuf carottes',
         photo: '',
         durationMinutes: 120,
-        timeBinId: 1,
         ingredients: const ['1.5 kg de boeuf macreuse', '2 carottes'],
       ),
     );

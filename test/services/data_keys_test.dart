@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:eco_diet_v0/models/recipe_draft.dart';
 import 'package:eco_diet_v0/models/taste_profile.dart';
 import 'package:eco_diet_v0/rules/goal_fit.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
@@ -221,7 +222,7 @@ void main() {
         '${_local}_preferences': preferences,
       });
 
-      await api.addToFavorites('r1');
+      await api.toggleFavorite('r1', favorite: true);
       final folder = (await api.createFolder(label: 'Soirs')).data!;
       await api.addRecipeToFolder(folder.folderId!, 'r2');
 
@@ -418,7 +419,6 @@ void main() {
       expect(preview.title, 'Curry');
       expect(preview.photo, 'curry.jpg');
       expect(preview.durationMinutes, 35);
-      expect(preview.timeBinId, 2);
       expect(preview.dishTypeLabel, 'plat_principal');
       expect(preview.dietLabel, 'vegan');
       expect(preview.ingredients, ['200 g de lentilles']);
@@ -442,11 +442,6 @@ void main() {
       expect(complete.recipe.photo, 'curry.jpg');
       expect(complete.recipe.steps, "['Laver', 'Cuire']");
       expect(complete.recipe.durationMinutes, 35);
-      expect(complete.recipe.timeBinId, 2);
-      expect(complete.timeBin!.timeBinId, 2);
-      expect(complete.timeBin!.label, '30-45 min');
-      expect(complete.timeBin!.minMinutes, 30);
-      expect(complete.timeBin!.maxMinutes, 45);
       expect(complete.diet!.dietId, 3);
       expect(complete.diet!.label, 'vegan');
       expect(complete.dishType!.dishTypeId, 5);
@@ -464,9 +459,6 @@ void main() {
       expect(complete.authorPseudo, 'ana');
       expect(complete.authorPhoto, 'ana.jpg');
       expect(complete.portions, 4);
-      expect(complete.rating, 4.5);
-      expect(complete.ratingCount, 3);
-      expect(complete.commentCount, 7);
     });
   });
 }

@@ -289,7 +289,7 @@ class HomeController extends ChangeNotifier {
       }
       _apply(
         results[0] as List<RecipePreview>,
-        results[2] as List<Ingredient>,
+        results[2] as List<String>,
         data,
         results[1] as Set<String>,
       );
@@ -350,7 +350,7 @@ class HomeController extends ChangeNotifier {
     _notify();
   }
 
-  void _apply(List<RecipePreview> previews, List<Ingredient> ingredientRefs,
+  void _apply(List<RecipePreview> previews, List<String> ingredientNames,
       _HomeDataCache data, Set<String> favoriteIds) {
     final models =
         previews.map((r) => RecipeDisplayModel.fromPreview(r)).toList();
@@ -362,11 +362,9 @@ class HomeController extends ChangeNotifier {
     // Libellés de filtre : calculés sans accents pour regrouper les
     // variantes, puis réaccentués d'après les noms des recettes.
     _ingredientOptionsFromRef = withAccents(
-      ingredientRefs
-          .map((i) => ingredientFilterLabel(i.name))
-          .where((v) => v.isNotEmpty),
+      ingredientNames.map(ingredientFilterLabel).where((v) => v.isNotEmpty),
       [
-        ...ingredientRefs.map((i) => i.name),
+        ...ingredientNames,
         ..._namesOf((r) => r.ingredients),
       ],
     );

@@ -69,7 +69,6 @@ final _preview = RecipePreview(
   title: 'Recette a',
   photo: '',
   durationMinutes: 20,
-  timeBinId: 0,
   ingredients: const ['tomate'],
 );
 

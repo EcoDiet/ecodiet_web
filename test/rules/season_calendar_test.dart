@@ -63,7 +63,6 @@ void main() {
             title: 'Pot-au-feu',
             photo: '',
             durationMinutes: 30,
-            timeBinId: 1,
             ingredients: ingredients,
           ),
           now: DateTime(2026, december, 9),

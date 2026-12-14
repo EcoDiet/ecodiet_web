@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:eco_diet_v0/models/public_profile.dart';
 import 'package:eco_diet_v0/models/recipe.dart';
+import 'package:eco_diet_v0/models/recipe_draft.dart';
 import 'package:eco_diet_v0/pages/publish_recipe/publish_recipe_controller.dart';
 import 'package:eco_diet_v0/pages/publish_recipe/publish_recipe_options.dart';
 import 'package:eco_diet_v0/rules/carbon_calculator.dart';
@@ -246,7 +248,6 @@ void main() {
         title: 'Salade',
         photo: '',
         durationMinutes: 10,
-        timeBinId: 0,
         dishTypeLabel: 'entrée',
         ingredients: const ['2 tomates']);
 

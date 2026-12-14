@@ -1,6 +1,6 @@
+import 'package:eco_diet_v0/models/review.dart';
 import 'package:eco_diet_v0/models/user.dart';
 import 'package:eco_diet_v0/pages/recipe_infos/review_dialogs.dart';
-import 'package:eco_diet_v0/services/review_service.dart';
 import 'package:eco_diet_v0/utils/app_colors.dart';
 import 'package:eco_diet_v0/widgets/account/folder_dialogs.dart';
 import 'package:eco_diet_v0/widgets/confirm_delete.dart';

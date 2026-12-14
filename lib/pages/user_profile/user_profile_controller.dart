@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../models/public_profile.dart';
 import '../../models/recipe.dart' show RecipePreview;
 import '../../models/recipe_display.dart';
 import '../../services/ecodiet_api.dart';

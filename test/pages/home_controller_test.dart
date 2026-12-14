@@ -57,7 +57,7 @@ class _FakeApi implements EcoDietApi {
   Future<List<quiz_models.Quiz>> getAllQuizzes() async =>
       [quiz_models.Quiz(quizId: 7, title: 'Saisons')];
   @override
-  Future<List<Ingredient>> getAllIngredients() async => [];
+  Future<List<String>> getAllIngredients() async => [];
   @override
   Future<models.UserPreferences> getUserPreferences() async {
     prefsCalls++;
@@ -79,7 +79,7 @@ class _FakeApi implements EcoDietApi {
   }
 
   @override
-  Future<bool> toggleFavorite(String recipeId, {bool? favorite}) async {
+  Future<bool> toggleFavorite(String recipeId, {required bool favorite}) async {
     toggled.add(recipeId);
     return syncSucceeds;
   }
@@ -101,7 +101,6 @@ RecipePreview _preview(int i,
       title: '$title $i',
       photo: '',
       durationMinutes: durationMinutes,
-      timeBinId: 0,
       dishTypeLabel: type,
       dietLabel: 'vegetarian',
       ingredients: const ['tomate'],
@@ -243,7 +242,6 @@ void main() {
         title: 'Mac and cheese',
         photo: '',
         durationMinutes: 15,
-        timeBinId: 0,
         dishTypeLabel: 'Plat principal',
         dietLabel: 'vegetarian',
         ingredients: const ['300 g de macaroni', '150 g de cheddar'],
@@ -268,7 +266,6 @@ void main() {
       title: 'Mac and cheese',
       photo: '',
       durationMinutes: 15,
-      timeBinId: 0,
       dishTypeLabel: 'Plat principal',
       dietLabel: 'vegetarian',
       ingredients: const ['300 g de macaroni', '150 g de cheddar'],
@@ -341,7 +338,6 @@ void main() {
       title: 'Salade',
       photo: '',
       durationMinutes: 10,
-      timeBinId: 0,
       dishTypeLabel: 'Plat principal',
       dietLabel: 'vegan',
       ingredients: const ['laitue'],

@@ -69,8 +69,8 @@ class FakeRecipeApi implements EcoDietApi {
   }
 
   @override
-  Future<bool> toggleFavorite(String recipeId, {bool? favorite}) async {
-    calls.add('${favorite == true ? 'fav' : 'unfav'} $recipeId');
+  Future<bool> toggleFavorite(String recipeId, {required bool favorite}) async {
+    calls.add('${favorite ? 'fav' : 'unfav'} $recipeId');
     await hold?.future;
     return saves;
   }
@@ -130,8 +130,7 @@ RecipeDetails fakeRecipe({
           title: title,
           photo: photo,
           steps: steps,
-          durationMinutes: minutes,
-          timeBinId: 1),
+          durationMinutes: minutes),
       allergens: [
         for (final (i, label) in allergens.indexed)
           Allergen(allergenId: i, label: label),

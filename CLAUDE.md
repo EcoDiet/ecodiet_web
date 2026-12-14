@@ -81,6 +81,7 @@ Consignes au relecteur : lecture seule (ni modification, ni commit, ni opératio
 | Allergies, régimes, filtres, tri | `lib/rules/recipe_filtering.dart` (`isRecipeAllowed`, `allergyKeywords`, `DietLevel`) ; libellés des filtres : `lib/rules/filter_labels.dart` |
 | Goûts et recommandations | `lib/rules/taste_logic.dart`, `lib/rules/taste_recommendation.dart` ; cartes à swiper et enregistrement des votes : `lib/services/taste_session.dart` |
 | Scores | `carbon_calculator`, `season_calendar`, `nutrition_calculator`, `micronutrients`, `goal_fit` dans `lib/rules/` ; données dans `assets/data/`, générées par `scripts/*_mapping.py` |
+| Ingrédients affichés (lignes de la fiche, nom court, clé) | `lib/rules/ingredient_display.dart` |
 | Normalisation des ingrédients pour les scores | `lib/rules/ingredient_text.dart`, copie de `scripts/texte_ingredient.py` : modifier les deux côtés |
 | Libellés affichés | `lib/utils/text_labels.dart` (« Végan » partout) |
 | Objectifs, régimes et allergies proposés (codes enregistrés dans les profils) | `lib/models/account_options.dart` ; leurs cartes et puces : `lib/widgets/account/account_choices.dart` |

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:eco_diet_v0/models/recipe_draft.dart';
 import 'package:eco_diet_v0/services/recipe_publisher.dart';
 import 'package:eco_diet_v0/services/social_service.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:eco_diet_v0/models/public_profile.dart';
 import 'package:eco_diet_v0/models/recipe.dart';
 import 'package:eco_diet_v0/pages/user_profile/user_profile_controller.dart';
 import 'package:eco_diet_v0/pages/user_profile/user_profile_page.dart';
@@ -19,7 +20,6 @@ RecipePreview _r(String id) => RecipePreview(
     title: 'Recette $id',
     photo: '',
     durationMinutes: 20,
-    timeBinId: 0,
     dishTypeLabel: 'dessert');
 
 PublicProfile _p(String id, {int followers = 0}) =>

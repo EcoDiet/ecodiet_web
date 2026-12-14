@@ -1,9 +1,9 @@
 import '../../models/recipe.dart';
 import '../../rules/carbon_calculator.dart';
+import '../../rules/ingredient_display.dart';
 import '../../rules/nutrition_calculator.dart';
 import '../../rules/recipe_text.dart';
 import '../../rules/season_calendar.dart';
-import '../../rules/taste_logic.dart' show recipeIngredientLines;
 import '../../utils/text_labels.dart';
 
 /// Une recette prête à afficher : textes nettoyés, libellés en français et

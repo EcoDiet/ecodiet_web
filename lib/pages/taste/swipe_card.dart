@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/recipe_display.dart';
 import '../../rules/recipe_filtering.dart';
+import '../../rules/recipe_text.dart';
 import '../../rules/taste_logic.dart';
 import '../../utils/app_colors.dart';
 import '../../widgets/recipe/recipe_photo.dart';

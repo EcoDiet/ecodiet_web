@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../models/review.dart';
 import '../../services/ecodiet_api.dart';
 import '../../services/review_service.dart';
 import '../../utils/app_log.dart';

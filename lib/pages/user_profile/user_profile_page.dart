@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../services/social_service.dart' show PublicProfile;
+import '../../models/public_profile.dart';
 import '../../utils/app_colors.dart';
 import '../../widgets/account/open_user_profile.dart';
 import '../../widgets/account/profile_avatar.dart';

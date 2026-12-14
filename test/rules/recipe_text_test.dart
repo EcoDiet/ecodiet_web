@@ -60,4 +60,12 @@ void main() {
     expect(frenchRecipeText('du lait, des dattes, la louche'),
         'du lait, des dattes, la louche');
   });
+
+  test('listes de tags : quantité, soulignés et accents', () {
+    expect(recipeTagList(['1 hachoir', '2 casseroles', '1 hachoir']),
+        ['Hachoir', 'Casseroles']);
+    expect(recipeTagList(['fruits_a_coque', 'oeuf', 'celeri']),
+        ['Fruits à coque', 'Œuf', 'Céleri']);
+    expect(recipeTagList(const []), isEmpty);
+  });
 }

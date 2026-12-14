@@ -5,7 +5,6 @@ class Recipe {
   final String photo;
   final String steps;
   final int durationMinutes;
-  final int timeBinId;
 
   Recipe({
     required this.recipeId,
@@ -13,7 +12,6 @@ class Recipe {
     required this.photo,
     this.steps = '',
     required this.durationMinutes,
-    required this.timeBinId,
   });
 
   factory Recipe.fromMap(Map<String, dynamic> map) {
@@ -23,7 +21,6 @@ class Recipe {
       photo: map['photo'] as String? ?? '',
       steps: map['etapes'] as String? ?? '',
       durationMinutes: (map['duree_minute'] as num?)?.toInt() ?? 0,
-      timeBinId: (map['temps_bin_id'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -34,7 +31,6 @@ class RecipePreview {
   final String title;
   final String photo;
   final int durationMinutes;
-  final int timeBinId;
   final String? dishTypeLabel;
   final List<String> ingredients;
   final List<String> utensils;
@@ -70,7 +66,6 @@ class RecipePreview {
     required this.title,
     required this.photo,
     required this.durationMinutes,
-    required this.timeBinId,
     this.dishTypeLabel,
     this.ingredients = const [],
     this.utensils = const [],
@@ -181,34 +176,9 @@ class DishType {
   }
 }
 
-/// Modèle représentant un bin de temps (plage de durée)
-class TimeBin {
-  final int timeBinId;
-  final String label;
-  final int minMinutes;
-  final int maxMinutes;
-
-  TimeBin({
-    required this.timeBinId,
-    required this.label,
-    required this.minMinutes,
-    required this.maxMinutes,
-  });
-
-  factory TimeBin.fromMap(Map<String, dynamic> map) {
-    return TimeBin(
-      timeBinId: map['temps_bin_id'] as int,
-      label: map['libelle'] as String,
-      minMinutes: map['min_minutes'] as int,
-      maxMinutes: map['max_minutes'] as int,
-    );
-  }
-}
-
 /// Modèle représentant une recette complète avec toutes ses relations
 class RecipeDetails {
   final Recipe recipe;
-  final TimeBin? timeBin;
   final List<Allergen> allergens;
   final List<Utensil> utensils;
   final List<Ingredient> ingredients;
@@ -230,14 +200,8 @@ class RecipeDetails {
   /// Nombre de portions ; `null` pour le catalogue d'origine.
   final int? portions;
 
-  /// Moyenne des notes (1 à 5), ou `null` sans note.
-  final double? rating;
-  final int ratingCount;
-  final int commentCount;
-
   RecipeDetails({
     required this.recipe,
-    this.timeBin,
     this.allergens = const [],
     this.utensils = const [],
     this.ingredients = const [],
@@ -249,8 +213,5 @@ class RecipeDetails {
     this.authorPseudo,
     this.authorPhoto,
     this.portions,
-    this.rating,
-    this.ratingCount = 0,
-    this.commentCount = 0,
   });
 }

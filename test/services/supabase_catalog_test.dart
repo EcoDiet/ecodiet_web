@@ -187,8 +187,7 @@ void main() {
 
   test('filtres : les ingrédients viennent du catalogue, triés', () async {
     final ingredients = await api.getAllIngredients();
-    expect(ingredients.map((i) => i.name),
-        ['citron', 'crème', 'poulet', 'épinard']);
+    expect(ingredients, ['citron', 'crème', 'poulet', 'épinard']);
   });
 
   test('fiche : lue dans v_recette_complete et convertie', () async {
@@ -197,7 +196,6 @@ void main() {
     expect(complete, isNotNull);
     expect(complete!.recipe.title, 'Épinards crémeux');
     expect(complete.recipe.steps, "['Laver', 'Cuire']");
-    expect(complete.timeBin?.label, '<30min');
     expect(complete.ingredients.map((i) => i.name), ['crème', 'épinard']);
     expect(complete.utensils.single.name, 'Poêle');
     expect(complete.allergens.single.label, 'lactose');

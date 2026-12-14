@@ -55,11 +55,6 @@ mixin _CatalogApi on _ApiCore {
       (map['recette'] ?? map) as Map<String, dynamic>,
     );
 
-    TimeBin? timeBin;
-    if (map['temps_bin'] is Map<String, dynamic>) {
-      timeBin = TimeBin.fromMap(map['temps_bin'] as Map<String, dynamic>);
-    }
-
     final allergens = (map['allergenes'] as List? ?? const [])
         .whereType<Map<dynamic, dynamic>>()
         .map((m) => Allergen.fromMap(Map<String, dynamic>.from(m)))
@@ -93,7 +88,6 @@ mixin _CatalogApi on _ApiCore {
 
     return RecipeDetails(
       recipe: recipe,
-      timeBin: timeBin,
       allergens: allergens,
       utensils: utensils,
       ingredients: ingredients,
@@ -105,9 +99,6 @@ mixin _CatalogApi on _ApiCore {
       authorPseudo: text('auteur_pseudo'),
       authorPhoto: text('auteur_photo'),
       portions: int.tryParse(text('portions') ?? ''),
-      rating: double.tryParse(text('note_moyenne') ?? ''),
-      ratingCount: int.tryParse(text('nb_notes') ?? '') ?? 0,
-      commentCount: int.tryParse(text('nb_commentaires') ?? '') ?? 0,
     );
   }
 
@@ -159,7 +150,6 @@ mixin _CatalogApi on _ApiCore {
       title: '${raw['titre'] ?? ''}',
       photo: '${raw['photo'] ?? ''}',
       durationMinutes: _toInt(raw['duree_minute']),
-      timeBinId: _toInt(raw['temps_bin_id']),
       dishTypeLabel: optional(raw['type_plat']),
       dietLabel: optional(raw['regime']),
       ingredients: strings(raw['ingredients']),
@@ -229,19 +219,16 @@ mixin _CatalogApi on _ApiCore {
   // DONNÉES DE RÉFÉRENCE
   // ============================================================================
 
-  Future<List<Ingredient>> getAllIngredients() async {
+  /// Noms des ingrédients du catalogue, sans doublon et triés.
+  Future<List<String>> getAllIngredients() async {
     // Avec le catalogue, les noms y sont déjà (même colonne nom_ingredient) :
     // inutile de télécharger dim_ingredients (~120 Ko) pour les filtres.
     final catalog = await _catalogPreviews();
     if (catalog == null) return [];
-    final names = <String>{
+    return <String>{
       for (final r in catalog)
         ...r.ingredients.where((n) => n.trim().isNotEmpty)
     }.toList()
       ..sort();
-    return [
-      for (var i = 0; i < names.length; i++)
-        Ingredient(ingredientId: i + 1, name: names[i]),
-    ];
   }
 }

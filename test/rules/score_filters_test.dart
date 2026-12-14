@@ -1,7 +1,6 @@
 import 'package:eco_diet_v0/models/recipe_display.dart';
 import 'package:eco_diet_v0/models/recipe_filters.dart';
-import 'package:eco_diet_v0/pages/home/filter_panel.dart'
-    show gradeRangeLabel, minRatingLabel;
+import 'package:eco_diet_v0/pages/home/filter_panel.dart' show gradeRangeLabel;
 import 'package:eco_diet_v0/rules/carbon_calculator.dart';
 import 'package:eco_diet_v0/rules/goal_fit.dart';
 import 'package:eco_diet_v0/rules/nutrition_calculator.dart';
@@ -77,8 +76,6 @@ void main() {
   test('libellés des choix', () {
     expect([for (var i = 0; i < 3; i++) gradeRangeLabel(i)],
         ['A', 'A ou B', 'A à C']);
-    expect(minRatingLabel(4), '★ 4 et plus');
-    expect(minRatingLabel(4.5), '★ 4,5 et plus');
   });
 
   group('filtres par scores', () {

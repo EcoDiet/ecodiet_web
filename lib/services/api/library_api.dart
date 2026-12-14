@@ -54,16 +54,6 @@ mixin _LibraryApi on _ApiCore {
       usesSupabaseAccounts &&
       _supabaseAccount!.userId != null;
 
-  /// Document des données du compte sur le serveur ; `null` si illisible.
-  Future<Map<String, dynamic>?> _readServerState() =>
-      _supabaseAccount!.readState();
-
-  /// Envoie le document des données du compte. Vrai si le serveur l'a pris.
-  Future<bool> _writeServerState(Map<String, dynamic> doc) async {
-    await _supabaseAccount!.writeState(doc);
-    return true;
-  }
-
   /// Récupère les données du compte depuis le serveur (connexion, reprise de
   /// session). Compte encore vide côté serveur : l'appareil y envoie ce
   /// qu'il a déjà.
@@ -71,8 +61,7 @@ mixin _LibraryApi on _ApiCore {
   Future<void> _pullServerState() async {
     if (!_syncsAccountState) return;
     try {
-      final state = await _readServerState();
-      if (state == null) return;
+      final state = await _supabaseAccount!.readState();
       _legacyState.clear();
       if (state.isEmpty) {
         _lastSyncedState = jsonEncode(<String, dynamic>{});
@@ -154,10 +143,9 @@ mixin _LibraryApi on _ApiCore {
       final doc = await _localStateDocument();
       final encoded = jsonEncode(doc);
       if (encoded == _lastSyncedState) return true;
-      if (await _writeServerState(doc)) {
-        _lastSyncedState = encoded;
-        return true;
-      }
+      await _supabaseAccount!.writeState(doc);
+      _lastSyncedState = encoded;
+      return true;
     } catch (error, stack) {
       _logIgnored('_pushServerState', error, stack);
     }
@@ -315,31 +303,13 @@ mixin _LibraryApi on _ApiCore {
   // FAVORIS
   // ============================================================================
 
-  Future<bool> isFavorite(String recipeId) async {
+  /// Ajoute le favori ([favorite] vrai) ou le retire. Faux si l'envoi est
+  /// refusé : rien ne change alors ([_commit]).
+  Future<bool> toggleFavorite(String recipeId, {required bool favorite}) async {
     if (_currentUser == null) return false;
-    await _ensureLocalStateLoaded();
-    return _localFavoriteIds.contains(recipeId);
-  }
-
-  Future<bool> addToFavorites(String recipeId) async {
-    if (_currentUser == null) return false;
-    return _commit(() => _localFavoriteIds.add(recipeId));
-  }
-
-  Future<bool> removeFromFavorites(String recipeId) async {
-    if (_currentUser == null) return false;
-    return _commit(() => _localFavoriteIds.remove(recipeId));
-  }
-
-  /// Bascule le favori. [favorite] : état voulu, quand l'appelant le connaît
-  /// déjà (évite de relire les favoris sur le serveur).
-  Future<bool> toggleFavorite(String recipeId, {bool? favorite}) async {
-    final isFav = favorite != null ? !favorite : await isFavorite(recipeId);
-    if (isFav) {
-      return await removeFromFavorites(recipeId);
-    } else {
-      return await addToFavorites(recipeId);
-    }
+    return _commit(() => favorite
+        ? _localFavoriteIds.add(recipeId)
+        : _localFavoriteIds.remove(recipeId));
   }
 
   Future<List<RecipePreview>> getFavorites() async {

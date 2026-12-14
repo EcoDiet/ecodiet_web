@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:eco_diet_v0/models/review.dart';
 import 'package:eco_diet_v0/pages/recipe_infos/reviews_controller.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/services/review_service.dart';

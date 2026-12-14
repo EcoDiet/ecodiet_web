@@ -13,7 +13,6 @@ RecipePreview _r(String id, {int minutes = 20, String photo = ''}) =>
         title: 'Recette $id',
         photo: photo,
         durationMinutes: minutes,
-        timeBinId: 0,
         dishTypeLabel: 'dessert');
 
 /// Fausse API : seules les méthodes utilisées par la page dossier sont simulées.
@@ -47,8 +46,8 @@ class _FakeApi implements EcoDietApi {
   }
 
   @override
-  Future<bool> toggleFavorite(String recipeId, {bool? favorite}) async {
-    calls.add('${favorite == true ? 'fav' : 'unfav'} $recipeId');
+  Future<bool> toggleFavorite(String recipeId, {required bool favorite}) async {
+    calls.add('${favorite ? 'fav' : 'unfav'} $recipeId');
     return saves;
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/recipe_display.dart';
+import '../../rules/ingredient_display.dart';
 import '../../rules/recipe_filtering.dart';
 import '../../rules/recipe_text.dart';
 import '../../rules/taste_logic.dart';

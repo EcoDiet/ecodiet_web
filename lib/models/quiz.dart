@@ -9,14 +9,12 @@ class Quiz {
   final String title;
   final String? description;
   final String? imageUrl;
-  final int difficulty;
 
   Quiz({
     this.quizId,
     required this.title,
     this.description,
     this.imageUrl,
-    this.difficulty = 1,
   });
 
   factory Quiz.fromMap(Map<String, dynamic> map) {
@@ -25,7 +23,6 @@ class Quiz {
       title: map['title'] as String,
       description: map['description'] as String?,
       imageUrl: map['image_url'] as String?,
-      difficulty: map['difficulty'] as int? ?? 1,
     );
   }
 }

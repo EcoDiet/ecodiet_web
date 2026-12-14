@@ -134,3 +134,20 @@ String difficultyLabel(int durationMinutes) {
   if (durationMinutes <= 30) return 'Moyen';
   return 'Difficile';
 }
+
+/// Liste lisible d'une liste des données (ustensiles, allergènes,
+/// occasions) : `fruits_a_coque` → « Fruits à coque », « 1 hachoir » →
+/// « Hachoir ».
+List<String> recipeTagList(Iterable<String> raw) {
+  final seen = <String>{};
+  final out = <String>[];
+  for (final part in raw) {
+    var s = stripQuotesAndSpaces(part)
+        .replaceAll('_', ' ')
+        .replaceFirst(RegExp(r'^\d+\s+'), '')
+        .trim();
+    if (s.isEmpty || !seen.add(s.toLowerCase())) continue;
+    out.add(tagDisplayLabel(s));
+  }
+  return out;
+}

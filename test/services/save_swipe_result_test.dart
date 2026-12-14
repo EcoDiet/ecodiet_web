@@ -14,7 +14,7 @@ class _FakeApi implements EcoDietApi {
   bool get isLoggedIn => true;
 
   @override
-  Future<bool> toggleFavorite(String recipeId, {bool? favorite}) async {
+  Future<bool> toggleFavorite(String recipeId, {required bool favorite}) async {
     toggled.add(recipeId);
     return saves;
   }
