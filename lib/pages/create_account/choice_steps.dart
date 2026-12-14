@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../models/account_options.dart';
+import '../../utils/app_style.dart';
 import '../../widgets/account/account_choices.dart';
+import '../../widgets/app_button.dart';
 import 'onboarding_widgets.dart';
 
 /// Étape 3 : un objectif, obligatoire.
 class GoalStep extends StatelessWidget {
-  final String? selected;
-  final ValueChanged<String> onSelect;
-  final VoidCallback onContinue;
-
   const GoalStep({
     super.key,
     required this.selected,
@@ -17,23 +15,25 @@ class GoalStep extends StatelessWidget {
     required this.onContinue,
   });
 
+  final String? selected;
+  final ValueChanged<String> onSelect;
+  final VoidCallback onContinue;
+
   @override
   Widget build(BuildContext context) {
     return OnboardingStepBody(
       children: [
-        const OnboardingIntro(text: 'Quel est ton objectif principal\u00a0?'),
-        const SizedBox(height: 16),
+        const OnboardingQuestion('Quel est ton objectif principal ?'),
         for (final option in goalOptions)
           GoalCard(
             option: option,
             selected: selected == option.value,
             onTap: () => onSelect(option.value),
           ),
-        const SizedBox(height: 8),
-        OnboardingPrimaryButton(
-          label: 'Continuer',
-          onPressed: selected != null ? onContinue : null,
-        ),
+        const SizedBox(height: AppSpacing.m),
+        AppButton.primary(
+            label: 'Continuer',
+            onPressed: selected != null ? onContinue : null),
       ],
     );
   }
@@ -41,10 +41,6 @@ class GoalStep extends StatelessWidget {
 
 /// Étape 4 : un régime, obligatoire.
 class DietStep extends StatelessWidget {
-  final String? selected;
-  final ValueChanged<String> onSelect;
-  final VoidCallback onContinue;
-
   const DietStep({
     super.key,
     required this.selected,
@@ -52,15 +48,18 @@ class DietStep extends StatelessWidget {
     required this.onContinue,
   });
 
+  final String? selected;
+  final ValueChanged<String> onSelect;
+  final VoidCallback onContinue;
+
   @override
   Widget build(BuildContext context) {
     return OnboardingStepBody(
       children: [
-        const OnboardingIntro(text: 'Quel est ton régime alimentaire\u00a0?'),
-        const SizedBox(height: 24),
+        const OnboardingQuestion('Quel est ton régime alimentaire ?'),
         Wrap(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: AppSpacing.s,
+          runSpacing: AppSpacing.s,
           children: [
             for (final option in dietOptions)
               DietChip(
@@ -70,11 +69,10 @@ class DietStep extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: 32),
-        OnboardingPrimaryButton(
-          label: 'Continuer',
-          onPressed: selected != null ? onContinue : null,
-        ),
+        const SizedBox(height: AppSpacing.xl),
+        AppButton.primary(
+            label: 'Continuer',
+            onPressed: selected != null ? onContinue : null),
       ],
     );
   }
@@ -82,10 +80,6 @@ class DietStep extends StatelessWidget {
 
 /// Étape 5 : aucune, une ou plusieurs allergies.
 class AllergyStep extends StatelessWidget {
-  final Set<String> selected;
-  final ValueChanged<String> onToggle;
-  final VoidCallback onContinue;
-
   const AllergyStep({
     super.key,
     required this.selected,
@@ -93,21 +87,19 @@ class AllergyStep extends StatelessWidget {
     required this.onContinue,
   });
 
+  final Set<String> selected;
+  final ValueChanged<String> onToggle;
+  final VoidCallback onContinue;
+
   @override
   Widget build(BuildContext context) {
     return OnboardingStepBody(
       children: [
-        const OnboardingIntro(
-            text: 'As-tu des allergies ou intolérances\u00a0?'),
-        const SizedBox(height: 4),
-        Text(
-          'Sélectionne tout ce qui s\'applique.',
-          style: TextStyle(fontSize: 12, color: Colors.grey[400]),
-        ),
-        const SizedBox(height: 24),
+        const OnboardingQuestion('As-tu des allergies ou intolérances ?',
+            detail: 'Sélectionne tout ce qui s\'applique.'),
         Wrap(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: AppSpacing.s,
+          runSpacing: AppSpacing.s,
           children: [
             for (final option in allergyOptions)
               AllergyChip(
@@ -117,11 +109,10 @@ class AllergyStep extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: 32),
-        OnboardingPrimaryButton(
-          label: selected.isEmpty ? 'Aucune, continuer' : 'Continuer',
-          onPressed: onContinue,
-        ),
+        const SizedBox(height: AppSpacing.xl),
+        AppButton.primary(
+            label: selected.isEmpty ? 'Aucune, continuer' : 'Continuer',
+            onPressed: onContinue),
       ],
     );
   }

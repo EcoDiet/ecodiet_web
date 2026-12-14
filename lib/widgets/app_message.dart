@@ -3,12 +3,18 @@ import 'package:flutter/material.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_style.dart';
 
+/// Temps de lire une phrase ; à allonger pour un message long.
+const _duration = Duration(seconds: 4);
+
 /// Message bref en bas de l'écran : « Profil enregistré. »
 ///
 /// [actionLabel] et [onAction] : un bouton dans le message (« Annuler »).
 void showAppMessage(BuildContext context, String text,
-        {String? actionLabel, VoidCallback? onAction}) =>
+        {String? actionLabel,
+        VoidCallback? onAction,
+        Duration duration = _duration}) =>
     appMessenger(context,
+        duration: duration,
         action: actionLabel == null || onAction == null
             ? null
             : SnackBarAction(
@@ -20,7 +26,7 @@ void showAppMessage(BuildContext context, String text,
 /// [showAppMessage] à préparer avant une attente : le message s'affichera même
 /// si la personne a quitté la page entre-temps.
 void Function(String text) appMessenger(BuildContext context,
-    {SnackBarAction? action}) {
+    {SnackBarAction? action, Duration duration = _duration}) {
   // Sur un grand écran, un message large comme la fenêtre se lirait mal.
   final wide = MediaQuery.sizeOf(context).width >
       AppSizes.dialogWidth + 2 * AppSpacing.xxl;
@@ -28,6 +34,7 @@ void Function(String text) appMessenger(BuildContext context,
   return (text) => messenger.showSnackBar(SnackBar(
         content: Text(text, style: AppTextStyles.message),
         action: action,
+        duration: duration,
         // Sans cela, un message avec un bouton resterait jusqu'à un geste.
         persist: false,
         behavior: SnackBarBehavior.floating,

@@ -37,6 +37,7 @@ Les pièces communes `App…` respectent déjà ces règles : les utiliser suffi
 
 - **Navigation** (`lib/app/app_navigation.dart`) : barre de gauche et barre du bas au clavier, onglets nommés et annoncés « sélectionné ».
 - **Connexion** : champs nommés, bouton « Afficher » ou « Masquer » le mot de passe expliqué.
+- **Inscription** : champs nommés, logo utilisable au clavier, pastilles et cartes annoncées « sélectionné », pseudo libre ou pris annoncé.
 - **Quiz** : progression annoncée (« question 2 sur 5 »), réponses annoncées bonnes ou mauvaises.
 - **Goûts** : flèches du clavier pour voter, Retour arrière pour annuler, Entrée pour la fiche, et des boutons nommés ; la nouvelle carte est annoncée.
 
@@ -45,12 +46,9 @@ Les pièces communes `App…` respectent déjà ces règles : les utiliser suffi
 | Priorité | Problème | Critère |
 |---|---|---|
 | Moyenne | Texte trop clair : nom de l'onglet choisi, en orange, dans la barre du téléphone | 1.4.3 |
-| Moyenne | `Colors.grey[600]` sur fond beige : à vérifier à l'inscription | 1.4.3 |
-| Moyenne | Durée sur la photo des cartes : texte blanc sur un voile à 35 %, illisible sur une photo claire | 1.4.3 |
-| Moyenne | Inscription : le nom du champ est écrit au-dessus, mais pas relié au champ ; le lecteur d'écran n'annonce que l'exemple | 3.3.2 |
-| Moyenne | Inscription : les logos cliquables (retour à la connexion) ne marchent pas au clavier (`lib/pages/create_account/onboarding_layout.dart`) | 2.1.1 |
+| Moyenne | Durée sur la photo des cartes : texte blanc sur un voile à 45 %, encore peu lisible sur une photo claire | 1.4.3 |
 | Faible | La plupart des ronds d'attente n'ont pas de nom (seuls l'accueil et les goûts en ont un) | 4.1.3 |
-| Faible | Ordre du clavier jamais vérifié sur les formulaires en plusieurs étapes | 2.4.3 |
+| Moyenne | Avec un lecteur d'écran actif, Tab n'atteint pas les boutons annoncés par `excludeSemantics` (cartes de recette, `ToggleChip`, `RemovableChip`, boutons des goûts…). Mettre `ExcludeSemantics` sur le contenu, à l'intérieur de l'`InkWell`, comme `account_choices.dart` | 2.1.1 |
 
 Les corriger change l'affichage : avec l'accord de l'utilisateur, au plus simple en passant ces pages au style « Doux ».
 

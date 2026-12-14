@@ -453,6 +453,13 @@ void main() {
         maxLength: 5);
     await _pump(tester, field());
     expect(find.text('Visible par tous'), findsOneWidget);
+    // Visible même avant la saisie : sinon il laisserait un vide.
+    expect(
+        tester
+            .widget<AnimatedOpacity>(find.ancestor(
+                of: find.text('@'), matching: find.byType(AnimatedOpacity)))
+            .opacity,
+        1);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     await tester.enterText(find.byType(TextField), 'camille');
     expect(controller.text, 'camil');

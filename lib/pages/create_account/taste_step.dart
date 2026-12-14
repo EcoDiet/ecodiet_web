@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../models/recipe_display.dart';
 import '../../rules/taste_logic.dart';
 import '../../rules/taste_recommendation.dart';
-import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_empty_state.dart';
 import '../taste/taste_summary.dart';
 import '../taste/taste_swipe_deck.dart';
 
@@ -40,7 +42,8 @@ class TasteStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.l, vertical: AppSpacing.s),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -50,20 +53,15 @@ class TasteStep extends StatelessWidget {
                     'Le cœur met la recette de côté dans tes favoris. '
                     'Touche une carte pour voir la recette en détail.'
                 : 'Merci ! Tes suggestions tiendront compte de tes goûts.',
-            style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+            style: AppTextStyles.detail,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.m),
           Expanded(child: _body()),
           if (votes == null)
             Center(
-              child: TextButton(
-                onPressed: onRegister,
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.green,
-                  minimumSize: const Size(44, 44),
-                ),
-                child: const Text('Passer et terminer l\'inscription'),
-              ),
+              child: AppButton.quiet(
+                  label: 'Passer et terminer l\'inscription',
+                  onPressed: onRegister),
             ),
         ],
       ),
@@ -74,14 +72,16 @@ class TasteStep extends StatelessWidget {
     final deck = this.deck;
     final votes = this.votes;
     if (error case final error?) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(error, textAlign: TextAlign.center),
-            const SizedBox(height: 8),
-            TextButton(onPressed: onRetry, child: const Text('Réessayer')),
-          ],
+      return Align(
+        alignment: Alignment.topCenter,
+        child: SingleChildScrollView(
+          child: AppEmptyState(
+              // Lu sans erreur : il n'y a rien à proposer.
+              icon: deck == null
+                  ? Icons.cloud_off_rounded
+                  : Icons.restaurant_menu_rounded,
+              title: error,
+              onRetry: onRetry),
         ),
       );
     }
@@ -89,7 +89,7 @@ class TasteStep extends StatelessWidget {
       return Center(
         child: Semantics(
           label: 'Chargement des recettes',
-          child: const CircularProgressIndicator(color: AppColors.green),
+          child: const CircularProgressIndicator(),
         ),
       );
     }

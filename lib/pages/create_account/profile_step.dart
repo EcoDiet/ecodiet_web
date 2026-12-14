@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import '../../widgets/account/account_choices.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_text_field.dart';
 import 'onboarding_widgets.dart';
 
 /// Étape 2 : genre, date de naissance, taille et poids ; tout est facultatif.
@@ -31,82 +35,78 @@ class ProfileStep extends StatelessWidget {
   Widget build(BuildContext context) {
     return OnboardingStepBody(
       children: [
-        const OnboardingIntro(
-            text: 'Ces informations nous permettent de personnaliser tes '
-                'recettes.'),
-        const SizedBox(height: 20),
-        const OnboardingLabel(text: 'Genre'),
-        Row(
+        Text(
+            'Ces informations nous permettent de personnaliser tes '
+            'recettes.',
+            style: AppTextStyles.detail),
+        const SizedBox(height: AppSpacing.l),
+        Text('Genre', style: AppTextStyles.label),
+        const SizedBox(height: AppSpacing.xs),
+        Wrap(
+          spacing: AppSpacing.s,
+          runSpacing: AppSpacing.s,
           children: [
-            _genderChip('Homme', Icons.male_outlined, 'male'),
-            const SizedBox(width: 8),
-            _genderChip('Femme', Icons.female_outlined, 'female'),
-            const SizedBox(width: 8),
-            _genderChip('Autre', Icons.person_outline, 'other'),
+            for (final (label, icon, value) in const [
+              ('Homme', Icons.male_outlined, 'male'),
+              ('Femme', Icons.female_outlined, 'female'),
+              ('Autre', Icons.person_outline, 'other'),
+            ])
+              GenderChip(
+                label: label,
+                icon: icon,
+                selected: gender == value,
+                onTap: () => onGender(value),
+              ),
           ],
         ),
-        const SizedBox(height: 16),
-        const OnboardingLabel(text: 'Date de naissance'),
+        const SizedBox(height: AppSpacing.l),
+        ExcludeSemantics(
+            child: Text('Date de naissance', style: AppTextStyles.label)),
+        const SizedBox(height: AppSpacing.xs),
         _BirthDateField(date: birthDate, onTap: onPickBirthDate),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.l),
         Row(
+          // Un libellé sur deux lignes ne décale pas les champs.
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const OnboardingLabel(text: 'Taille (cm)'),
-                  TextField(
-                    controller: heightField,
-                    decoration: onboardingFieldDecoration('Ex : 170'),
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  ),
-                ],
+              child: AppTextField(
+                controller: heightField,
+                label: 'Taille (cm)',
+                hint: 'Ex : 170',
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpacing.m),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const OnboardingLabel(text: 'Poids actuel (kg)'),
-                  _weightField(weightField, 'Ex : 68'),
-                ],
-              ),
-            ),
+                child: _weight('Poids actuel (kg)', 'Ex : 68', weightField)),
           ],
         ),
-        const SizedBox(height: 14),
-        const OnboardingLabel(text: 'Poids cible (kg)'),
-        _weightField(targetWeightField, 'Ex : 65'),
-        const SizedBox(height: 28),
-        OnboardingPrimaryButton(label: 'Continuer', onPressed: onContinue),
+        const SizedBox(height: AppSpacing.l),
+        _weight('Poids cible (kg)', 'Ex : 65', targetWeightField),
+        const SizedBox(height: AppSpacing.xl),
+        AppButton.primary(label: 'Continuer', onPressed: onContinue),
       ],
     );
   }
 
-  Widget _genderChip(String label, IconData icon, String value) => GenderChip(
-        label: label,
-        icon: icon,
-        selected: gender == value,
-        onTap: () => onGender(value),
-      );
-
-  static Widget _weightField(TextEditingController field, String hint) =>
-      TextField(
+  static Widget _weight(
+          String label, String hint, TextEditingController field) =>
+      AppTextField(
         controller: field,
-        decoration: onboardingFieldDecoration(hint),
+        label: label,
+        hint: hint,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
       );
 }
 
 /// Date choisie, ou « JJ/MM/AAAA » ; un appui ouvre le calendrier.
 class _BirthDateField extends StatelessWidget {
+  const _BirthDateField({required this.date, required this.onTap});
+
   final DateTime? date;
   final VoidCallback onTap;
-
-  const _BirthDateField({required this.date, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -120,32 +120,41 @@ class _BirthDateField extends StatelessWidget {
           ? 'Date de naissance : $label'
           : 'Date de naissance, sélectionner une date',
       button: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          height: 50,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.grey.shade300),
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.calendar_today_outlined,
-                  size: 18, color: Colors.grey[700]),
-              const SizedBox(width: 10),
-              Text(
-                label ?? 'JJ/MM/AAAA',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: label != null ? AppColors.text : Colors.grey[400],
+      child: Material(
+        color: Colors.white,
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppRadius.field,
+          side: BorderSide(color: AppColors.fieldBorder),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ExcludeSemantics(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: AppSizes.field),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 14, vertical: AppSpacing.s),
+                child: Row(
+                  children: [
+                    const Icon(Icons.calendar_today_outlined,
+                        size: AppSizes.smallIcon, color: AppColors.muted),
+                    const SizedBox(width: AppSpacing.s),
+                    Expanded(
+                      child: Text(
+                        label ?? 'JJ/MM/AAAA',
+                        style: label != null
+                            ? AppTextStyles.body
+                            : AppTextStyles.body
+                                .copyWith(color: AppColors.muted),
+                      ),
+                    ),
+                    const Icon(Icons.keyboard_arrow_down_rounded,
+                        size: AppSizes.icon, color: AppColors.muted),
+                  ],
                 ),
               ),
-              const Spacer(),
-              Icon(Icons.keyboard_arrow_down, color: Colors.grey[400]),
-            ],
+            ),
           ),
         ),
       ),

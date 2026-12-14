@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../utils/app_colors.dart';
 import '../utils/app_style.dart';
@@ -18,6 +19,8 @@ InputDecoration appFieldDecoration({
   return InputDecoration(
     hintText: hint,
     hintStyle: AppTextStyles.body.copyWith(color: AppColors.muted),
+    // Le texte fixe (« @ », « min ») se voit aussi avant la saisie.
+    floatingLabelBehavior: FloatingLabelBehavior.always,
     prefixText: prefix,
     prefixStyle: AppTextStyles.body,
     suffixText: suffix,
@@ -34,9 +37,14 @@ InputDecoration appFieldDecoration({
     helperText: helper,
     helperMaxLines: 4,
     helperStyle: AppTextStyles.detail,
-    errorText: error,
-    errorMaxLines: 4,
-    errorStyle: AppTextStyles.detail.copyWith(color: AppColors.error),
+    // Annoncée aux lecteurs d'écran dès qu'elle apparaît.
+    error: error == null
+        ? null
+        : Semantics(
+            liveRegion: true,
+            child: Text(error,
+                style: AppTextStyles.detail.copyWith(color: AppColors.error)),
+          ),
     counterText: counter ? null : '',
     counterStyle: AppTextStyles.detail,
     filled: true,
@@ -72,6 +80,7 @@ class AppTextField extends StatelessWidget {
     this.autocorrect = true,
     this.obscureText = false,
     this.keyboardType,
+    this.inputFormatters,
     this.autofillHints = const [],
     this.onSubmitted,
     this.textCapitalization = TextCapitalization.none,
@@ -104,6 +113,7 @@ class AppTextField extends StatelessWidget {
   /// Saisie masquée (mot de passe).
   final bool obscureText;
   final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
 
   /// `null` coupe le remplissage automatique. Nécessaire quand le champ change
   /// pendant la saisie (mot de passe affiché puis masqué) : sinon, dans un
@@ -128,6 +138,7 @@ class AppTextField extends StatelessWidget {
             autocorrect: autocorrect,
             obscureText: obscureText,
             keyboardType: keyboardType,
+            inputFormatters: inputFormatters,
             autofillHints: autofillHints,
             onSubmitted: onSubmitted,
             maxLength: maxLength,

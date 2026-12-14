@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
 import '../../utils/responsive.dart';
+import '../../widgets/app_message.dart';
 import 'account_step.dart';
 import 'choice_steps.dart';
 import 'create_account_controller.dart';
@@ -73,7 +75,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
     // Réponse lente : la personne a pu avancer avec un autre pseudo.
     if (!mounted || _c.step != 0) return;
     if (problem != null) {
-      _showError(problem);
+      showAppMessage(context, problem);
     } else {
       _goToStep(1);
     }
@@ -85,15 +87,6 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
       initialDate: DateTime(2000, 1, 1),
       firstDate: DateTime(1920),
       lastDate: DateTime.now().subtract(const Duration(days: 365 * 10)),
-      builder: (context, child) => Theme(
-        data: ThemeData.light().copyWith(
-          colorScheme: const ColorScheme.light(
-            primary: AppColors.green,
-            onPrimary: Colors.white,
-          ),
-        ),
-        child: child!,
-      ),
     );
     if (picked != null) _c.setBirthDate(picked);
   }
@@ -103,29 +96,17 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
     if (result == null || !mounted) return;
     final (:error, :needsEmailConfirmation) = result;
     if (error != null) {
-      _showError(error);
+      showAppMessage(context, error);
       return;
     }
     if (needsEmailConfirmation) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Compte créé ! Confirme ton adresse avec le lien '
-            'reçu par e-mail, puis connecte-toi.'),
-        duration: Duration(seconds: 8),
-        behavior: SnackBarBehavior.floating,
-      ));
+      showAppMessage(
+          context,
+          'Compte créé ! Confirme ton adresse avec le lien '
+          'reçu par e-mail, puis connecte-toi.',
+          duration: const Duration(seconds: 8));
     }
     _openLogin();
-  }
-
-  void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: AppColors.green,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      ),
-    );
   }
 
   @override
@@ -140,23 +121,31 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   Widget _buildDesktop() {
     return Row(
       children: [
+        // Deux groupes : au clavier, le logo d'abord, puis tout le formulaire,
+        // au lieu de les mêler selon leur hauteur à l'écran.
         Expanded(
           flex: 5,
-          child: OnboardingBrandingPanel(
-            currentStep: _c.step,
-            onLogoTap: _openLogin,
+          child: FocusTraversalGroup(
+            child: OnboardingBrandingPanel(
+              currentStep: _c.step,
+              onLogoTap: _openLogin,
+            ),
           ),
         ),
         Expanded(
           flex: 4,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Column(
-                children: [
-                  OnboardingDesktopHeader(currentStep: _c.step, onBack: _back),
-                  Expanded(child: _buildSteps()),
-                ],
+          child: FocusTraversalGroup(
+            child: Center(
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: AppSizes.dialogWidth),
+                child: Column(
+                  children: [
+                    OnboardingDesktopHeader(
+                        currentStep: _c.step, onBack: _back),
+                    Expanded(child: _buildSteps()),
+                  ],
+                ),
               ),
             ),
           ),
@@ -182,63 +171,68 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
 
   /// Les six étapes ; on n'en change que par les boutons.
   Widget _buildSteps() {
+    final steps = [
+      AccountStep(
+        firstNameField: _c.firstNameField,
+        lastNameField: _c.lastNameField,
+        emailField: _c.emailField,
+        pseudoField: _c.pseudoField,
+        passwordField: _c.passwordField,
+        confirmField: _c.confirmField,
+        pseudoError: _c.pseudoError,
+        isCheckingPseudo: _c.isCheckingPseudo,
+        isPseudoAvailable: _c.isPseudoAvailable,
+        obscurePassword: _c.obscurePassword,
+        obscureConfirm: _c.obscureConfirm,
+        onTogglePassword: _c.togglePassword,
+        onToggleConfirm: _c.toggleConfirm,
+        onContinue: _checkAccount,
+        onLogin: _openLogin,
+      ),
+      ProfileStep(
+        gender: _c.gender,
+        birthDate: _c.birthDate,
+        heightField: _c.heightField,
+        weightField: _c.weightField,
+        targetWeightField: _c.targetWeightField,
+        onGender: _c.setGender,
+        onPickBirthDate: _pickBirthDate,
+        onContinue: () => _goToStep(2),
+      ),
+      GoalStep(
+        selected: _c.goal,
+        onSelect: _c.setGoal,
+        onContinue: () => _goToStep(3),
+      ),
+      DietStep(
+        selected: _c.diet,
+        onSelect: _c.setDiet,
+        onContinue: () => _goToStep(4),
+      ),
+      AllergyStep(
+        selected: _c.allergies,
+        onToggle: _c.toggleAllergy,
+        onContinue: () => _goToStep(CreateAccountController.tasteStep),
+      ),
+      TasteStep(
+        deck: _c.swipeDeck,
+        votes: _c.swipeVotes,
+        error: _c.swipeError,
+        generation: _c.swipeGeneration,
+        onRetry: _c.retrySwipeDeck,
+        onSwiped: _c.finishSwipe,
+        onRestart: _c.restartSwipe,
+        onRegister: _c.isSending ? null : _register,
+      ),
+    ];
     return PageView(
       key: _stepsKey,
       controller: _pageController,
       physics: const NeverScrollableScrollPhysics(),
       children: [
-        AccountStep(
-          firstNameField: _c.firstNameField,
-          lastNameField: _c.lastNameField,
-          emailField: _c.emailField,
-          pseudoField: _c.pseudoField,
-          passwordField: _c.passwordField,
-          confirmField: _c.confirmField,
-          pseudoError: _c.pseudoError,
-          isCheckingPseudo: _c.isCheckingPseudo,
-          isPseudoAvailable: _c.isPseudoAvailable,
-          obscurePassword: _c.obscurePassword,
-          obscureConfirm: _c.obscureConfirm,
-          onTogglePassword: _c.togglePassword,
-          onToggleConfirm: _c.toggleConfirm,
-          onContinue: _checkAccount,
-          onLogin: _openLogin,
-        ),
-        ProfileStep(
-          gender: _c.gender,
-          birthDate: _c.birthDate,
-          heightField: _c.heightField,
-          weightField: _c.weightField,
-          targetWeightField: _c.targetWeightField,
-          onGender: _c.setGender,
-          onPickBirthDate: _pickBirthDate,
-          onContinue: () => _goToStep(2),
-        ),
-        GoalStep(
-          selected: _c.goal,
-          onSelect: _c.setGoal,
-          onContinue: () => _goToStep(3),
-        ),
-        DietStep(
-          selected: _c.diet,
-          onSelect: _c.setDiet,
-          onContinue: () => _goToStep(4),
-        ),
-        AllergyStep(
-          selected: _c.allergies,
-          onToggle: _c.toggleAllergy,
-          onContinue: () => _goToStep(CreateAccountController.tasteStep),
-        ),
-        TasteStep(
-          deck: _c.swipeDeck,
-          votes: _c.swipeVotes,
-          error: _c.swipeError,
-          generation: _c.swipeGeneration,
-          onRetry: _c.retrySwipeDeck,
-          onSwiped: _c.finishSwipe,
-          onRestart: _c.restartSwipe,
-          onRegister: _c.isSending ? null : _register,
-        ),
+        // Les étapes voisines restent construites : Tab ne doit pas y entrer.
+        for (final (i, step) in steps.indexed)
+          ExcludeFocus(excluding: i != _c.step, child: step),
       ],
     );
   }

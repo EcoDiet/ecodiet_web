@@ -8,12 +8,14 @@ import 'package:eco_diet_v0/pages/create_account/choice_steps.dart';
 import 'package:eco_diet_v0/pages/create_account/create_account_controller.dart';
 import 'package:eco_diet_v0/pages/create_account/create_account_page.dart';
 import 'package:eco_diet_v0/pages/create_account/onboarding_layout.dart';
-import 'package:eco_diet_v0/pages/create_account/onboarding_widgets.dart';
 import 'package:eco_diet_v0/pages/taste/taste_swipe_deck.dart';
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/utils/app_colors.dart';
+import 'package:eco_diet_v0/widgets/account/account_choices.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../helpers/fake_signup_api.dart';
 import '../helpers/screen.dart';
@@ -79,7 +81,7 @@ Finder _field(String hint) => find.widgetWithText(TextField, hint);
 const _firstName = 'Jean';
 const _lastName = 'Dupont';
 const _email = 'jean@exemple.com';
-const _pseudo = 'Ex : jean_du_94';
+const _pseudo = 'jean_du_94';
 const _password = '8 caractères minimum';
 const _confirm = 'Répète le mot de passe';
 
@@ -103,7 +105,7 @@ Future<void> _continue(WidgetTester tester,
 }
 
 Future<void> _back(WidgetTester tester) async {
-  await tester.tap(find.byIcon(Icons.arrow_back_ios));
+  await tester.tap(find.byIcon(Icons.arrow_back_rounded));
   await tester.pumpAndSettle();
 }
 
@@ -142,6 +144,22 @@ Future<void> _swipeAll(WidgetTester tester,
     await tester.tap(find.byTooltip(tooltip));
     await tester.pumpAndSettle();
   }
+}
+
+/// Ce que le clavier vise : un champ par son exemple, un bouton par son texte.
+String _focused(WidgetTester tester) {
+  final here = find.byElementPredicate(
+      (e) => e == FocusManager.instance.primaryFocus!.context);
+  Finder inside(Type type) =>
+      find.descendant(of: here, matching: find.byType(type));
+  if (inside(Image).evaluate().isNotEmpty) return 'logo';
+  final field = find.ancestor(of: here, matching: find.byType(TextField));
+  // « Afficher » est dans un champ, mais c'est un bouton.
+  final isButton = inside(Text).evaluate().isNotEmpty;
+  if (field.evaluate().isNotEmpty && !isButton) {
+    return tester.widget<TextField>(field.first).decoration!.hintText!;
+  }
+  return tester.widget<Text>(inside(Text).first).data!;
 }
 
 void _expectStep(int step) =>
@@ -217,16 +235,16 @@ void main() {
       await tester.enterText(_field(_pseudo), ' ana ');
       await tester.pump(const Duration(milliseconds: 440));
       expect(api.checkedPseudos, isEmpty);
-      expect(find.text('Verification du pseudo...'), findsNothing);
+      expect(find.text('Vérification du pseudo…'), findsNothing);
 
       await tester.pump(const Duration(milliseconds: 20));
       expect(api.checkedPseudos, ['ana']);
-      expect(find.text('Verification du pseudo...'), findsOneWidget);
+      expect(find.text('Vérification du pseudo…'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
       answer.complete(true);
       await tester.pump();
-      expect(find.text('Verification du pseudo...'), findsNothing);
+      expect(find.text('Vérification du pseudo…'), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(tester.widget<Text>(find.text('Pseudo disponible')).style!.color,
           AppColors.green);
@@ -247,7 +265,7 @@ void main() {
       await tester.pump();
 
       expect(tester.widget<Text>(find.text('Pseudo déjà utilisé')).style!.color,
-          const Color(0xFFB3261E));
+          AppColors.error);
       await _continue(tester);
       expect(find.text('Ce pseudo est déjà pris.'), findsOneWidget);
       _expectStep(1);
@@ -337,7 +355,7 @@ void main() {
       await tester.pump(_afterDebounce);
       expect(
           tester.widget<Text>(find.text('3 caractères au moins.')).style!.color,
-          const Color(0xFFB3261E));
+          AppColors.error);
       await _continue(tester);
       expect(find.text('Pseudo : 3 caractères au moins.'), findsOneWidget);
       _expectStep(1);
@@ -358,13 +376,13 @@ void main() {
           tester.widget<TextField>(_field(hint)).obscureText;
       expect((hidden(_password), hidden(_confirm)), (true, true));
 
-      await tester.tap(find.byIcon(Icons.visibility_outlined).first);
+      await tester.tap(find.text('Afficher').first);
       await tester.pump();
       expect((hidden(_password), hidden(_confirm)), (false, true));
-      await tester.tap(find.byIcon(Icons.visibility_outlined));
+      await tester.tap(find.text('Afficher'));
       await tester.pump();
       expect((hidden(_password), hidden(_confirm)), (false, false));
-      await tester.tap(find.byIcon(Icons.visibility_off_outlined).first);
+      await tester.tap(find.text('Masquer').first);
       await tester.pump();
       expect((hidden(_password), hidden(_confirm)), (true, false));
 
@@ -382,7 +400,7 @@ void main() {
       for (final target in [
         find.text('Se connecter'),
         find.byType(Image),
-        find.byIcon(Icons.arrow_back_ios),
+        find.byIcon(Icons.arrow_back_rounded),
       ]) {
         await tester.pumpWidget(const SizedBox());
         await _pump(tester, _fakeApi());
@@ -412,7 +430,7 @@ void main() {
       await tester.tap(find.text('Perdre du poids'));
       await tester.tap(find.text('Manger équilibré'));
       await tester.pump();
-      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
       await _continue(tester);
       _expectStep(4);
 
@@ -437,9 +455,7 @@ void main() {
     testWidgets('ordinateur : panneau vert et titre de chaque étape',
         (tester) async {
       await _pump(tester, _fakeApi(), size: _desktop);
-      // La police des tests, plus large que la vraie, fait déborder la ligne
-      // « Déjà un compte ? » d'un quart de pixel.
-      tester.takeException();
+      expect(tester.takeException(), isNull);
       expect(find.byType(OnboardingBrandingPanel), findsOneWidget);
       expect(find.text('Créer un compte'), findsOneWidget);
       expect(find.text('Étape 1 sur 6'), findsNWidgets(2));
@@ -545,6 +561,180 @@ void main() {
       await tester.pump();
       expect(_texts(tester), ['165', '60,5', '']);
     });
+  });
+
+  group('accessibilité', () {
+    for (final size in [_phone, _desktop]) {
+      testWidgets('le logo ramène à la connexion au clavier (${size.width})',
+          (tester) async {
+        await _pump(tester, _fakeApi(), size: size);
+        bool onLogo() => find
+            .descendant(
+                of: find.byWidgetPredicate((w) => w is Focus),
+                matching: find.byType(Image))
+            .evaluate()
+            .any((image) => Focus.of(image).hasPrimaryFocus);
+        for (var i = 0; i < 12 && !onLogo(); i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+        }
+        expect(onLogo(), isTrue);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(find.text('Page connexion'), findsOneWidget);
+      });
+    }
+
+    for (final size in const [Size(1280, 800), Size(1920, 1080)]) {
+      testWidgets('Tab : le logo, puis tout le formulaire (${size.width})',
+          (tester) async {
+        await _pump(tester, _fakeApi(), size: size);
+        final order = <String>[];
+        for (var i = 0; i < 8; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+          order.add(_focused(tester));
+        }
+        expect(order, [
+          'logo',
+          'Retour',
+          _firstName,
+          _lastName,
+          _email,
+          _pseudo,
+          _password,
+          'Afficher',
+        ]);
+      });
+    }
+
+    testWidgets('Tab : jamais dans une étape passée', (tester) async {
+      await _pump(tester, _fakeApi());
+      await _fillAccount(tester);
+      await tester.pump(_afterDebounce);
+      await tester.showKeyboard(_field(_confirm));
+      await _continue(tester);
+      _expectStep(2);
+      for (var i = 0; i < 14; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        final context = FocusManager.instance.primaryFocus!.context!;
+        expect(context.findAncestorWidgetOfExactType<AccountStep>(), isNull);
+      }
+      _expectStep(2);
+    });
+
+    testWidgets(
+        'objectif, régime, allergie, genre et date : atteints par Tab '
+        'avec un lecteur d\'écran', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, _fakeApi());
+      void expectButton(String label, {bool? selected}) => expect(
+          tester.getSemantics(find.bySemanticsLabel(label)),
+          isSemantics(
+              label: label,
+              isButton: true,
+              isFocusable: true,
+              hasTapAction: true,
+              isSelected: selected));
+
+      await _goTo(tester, 2);
+      expectButton('Femme', selected: false);
+      expectButton('Date de naissance, sélectionner une date');
+      await _continue(tester);
+      await tester.tap(find.text('Manger équilibré'));
+      await tester.pump();
+      expectButton('Manger équilibré : Adopter de meilleures habitudes',
+          selected: true);
+      await _continue(tester);
+      await tester.tap(find.text('Végan'));
+      await tester.pump();
+      expectButton('Végan', selected: true);
+      expectButton('Omnivore', selected: false);
+      await _continue(tester);
+      await tester.tap(find.text('Gluten'));
+      await tester.pump();
+      expectButton('Gluten', selected: true);
+      // Pas la couleur seule : une coche aussi.
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('pseudo pris ou mal écrit : annoncé', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, _fakeApi()..pseudoFree = (_) async => false);
+      await tester.enterText(_field(_pseudo), 'ana_m');
+      await tester.pump(_afterDebounce);
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(find.text('Pseudo déjà utilisé')),
+          isSemantics(label: 'Pseudo déjà utilisé', isLiveRegion: true));
+      handle.dispose();
+    });
+
+    testWidgets('chaque champ porte son nom', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, _fakeApi());
+      await _fillAccount(tester);
+      await tester.pump(_afterDebounce);
+      for (final (hint, name) in [
+        (_firstName, 'Prénom'),
+        (_lastName, 'Nom'),
+        (_email, 'E-mail'),
+        (_pseudo, 'Pseudo'),
+        (_password, 'Mot de passe'),
+        (_confirm, 'Confirmer le mot de passe'),
+      ]) {
+        expect(tester.getSemantics(_field(hint)).label, contains(name));
+      }
+      handle.dispose();
+    });
+
+    // Voir login_page_test : sinon le navigateur perd des lettres.
+    testWidgets('étape 1 : remplissage automatique coupé', (tester) async {
+      await _pump(tester, _fakeApi());
+      for (final field in tester.widgetList<TextField>(find.descendant(
+          of: find.byType(AccountStep), matching: find.byType(TextField)))) {
+        expect(field.autofillHints, isNull);
+      }
+    });
+
+    for (final (device, size) in [
+      ('petit téléphone', const Size(320, 568)),
+      ('ordinateur bas', const Size(800, 420)),
+    ]) {
+      testWidgets('texte doublé, étapes 1 à 5, $device : rien ne déborde',
+          (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        setScreenSize(tester, size);
+        await tester.pumpWidget(MaterialApp(
+          // La police de l'app : celle des tests, très large, fausse les
+          // mesures.
+          theme: ThemeData(textTheme: GoogleFonts.interTextTheme()),
+          home: _Page(_fakeApi()),
+        ));
+        await tester.pumpAndSettle();
+        Future<void> tap(String text) async {
+          await tester.ensureVisible(find.text(text));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(text));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
+
+        await _fillAccount(tester);
+        await tester.pump(_afterDebounce);
+        await tap('Continuer');
+        _expectStep(2);
+        await tap('Continuer');
+        await tap('Manger équilibré');
+        await tap('Continuer');
+        await tap('Végan');
+        await tap('Continuer');
+        await tap('Fruits à coque');
+        _expectStep(5);
+      });
+    }
   });
 
   group('étape 6 : goûts', () {

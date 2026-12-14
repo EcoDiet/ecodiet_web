@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
 
 /// Score de robustesse de 0 à 4 : longueur ≥ 8, majuscule, chiffre, symbole.
 int passwordStrength(String pwd) {
@@ -46,39 +47,28 @@ class PasswordStrengthIndicatorState extends State<PasswordStrengthIndicator> {
     if (pwd.isEmpty) return const SizedBox.shrink();
 
     final strength = passwordStrength(pwd);
-
-    final colors = [
-      Colors.red[400]!,
-      Colors.orange[400]!,
-      AppColors.lightGreen,
-      AppColors.green,
-    ];
-    final labels = ['Faible', 'Moyen', 'Bon', 'Excellent'];
-
+    final (color, label) = switch (strength) {
+      0 => (AppColors.beigeBorder, ''),
+      1 => (AppColors.error, 'Faible'),
+      2 => (AppColors.heart, 'Moyen'),
+      3 => (AppColors.lightGreen, 'Bon'),
+      _ => (AppColors.green, 'Excellent'),
+    };
     return Row(
+      spacing: AppSpacing.xs,
       children: [
-        ...List.generate(
-          4,
-          (i) => Expanded(
+        for (var i = 0; i < 4; i++)
+          Expanded(
             child: Container(
-              height: 4,
-              margin: EdgeInsets.only(right: i < 3 ? 4 : 0),
+              height: AppSpacing.xs,
               decoration: BoxDecoration(
-                color: i < strength ? colors[strength - 1] : Colors.grey[200],
-                borderRadius: BorderRadius.circular(2),
+                color: i < strength ? color : AppColors.beigeBorder,
+                borderRadius: AppRadius.bar,
               ),
             ),
           ),
-        ),
-        const SizedBox(width: 10),
-        Text(
-          strength > 0 ? labels[strength - 1] : '',
-          style: TextStyle(
-            fontSize: 11,
-            color: strength > 0 ? colors[strength - 1] : Colors.transparent,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
+        const SizedBox(width: AppSpacing.xs),
+        Text(label, style: AppTextStyles.label),
       ],
     );
   }

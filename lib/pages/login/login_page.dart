@@ -5,6 +5,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_style.dart';
 import '../../utils/responsive.dart';
 import '../../widgets/account/branding_panel.dart';
+import '../../widgets/account/password_field.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_error_box.dart';
 import '../../widgets/app_text_field.dart';
@@ -100,22 +101,12 @@ class _LoginPageState extends State<LoginPage> {
           autofillHints: null,
         ),
         const SizedBox(height: AppSpacing.l),
-        AppTextField(
+        PasswordField(
           controller: _passwordController,
           label: 'Mot de passe',
           hint: 'Ton mot de passe',
-          obscureText: _obscurePassword,
-          autofillHints: null,
-          trailing: Tooltip(
-            message: _obscurePassword
-                ? 'Afficher le mot de passe'
-                : 'Masquer le mot de passe',
-            child: AppButton.quiet(
-              label: _obscurePassword ? 'Afficher' : 'Masquer',
-              onPressed: () =>
-                  setState(() => _obscurePassword = !_obscurePassword),
-            ),
-          ),
+          obscure: _obscurePassword,
+          onToggle: () => setState(() => _obscurePassword = !_obscurePassword),
         ),
         if (_api.canResetPassword)
           Align(
@@ -160,8 +151,7 @@ class _LoginPageState extends State<LoginPage> {
       ];
     }
     return [
-      Image.asset('assets/logo/EcoDiet-Logo.png',
-          height: 200, semanticLabel: 'Logo EcoDiet'),
+      const BrandingLogo(asset: 'assets/logo/EcoDiet-Logo.png', height: 200),
       const SizedBox(height: AppSpacing.l),
       Semantics(
         header: true,

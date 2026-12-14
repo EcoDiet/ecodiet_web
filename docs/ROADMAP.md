@@ -33,6 +33,7 @@ Défauts trouvés pendant l'audit du 12/12/2026 et le chantier d'architecture, t
 | Basse | Déconnexion par la barre verte, réseau lent : avec deux appuis, la fin du premier rouvre la page de connexion et efface ce qu'on y tape, ou y ramène quelqu'un déjà reconnecté (`app_navigation.dart`). Le bouton du profil n'a pas ce défaut, fixé par `profile_controller_test`. Déduit du code |
 | Basse | « Mes recettes », dans le profil : sans photo, ou si elle ne se charge pas, la carte reste blanche au lieu de montrer la feuille (`my_recipes_section.dart` n'utilise pas `RecipePhoto`) |
 | Basse | Publication, téléphone couché ou texte très agrandi : clavier ouvert, avec des champs manquants et une erreur affichés ensemble, la barre du bas déborde de quelques pixels (`publish_footer.dart`). Existait avant le style « Doux » |
+| Basse | Inscription : le calendrier de la date de naissance est en anglais (« January », « Cancel »), l'app ne charge pas les textes français de Flutter (`flutter_localizations`) |
 | Basse | Goûts, au clavier : Tab jusqu'à « Pas pour moi » ou « Annuler », puis Entrée, ouvre la fiche de la recette au lieu d'agir ; la pile de cartes prend Entrée et Espace avant les boutons (`taste_swipe_deck.dart`). Les flèches et Retour arrière marchent |
 | Basse | Quiz : score refusé par le serveur, rien n'est dit (`quiz_controller.dart`). Fixé par `quiz_controller_test` |
 | Basse | Quiz : deux appuis sur « Question suivante » avant que l'écran change sautent une question ; sur « Voir les résultats », le score part deux fois. Demande un double appui très rapide ou un appareil lent. Existait avant le chantier ; fixé par `quiz_controller_test` |
@@ -40,9 +41,8 @@ Défauts trouvés pendant l'audit du 12/12/2026 et le chantier d'architecture, t
 | Basse | Score carbone : « 1 petite boîte de maïs » compte 400 g au lieu de 140 g : « petite » est retiré avant la lecture de l'unité (`carbone_mapping.py` et `carbon_calculator.dart`) |
 | Basse | Score carbone : « 2 rougets », « 2 merlans », « 2 boudins noirs » ne sont pas reconnus, alors que le singulier l'est (`carbone_mapping.py`) |
 | Basse | Score carbone : « 1 citron vert » est compté comme un citron jaune ; la règle du citron vert ne sert que pour « lime » (`carbone_mapping.py`) |
-| Basse | Textes trop peu contrastés et logos de l'inscription inaccessibles au clavier : liste dans [ACCESSIBILITE.md](ACCESSIBILITE.md) |
+| Basse | Texte trop peu contrasté (onglet choisi du téléphone) : liste dans [ACCESSIBILITE.md](ACCESSIBILITE.md) |
 | Basse | `fixMojibake` (`recipe_text.dart`) abîme un texte juste : « CAFÉ… » devient « CAFɅ », « CAFÉ» » devient « CAFɻ » (É majuscule collé à un signe) |
-| Basse | Inscription : « Verification du pseudo... » s'affiche sans accent (`account_step.dart`) |
 | Basse | Profil d'un membre : la liste des abonnés ou des abonnements est relue à chaque fois que son panneau se redessine (souris sur la poignée, fenêtre redimensionnée), car la lecture est lancée dans le `builder` (`user_profile_page.dart`). Existait avant le chantier ; fixé par `user_profile_controller_test` |
 | Basse | `ingredientFilterLabel` (`filter_labels.dart`) recrée ses motifs à chaque appel (vitesse non mesurée) |
 | Basse | `web/manifest.json` : `start_url: "/"` ne convient pas au site public, servi sous `/ecodiet_web/` |
