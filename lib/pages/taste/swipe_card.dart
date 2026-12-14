@@ -5,21 +5,17 @@ import '../../rules/recipe_filtering.dart';
 import '../../rules/recipe_text.dart';
 import '../../rules/taste_logic.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_card.dart';
+import '../../widgets/app_pill.dart';
+import '../../widgets/recipe/duration_badge.dart';
 import '../../widgets/recipe/recipe_photo.dart';
 
 /// Carte recette du swipe : grande photo, durée, titre, type, régime et
 /// ingrédients principaux. `likeOpacity`, `nopeOpacity` et `loveOpacity`
 /// pilotent les tampons affichés pendant le glissement.
 class SwipeRecipeCard extends StatelessWidget {
-  final RecipeDisplayModel recipe;
-  final double likeOpacity;
-  final double nopeOpacity;
-  final double loveOpacity;
-
-  /// Ouvre la fiche détaillée (bouton « Voir la recette »). `null` : bouton
-  /// masqué (carte suivante, en arrière-plan).
-  final VoidCallback? onShowDetails;
-
   const SwipeRecipeCard({
     super.key,
     required this.recipe,
@@ -29,212 +25,172 @@ class SwipeRecipeCard extends StatelessWidget {
     this.onShowDetails,
   });
 
+  final RecipeDisplayModel recipe;
+  final double likeOpacity;
+  final double nopeOpacity;
+  final double loveOpacity;
+
+  /// Ouvre la fiche détaillée (bouton « Voir la recette »). `null` : bouton
+  /// masqué (carte suivante, en arrière-plan).
+  final VoidCallback? onShowDetails;
+
+  /// Hauteur de photo qu'il faut pour y poser la durée et le bouton.
+  static const double _roomyPhoto = 120;
+
+  /// Place des textes sous la photo, au plus : deux lignes de titre, deux de
+  /// pastilles et une d'ingrédients, à la taille choisie par la personne.
+  static double _textsHeight(BuildContext context) {
+    double line(TextStyle style) =>
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    return 2 * line(AppTextStyles.sectionTitle) +
+        2 * (line(AppTextStyles.label) + AppSpacing.s) +
+        line(AppTextStyles.detail) +
+        3 * AppSpacing.s +
+        2 * AppSpacing.l;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final dietLabel =
-        tasteFeatureLabel('regime:${recipeDietLevel(recipe).name}');
-    // Libellé accentué (« entree » → « Entrée »), comme dans la fiche.
-    final category = recipeTagList([recipe.category]).join();
-    final ingredients = tasteIngredients(recipe).values.take(3).join(' · ');
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                RecipePhoto(imageUrl: recipe.imageUrl, leafSize: 64),
-                if (recipe.duration.isNotEmpty)
-                  Positioned(
-                    top: 12,
-                    right: 12,
-                    child: _DurationBadge(duration: recipe.duration),
-                  ),
-                Positioned(
-                  top: 22,
-                  left: 18,
-                  child: _Stamp(
-                    label: 'MIAM',
-                    color: AppColors.green,
-                    angle: -0.22,
-                    opacity: likeOpacity,
-                  ),
-                ),
-                Positioned(
-                  top: 22,
-                  right: 18,
-                  child: _Stamp(
-                    label: 'BOF',
-                    color: AppColors.nope,
-                    angle: 0.22,
-                    opacity: nopeOpacity,
-                  ),
-                ),
-                Positioned(
-                  bottom: 18,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: _Stamp(
-                      label: 'COUP DE CŒUR',
-                      color: AppColors.heart,
-                      angle: -0.08,
-                      opacity: loveOpacity,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        recipe.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontSize: 19,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.text,
-                            ),
-                      ),
-                    ),
-                    if (onShowDetails != null) ...[
-                      const SizedBox(width: 8),
-                      Tooltip(
-                        message: 'Voir la recette en détail',
-                        child: Material(
-                          color: AppColors.greenTint,
-                          shape: const StadiumBorder(),
-                          child: InkWell(
-                            customBorder: const StadiumBorder(),
-                            onTap: onShowDetails,
-                            child: const Padding(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 8),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.info_outline_rounded,
-                                      size: 16, color: AppColors.darkGreen),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    'Voir la recette',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.darkGreen,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    if (category.isNotEmpty && category != 'Recette')
-                      _Chip(
-                        label: category,
-                        background: AppColors.greenTint,
-                        foreground: AppColors.darkGreen,
-                      ),
-                    _Chip(
-                      label: dietLabel,
-                      background: AppColors.orangeTint,
-                      foreground: AppColors.orangeText,
-                    ),
-                  ],
-                ),
-                if (ingredients.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    ingredients,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 13, color: Colors.grey[700]),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final roomy =
+              constraints.maxHeight - _textsHeight(context) >= _roomyPhoto;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _photo(withButton: roomy)),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.l),
+                child: _texts(withButton: !roomy),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
-}
 
-class _DurationBadge extends StatelessWidget {
-  final String duration;
-  const _DurationBadge({required this.duration});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.timer_outlined, size: 13, color: Colors.white),
-          const SizedBox(width: 4),
-          Text(
-            duration,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
+  /// [withButton] : « Voir la recette » posé dessus.
+  Widget _photo({required bool withButton}) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        RecipePhoto(imageUrl: recipe.imageUrl, leafSize: 64),
+        if (recipe.duration.isNotEmpty)
+          Positioned(
+            top: AppSpacing.m,
+            right: AppSpacing.m,
+            child: DurationBadge(recipe.duration),
+          ),
+        if (onShowDetails case final onShowDetails? when withButton)
+          Positioned(
+            bottom: AppSpacing.m,
+            right: AppSpacing.m,
+            child: AppButton.onDark(
+                label: 'Voir la recette',
+                icon: Icons.info_outline_rounded,
+                onPressed: onShowDetails),
+          ),
+        Positioned(
+          top: AppSpacing.xl,
+          left: AppSpacing.l,
+          child: _Stamp(
+            label: 'MIAM',
+            color: AppColors.green,
+            angle: -0.22,
+            opacity: likeOpacity,
+          ),
+        ),
+        Positioned(
+          top: AppSpacing.xl,
+          right: AppSpacing.l,
+          child: _Stamp(
+            label: 'BOF',
+            color: AppColors.nope,
+            angle: 0.22,
+            opacity: nopeOpacity,
+          ),
+        ),
+        Positioned(
+          bottom: AppSpacing.xl,
+          left: 0,
+          right: 0,
+          child: Center(
+            child: _Stamp(
+              label: 'COUP DE CŒUR',
+              color: AppColors.heart,
+              angle: -0.08,
+              opacity: loveOpacity,
             ),
           ),
+        ),
+      ],
+    );
+  }
+
+  /// [withButton] : la photo est trop basse, le bouton est à côté du titre,
+  /// réduit à son icône.
+  Widget _texts({required bool withButton}) {
+    // Libellé accentué (« entree » → « Entrée »), comme dans la fiche.
+    final category = recipeTagList([recipe.category]).join();
+    final ingredients = tasteIngredients(recipe).values.take(3).join(' · ');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(recipe.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.sectionTitle),
+            ),
+            if (onShowDetails case final onShowDetails? when withButton)
+              AppIconButton(
+                  icon: Icons.info_outline_rounded,
+                  tooltip: 'Voir la recette',
+                  color: AppColors.green,
+                  onPressed: onShowDetails),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.s),
+        Wrap(
+          spacing: AppSpacing.s,
+          runSpacing: AppSpacing.s,
+          children: [
+            if (category.isNotEmpty && category != 'Recette')
+              AppPill(label: category),
+            AppPill.orange(
+                label: tasteFeatureLabel(
+                    'regime:${recipeDietLevel(recipe).name}')),
+          ],
+        ),
+        if (ingredients.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.s),
+          Text(ingredients,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.detail),
         ],
-      ),
+      ],
     );
   }
 }
 
 class _Stamp extends StatelessWidget {
-  final String label;
-  final Color color;
-  final double angle;
-  final double opacity;
-
   const _Stamp({
     required this.label,
     required this.color,
     required this.angle,
     required this.opacity,
   });
+
+  final String label;
+  final Color color;
+  final double angle;
+  final double opacity;
 
   @override
   Widget build(BuildContext context) {
@@ -245,53 +201,16 @@ class _Stamp extends StatelessWidget {
         child: Transform.rotate(
           angle: angle,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.m, vertical: AppSpacing.xs),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.92),
+              color: Colors.white,
               border: Border.all(color: color, width: 3),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: AppRadius.field,
             ),
-            child: Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.2,
-              ),
-            ),
+            child: Text(label,
+                style: AppTextStyles.largeTitle.copyWith(color: color)),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  final String label;
-  final Color background;
-  final Color foreground;
-
-  const _Chip({
-    required this.label,
-    required this.background,
-    required this.foreground,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 12,
-          color: foreground,
-          fontWeight: FontWeight.w600,
         ),
       ),
     );

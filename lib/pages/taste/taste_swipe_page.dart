@@ -8,7 +8,9 @@ import '../../services/ecodiet_api.dart';
 import '../../services/taste_session.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_log.dart';
-import '../../utils/responsive.dart';
+import '../../utils/app_style.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_empty_state.dart';
 import 'taste_summary.dart';
 import 'taste_swipe_deck.dart';
 
@@ -78,24 +80,27 @@ class _TasteSwipePageState extends State<TasteSwipePage> {
 
   @override
   Widget build(BuildContext context) {
-    final desktop = isDesktop(context);
     return Scaffold(
       backgroundColor: AppColors.beige,
       appBar: AppBar(
-        title: const Text('Mes goûts'),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          tooltip: 'Retour',
-          onPressed: () => Navigator.of(context).pop(_profile != null),
+        backgroundColor: AppColors.beige,
+        scrolledUnderElevation: 0,
+        // Sur iPhone et Mac, Flutter le centrerait.
+        centerTitle: false,
+        leadingWidth: AppBackButton.leadingWidth(context),
+        leading: Center(
+          child: AppBackButton(
+              onPressed: () => Navigator.of(context).pop(_profile != null)),
         ),
+        title: Text('Mes goûts', style: AppTextStyles.largeTitle),
       ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
             child: Padding(
-              padding: EdgeInsets.fromLTRB(20, desktop ? 12 : 4, 20, 16),
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.l, AppSpacing.xs, AppSpacing.l, AppSpacing.l),
               child: _buildBody(),
             ),
           ),
@@ -105,15 +110,18 @@ class _TasteSwipePageState extends State<TasteSwipePage> {
   }
 
   Widget _buildBody() {
-    if (_error != null) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(_error!, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            TextButton(onPressed: _load, child: const Text('Réessayer')),
-          ],
+    if (_error case final error?) {
+      return Align(
+        alignment: Alignment.topCenter,
+        child: SingleChildScrollView(
+          child: AppEmptyState(
+
+              // Lu sans erreur : il n'y a rien à proposer.
+              icon: _deck == null
+                  ? Icons.cloud_off_rounded
+                  : Icons.restaurant_menu_rounded,
+              title: error,
+              onRetry: _load),
         ),
       );
     }
@@ -122,30 +130,35 @@ class _TasteSwipePageState extends State<TasteSwipePage> {
       return Center(
         child: Semantics(
           label: 'Chargement des recettes',
-          child: const CircularProgressIndicator(color: AppColors.green),
+          child: const CircularProgressIndicator(),
         ),
       );
     }
     final profile = _profile;
     if (profile != null) {
-      return TasteSummary(
-        profile: profile,
-        ingredients: topIngredients(ingredientPreferences(
-            profile.votes, {for (final r in _catalog) r.id: r})),
-        note: superLikeNote(
-          _superLikeCount,
-          pending: profile.pendingFavoriteIds.isNotEmpty,
+      return Align(
+        alignment: Alignment.topCenter,
+        child: SingleChildScrollView(
+          child: TasteSummary(
+            profile: profile,
+            ingredients: topIngredients(ingredientPreferences(
+                profile.votes, {for (final r in _catalog) r.id: r})),
+            note: superLikeNote(
+              _superLikeCount,
+              pending: profile.pendingFavoriteIds.isNotEmpty,
+            ),
+            primaryLabel: 'Voir mes recommandations',
+            onPrimary: () => Navigator.of(context).pop(true),
+            onRestart: _load,
+          ),
         ),
-        primaryLabel: 'Voir mes recommandations',
-        onPrimary: () => Navigator.of(context).pop(true),
-        onRestart: _load,
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const TasteSwipeIntro(),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.l),
         Expanded(
           child: TasteSwipeDeck(
             key: ValueKey(_deckGeneration),
@@ -167,19 +180,16 @@ class TasteSwipeIntro extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Qu\'est-ce qui te fait envie\u00a0?',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppColors.text,
-              ),
+        Semantics(
+          header: true,
+          child: Text('Qu\'est-ce qui te fait envie\u00a0?',
+              style: AppTextStyles.sectionTitle),
         ),
-        const SizedBox(height: 4),
-        const Text(
+        Text(
           'Glisse à droite si ça te tente, à gauche sinon. '
           'Le cœur ajoute la recette à tes favoris. '
           'Touche une carte pour voir la recette en détail.',
-          style: TextStyle(fontSize: 13, color: AppColors.muted),
+          style: AppTextStyles.detail,
         ),
       ],
     );

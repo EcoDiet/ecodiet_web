@@ -9,6 +9,7 @@ import '../../utils/text_labels.dart';
 import '../account/profile_avatar.dart' show OfficialBadge;
 import '../app_card.dart';
 import 'carbon_badge.dart';
+import 'duration_badge.dart';
 import 'health_badge.dart';
 import 'open_recipe.dart';
 import 'recipe_photo.dart';
@@ -88,7 +89,7 @@ class RecipeCard extends StatelessWidget {
         Positioned(
           top: AppSpacing.s,
           right: AppSpacing.s,
-          child: _DurationBadge(recipe.duration),
+          child: DurationBadge(recipe.duration),
         ),
         if (recipe.carbon != null || recipe.health != null)
           Positioned(
@@ -186,40 +187,6 @@ class RecipeCard extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-/// Durée posée sur la photo. Même taille que les autres badges de la photo
-/// (saison, scores), partagés avec le fil et la publication.
-class _DurationBadge extends StatelessWidget {
-  const _DurationBadge(this.duration);
-
-  final String duration;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: ShapeDecoration(
-        color: Colors.black.withValues(alpha: 0.35),
-        shape: const StadiumBorder(),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.timer_outlined, size: 11, color: Colors.white),
-          const SizedBox(width: 3),
-          Text(
-            duration,
-            style: const TextStyle(
-              fontSize: 11,
-              color: Colors.white,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

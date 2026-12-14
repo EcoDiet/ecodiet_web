@@ -44,8 +44,8 @@ Les pièces communes `App…` respectent déjà ces règles : les utiliser suffi
 
 | Priorité | Problème | Critère |
 |---|---|---|
-| Moyenne | Textes en `Colors.grey` trop clairs : « Bienvenue sur EcoDiet » (connexion), détails de la fiche des goûts ; nom de l'onglet choisi, en orange, dans la barre du téléphone | 1.4.3 |
-| Moyenne | `Colors.grey[600]` sur fond beige : à vérifier écran par écran (inscription, fil, dossiers, publication) | 1.4.3 |
+| Moyenne | Textes en `Colors.grey` trop clairs : « Bienvenue sur EcoDiet » (connexion) ; nom de l'onglet choisi, en orange, dans la barre du téléphone | 1.4.3 |
+| Moyenne | `Colors.grey[600]` sur fond beige : à vérifier écran par écran (inscription, publication) | 1.4.3 |
 | Moyenne | Durée sur la photo des cartes : texte blanc sur un voile à 35 %, illisible sur une photo claire | 1.4.3 |
 | Moyenne | Inscription : le nom du champ est écrit au-dessus, mais pas relié au champ ; le lecteur d'écran n'annonce que l'exemple | 3.3.2 |
 | Moyenne | Inscription : les logos cliquables (retour à la connexion) ne marchent pas au clavier (`lib/pages/create_account/onboarding_layout.dart`) | 2.1.1 |

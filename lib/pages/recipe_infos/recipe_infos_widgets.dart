@@ -7,8 +7,8 @@ import '../../widgets/account/profile_avatar.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_pill.dart';
+import '../../widgets/recipe/recipe_lists.dart';
 import '../../widgets/recipe/recipe_photo.dart';
-import '../../widgets/section_title.dart';
 import 'recipe_content.dart';
 
 /// Haut de la fiche sur téléphone : la photo, puis une barre verte une fois
@@ -141,32 +141,10 @@ class RecipeStats extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      child: IntrinsicHeight(
-        child: Row(
-          children: [
-            _stat(Icons.access_time_rounded, 'Temps', content.duration),
-            const VerticalDivider(
-                width: AppSpacing.l,
-                thickness: 1,
-                color: AppColors.cardDivider),
-            _stat(Icons.signal_cellular_alt_rounded, 'Difficulté',
-                content.difficulty),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _stat(IconData icon, String label, String value) {
-    return Expanded(
-      child: Column(
-        children: [
-          Icon(icon, color: AppColors.green, size: AppSizes.icon),
-          const SizedBox(height: AppSpacing.xs),
-          Text(value, style: AppTextStyles.bodyStrong),
-          Text(label, style: AppTextStyles.detail),
-        ],
-      ),
+      child: RecipeFacts([
+        (Icons.access_time_rounded, 'Temps', content.duration),
+        (Icons.signal_cellular_alt_rounded, 'Difficulté', content.difficulty),
+      ]),
     );
   }
 }
@@ -226,9 +204,9 @@ class RecipeIngredientsCard extends StatelessWidget {
         spacing: AppSpacing.l,
         children: [
           if (content.ingredients.isNotEmpty)
-            _RecipeList('Ingrédients', content.ingredients),
+            RecipeItemList('Ingrédients', content.ingredients),
           if (content.utensils.isNotEmpty)
-            _RecipeList('Équipements', content.utensils),
+            RecipeItemList('Équipements', content.utensils),
         ],
       ),
     );
@@ -242,67 +220,8 @@ class RecipeStepsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(child: _RecipeList('Étapes', content.steps, numbered: true));
-  }
-}
-
-/// Liste titrée, avec son nombre d'éléments : puces, ou numéros des étapes.
-class _RecipeList extends StatelessWidget {
-  const _RecipeList(this.title, this.items, {this.numbered = false});
-
-  final String title;
-  final List<String> items;
-  final bool numbered;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionTitle(title, count: items.length),
-        // Un tableau : les textes s'alignent, quel que soit le numéro.
-        Table(
-          columnWidths: const {
-            0: IntrinsicColumnWidth(),
-            1: FlexColumnWidth(),
-          },
-          children: [
-            for (final (i, item) in items.indexed)
-              TableRow(children: [
-                _cell(Center(
-                  child: numbered
-                      ? AppPill.strong(label: '${i + 1}')
-                      : ExcludeSemantics(child: _bullet()),
-                )),
-                _cell(
-                  Padding(
-                    padding: const EdgeInsets.only(left: AppSpacing.m),
-                    child: Text(item, style: AppTextStyles.body),
-                  ),
-                ),
-              ]),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _cell(Widget child) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: child);
-
-  /// Centrée sur la première ligne du texte, même agrandi.
-  Widget _bullet() {
-    return Text.rich(
-      const TextSpan(children: [
-        TextSpan(text: '​'),
-        WidgetSpan(
-          alignment: PlaceholderAlignment.middle,
-          child: Icon(Icons.circle, size: 8, color: AppColors.green),
-        ),
-      ]),
-      style: AppTextStyles.body,
-    );
+    return AppCard(
+        child: RecipeItemList('Étapes', content.steps, numbered: true));
   }
 }
 

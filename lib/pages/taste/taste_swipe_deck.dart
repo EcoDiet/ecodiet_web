@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import '../../models/recipe_display.dart';
 import '../../rules/taste_logic.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import '../../widgets/app_button.dart';
 import 'swipe_card.dart';
 import 'swipe_recipe_details.dart';
 
@@ -192,33 +194,25 @@ class TasteSwipeDeckState extends State<TasteSwipeDeck>
             children: [
               Expanded(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: AppRadius.bar,
                   child: TweenAnimationBuilder<double>(
                     tween: Tween(end: total == 0 ? 0 : _index / total),
                     duration: const Duration(milliseconds: 250),
                     builder: (_, value, __) => LinearProgressIndicator(
                       value: value,
-                      minHeight: 7,
-                      backgroundColor: const Color(0xFFE3D8C2),
-                      valueColor:
-                          const AlwaysStoppedAnimation<Color>(AppColors.green),
+                      minHeight: AppSizes.bar,
+                      color: AppColors.green,
+                      backgroundColor: AppColors.beigeBorder,
                       semanticsLabel: 'Progression du swipe',
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
-              Text(
-                '$shown / $total',
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.muted,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              const SizedBox(width: AppSpacing.m),
+              Text('$shown / $total', style: AppTextStyles.detail),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.m),
 
           // Pile de cartes, ou fiche détaillée de la carte du dessus
           Expanded(
@@ -275,7 +269,7 @@ class TasteSwipeDeckState extends State<TasteSwipeDeck>
               ),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: AppSpacing.l),
 
           // Boutons
           Row(
@@ -288,7 +282,7 @@ class TasteSwipeDeckState extends State<TasteSwipeDeck>
                 label: 'Pas pour moi',
                 onPressed: () => vote(SwipeVerdict.dislike),
               ),
-              const SizedBox(width: 22),
+              const SizedBox(width: AppSpacing.xl),
               _RoundAction(
                 icon: Icons.favorite_rounded,
                 color: AppColors.heart,
@@ -296,7 +290,7 @@ class TasteSwipeDeckState extends State<TasteSwipeDeck>
                 label: 'Coup de cœur, ajouter aux favoris',
                 onPressed: () => vote(SwipeVerdict.superLike),
               ),
-              const SizedBox(width: 22),
+              const SizedBox(width: AppSpacing.xl),
               _RoundAction(
                 icon: Icons.check_rounded,
                 color: AppColors.green,
@@ -306,16 +300,11 @@ class TasteSwipeDeckState extends State<TasteSwipeDeck>
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          TextButton.icon(
-            onPressed: _votes.isEmpty ? null : undo,
-            icon: const Icon(Icons.undo_rounded, size: 18),
-            label: const Text('Annuler'),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.muted,
-              minimumSize: const Size(44, 44),
-            ),
-          ),
+          const SizedBox(height: AppSpacing.s),
+          AppButton.quiet(
+              label: 'Annuler',
+              icon: Icons.undo_rounded,
+              onPressed: _votes.isEmpty ? null : undo),
         ],
       ),
     );
@@ -400,18 +389,19 @@ class _RoundAction extends StatelessWidget {
         button: true,
         label: label,
         excludeSemantics: true,
-        child: Material(
-          color: Colors.white,
-          shape: const CircleBorder(),
-          elevation: 3,
-          shadowColor: Colors.black.withValues(alpha: 0.25),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onPressed,
-            child: SizedBox(
-              width: size,
-              height: size,
-              child: Icon(icon, color: color, size: size * 0.46),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+              shape: BoxShape.circle, boxShadow: AppShadows.card),
+          child: Material(
+            color: Colors.white,
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onPressed,
+              child: SizedBox.square(
+                dimension: size,
+                child: Icon(icon, color: color, size: size * 0.46),
+              ),
             ),
           ),
         ),

@@ -22,6 +22,8 @@ class AllRecipesPage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.beige,
         scrolledUnderElevation: 0,
+        // Sur iPhone et Mac, Flutter le centrerait.
+        centerTitle: false,
         leadingWidth: AppBackButton.leadingWidth(context),
         leading: Center(
             child: AppBackButton(onPressed: () => Navigator.pop(context))),

@@ -6,9 +6,14 @@ import '../../rules/recipe_filtering.dart';
 import '../../rules/recipe_text.dart';
 import '../../rules/taste_logic.dart';
 import '../../services/ecodiet_api.dart';
-import '../../utils/app_colors.dart';
 import '../../utils/app_log.dart';
+import '../../utils/app_style.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_card.dart';
+import '../../widgets/app_pill.dart';
+import '../../widgets/recipe/recipe_lists.dart';
 import '../../widgets/recipe/recipe_photo.dart';
+import '../../widgets/section_title.dart';
 
 /// Charge les étapes de préparation d'une recette (vide si indisponibles).
 typedef StepsLoader = Future<List<String>> Function(String recipeId);
@@ -55,27 +60,8 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
   @override
   Widget build(BuildContext context) {
     final r = widget.recipe;
-    final ingredients = recipeIngredientLines(r.ingredients);
-    final utensils = recipeTagList(r.utensils);
-    final allergens = recipeTagList(r.allergens);
-    final occasions = recipeTagList(r.occasions);
-    final minutes = r.durationMinutes;
-    final category = recipeTagList([r.category]).join();
-    final diet = tasteFeatureLabel('regime:${recipeDietLevel(r).name}');
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
+    return AppCard(
+      padding: EdgeInsets.zero,
       child: Stack(
         children: [
           CustomScrollView(
@@ -83,367 +69,132 @@ class _SwipeRecipeDetailsState extends State<SwipeRecipeDetails> {
               // Photo proportionnelle à la hauteur disponible : sur un petit
               // écran, la fiche garde de la place pour le contenu.
               SliverToBoxAdapter(
-                child: _Header(
-                  recipe: r,
+                child: SizedBox(
                   height: (widget.availableHeight * 0.3).clamp(90.0, 180.0),
+                  child: RecipePhoto(imageUrl: r.imageUrl, leafSize: 52),
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
+                padding: const EdgeInsets.all(AppSpacing.l),
+                // Sans numéro par élément : il réunirait un titre et son
+                // contenu pour les lecteurs d'écran.
                 sliver: SliverList.list(
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        r.title,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.text,
-                            ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        if (category.isNotEmpty && category != 'Recette')
-                          _Tag(category, AppColors.greenTint,
-                              AppColors.darkGreen),
-                        _Tag(diet, AppColors.orangeTint, AppColors.orangeText),
-                        ...occasions.map((o) =>
-                            _Tag(o, const Color(0xFFF1ECE1), AppColors.muted)),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      decoration: BoxDecoration(
-                        color: AppColors.beige.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          _InfoStat(
-                              Icons.timer_outlined,
-                              'Temps',
-                              minutes != null && minutes > 0
-                                  ? formatDuration(minutes)
-                                  : '—'),
-                          const _InfoDivider(),
-                          _InfoStat(
-                              Icons.trending_up_rounded,
-                              'Difficulté',
-                              minutes != null && minutes > 0
-                                  ? difficultyLabel(minutes)
-                                  : '—'),
-                          const _InfoDivider(),
-                          _InfoStat(Icons.shopping_basket_outlined,
-                              'Ingrédients', '${ingredients.length}'),
-                        ],
-                      ),
-                    ),
-                    if (ingredients.isNotEmpty) ...[
-                      const _SectionTitle('Ingrédients'),
-                      ...ingredients.map((i) => _Bullet(i)),
-                    ],
-                    const _SectionTitle('Préparation'),
-                    FutureBuilder<List<String>>(
-                      future: _steps,
-                      builder: (context, snap) {
-                        if (snap.connectionState != ConnectionState.done) {
-                          return const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 8),
-                            child: Row(
-                              children: [
-                                SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                      strokeWidth: 2, color: AppColors.green),
-                                ),
-                                SizedBox(width: 10),
-                                Text('Chargement des étapes…',
-                                    style: TextStyle(
-                                        fontSize: 13, color: AppColors.muted)),
-                              ],
-                            ),
-                          );
-                        }
-                        final steps = snap.data ?? const [];
-                        if (steps.isEmpty) {
-                          return const Text(
-                            'Les étapes ne sont pas disponibles pour cette recette.',
-                            style:
-                                TextStyle(fontSize: 13, color: AppColors.muted),
-                          );
-                        }
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (var i = 0; i < steps.length; i++)
-                              _Step(i + 1, steps[i]),
-                          ],
-                        );
-                      },
-                    ),
-                    if (utensils.isNotEmpty) ...[
-                      const _SectionTitle('Ustensiles'),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: utensils
-                            .map((u) => _Tag(
-                                u, const Color(0xFFF1ECE1), AppColors.text))
-                            .toList(),
-                      ),
-                    ],
-                    const _SectionTitle('Allergènes'),
-                    if (allergens.isEmpty)
-                      const Text(
-                        'Aucun allergène majeur signalé.',
-                        style: TextStyle(fontSize: 13, color: AppColors.muted),
-                      )
-                    else
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: allergens
-                            .map((a) => _Tag(
-                                a, AppColors.redTint, AppColors.redText,
-                                icon: Icons.warning_amber_rounded))
-                            .toList(),
-                      ),
-                  ],
+                  addSemanticIndexes: false,
+                  children: _content(r),
                 ),
               ),
             ],
           ),
           Positioned(
-            top: 10,
-            right: 10,
-            child: Material(
-              color: Colors.white,
-              shape: const StadiumBorder(),
-              elevation: 2,
-              child: InkWell(
-                customBorder: const StadiumBorder(),
-                onTap: widget.onCollapse,
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.keyboard_arrow_down_rounded,
-                          size: 20, color: AppColors.green),
-                      SizedBox(width: 4),
-                      Text(
-                        'Réduire',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.green,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            top: AppSpacing.m,
+            right: AppSpacing.m,
+            child: AppButton.onDark(
+                label: 'Réduire',
+                icon: Icons.keyboard_arrow_down_rounded,
+                onPressed: widget.onCollapse),
           ),
         ],
       ),
     );
   }
-}
 
-class _Header extends StatelessWidget {
-  final RecipeDisplayModel recipe;
-  final double height;
-  const _Header({required this.recipe, required this.height});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: height,
-      child: RecipePhoto(imageUrl: recipe.imageUrl, leafSize: 52),
-    );
-  }
-}
-
-/// Statistique (icône, valeur, libellé) de la ligne de chiffres.
-class _InfoStat extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-
-  const _InfoStat(this.icon, this.label, this.value);
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        children: [
-          Icon(icon, color: AppColors.green, size: 22),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 15,
-              color: AppColors.text,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 12, color: Colors.grey),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Séparateur vertical entre deux `_InfoStat`.
-class _InfoDivider extends StatelessWidget {
-  const _InfoDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(width: 1, height: 40, color: const Color(0xFFEEEEEE));
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  final String text;
-  const _SectionTitle(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 20, bottom: 8),
-      child: Semantics(
+  List<Widget> _content(RecipeDisplayModel r) {
+    final ingredients = recipeIngredientLines(r.ingredients);
+    final utensils = recipeTagList(r.utensils);
+    final allergens = recipeTagList(r.allergens);
+    final category = recipeTagList([r.category]).join();
+    final minutes = r.durationMinutes ?? 0;
+    return [
+      Semantics(
         header: true,
-        child: Text(
-          text,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: AppColors.green,
-              ),
+        child: Text(r.title, style: AppTextStyles.largeTitle),
+      ),
+      const SizedBox(height: AppSpacing.s),
+      _pills([
+        if (category.isNotEmpty && category != 'Recette')
+          AppPill(label: category),
+        AppPill.orange(
+            label: tasteFeatureLabel('regime:${recipeDietLevel(r).name}')),
+        for (final occasion in recipeTagList(r.occasions))
+          AppPill.neutral(label: occasion),
+      ]),
+      const SizedBox(height: AppSpacing.l),
+      RecipeFacts([
+        (
+          Icons.access_time_rounded,
+          'Temps',
+          minutes > 0 ? formatDuration(minutes) : '—'
         ),
+        (
+          Icons.signal_cellular_alt_rounded,
+          'Difficulté',
+          minutes > 0 ? difficultyLabel(minutes) : '—'
+        ),
+        (
+          Icons.shopping_basket_outlined,
+          'Ingrédients',
+          '${ingredients.length}'
+        ),
+      ]),
+      if (ingredients.isNotEmpty) ...[
+        const SizedBox(height: AppSpacing.l),
+        RecipeItemList('Ingrédients', ingredients),
+      ],
+      const SizedBox(height: AppSpacing.l),
+      FutureBuilder<List<String>>(
+        future: _steps,
+        builder: (context, snap) => _preparation(
+            snap.connectionState == ConnectionState.done
+                ? snap.data ?? const []
+                : null),
       ),
-    );
+      if (utensils.isNotEmpty) ...[
+        const SizedBox(height: AppSpacing.l),
+        const SectionTitle('Ustensiles'),
+        _pills([for (final u in utensils) AppPill.neutral(label: u)]),
+      ],
+      const SizedBox(height: AppSpacing.l),
+      const SectionTitle('Allergènes'),
+      if (allergens.isEmpty)
+        Text('Aucun allergène majeur signalé.', style: AppTextStyles.detail)
+      else
+        _pills([
+          for (final a in allergens)
+            AppPill.red(icon: Icons.warning_amber_rounded, label: a),
+        ]),
+    ];
   }
-}
 
-class _Bullet extends StatelessWidget {
-  final String text;
-  const _Bullet(this.text);
+  Widget _pills(List<Widget> pills) =>
+      Wrap(spacing: AppSpacing.s, runSpacing: AppSpacing.s, children: pills);
 
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            margin: const EdgeInsets.only(top: 7, right: 10),
-            width: 6,
-            height: 6,
-            decoration: const BoxDecoration(
-              color: AppColors.lightGreen,
-              shape: BoxShape.circle,
-            ),
-          ),
-          Expanded(
-            child: Text(text,
-                style: const TextStyle(
-                    fontSize: 14, height: 1.35, color: AppColors.text)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Step extends StatelessWidget {
-  final int number;
-  final String text;
-  const _Step(this.number, this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 24,
-            height: 24,
-            margin: const EdgeInsets.only(right: 10),
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: AppColors.greenTint,
-              shape: BoxShape.circle,
-            ),
-            child: Text(
-              '$number',
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: AppColors.darkGreen,
+  /// [steps] : `null` pendant la lecture, vide si elles sont indisponibles.
+  Widget _preparation(List<String>? steps) {
+    if (steps != null && steps.isNotEmpty) {
+      return RecipeItemList('Préparation', steps, numbered: true);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionTitle('Préparation'),
+        if (steps == null)
+          Row(
+            children: [
+              const SizedBox.square(
+                dimension: AppSizes.smallIcon,
+                child: CircularProgressIndicator(strokeWidth: 2),
               ),
-            ),
-          ),
-          Expanded(
-            child: Text(text,
-                style: const TextStyle(
-                    fontSize: 14, height: 1.4, color: AppColors.text)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Tag extends StatelessWidget {
-  final String label;
-  final Color background;
-  final Color foreground;
-  final IconData? icon;
-
-  const _Tag(this.label, this.background, this.foreground, {this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 14, color: foreground),
-            const SizedBox(width: 4),
-          ],
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              color: foreground,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
+              const SizedBox(width: AppSpacing.m),
+              Expanded(
+                child:
+                    Text('Chargement des étapes…', style: AppTextStyles.detail),
+              ),
+            ],
+          )
+        else
+          Text('Les étapes ne sont pas disponibles pour cette recette.',
+              style: AppTextStyles.detail),
+      ],
     );
   }
 }

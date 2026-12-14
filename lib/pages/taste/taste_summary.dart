@@ -4,6 +4,11 @@ import '../../models/taste_profile.dart';
 import '../../rules/taste_logic.dart';
 import '../../rules/taste_recommendation.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/app_style.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_card.dart';
+import '../../widgets/app_pill.dart';
+import '../../widgets/section_title.dart';
 
 /// Écran de fin du swipe : goûts les plus marqués et action principale.
 class TasteSummary extends StatelessWidget {
@@ -44,147 +49,58 @@ class TasteSummary extends StatelessWidget {
 
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
-        child: Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
-                blurRadius: 14,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
+        constraints: const BoxConstraints(maxWidth: AppSizes.dialogWidth),
+        child: AppCard(
+          padding: const EdgeInsets.all(AppSpacing.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: const BoxDecoration(
-                  color: AppColors.greenTint,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.restaurant_menu_rounded,
-                    color: AppColors.green, size: 26),
-              ),
-              const SizedBox(height: 14),
               Semantics(
                 header: true,
-                child: Text(
-                  'Ton profil gourmand',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.text,
-                      ),
-                ),
+                child: Text('Ton profil gourmand',
+                    style: AppTextStyles.largeTitle),
               ),
-              const SizedBox(height: 4),
               Text(
                 labels.isEmpty
                     ? 'Rien ne t\'a vraiment tenté : on garde une sélection variée.'
                     : 'On s\'en sert pour trier « Juste pour toi ».',
-                style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                style: AppTextStyles.detail,
               ),
               if (labels.isNotEmpty) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.l),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: labels
-                      .map(
-                        (l) => Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: AppColors.greenTint,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Text(
-                            l,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.darkGreen,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      )
-                      .toList(),
+                  spacing: AppSpacing.s,
+                  runSpacing: AppSpacing.s,
+                  children: [for (final l in labels) AppPill(label: l)],
                 ),
               ],
               if (ingredients.isNotEmpty) ...[
-                const SizedBox(height: 20),
-                Text(
-                  'Tes ingrédients préférés',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.text,
-                      ),
-                ),
-                const SizedBox(height: 2),
-                const Text(
-                  'Part des recettes aimées qui en contiennent.',
-                  style: TextStyle(fontSize: 12, color: AppColors.muted),
-                ),
-                const SizedBox(height: 10),
-                ...ingredients.map((p) => IngredientShareBar(preference: p)),
+                const SizedBox(height: AppSpacing.l),
+                const SectionTitle('Tes ingrédients préférés'),
+                Text('Part des recettes aimées qui en contiennent.',
+                    style: AppTextStyles.detail),
+                const SizedBox(height: AppSpacing.m),
+                for (final p in ingredients) IngredientShareBar(preference: p),
               ],
-              if (note != null) ...[
-                const SizedBox(height: 16),
+              if (note case final note?) ...[
+                const SizedBox(height: AppSpacing.s),
                 Row(
                   children: [
                     const Icon(Icons.favorite_rounded,
-                        size: 16, color: AppColors.heart),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        note!,
-                        style: const TextStyle(
-                            fontSize: 13, color: AppColors.text),
-                      ),
-                    ),
+                        size: AppSizes.smallIcon, color: AppColors.heart),
+                    const SizedBox(width: AppSpacing.s),
+                    Expanded(child: Text(note, style: AppTextStyles.body)),
                   ],
                 ),
               ],
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  onPressed: onPrimary,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.green,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: Colors.grey[300],
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
-                  ),
-                  child: Text(
-                    primaryLabel,
-                    style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Center(
-                child: TextButton.icon(
-                  onPressed: onRestart,
-                  icon: const Icon(Icons.refresh_rounded, size: 18),
-                  label: const Text('Recommencer'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.green,
-                    minimumSize: const Size(44, 44),
-                  ),
-                ),
-              ),
+              const SizedBox(height: AppSpacing.xl),
+              AppButton.primary(label: primaryLabel, onPressed: onPrimary),
+              const SizedBox(height: AppSpacing.s),
+              AppButton.quiet(
+                  label: 'Recommencer',
+                  icon: Icons.refresh_rounded,
+                  onPressed: onRestart),
             ],
           ),
         ),
@@ -193,10 +109,11 @@ class TasteSummary extends StatelessWidget {
   }
 }
 
-/// Ligne « ingrédient — barre — pourcentage ».
+/// Ingrédient et sa part des recettes aimées, avec une barre dessous.
 class IngredientShareBar extends StatelessWidget {
-  final IngredientPreference preference;
   const IngredientShareBar({super.key, required this.preference});
+
+  final IngredientPreference preference;
 
   @override
   Widget build(BuildContext context) {
@@ -205,42 +122,24 @@ class IngredientShareBar extends StatelessWidget {
       label: '${p.label} : ${p.percent} % des recettes aimées',
       excludeSemantics: true,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Row(
+        padding: const EdgeInsets.only(bottom: AppSpacing.m),
+        child: Column(
           children: [
-            SizedBox(
-              width: 120,
-              child: Text(
-                p.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13, color: AppColors.text),
-              ),
+            Row(
+              children: [
+                Expanded(child: Text(p.label, style: AppTextStyles.body)),
+                const SizedBox(width: AppSpacing.s),
+                Text('${p.percent} %', style: AppTextStyles.label),
+              ],
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: p.likedShare.clamp(0.0, 1.0),
-                  minHeight: 8,
-                  backgroundColor: const Color(0xFFEDE6D6),
-                  valueColor:
-                      const AlwaysStoppedAnimation<Color>(AppColors.green),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            SizedBox(
-              width: 40,
-              child: Text(
-                '${p.percent} %',
-                textAlign: TextAlign.right,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.darkGreen,
-                ),
+            const SizedBox(height: AppSpacing.xs),
+            ClipRRect(
+              borderRadius: AppRadius.bar,
+              child: LinearProgressIndicator(
+                value: p.likedShare.clamp(0.0, 1.0),
+                minHeight: AppSizes.bar,
+                color: AppColors.green,
+                backgroundColor: AppColors.sand,
               ),
             ),
           ],
