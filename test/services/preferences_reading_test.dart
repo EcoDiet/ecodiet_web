@@ -11,48 +11,16 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:supabase_flutter/supabase_flutter.dart'
-    show AuthClientOptions, AuthFlowType, SupabaseClient;
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
+
+import '../helpers/fake_supabase.dart';
 
 // Régime et allergies : une lecture impossible n'est jamais prise pour
 // « aucune préférence ». Vraie API, faux serveur à deux comptes.
 
-const _url = 'https://projet.supabase.test';
 const _ana = '11111111-2222-3333-4444-555555555555';
 const _bob = '99999999-2222-3333-4444-555555555555';
 const _profilePath = '/rest/v1/utilisateurs';
-
-Map<String, dynamic> _session(String id) {
-  String part(Object v) =>
-      base64Url.encode(utf8.encode(jsonEncode(v))).replaceAll('=', '');
-  final jwt = '${part({'alg': 'HS256', 'typ': 'JWT'})}.${part({
-        'sub': id,
-        'role': 'authenticated',
-        'exp': 4102444800,
-      })}.signature';
-  return {
-    'access_token': jwt,
-    'token_type': 'bearer',
-    'expires_in': 3600,
-    'expires_at': 4102444800,
-    'refresh_token': 'renouvellement',
-    'user': {
-      'id': id,
-      'aud': 'authenticated',
-      'role': 'authenticated',
-      'email': '$id@exemple.fr',
-      'app_metadata': <String, Object>{},
-      'user_metadata': <String, Object>{},
-      'created_at': '2026-12-09T10:00:00Z',
-    },
-  };
-}
-
-http.Response _json(int status, Object body) => http.Response.bytes(
-      utf8.encode(jsonEncode(body)),
-      status,
-      headers: {'content-type': 'application/json; charset=utf-8'},
-    );
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
@@ -109,16 +77,16 @@ void main() {
       final held = heldWrite;
       heldWrite = null;
       if (held != null) await held.future;
-      if (writesFail) return _json(400, {'message': 'refusé'});
+      if (writesFail) return jsonResponse(400, {'message': 'refusé'});
       rows[id]!
           .addAll(Map<String, dynamic>.from(jsonDecode(request.body) as Map));
       return writeAnswersLost
-          ? _json(400, {'message': 'réponse perdue'})
-          : _json(200, <Object>[]);
+          ? jsonResponse(400, {'message': 'réponse perdue'})
+          : jsonResponse(200, <Object>[]);
     }
     final answer = readsFail
-        ? _json(400, {'message': 'panne'})
-        : _json(200, [if (rows[id] case final row?) row]);
+        ? jsonResponse(400, {'message': 'panne'})
+        : jsonResponse(200, [if (rows[id] case final row?) row]);
     final held = heldRead;
     heldRead = null;
     if (held != null) await held.future;
@@ -129,20 +97,22 @@ void main() {
     switch (request.url.path) {
       case '/auth/v1/token':
         final email = (jsonDecode(request.body) as Map)['email'] as String;
-        return _json(200, _session(email.startsWith('ana') ? _ana : _bob));
+        final id = email.startsWith('ana') ? _ana : _bob;
+        return jsonResponse(
+            200, fakeSession(fakeAuthUser(id, '$id@exemple.fr')));
       case '/auth/v1/logout':
         return http.Response('', 204);
       case _profilePath:
         return profileAnswer(request);
       case '/rest/v1/user_state':
-        if (stateFails) return _json(400, {'message': 'panne'});
+        if (stateFails) return jsonResponse(400, {'message': 'panne'});
         return request.method == 'GET'
-            ? _json(200, [
+            ? jsonResponse(200, [
                 if (state != null) {'state': state}
               ])
             : http.Response('', 201);
     }
-    return _json(404, {'message': 'inattendu'});
+    return jsonResponse(404, {'message': 'inattendu'});
   }
 
   setUp(() {
@@ -177,24 +147,14 @@ void main() {
         'objectif': null,
       },
     };
-    client = SupabaseClient(
-      _url,
-      'cle-publique',
-      httpClient: MockClient((request) async {
-        requests.add(request);
-        final r = await serve(request);
-        return http.Response.bytes(r.bodyBytes, r.statusCode,
-            headers: r.headers, request: request);
-      }),
-      authOptions: const AuthClientOptions(
-        autoRefreshToken: false,
-        authFlowType: AuthFlowType.implicit,
-      ),
-    );
+    client = fakeSupabaseClient((request) {
+      requests.add(request);
+      return serve(request);
+    });
     api.configureSupabase(
-      url: _url,
+      url: fakeSupabaseUrl,
       anonKey: 'cle-publique',
-      client: MockClient((request) async => _json(
+      client: MockClient((request) async => jsonResponse(
           200,
           request.url.path.endsWith('/v_recette_preview')
               ? [

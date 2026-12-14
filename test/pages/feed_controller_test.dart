@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_account.dart';
+import '../helpers/screen.dart';
 
 // État et actions du fil. `feed_page_test.dart` couvre la page entière.
 
@@ -449,13 +450,8 @@ void main() {
         tester.pumpWidget(MaterialApp(home: FeedPage(controller: c)));
 
     /// Touche le cœur de la recette, d'abord amenée à l'écran.
-    Future<void> tapHeart(WidgetTester tester) async {
-      final heart = find.byTooltip('Ajouter aux favoris');
-      await tester.ensureVisible(heart);
-      await tester.pumpAndSettle();
-      await tester.tap(heart);
-      await tester.pumpAndSettle();
-    }
+    Future<void> tapHeart(WidgetTester tester) =>
+        tapAndSettle(tester, find.byTooltip('Ajouter aux favoris'));
 
     testWidgets('ouverture : objectif, puis recettes', (tester) async {
       api.feed = [_r('a')];

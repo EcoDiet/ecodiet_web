@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../helpers/fake_account.dart';
+import '../helpers/screen.dart';
 
 // Le fil entier, sur un faux Supabase : sans compte, sans abonnement, avec
 // des recettes suivies, en panne. `feed_post_test.dart` couvre une recette.
@@ -44,9 +45,7 @@ FakeAccount _account() => FakeAccount()
 /// Ouvre le fil ; les autres pages sont remplacées par leur adresse.
 Future<void> _open(WidgetTester tester, FakeAccount account,
     {Size size = const Size(400, 900), bool signedIn = true}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  setScreenSize(tester, size);
   signedIn ? await account.signIn(tester) : account.connect(tester);
   FavoritesService().clear();
   await tester.pumpWidget(MaterialApp(
@@ -58,13 +57,6 @@ Future<void> _open(WidgetTester tester, FakeAccount account,
           body: Text('page ${settings.name} ${settings.arguments ?? ''}')),
     ),
   ));
-  await tester.pumpAndSettle();
-}
-
-Future<void> _tap(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
-  await tester.tap(finder);
   await tester.pumpAndSettle();
 }
 
@@ -103,7 +95,7 @@ void main() {
     expect(find.text(_suggestions), findsNothing);
     expect(find.text('Dahl de lentilles'), findsNothing);
 
-    await _tap(tester, find.text('Se connecter'));
+    await tapAndSettle(tester, find.text('Se connecter'));
     expect(find.textContaining('page /login'), findsOneWidget);
   });
 
@@ -193,7 +185,7 @@ void main() {
     expect(find.textContaining('Ton fil est vide'), findsNothing);
 
     account.followsReadable = true;
-    await _tap(tester, find.text('Réessayer'));
+    await tapAndSettle(tester, find.text('Réessayer'));
     expect(find.text('Dahl de lentilles'), findsOneWidget);
     expect(find.textContaining('Fil indisponible'), findsNothing);
   });
@@ -216,7 +208,7 @@ void main() {
       find.bySemanticsLabel('Ouvrir la recette Soupe de potiron'),
       find.text('Soupe de potiron'),
     ]) {
-      await _tap(tester, target);
+      await tapAndSettle(tester, target);
       expect(find.textContaining('page /recipe'), findsOneWidget);
       expect(find.textContaining('id: r3'), findsOneWidget);
       tester.state<NavigatorState>(find.byType(Navigator)).pop();
@@ -227,7 +219,7 @@ void main() {
   testWidgets('le pseudo ouvre le profil de l auteur', (tester) async {
     await _open(
         tester, _account()..follows = [(follower: _me, followed: 'tom')]);
-    await _tap(tester, find.text('@tom'));
+    await tapAndSettle(tester, find.text('@tom'));
     expect(find.textContaining('page /user'), findsOneWidget);
     expect(find.textContaining('id: tom'), findsOneWidget);
   });

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../helpers/fake_account.dart';
+import '../helpers/screen.dart';
 
 // La page de connexion, sur un faux Supabase. Les échanges avec le serveur
 // sont couverts par `ecodiet_api_test.dart`.
@@ -19,9 +20,7 @@ const _devices = [
 /// Ouvre la connexion ; les autres pages sont remplacées par leur adresse.
 Future<void> _open(WidgetTester tester, FakeAccount account,
     {Size size = const Size(400, 900)}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  setScreenSize(tester, size);
   account.connect(tester);
   await tester.pumpWidget(MaterialApp(
     // La police de l'app : celle des tests, très large, fausse les mesures.
@@ -34,12 +33,8 @@ Future<void> _open(WidgetTester tester, FakeAccount account,
   await tester.pumpAndSettle();
 }
 
-Future<void> _tap(WidgetTester tester, String text) async {
-  await tester.ensureVisible(find.text(text));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(text));
-  await tester.pumpAndSettle();
-}
+Future<void> _tap(WidgetTester tester, String text) =>
+    tapAndSettle(tester, find.text(text));
 
 Finder _field(String label) => find.widgetWithText(TextField, label);
 

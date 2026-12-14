@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:eco_diet_v0/services/photo_storage.dart';
@@ -10,8 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:logger/logger.dart';
-import 'package:supabase_flutter/supabase_flutter.dart'
-    show AuthClientOptions, AuthFlowType, SupabaseClient;
+
+import 'helpers/fake_supabase.dart';
 
 // Section « Erreurs » de CLAUDE.md : aucune erreur ne se perd en silence, et
 // les traces ne contiennent pas de donnée personnelle.
@@ -25,26 +24,6 @@ List<String> _linesWith(RegExp pattern) => [
         for (final (i, line) in file.readAsLinesSync().indexed)
           if (pattern.hasMatch(line)) '${file.path}:${i + 1}: ${line.trim()}',
     ];
-
-http.Response _json(int status, Object body) => http.Response.bytes(
-      utf8.encode(jsonEncode(body)),
-      status,
-      headers: {'content-type': 'application/json; charset=utf-8'},
-    );
-
-SupabaseClient _client(http.Response Function(http.Request) answer) =>
-    SupabaseClient(
-      'https://projet.supabase.test',
-      'cle-publique',
-      // La requête accompagne la réponse : Supabase la lit en cas d'erreur.
-      httpClient: MockClient((request) async {
-        final r = answer(request);
-        return http.Response.bytes(r.bodyBytes, r.statusCode,
-            headers: r.headers, request: request);
-      }),
-      authOptions: const AuthClientOptions(
-          autoRefreshToken: false, authFlowType: AuthFlowType.implicit),
-    );
 
 void main() {
   group('code de lib/', () {
@@ -100,15 +79,16 @@ void main() {
 
     test('photo non retirée : rien n\'est interrompu, mais c\'est tracé',
         () async {
-      final client = _client((_) => _json(500, {'message': 'panne'}));
+      final client =
+          fakeSupabaseClient((_) => jsonResponse(500, {'message': 'panne'}));
       await PhotoStorage(client).removeQuietly('utilisateurs/x/a.jpg');
       single();
     });
 
     test('avis illisibles : message pour la personne, trace de la cause',
         () async {
-      final service = ReviewService(
-          _client((_) => _json(500, {'message': 'panne interne'})));
+      final service = ReviewService(fakeSupabaseClient(
+          (_) => jsonResponse(500, {'message': 'panne interne'})));
       await expectLater(
         service.comments('1'),
         throwsA(isA<ReviewException>().having((e) => e.message, 'message',
@@ -121,15 +101,16 @@ void main() {
       final catalog = SupabaseCatalog(
         url: 'https://projet.supabase.test',
         anonKey: 'cle-publique',
-        client: MockClient((_) async => _json(503, {'message': 'panne'})),
+        client:
+            MockClient((_) async => jsonResponse(503, {'message': 'panne'})),
       );
       expect(await catalog.quizRows(), isNull);
       expect(traces.single.message, contains('503'));
     });
 
     test('déjà abonné : réussi, donc sans trace', () async {
-      final social = SocialService(
-          _client((_) => _json(409, {'code': '23505', 'message': 'doublon'})));
+      final social = SocialService(fakeSupabaseClient(
+          (_) => jsonResponse(409, {'code': '23505', 'message': 'doublon'})));
       await social.follow('autre');
       expect(traces, isEmpty);
     });
@@ -139,7 +120,7 @@ void main() {
     for (final (name, answer, expected) in [
       (
         'adresse refusée',
-        _json(400, {
+        jsonResponse(400, {
           'code': 'email_address_invalid',
           'error_code': 'email_address_invalid',
           'msg': 'Email address "ana@exemple.fr" is invalid',
@@ -154,7 +135,7 @@ void main() {
       ('panne', http.Response('ana@exemple.fr secret-123', 500), '500'),
     ]) {
       test('connexion, $name : ni e-mail, ni mot de passe, ni jeton', () async {
-        final account = SupabaseAccount(_client((_) => answer));
+        final account = SupabaseAccount(fakeSupabaseClient((_) => answer));
         final actions = <Future<Object?> Function()>[
           () => account.signIn(email: 'ana@exemple.fr', password: 'secret-123'),
           () => account.signUp(

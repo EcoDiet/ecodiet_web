@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/services/supabase_catalog.dart';
 import 'package:eco_diet_v0/utils/recipe_image.dart';
@@ -7,13 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-const _url = 'https://projet.supabase.test';
-
-http.Response _json(int status, Object body) => http.Response.bytes(
-      utf8.encode(jsonEncode(body)),
-      status,
-      headers: {'content-type': 'application/json; charset=utf-8'},
-    );
+import '../helpers/fake_supabase.dart';
 
 const _previewRows = [
   {
@@ -123,29 +115,29 @@ void main() {
   setUp(() {
     requests = [];
     api.configureSupabase(
-      url: '$_url/',
+      url: '$fakeSupabaseUrl/',
       anonKey: 'cle-publique',
       client: MockClient((request) async {
         requests.add(request);
         final view = request.url.path.replaceFirst('/rest/v1/', '');
-        if (view == 'v_recette_preview') return _json(200, _previewRows);
+        if (view == 'v_recette_preview') return jsonResponse(200, _previewRows);
         if (view == 'v_recette_complete' &&
             request.url.queryParameters['recette_id'] == 'eq.r1') {
-          return _json(200, [_completeRow]);
+          return jsonResponse(200, [_completeRow]);
         }
-        if (view == 'v_recette_complete') return _json(200, <Object>[]);
+        if (view == 'v_recette_complete') return jsonResponse(200, <Object>[]);
         if (view == 'quiz' && request.url.queryParameters['quiz_id'] == null) {
-          return _json(200, [_quiz]);
+          return jsonResponse(200, [_quiz]);
         }
         if (view == 'quiz') {
-          return _json(
+          return jsonResponse(
               200,
               request.url.queryParameters['quiz_id'] == 'eq.7'
                   ? [_quiz]
                   : <Object>[]);
         }
-        if (view == 'quiz_question') return _json(200, _questions);
-        return _json(404, {'message': 'inattendu'});
+        if (view == 'quiz_question') return jsonResponse(200, _questions);
+        return jsonResponse(404, {'message': 'inattendu'});
       }),
     );
   });
@@ -206,13 +198,13 @@ void main() {
 
   test('photos : servies par le bucket recettes de Supabase', () {
     expect(recipeImageUrl('r1.jpg'),
-        '$_url/storage/v1/object/public/recettes/r1.jpg');
+        '$fakeSupabaseUrl/storage/v1/object/public/recettes/r1.jpg');
     expect(recipeImageUrl('https://ailleurs.test/x.jpg'),
         'https://ailleurs.test/x.jpg');
   });
 
   test('sans adresse ou sans clé : ni catalogue, ni photos', () async {
-    api.configureSupabase(url: _url, anonKey: ' ');
+    api.configureSupabase(url: fakeSupabaseUrl, anonKey: ' ');
     expect(api.usesSupabaseCatalog, isFalse);
     expect(recipeImageUrl('r1.jpg'), '');
     await expectLater(api.getAllRecipePreviews(), throwsException);
@@ -223,11 +215,11 @@ void main() {
   test('Supabase en panne : erreur claire, sans autre source de données',
       () async {
     api.configureSupabase(
-      url: _url,
+      url: fakeSupabaseUrl,
       anonKey: 'cle-publique',
       client: MockClient((request) async {
         requests.add(request);
-        return _json(503, {'message': 'pause'});
+        return jsonResponse(503, {'message': 'pause'});
       }),
     );
     await expectLater(
@@ -236,7 +228,8 @@ void main() {
             (e) => '$e'.contains('Catalogue indisponible pour le moment'))));
     expect(await api.getRecipeDetails('r1'), isNull);
     expect(await api.getAllIngredients(), isEmpty);
-    expect(requests.every((r) => r.url.host == Uri.parse(_url).host), isTrue);
+    expect(requests.every((r) => r.url.host == Uri.parse(fakeSupabaseUrl).host),
+        isTrue);
   });
 
   group('quiz', () {
@@ -270,9 +263,10 @@ void main() {
 
     test('Supabase en panne : erreur, et non un quiz vide', () async {
       api.configureSupabase(
-        url: _url,
+        url: fakeSupabaseUrl,
         anonKey: 'cle-publique',
-        client: MockClient((_) async => _json(503, {'message': 'pause'})),
+        client:
+            MockClient((_) async => jsonResponse(503, {'message': 'pause'})),
       );
       await expectLater(api.getQuizQuestions(7), throwsException);
     });
@@ -288,19 +282,19 @@ void main() {
   group('SupabaseCatalog', () {
     SupabaseCatalog catalog(http.Response Function(http.Request) reply) =>
         SupabaseCatalog(
-          url: _url,
+          url: fakeSupabaseUrl,
           anonKey: 'cle',
           client: MockClient((r) async => reply(r)),
         );
 
     test('erreur du serveur : null (l\'app affiche son message)', () async {
-      final c = catalog((_) => _json(500, {'message': 'panne'}));
+      final c = catalog((_) => jsonResponse(500, {'message': 'panne'}));
       expect(await c.previewRows(), isNull);
       expect(await c.recipeRow('r1'), isNull);
     });
 
     test('recette inconnue : null', () async {
-      final c = catalog((_) => _json(200, <Object>[]));
+      final c = catalog((_) => jsonResponse(200, <Object>[]));
       expect(await c.recipeRow('absente'), isNull);
     });
 
@@ -312,7 +306,7 @@ void main() {
       final limit = int.tryParse(q['limit'] ?? '') ?? 1000;
       final end =
           (offset + (limit < 1000 ? limit : 1000)).clamp(0, rows.length);
-      return _json(
+      return jsonResponse(
           200, offset >= rows.length ? <Object>[] : rows.sublist(offset, end));
     }
 
@@ -337,8 +331,9 @@ void main() {
 
     test('une page en panne : null, pas un catalogue coupé', () async {
       var calls = 0;
-      final c = catalog((r) =>
-          ++calls == 2 ? _json(500, {'message': 'panne'}) : capped(r, many));
+      final c = catalog((r) => ++calls == 2
+          ? jsonResponse(500, {'message': 'panne'})
+          : capped(r, many));
       expect(await c.previewRows(), isNull);
     });
   });

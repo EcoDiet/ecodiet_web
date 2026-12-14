@@ -10,7 +10,6 @@ import 'package:eco_diet_v0/pages/publish_recipe/publish_recipe_page.dart';
 import 'package:eco_diet_v0/rules/carbon_calculator.dart';
 import 'package:eco_diet_v0/rules/nutrition_calculator.dart';
 import 'package:eco_diet_v0/rules/season_calendar.dart';
-import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/services/recipe_publisher.dart';
 import 'package:eco_diet_v0/services/social_service.dart';
 import 'package:eco_diet_v0/widgets/choice_widgets.dart';
@@ -20,46 +19,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Fausse API : seules les méthodes utilisées par le formulaire sont simulées.
-class _Api implements EcoDietApi {
-  _Api({this.social, this.recipePublisher, this.previews});
+import '../helpers/fake_publish_api.dart';
+import '../helpers/screen.dart';
 
-  @override
-  final SocialService? social;
-
-  @override
-  final RecipePublisher? recipePublisher;
-
-  /// Réponse du catalogue ; vide sinon.
-  final Future<List<RecipePreview>> Function()? previews;
-
-  int cacheInvalidations = 0;
-
-  @override
-  Future<List<RecipePreview>> getAllRecipePreviews() async =>
-      await previews?.call() ?? [];
-
-  @override
-  void invalidateCatalogCache() => cacheInvalidations++;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName}');
-}
-
-class _Social implements SocialService {
-  _Social(this.profile);
-
-  final Future<PublicProfile?> Function() profile;
-
-  @override
-  Future<PublicProfile?> myProfile() => profile();
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName}');
-}
-
+/// Faux envoi : chaque envoi attend sa propre réponse.
 class _Publisher implements RecipePublisher {
   final drafts = <RecipeDraft>[];
 
@@ -110,7 +73,7 @@ RecipePreview _preview(List<String> ingredients) => RecipePreview(
     dishTypeLabel: 'dessert',
     ingredients: ingredients);
 
-Widget _page(_Api api) {
+Widget _page(FakePublishApi api) {
   final controller = PublishRecipeController(api: api);
   addTearDown(controller.dispose);
   return PublishRecipePage(controller: controller);
@@ -122,20 +85,18 @@ const _published = 'Recette publiée\u00A0!';
 /// Taille où tout le formulaire tient sans défiler, sur deux colonnes.
 const _tall = Size(1300, 2400);
 
-Future<void> _pump(WidgetTester tester, Size size, {_Api? api}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(home: _page(api ?? _Api())));
+Future<void> _pump(WidgetTester tester, Size size,
+    {FakePublishApi? api}) async {
+  setScreenSize(tester, size);
+  await tester.pumpWidget(MaterialApp(home: _page(api ?? FakePublishApi())));
   await tester.pumpAndSettle();
 }
 
 /// Formulaire ouvert depuis une autre page, avec la fiche recette comme
 /// destination : renvoie ce que la fiche a reçu.
-Future<List<Object?>> _pumpInApp(WidgetTester tester, _Api api) async {
-  tester.view.physicalSize = _tall;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+Future<List<Object?>> _pumpInApp(
+    WidgetTester tester, FakePublishApi api) async {
+  setScreenSize(tester, _tall);
   final opened = <Object?>[];
   await tester.pumpWidget(MaterialApp(
     home: Builder(
@@ -345,7 +306,7 @@ void main() {
   testWidgets('publier : recette envoyée, catalogue à relire, fiche ouverte',
       (tester) async {
     final publisher = _Publisher();
-    final api = _Api(recipePublisher: publisher);
+    final api = FakePublishApi(recipePublisher: publisher);
     final opened = await _pumpInApp(tester, api);
     await _fillAll(tester);
     await tester.tap(find.text('Gluten'));
@@ -398,7 +359,7 @@ void main() {
   testWidgets('pendant l\'envoi, « Publier » et la photo sont inactifs',
       (tester) async {
     final publisher = _Publisher();
-    await _pump(tester, _tall, api: _Api(recipePublisher: publisher));
+    await _pump(tester, _tall, api: FakePublishApi(recipePublisher: publisher));
     await _fillAll(tester);
     await tester.tap(find.text('Publier'));
     await tester.pump();
@@ -422,7 +383,7 @@ void main() {
   testWidgets('double appui très rapproché sur « Publier » : un seul envoi',
       (tester) async {
     final publisher = _Publisher();
-    final api = _Api(recipePublisher: publisher);
+    final api = FakePublishApi(recipePublisher: publisher);
     final opened = await _pumpInApp(tester, api);
     await _fillAll(tester);
     await tester.tap(find.text('Publier'));
@@ -440,7 +401,7 @@ void main() {
   testWidgets('refus du serveur : message, saisie gardée, nouvel essai',
       (tester) async {
     final publisher = _Publisher();
-    final api = _Api(recipePublisher: publisher);
+    final api = FakePublishApi(recipePublisher: publisher);
     final opened = await _pumpInApp(tester, api);
     await _fillAll(tester);
     await tester.tap(find.text('Publier'));
@@ -478,7 +439,7 @@ void main() {
       (tester) async {
     for (final refused in [false, true]) {
       final publisher = _Publisher();
-      final api = _Api(recipePublisher: publisher);
+      final api = FakePublishApi(recipePublisher: publisher);
       final opened = await _pumpInApp(tester, api);
       await _fillAll(tester);
       await tester.tap(find.text('Publier'));
@@ -531,9 +492,9 @@ void main() {
 
   testWidgets('aperçu signé du pseudo', (tester) async {
     await _pump(tester, _tall,
-        api: _Api(
-            social: _Social(() async =>
-                const PublicProfile(userId: 'u', pseudo: 'marie'))));
+        api: FakePublishApi(
+            profile: () async =>
+                const PublicProfile(userId: 'u', pseudo: 'marie')));
     expect(find.text('@marie  ·  4 portions'), findsOneWidget);
     await tester.enterText(_field('30'), '30');
     await tester.pump();
@@ -546,7 +507,7 @@ void main() {
       () async => null,
       () async => throw const SocialException('Profil indisponible.'),
     ]) {
-      await _pump(tester, _tall, api: _Api(social: _Social(profile)));
+      await _pump(tester, _tall, api: FakePublishApi(profile: profile));
       expect(find.text('4 portions'), findsOneWidget);
       expect(find.text('Profil indisponible.'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -558,7 +519,7 @@ void main() {
       (tester) async {
     _useRealScores();
     await _pump(tester, _tall,
-        api: _Api(
+        api: FakePublishApi(
             previews: () async => [
                   _preview(['200 g de lentilles corail', '2 tomates']),
                 ]));
@@ -578,7 +539,7 @@ void main() {
   testWidgets('suggestions non chargées : le champ reste utilisable',
       (tester) async {
     await _pump(tester, _tall,
-        api: _Api(previews: () async => throw Exception('panne')));
+        api: FakePublishApi(previews: () async => throw Exception('panne')));
     await tester.enterText(_field('Ingrédient (ex. tomate)'), 'tomate');
     await tester.pumpAndSettle();
     expect(_texts(tester, 'Ingrédient (ex. tomate)'), ['tomate']);
@@ -591,9 +552,8 @@ void main() {
     final profile = Completer<PublicProfile?>();
     await _pumpInApp(
         tester,
-        _Api(
-            previews: () => previews.future,
-            social: _Social(() => profile.future)));
+        FakePublishApi(
+            previews: () => previews.future, profile: () => profile.future));
     await tester.tap(find.byTooltip('Retour'));
     await tester.pumpAndSettle();
     expect(find.text('Nouvelle recette'), findsNothing);
@@ -607,9 +567,7 @@ void main() {
 
   testWidgets('sans contrôleur fourni, la page crée et libère le sien',
       (tester) async {
-    tester.view.physicalSize = _tall;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setScreenSize(tester, _tall);
     await tester.pumpWidget(const MaterialApp(home: PublishRecipePage()));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -707,7 +665,7 @@ void main() {
 
   testWidgets('étapes : ajouter, numéroter, retirer au milieu', (tester) async {
     final publisher = _Publisher();
-    await _pump(tester, _tall, api: _Api(recipePublisher: publisher));
+    await _pump(tester, _tall, api: FakePublishApi(recipePublisher: publisher));
     await _fillAll(tester);
     const remove = 'Retirer cette étape';
     expect(_enabled(tester, remove), isFalse);

@@ -11,33 +11,17 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:supabase_flutter/supabase_flutter.dart'
-    show AuthClientOptions, AuthFlowType, SupabaseClient;
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
+
+import '../helpers/fake_supabase.dart';
 
 // Noms français des données : clés gardées sur l'appareil, colonnes et
 // paramètres Supabase. Les changer rendrait illisibles les données des comptes
 // existants, ou ferait refuser les envois : ils sont écrits ici en toutes
 // lettres, quel que soit le nom choisi dans le code.
 
-const _url = 'https://projet.supabase.test';
 const _uid = '11111111-2222-3333-4444-555555555555';
 const _local = 'bridge_local_$_uid';
-
-String _jwt() {
-  String part(Object v) =>
-      base64Url.encode(utf8.encode(jsonEncode(v))).replaceAll('=', '');
-  return '${part({'alg': 'HS256', 'typ': 'JWT'})}.${part({
-        'sub': _uid,
-        'role': 'authenticated',
-        'exp': 4102444800,
-      })}.signature';
-}
-
-http.Response _json(int status, Object? body) => http.Response.bytes(
-      utf8.encode(jsonEncode(body)),
-      status,
-      headers: {'content-type': 'application/json; charset=utf-8'},
-    );
 
 /// Colonnes de `v_recette_preview` lues par l'app, sans valeur par défaut.
 const _previewRow = {
@@ -124,25 +108,10 @@ void main() {
 
   http.Response answer(http.Request request) {
     if (stateDown && request.url.path == '/rest/v1/user_state') {
-      return _json(400, {'message': 'panne'});
+      return jsonResponse(400, {'message': 'panne'});
     }
     final rows = switch (request.url.path) {
-      '/auth/v1/token' => {
-          'access_token': _jwt(),
-          'token_type': 'bearer',
-          'expires_in': 3600,
-          'expires_at': 4102444800,
-          'refresh_token': 'r',
-          'user': {
-            'id': _uid,
-            'aud': 'authenticated',
-            'role': 'authenticated',
-            'email': 'ana@exemple.fr',
-            'app_metadata': <String, Object>{},
-            'user_metadata': <String, Object>{},
-            'created_at': '2026-12-09T10:00:00Z',
-          },
-        },
+      '/auth/v1/token' => fakeSession(fakeAuthUser(_uid, 'ana@exemple.fr')),
       '/rest/v1/utilisateurs' when request.method == 'GET' => [
           {
             'nom': 'Durand',
@@ -158,30 +127,20 @@ void main() {
       final path when path.startsWith('/storage/v1/object/') => {'Key': 'ok'},
       _ => <Object>[],
     };
-    return _json(200, rows);
+    return jsonResponse(200, rows);
   }
 
   void configure() {
     requests = [];
     stateDown = false;
-    client = SupabaseClient(
-      _url,
-      'cle-publique',
-      httpClient: MockClient((request) async {
-        requests.add(request);
-        final r = answer(request);
-        return http.Response.bytes(r.bodyBytes, r.statusCode,
-            headers: r.headers, request: request);
-      }),
-      authOptions: const AuthClientOptions(
-        autoRefreshToken: false,
-        authFlowType: AuthFlowType.implicit,
-      ),
-    );
+    client = fakeSupabaseClient((request) {
+      requests.add(request);
+      return answer(request);
+    });
     api.configureSupabase(
-      url: _url,
+      url: fakeSupabaseUrl,
       anonKey: 'cle-publique',
-      client: MockClient((request) async => _json(200, [
+      client: MockClient((request) async => jsonResponse(200, [
             request.url.path.endsWith('/v_recette_complete')
                 ? _completeRow
                 : _previewRow,

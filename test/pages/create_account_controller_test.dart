@@ -8,61 +8,7 @@ import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:flutter/widgets.dart' show TextSelection;
 import 'package:flutter_test/flutter_test.dart';
 
-/// Fausse API : seules les méthodes utilisées par l'inscription sont simulées.
-class _FakeApi implements EcoDietApi {
-  Future<bool> Function(String pseudo) pseudoFree = (_) async => true;
-  Future<List<RecipePreview>> Function() previews = () async => [_preview];
-  Future<ApiResult<models.User>> Function() signupAnswer = () async =>
-      ApiResult.success(models.User(userId: 'u1', email: 'ana@exemple.fr'));
-
-  @override
-  bool lastSignupNeedsEmailConfirmation = false;
-
-  final checkedPseudos = <String>[];
-  final signups =
-      <({String? lastName, String? pseudo, Map<String, dynamic>? profile})>[];
-  final tasteEmails = <String?>[];
-  int catalogReads = 0;
-
-  @override
-  bool get isLoggedIn => false;
-
-  @override
-  Future<bool> isPseudoAvailable(String pseudo) {
-    checkedPseudos.add(pseudo);
-    return pseudoFree(pseudo);
-  }
-
-  @override
-  Future<List<RecipePreview>> getAllRecipePreviews() {
-    catalogReads++;
-    return previews();
-  }
-
-  @override
-  Future<ApiResult<models.User>> register({
-    required String email,
-    required String password,
-    String? lastName,
-    String? firstName,
-    String? pseudo,
-    Map<String, dynamic>? profile,
-  }) {
-    signups.add((lastName: lastName, pseudo: pseudo, profile: profile));
-    return signupAnswer();
-  }
-
-  @override
-  Future<TasteProfile> saveTasteProfile(TasteProfile profile,
-      {String? email, String? userId, String source = 'swipe'}) async {
-    tasteEmails.add(email);
-    return profile;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName}');
-}
+import '../helpers/fake_signup_api.dart';
 
 final _preview = RecipePreview(
   recipeId: 'a',
@@ -74,8 +20,11 @@ final _preview = RecipePreview(
 
 const _votes = [SwipeVote('a', SwipeVerdict.like)];
 
+/// Fausse API qui propose une recette.
+FakeSignupApi _fakeApi() => FakeSignupApi(previews: () async => [_preview]);
+
 /// Contrôleur libéré à la fin du test.
-CreateAccountController _controller(_FakeApi api) {
+CreateAccountController _controller(FakeSignupApi api) {
   final c = CreateAccountController(api: api);
   addTearDown(c.dispose);
   return c;
@@ -96,7 +45,7 @@ Future<void> _settle() => Future<void>.delayed(Duration.zero);
 
 void main() {
   test('étape 1 : mots de passe différents, puis tout bon', () async {
-    final api = _FakeApi();
+    final api = _fakeApi();
     final c = _controller(api);
     _fillAccount(c);
     c.confirmField.text = 'autrechose';
@@ -110,7 +59,7 @@ void main() {
   });
 
   test('étape 1 : pseudo pris', () async {
-    final c = _controller(_FakeApi()..pseudoFree = (_) async => false);
+    final c = _controller(_fakeApi()..pseudoFree = (_) async => false);
     _fillAccount(c);
     expect(await c.checkAccount(), 'Ce pseudo est déjà pris.');
     expect(c.isPseudoAvailable, isFalse);
@@ -119,7 +68,7 @@ void main() {
   testWidgets('pseudo : vérifié 450 ms après la dernière frappe',
       (tester) async {
     final answer = Completer<bool>();
-    final api = _FakeApi()..pseudoFree = (_) => answer.future;
+    final api = _fakeApi()..pseudoFree = (_) => answer.future;
     final c = _controller(api);
     _fillAccount(c);
     await tester.pump(const Duration(milliseconds: 449));
@@ -140,7 +89,7 @@ void main() {
   testWidgets('pseudo : la réponse lente d\'un ancien pseudo est ignorée',
       (tester) async {
     final answers = <String, Completer<bool>>{};
-    final api = _FakeApi()
+    final api = _fakeApi()
       ..pseudoFree = (pseudo) => (answers[pseudo] = Completer()).future;
     final c = _controller(api);
     c.pseudoField.text = 'premier';
@@ -160,7 +109,7 @@ void main() {
   testWidgets('pseudo : changé pendant « Continuer », on ne continue pas',
       (tester) async {
     final answer = Completer<bool>();
-    final c = _controller(_FakeApi()..pseudoFree = (_) => answer.future);
+    final c = _controller(_fakeApi()..pseudoFree = (_) => answer.future);
     _fillAccount(c);
     final check = c.checkAccount();
     c.pseudoField.text = 'autre';
@@ -172,7 +121,7 @@ void main() {
 
   testWidgets('pseudo : déplacer le curseur ne relance pas la vérification',
       (tester) async {
-    final api = _FakeApi();
+    final api = _fakeApi();
     final c = _controller(api);
     c.pseudoField.text = 'ana_m';
     await tester.pump(const Duration(milliseconds: 450));
@@ -185,7 +134,7 @@ void main() {
   testWidgets(
       'pseudo : « Continuer » avant le délai ne le vérifie qu\'une fois',
       (tester) async {
-    final api = _FakeApi();
+    final api = _fakeApi();
     final c = _controller(api);
     _fillAccount(c);
     expect(await c.checkAccount(), isNull);
@@ -196,7 +145,7 @@ void main() {
   test('pseudo : deux « Continuer » de suite attendent la même vérification',
       () async {
     final answer = Completer<bool>();
-    final api = _FakeApi()..pseudoFree = (_) => answer.future;
+    final api = _fakeApi()..pseudoFree = (_) => answer.future;
     final c = _controller(api);
     _fillAccount(c);
     final checks = [c.checkAccount(), c.checkAccount()];
@@ -208,7 +157,7 @@ void main() {
   testWidgets('pseudo : vidé pendant la vérification, la réponse est ignorée',
       (tester) async {
     final answer = Completer<bool>();
-    final c = _controller(_FakeApi()..pseudoFree = (_) => answer.future);
+    final c = _controller(_fakeApi()..pseudoFree = (_) => answer.future);
     c.pseudoField.text = 'ana_m';
     await tester.pump(const Duration(milliseconds: 450));
     c.pseudoField.clear();
@@ -218,7 +167,7 @@ void main() {
   });
 
   test('pseudo : même règle de format que la page profil', () async {
-    final api = _FakeApi();
+    final api = _fakeApi();
     final c = _controller(api);
     _fillAccount(c);
     expect(c.pseudoError, isNull);
@@ -238,7 +187,7 @@ void main() {
   });
 
   test('allergies : cochées, décochées, en lecture seule pour la page', () {
-    final c = _controller(_FakeApi());
+    final c = _controller(_fakeApi());
     c.toggleAllergy('gluten');
     c.toggleAllergy('soy');
     c.toggleAllergy('gluten');
@@ -248,7 +197,7 @@ void main() {
 
   test('swipe : gardé si les choix sont les mêmes, quel que soit leur ordre',
       () async {
-    final api = _FakeApi();
+    final api = _fakeApi();
     final c = _controller(api);
     c.setDiet('omnivore');
     c.toggleAllergy('gluten');
@@ -276,7 +225,7 @@ void main() {
   });
 
   test('swipe : recommencer change de pile sans relire les recettes', () async {
-    final api = _FakeApi();
+    final api = _fakeApi();
     final c = _controller(api);
     c.goToStep(CreateAccountController.tasteStep);
     await _settle();
@@ -289,7 +238,7 @@ void main() {
   });
 
   test('swipe : panne, puis nouvel essai', () async {
-    final api = _FakeApi()..previews = () async => throw Exception('panne');
+    final api = _fakeApi()..previews = () async => throw Exception('panne');
     final c = _controller(api);
     c.goToStep(CreateAccountController.tasteStep);
     await _settle();
@@ -306,7 +255,7 @@ void main() {
   });
 
   test('envoi : seules les réponses données partent', () async {
-    final api = _FakeApi();
+    final api = _fakeApi();
     final c = _controller(api);
     _fillAccount(c);
     c.lastNameField.text = '  ';
@@ -314,11 +263,11 @@ void main() {
     final signup = api.signups.single;
     expect((signup.lastName, signup.pseudo), (null, 'ana_m'));
     expect(signup.profile, isEmpty);
-    expect(api.tasteEmails, isEmpty);
+    expect(api.savedTastes, isEmpty);
   });
 
   test('envoi : poids avec une virgule ou un point', () async {
-    final api = _FakeApi();
+    final api = _fakeApi();
     final c = _controller(api);
     c.weightField.text = ' 60,5 ';
     c.targetWeightField.text = '58.2';
@@ -329,7 +278,7 @@ void main() {
 
   test('envoi : un second appel pendant le premier est ignoré', () async {
     final answer = Completer<ApiResult<models.User>>();
-    final api = _FakeApi()..signupAnswer = () => answer.future;
+    final api = _fakeApi()..signupAnswer = () => answer.future;
     final c = _controller(api);
     final first = c.register();
     expect(await c.register(), isNull);
@@ -345,7 +294,7 @@ void main() {
   });
 
   test('envoi refusé : le pseudo est vérifié à nouveau', () async {
-    final api = _FakeApi()
+    final api = _fakeApi()
       ..signupAnswer = () async => ApiResult.error('Refusé.');
     final c = _controller(api);
     _fillAccount(c);
@@ -359,7 +308,7 @@ void main() {
   });
 
   test('envoi : date sur quatre, deux et deux chiffres', () async {
-    final api = _FakeApi();
+    final api = _fakeApi();
     final c = _controller(api);
     c.setBirthDate(DateTime(1987, 3, 9));
     await c.register();
@@ -368,7 +317,7 @@ void main() {
 
   test('envoi : e-mail à confirmer, dit seulement après une réussite',
       () async {
-    final api = _FakeApi()..lastSignupNeedsEmailConfirmation = true;
+    final api = _fakeApi()..lastSignupNeedsEmailConfirmation = true;
     final c = _controller(api);
     expect(await c.register(), (error: null, needsEmailConfirmation: true));
 
@@ -381,7 +330,7 @@ void main() {
   test('libéré pendant l\'envoi : goûts enregistrés, plus aucun signal',
       () async {
     final answer = Completer<ApiResult<models.User>>();
-    final api = _FakeApi()..signupAnswer = () => answer.future;
+    final api = _fakeApi()..signupAnswer = () => answer.future;
     final c = CreateAccountController(api: api);
     _fillAccount(c);
     c.goToStep(CreateAccountController.tasteStep);
@@ -396,7 +345,7 @@ void main() {
     answer.complete(
         ApiResult.success(models.User(userId: 'u1', email: 'ana@exemple.fr')));
     await sending;
-    expect(api.tasteEmails, ['ana@exemple.fr']);
+    expect(api.savedTastes.single.email, 'ana@exemple.fr');
     expect(signals, 1);
   });
 }

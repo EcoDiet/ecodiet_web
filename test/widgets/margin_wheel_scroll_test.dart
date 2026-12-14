@@ -3,12 +3,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/screen.dart';
+
 /// Page de 1280 px avec une liste centrée de 400 px de large : marges de
 /// 440 px de chaque côté.
 Future<ScrollController> _start(WidgetTester tester) async {
-  tester.view.physicalSize = const Size(1280, 800);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  setScreenSize(tester, const Size(1280, 800));
   final controller = ScrollController();
   addTearDown(controller.dispose);
   await tester.pumpWidget(MaterialApp(

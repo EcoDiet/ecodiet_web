@@ -10,53 +10,14 @@ import 'package:eco_diet_v0/pages/publish_recipe/publish_recipe_controller.dart'
 import 'package:eco_diet_v0/pages/publish_recipe/publish_recipe_options.dart';
 import 'package:eco_diet_v0/rules/carbon_calculator.dart';
 import 'package:eco_diet_v0/rules/draft_ingredients.dart';
-import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:eco_diet_v0/services/recipe_publisher.dart';
 import 'package:eco_diet_v0/services/social_service.dart';
 import 'package:eco_diet_v0/utils/text_labels.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Fausse API : seules les méthodes utilisées par le formulaire sont simulées.
-class _FakeApi implements EcoDietApi {
-  _FakeApi({this.publisher, this.profile, this.previews});
+import '../helpers/fake_publish_api.dart';
 
-  final _FakePublisher? publisher;
-  final Future<PublicProfile?> Function()? profile;
-  final Future<List<RecipePreview>> Function()? previews;
-  int cacheInvalidations = 0;
-
-  @override
-  RecipePublisher? get recipePublisher => publisher;
-
-  @override
-  SocialService? get social =>
-      profile == null ? null : _FakeSocialService(profile!);
-
-  @override
-  Future<List<RecipePreview>> getAllRecipePreviews() async =>
-      await previews?.call() ?? [];
-
-  @override
-  void invalidateCatalogCache() => cacheInvalidations++;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName}');
-}
-
-class _FakeSocialService implements SocialService {
-  _FakeSocialService(this.profile);
-
-  final Future<PublicProfile?> Function() profile;
-
-  @override
-  Future<PublicProfile?> myProfile() => profile();
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName}');
-}
-
+/// Faux envoi : une réponse à la fois, que le test peut préparer d'avance.
 class _FakePublisher implements RecipePublisher {
   final drafts = <RecipeDraft>[];
   var answer = Completer<String>();
@@ -119,7 +80,7 @@ void main() {
   });
 
   test('champs manquants, dans l\'ordre de la page', () {
-    final c = PublishRecipeController(api: _FakeApi());
+    final c = PublishRecipeController(api: FakePublishApi());
     c.portionsField.text = '0';
     expect(c.missing, [
       'la photo',
@@ -138,7 +99,7 @@ void main() {
   });
 
   test('quantité demandée, sauf pour un ingrédient sans effet', () {
-    final c = PublishRecipeController(api: _FakeApi());
+    final c = PublishRecipeController(api: FakePublishApi());
     _fillAll(c);
     c.addIngredient();
     c.addIngredient();
@@ -158,7 +119,7 @@ void main() {
   });
 
   test('durée et portions : limites et boutons − / +', () {
-    final c = PublishRecipeController(api: _FakeApi());
+    final c = PublishRecipeController(api: FakePublishApi());
     for (final (text, value) in [
       ('', null),
       ('0', null),
@@ -186,7 +147,7 @@ void main() {
   });
 
   test('type et régime : un seul choix ; allergènes : plusieurs', () {
-    final c = PublishRecipeController(api: _FakeApi());
+    final c = PublishRecipeController(api: FakePublishApi());
     c.toggleDishType(5);
     c.toggleDishType(2);
     c.toggleDiet(3);
@@ -202,7 +163,7 @@ void main() {
   });
 
   test('chaque action prévient la page', () {
-    final c = PublishRecipeController(api: _FakeApi());
+    final c = PublishRecipeController(api: FakePublishApi());
     var changes = 0;
     c.addListener(() => changes++);
     for (final action in <void Function()>[
@@ -231,7 +192,7 @@ void main() {
   });
 
   test('photo illisible : message, photo précédente gardée', () {
-    final c = PublishRecipeController(api: _FakeApi());
+    final c = PublishRecipeController(api: FakePublishApi());
     c.setPhoto(_photo);
     c.photoUnreadable();
     expect(c.photo, _photo);
@@ -252,7 +213,7 @@ void main() {
         ingredients: const ['2 tomates']);
 
     final noSuggestions = PublishRecipeController(
-        api: _FakeApi(
+        api: FakePublishApi(
             previews: () async => throw Exception('panne'),
             profile: () async => marie));
     await noSuggestions.load();
@@ -261,7 +222,7 @@ void main() {
     noSuggestions.dispose();
 
     final noPseudo = PublishRecipeController(
-        api: _FakeApi(
+        api: FakePublishApi(
             previews: () async => [recipe],
             profile: () async => throw const SocialException('indisponible')));
     await noPseudo.load();
@@ -272,13 +233,13 @@ void main() {
   });
 
   test('publier : incomplet, sans compte, envoyé', () async {
-    final incomplete =
-        PublishRecipeController(api: _FakeApi(publisher: _FakePublisher()));
+    final incomplete = PublishRecipeController(
+        api: FakePublishApi(recipePublisher: _FakePublisher()));
     expect(await incomplete.publish(), isNull);
     expect((incomplete.tried, incomplete.error), (true, null));
     incomplete.dispose();
 
-    final signedOut = PublishRecipeController(api: _FakeApi());
+    final signedOut = PublishRecipeController(api: FakePublishApi());
     _fillAll(signedOut);
     expect(await signedOut.publish(), isNull);
     expect((signedOut.tried, signedOut.isSending), (false, false));
@@ -286,7 +247,7 @@ void main() {
     signedOut.dispose();
 
     final publisher = _FakePublisher();
-    final api = _FakeApi(publisher: publisher);
+    final api = FakePublishApi(recipePublisher: publisher);
     final c = PublishRecipeController(api: api);
     _fillAll(c);
     final sending = c.publish();
@@ -303,7 +264,8 @@ void main() {
 
   test('second envoi ignoré tant que le premier est en cours', () async {
     final publisher = _FakePublisher();
-    final c = PublishRecipeController(api: _FakeApi(publisher: publisher));
+    final c = PublishRecipeController(
+        api: FakePublishApi(recipePublisher: publisher));
     _fillAll(c);
     final first = c.publish();
     expect(await c.publish(), isNull);
@@ -315,7 +277,7 @@ void main() {
   });
 
   test('ligne déjà retirée, ou dernière : rien ne change', () {
-    final c = PublishRecipeController(api: _FakeApi());
+    final c = PublishRecipeController(api: FakePublishApi());
     c.addIngredient();
     c.addIngredient();
     c.addStep();
@@ -337,7 +299,7 @@ void main() {
 
   test('refus du serveur : message, puis nouvel essai possible', () async {
     final publisher = _FakePublisher();
-    final api = _FakeApi(publisher: publisher);
+    final api = FakePublishApi(recipePublisher: publisher);
     final c = PublishRecipeController(api: api);
     _fillAll(c);
     publisher.answer.completeError(const PublishException('Refusé.'));
@@ -356,8 +318,8 @@ void main() {
     final previews = Completer<List<RecipePreview>>();
     final profile = Completer<PublicProfile?>();
     final publisher = _FakePublisher();
-    final api = _FakeApi(
-        publisher: publisher,
+    final api = FakePublishApi(
+        recipePublisher: publisher,
         previews: () => previews.future,
         profile: () => profile.future);
     final c = PublishRecipeController(api: api);
@@ -378,7 +340,7 @@ void main() {
   });
 
   test('champs libérés avec la page et avec leur ligne', () {
-    final c = PublishRecipeController(api: _FakeApi());
+    final c = PublishRecipeController(api: FakePublishApi());
     c.addIngredient();
     c.addStep();
     final (row, removedRow) = (c.ingredients[0], c.ingredients[1]);

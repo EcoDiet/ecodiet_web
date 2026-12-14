@@ -15,6 +15,8 @@ import 'package:eco_diet_v0/widgets/app_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/screen.dart';
+
 /// Fausse API : seules les méthodes utilisées par le profil sont simulées.
 class _FakeApi implements EcoDietApi {
   _FakeApi({this.user, this.failLoad = false});
@@ -240,9 +242,7 @@ void main() {
 
   group('ProfilePage', () {
     Future<_FakeApi> pumpPage(WidgetTester tester, Size size) async {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setScreenSize(tester, size);
       final api = _FakeApi(user: User(email: 'ana@b.fr', firstName: 'Ana'));
       await tester.pumpWidget(MaterialApp(
         home: ProfilePage(controller: ProfileController(api: api)),
@@ -422,9 +422,7 @@ void main() {
         ..holdLogout = hold;
       currentTab.value = AppTab.profile.index;
       addTearDown(() => currentTab.value = AppTab.home.index);
-      tester.view.physicalSize = const Size(1400, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setScreenSize(tester, const Size(1400, 900));
       await tester.pumpWidget(MaterialApp(
         home: const Text('page dessous'),
         routes: {
@@ -664,9 +662,7 @@ void main() {
     ]) {
       testWidgets('préférences illisibles sur $device : le profil le dit',
           (tester) async {
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
+        setScreenSize(tester, size);
         final api = _FakeApi(user: User(email: 'ana@b.fr', firstName: 'Ana'))
           ..failPrefs = true;
         await tester.pumpWidget(MaterialApp(
@@ -684,9 +680,7 @@ void main() {
 
     testWidgets('préférences illisibles : la boîte ne propose que le nom',
         (tester) async {
-      tester.view.physicalSize = const Size(1400, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setScreenSize(tester, const Size(1400, 900));
       final api = _FakeApi(user: User(email: 'ana@b.fr', firstName: 'Ana'))
         ..failPrefs = true;
       await tester.pumpWidget(MaterialApp(
@@ -712,9 +706,7 @@ void main() {
 
     testWidgets('« Modifier mes infos » ouvre la boîte et enregistre les choix',
         (tester) async {
-      tester.view.physicalSize = const Size(1400, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setScreenSize(tester, const Size(1400, 900));
       final api = _FakeApi(user: User(email: 'ana@b.fr', firstName: 'Ana'));
       await tester.pumpWidget(MaterialApp(
         home: ProfilePage(controller: ProfileController(api: api)),
@@ -737,9 +729,7 @@ void main() {
     });
 
     testWidgets('une ligne de préférence ouvre aussi la boîte', (tester) async {
-      tester.view.physicalSize = const Size(400, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setScreenSize(tester, const Size(400, 900));
       final api = _FakeApi(user: User(email: 'ana@b.fr'));
       await tester.pumpWidget(MaterialApp(
         home: ProfilePage(controller: ProfileController(api: api)),

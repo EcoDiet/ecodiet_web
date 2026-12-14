@@ -7,6 +7,8 @@ import 'package:eco_diet_v0/utils/text_labels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/screen.dart';
+
 RecipePreview _r(String id, {int minutes = 20, String photo = ''}) =>
     RecipePreview(
         recipeId: id,
@@ -187,9 +189,7 @@ void main() {
   group('FolderPage', () {
     Future<_FakeApi> pump(WidgetTester tester, Size size,
         {String id = favoritesFolderId, bool back = true}) async {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setScreenSize(tester, size);
       final api = _FakeApi();
       await tester.pumpWidget(MaterialApp(
         home: FolderPage(

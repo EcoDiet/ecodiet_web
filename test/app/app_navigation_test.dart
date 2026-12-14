@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_account.dart';
+import '../helpers/screen.dart';
 
 /// Écran principal factice (`/home`) qui affiche l'onglet courant, une page
 /// ouverte par-dessus et la page de connexion, dans le cadre de l'app.
@@ -24,9 +25,7 @@ Widget _app() => MaterialApp(
     );
 
 Future<void> _start(WidgetTester tester, Size size) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  setScreenSize(tester, size);
   await tester.pumpWidget(_app());
   await tester.pumpAndSettle();
 }

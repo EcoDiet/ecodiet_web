@@ -4,6 +4,8 @@ import 'package:eco_diet_v0/pages/home/filter_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/screen.dart';
+
 const _allergens = [
   'Arachide', 'Céleri', 'Crustacés', 'Fruits à coque', 'Gluten', 'Lactose',
   'Lupin', 'Mollusques', 'Moutarde', 'Œuf', 'Poisson', 'Sésame', 'Soja',
@@ -12,9 +14,7 @@ const _allergens = [
 
 Future<List<RecipeFilters>> _pump(WidgetTester tester,
     {RecipeFilters? initial}) async {
-  tester.view.physicalSize = const Size(430, 1800);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  setScreenSize(tester, const Size(430, 1800));
   final applied = <RecipeFilters>[];
   await tester.pumpWidget(MaterialApp(
     home: Scaffold(

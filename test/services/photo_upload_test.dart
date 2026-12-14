@@ -6,31 +6,14 @@ import 'package:eco_diet_v0/services/recipe_publisher.dart';
 import 'package:eco_diet_v0/services/social_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
-import 'package:supabase_flutter/supabase_flutter.dart'
-    show AuthClientOptions, AuthFlowType, SupabaseClient;
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
+
+import '../helpers/fake_supabase.dart';
 
 // Envoi de photo : publication d'une recette et photo de profil suivent la
 // même règle (format, poids, chemin, envoi, retrait en cas d'échec).
 
-const _url = 'https://projet.supabase.test';
 const _uid = '11111111-2222-3333-4444-555555555555';
-
-String _jwt() {
-  String part(Object v) =>
-      base64Url.encode(utf8.encode(jsonEncode(v))).replaceAll('=', '');
-  return '${part({'alg': 'HS256', 'typ': 'JWT'})}.${part({
-        'sub': _uid,
-        'role': 'authenticated',
-        'exp': 4102444800,
-      })}.signature';
-}
-
-http.Response _json(int status, Object body) => http.Response.bytes(
-      utf8.encode(jsonEncode(body)),
-      status,
-      headers: {'content-type': 'application/json; charset=utf-8'},
-    );
 
 final _jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]);
 final _png = Uint8List.fromList([0x89, 0x50, 0x4E, 0x47, 1, 2, 3]);
@@ -63,48 +46,25 @@ void main() {
   setUp(() async {
     requests = [];
     routes = {
-      'POST /auth/v1/token': (_) => _json(200, {
-            'access_token': _jwt(),
-            'token_type': 'bearer',
-            'expires_in': 3600,
-            'expires_at': 4102444800,
-            'refresh_token': 'r',
-            'user': {
-              'id': _uid,
-              'aud': 'authenticated',
-              'role': 'authenticated',
-              'email': 'ana@exemple.fr',
-              'app_metadata': {'provider': 'email'},
-              'user_metadata': <String, Object>{},
-              'created_at': '2026-12-09T10:00:00Z',
-            },
-          }),
-      'DELETE /storage/v1/object/recettes': (_) => _json(200, <Object>[]),
+      'POST /auth/v1/token': (_) =>
+          jsonResponse(200, fakeSession(fakeAuthUser(_uid, 'ana@exemple.fr'))),
+      'DELETE /storage/v1/object/recettes': (_) =>
+          jsonResponse(200, <Object>[]),
     };
-    client = SupabaseClient(
-      _url,
-      'cle-publique',
-      httpClient: MockClient((request) async {
-        requests.add(request);
-        var handler = routes['${request.method} ${request.url.path}'];
-        if (handler == null &&
-            request.method == 'POST' &&
-            request.url.path.startsWith('/storage/v1/object/recettes/')) {
-          handler = routes['POST photo'];
-        }
-        final response =
-            handler?.call(request) ?? _json(404, {'message': 'inattendu'});
-        return http.Response.bytes(response.bodyBytes, response.statusCode,
-            headers: response.headers, request: request);
-      }),
-      authOptions: const AuthClientOptions(
-        autoRefreshToken: false,
-        authFlowType: AuthFlowType.implicit,
-      ),
-    );
+    client = fakeSupabaseClient((request) {
+      requests.add(request);
+      var handler = routes['${request.method} ${request.url.path}'];
+      if (handler == null &&
+          request.method == 'POST' &&
+          request.url.path.startsWith('/storage/v1/object/recettes/')) {
+        handler = routes['POST photo'];
+      }
+      return handler?.call(request) ??
+          jsonResponse(404, {'message': 'inattendu'});
+    });
     await client.auth
         .signInWithPassword(email: 'ana@exemple.fr', password: 'secret');
-    routes['POST photo'] = (_) => _json(200, {'Key': 'ok'});
+    routes['POST photo'] = (_) => jsonResponse(200, {'Key': 'ok'});
     requests.clear();
   });
 
@@ -115,7 +75,8 @@ void main() {
   group('publication d\'une recette', () {
     test('photo envoyée sous utilisateurs/<id>/, puis recette publiée',
         () async {
-      routes['POST /rest/v1/rpc/publier_recette'] = (_) => _json(200, 'r42');
+      routes['POST /rest/v1/rpc/publier_recette'] =
+          (_) => jsonResponse(200, 'r42');
 
       expect(await RecipePublisher(client).publish(_draft(_jpeg)), 'r42');
 
@@ -151,7 +112,7 @@ void main() {
     });
 
     test('envoi de la photo refusé : message avec la raison', () async {
-      routes['POST photo'] = (_) => _json(400, {
+      routes['POST photo'] = (_) => jsonResponse(400, {
             'statusCode': '400',
             'error': 'Bad Request',
             'message': 'quota dépassé'
@@ -163,8 +124,8 @@ void main() {
     });
 
     test('publication refusée : la photo envoyée est retirée', () async {
-      routes['POST /rest/v1/rpc/publier_recette'] =
-          (_) => _json(400, {'message': 'Titre trop court.', 'code': 'P0001'});
+      routes['POST /rest/v1/rpc/publier_recette'] = (_) =>
+          jsonResponse(400, {'message': 'Titre trop court.', 'code': 'P0001'});
       await expectLater(
           RecipePublisher(client).publish(_draft(_jpeg)),
           throwsA(isA<PublishException>()
@@ -226,7 +187,7 @@ void main() {
     });
 
     test('envoi de la photo refusé : message de connexion', () async {
-      routes['POST photo'] = (_) => _json(400, {
+      routes['POST photo'] = (_) => jsonResponse(400, {
             'statusCode': '400',
             'error': 'Bad Request',
             'message': 'quota dépassé'
@@ -239,8 +200,8 @@ void main() {
     });
 
     test('profil refusé : la photo envoyée est retirée', () async {
-      routes['POST /rest/v1/rpc/definir_profil'] =
-          (_) => _json(400, {'message': 'Pseudo déjà pris.', 'code': 'P0001'});
+      routes['POST /rest/v1/rpc/definir_profil'] = (_) =>
+          jsonResponse(400, {'message': 'Pseudo déjà pris.', 'code': 'P0001'});
       await expectLater(
           SocialService(client)
               .saveProfile(pseudo: 'ana', bio: '', newPhoto: _jpeg),

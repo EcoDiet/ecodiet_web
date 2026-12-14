@@ -6,9 +6,8 @@ import 'package:eco_diet_v0/services/ecodiet_api.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
-import 'package:supabase_flutter/supabase_flutter.dart'
-    show AuthClientOptions, AuthFlowType, SupabaseClient;
+
+import 'fake_supabase.dart';
 
 const fakeAccountId = '11111111-2222-3333-4444-555555555555';
 
@@ -106,45 +105,15 @@ class FakeAccount {
   /// Requêtes reçues qui modifient des données : « PATCH utilisateurs {…} ».
   final writes = <String>[];
 
-  static String _jwt() {
-    String part(Object v) =>
-        base64Url.encode(utf8.encode(jsonEncode(v))).replaceAll('=', '');
-    return '${part({'alg': 'HS256', 'typ': 'JWT'})}.${part({
-          'sub': fakeAccountId,
-          'role': 'authenticated',
-          'exp': 4102444800,
-        })}.signature';
-  }
-
-  static http.Response _json(int status, Object? body) => http.Response.bytes(
-        utf8.encode(jsonEncode(body)),
-        status,
-        headers: {'content-type': 'application/json; charset=utf-8'},
-      );
-
   http.Response _answer(http.Request request) {
     final path = request.url.path.split('/').last;
     if (path == 'token') {
       final refusal = loginRefusal;
       if (refusal != null) {
-        return _json(400, {'error_code': refusal, 'msg': refusal});
+        return jsonResponse(400, {'error_code': refusal, 'msg': refusal});
       }
-      return _json(200, {
-        'access_token': _jwt(),
-        'token_type': 'bearer',
-        'expires_in': 3600,
-        'expires_at': 4102444800,
-        'refresh_token': 'jeton',
-        'user': {
-          'id': fakeAccountId,
-          'aud': 'authenticated',
-          'role': 'authenticated',
-          'email': 'camille@exemple.fr',
-          'app_metadata': {'provider': 'email'},
-          'user_metadata': <String, Object>{},
-          'created_at': '2026-12-09T10:00:00Z',
-        },
-      });
+      return jsonResponse(
+          200, fakeSession(fakeAuthUser(fakeAccountId, 'camille@exemple.fr')));
     }
     if (path == 'logout') return http.Response('', 204);
     if (request.method != 'GET') {
@@ -152,7 +121,7 @@ class FakeAccount {
       if (path == 'supprimer_recette') {
         final refusal = deleteRefusal;
         if (refusal != null) {
-          return _json(400, {'message': refusal, 'code': 'P0001'});
+          return jsonResponse(400, {'message': refusal, 'code': 'P0001'});
         }
         final id = (jsonDecode(request.body) as Map)['p_recette_id'];
         recipes.removeWhere((r) => r['recette_id'] == id);
@@ -161,65 +130,68 @@ class FakeAccount {
           .contains(path)) {
         final refusal = reviewRefusal;
         if (refusal != null) {
-          return _json(400, {'message': refusal, 'code': '42501'});
+          return jsonResponse(400, {'message': refusal, 'code': '42501'});
         }
-        return _json(200, _review(path, jsonDecode(request.body) as Map));
+        return jsonResponse(
+            200, _review(path, jsonDecode(request.body) as Map));
       }
       if (path == 'commentaires') {
         final id = int.parse(
             request.url.queryParameters['commentaire_id']!.substring(3));
         final before = comments.length;
         comments.removeWhere((c) => c['commentaire_id'] == id);
-        return _json(200, [
+        return jsonResponse(200, [
           if (comments.length < before) {'commentaire_id': id},
         ]);
       }
       if (path == 'user_state' && !acceptsState) {
-        return _json(500, {'message': 'panne'});
+        return jsonResponse(500, {'message': 'panne'});
       }
       if (path == 'abonnements') return _changeFollow(request);
       if (path == 'utilisateurs') {
         user.addAll(jsonDecode(request.body) as Map<String, dynamic>);
-        return _json(200, [user]);
+        return jsonResponse(200, [user]);
       }
       return http.Response('', 204);
     }
     return switch (path) {
       'utilisateurs' when _signedIn && !preferencesReadable =>
-        _json(500, {'message': 'panne'}),
-      'utilisateurs' => _json(200, [user]),
+        jsonResponse(500, {'message': 'panne'}),
+      'utilisateurs' => jsonResponse(200, [user]),
       'v_profil' when !publicProfileReadable =>
-        _json(500, {'message': 'panne'}),
-      'v_profil' => _json(200, _profileRows(request)),
-      'abonnements' when !followsReadable => _json(500, {'message': 'panne'}),
-      'abonnements' => _json(200, _followRows(request)),
-      'user_state' => _json(200, [
+        jsonResponse(500, {'message': 'panne'}),
+      'v_profil' => jsonResponse(200, _profileRows(request)),
+      'abonnements' when !followsReadable =>
+        jsonResponse(500, {'message': 'panne'}),
+      'abonnements' => jsonResponse(200, _followRows(request)),
+      'user_state' => jsonResponse(200, [
           {'state': state}
         ]),
       'v_recette_preview' when !recipesReadable =>
-        _json(500, {'message': 'panne'}),
-      'v_recette_preview' => _json(200, recipes),
+        jsonResponse(500, {'message': 'panne'}),
+      'v_recette_preview' => jsonResponse(200, recipes),
       'v_recette_complete' when !recipesReadable =>
-        _json(500, {'message': 'panne'}),
-      'v_recette_complete' => _json(200, recipeDetails),
+        jsonResponse(500, {'message': 'panne'}),
+      'v_recette_complete' => jsonResponse(200, recipeDetails),
       'recette_stats' ||
       'notes_recette' ||
       'commentaires' ||
       'signalements' when !reviewsReadable =>
-        _json(500, {'message': 'panne'}),
-      'recette_stats' => _json(200, [if (ratingStats != null) ratingStats]),
-      'notes_recette' => _json(200, [
+        jsonResponse(500, {'message': 'panne'}),
+      'recette_stats' =>
+        jsonResponse(200, [if (ratingStats != null) ratingStats]),
+      'notes_recette' => jsonResponse(200, [
           if (myRating != null) {'note': myRating},
         ]),
-      'commentaires' => _json(200, comments),
-      'signalements' => _json(200, [
+      'commentaires' => jsonResponse(200, comments),
+      'signalements' => jsonResponse(200, [
           for (final id in reported) {'commentaire_id': id},
         ]),
-      'quiz' => _json(200, quizzes),
+      'quiz' => jsonResponse(200, quizzes),
       'quiz_question' when !quizQuestionsReadable =>
-        _json(500, {'message': 'panne'}),
-      'quiz_question' => _json(200, quizQuestions),
-      _ => _json(200, <Object>[]),
+        jsonResponse(500, {'message': 'panne'}),
+      'quiz_question' => jsonResponse(200, quizQuestions),
+      _ => jsonResponse(200, <Object>[]),
     };
   }
 
@@ -262,7 +234,7 @@ class FakeAccount {
   /// S'abonne (`POST`) ou se désabonne (`DELETE`).
   http.Response _changeFollow(http.Request request) {
     if (!acceptsFollows) {
-      return _json(403, {'message': 'refus', 'code': '42501'});
+      return jsonResponse(403, {'message': 'refus', 'code': '42501'});
     }
     if (request.method == 'DELETE') {
       follows.remove((
@@ -311,29 +283,19 @@ class FakeAccount {
     FlutterSecureStorage.setMockInitialValues({});
     final api = EcoDietApi()..invalidateCatalogCache();
     HomeController.invalidateCache();
-    http.Client client() => MockClient((request) async {
-          // Déjà terminé : ne plus l'attendre. Sa réponse resterait dans
-          // l'horloge simulée du test, et la déconnexion finale avec elle.
-          final pending = hold;
-          if (pending != null && !pending.isCompleted) await pending.future;
-          final answer = _answer(request);
-          // La bibliothèque lit la requête d'origine dans la réponse.
-          return http.Response.bytes(answer.bodyBytes, answer.statusCode,
-              headers: answer.headers, request: request);
-        });
+    Future<http.Response> answer(http.Request request) async {
+      // Déjà terminé : ne plus l'attendre. Sa réponse resterait dans
+      // l'horloge simulée du test, et la déconnexion finale avec elle.
+      final pending = hold;
+      if (pending != null && !pending.isCompleted) await pending.future;
+      return _answer(request);
+    }
+
     api.configureSupabase(
-      url: 'https://projet.supabase.test',
+      url: fakeSupabaseUrl,
       anonKey: 'cle-publique',
-      client: client(),
-      accountClient: SupabaseClient(
-        'https://projet.supabase.test',
-        'cle-publique',
-        httpClient: client(),
-        authOptions: const AuthClientOptions(
-          autoRefreshToken: false,
-          authFlowType: AuthFlowType.implicit,
-        ),
-      ),
+      client: fakeHttpClient(answer),
+      accountClient: fakeSupabaseClient(answer),
     );
     addTearDown(() async {
       await tester.runAsync(api.logout);

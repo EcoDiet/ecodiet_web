@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_account.dart';
+import '../helpers/screen.dart';
 
 // État et actions du profil d'un membre. `user_profile_page_test.dart` couvre
 // la page entière.
@@ -684,9 +685,7 @@ void main() {
 
   group('UserProfilePage', () {
     Future<void> pump(WidgetTester tester, UserProfileController c) async {
-      tester.view.physicalSize = const Size(1280, 1000);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setScreenSize(tester, const Size(1280, 1000));
       await tester.pumpWidget(
           MaterialApp(home: UserProfilePage(userId: 'lea', controller: c)));
     }

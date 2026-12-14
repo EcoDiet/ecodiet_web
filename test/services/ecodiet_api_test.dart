@@ -8,22 +8,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:logger/logger.dart';
-import 'package:supabase_flutter/supabase_flutter.dart'
-    show AuthClientOptions, AuthFlowType, SupabaseClient;
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
-const _url = 'https://projet.supabase.test';
+import '../helpers/fake_supabase.dart';
+
 const _uid = '11111111-2222-3333-4444-555555555555';
-
-/// Faux jeton d'accès, au format JWT (Supabase ne le vérifie pas côté app).
-String _jwt() {
-  String part(Object v) =>
-      base64Url.encode(utf8.encode(jsonEncode(v))).replaceAll('=', '');
-  return '${part({'alg': 'HS256', 'typ': 'JWT'})}.${part({
-        'sub': _uid,
-        'role': 'authenticated',
-        'exp': 4102444800,
-      })}.signature';
-}
 
 Map<String, dynamic> _user(
         {List<Object> identities = const [
@@ -34,34 +23,10 @@ Map<String, dynamic> _user(
             'provider': 'email'
           }
         ]}) =>
-    {
-      'id': _uid,
-      'aud': 'authenticated',
-      'role': 'authenticated',
-      'email': 'ana@exemple.fr',
-      'app_metadata': {'provider': 'email'},
-      'user_metadata': <String, Object>{},
-      'created_at': '2026-12-09T10:00:00Z',
-      'identities': identities,
-    };
-
-Map<String, dynamic> _session() => {
-      'access_token': _jwt(),
-      'token_type': 'bearer',
-      'expires_in': 3600,
-      'expires_at': 4102444800,
-      'refresh_token': 'jeton-de-renouvellement',
-      'user': _user(),
-    };
-
-http.Response _json(int status, Object body) => http.Response.bytes(
-      utf8.encode(jsonEncode(body)),
-      status,
-      headers: {'content-type': 'application/json; charset=utf-8'},
-    );
+    {...fakeAuthUser(_uid, 'ana@exemple.fr'), 'identities': identities};
 
 http.Response _authError(int status, String code) =>
-    _json(status, {'error_code': code, 'msg': code});
+    jsonResponse(status, {'error_code': code, 'msg': code});
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -81,27 +46,16 @@ void main() {
     routes = {
       'POST /auth/v1/logout': (_) => http.Response('', 204),
     };
-    client = SupabaseClient(
-      _url,
-      'cle-publique',
-      httpClient: MockClient((request) async {
-        requests.add(request);
-        final handler = routes['${request.method} ${request.url.path}'];
-        final response =
-            handler?.call(request) ?? _json(404, {'message': 'inattendu'});
-        // La bibliothèque lit la requête d'origine dans la réponse.
-        return http.Response.bytes(response.bodyBytes, response.statusCode,
-            headers: response.headers, request: request);
-      }),
-      authOptions: const AuthClientOptions(
-        autoRefreshToken: false,
-        authFlowType: AuthFlowType.implicit,
-      ),
-    );
+    client = fakeSupabaseClient((request) {
+      requests.add(request);
+      final handler = routes['${request.method} ${request.url.path}'];
+      return handler?.call(request) ??
+          jsonResponse(404, {'message': 'inattendu'});
+    });
     api.configureSupabase(
-      url: _url,
+      url: fakeSupabaseUrl,
       anonKey: 'cle-publique',
-      client: MockClient((_) async => _json(200, <Object>[])),
+      client: MockClient((_) async => jsonResponse(200, <Object>[])),
       accountClient: client,
     );
   });
@@ -112,8 +66,9 @@ void main() {
   });
 
   Future<void> signIn({Map<String, dynamic>? state}) async {
-    routes['POST /auth/v1/token'] = (_) => _json(200, _session());
-    routes['GET /rest/v1/utilisateurs'] = (_) => _json(200, [
+    routes['POST /auth/v1/token'] =
+        (_) => jsonResponse(200, fakeSession(_user()));
+    routes['GET /rest/v1/utilisateurs'] = (_) => jsonResponse(200, [
           {
             'nom': 'Durand',
             'prenom': 'Ana',
@@ -122,7 +77,7 @@ void main() {
             'allergies': ['gluten', 'lactose'],
           }
         ]);
-    routes['GET /rest/v1/user_state'] = (_) => _json(
+    routes['GET /rest/v1/user_state'] = (_) => jsonResponse(
         200,
         state == null
             ? <Object>[]
@@ -146,7 +101,7 @@ void main() {
         );
 
     test('profil envoyé à Supabase Auth, sans connecter', () async {
-      routes['POST /auth/v1/signup'] = (_) => _json(200, _user());
+      routes['POST /auth/v1/signup'] = (_) => jsonResponse(200, _user());
 
       final result = await register();
 
@@ -169,13 +124,13 @@ void main() {
     test('e-mail déjà inscrit : Supabase le cache, l\'app le détecte',
         () async {
       routes['POST /auth/v1/signup'] =
-          (_) => _json(200, _user(identities: const []));
+          (_) => jsonResponse(200, _user(identities: const []));
       final result = await register();
       expect(result.error, 'Cet e-mail est déjà inscrit.');
     });
 
     test('profil refusé par la base : message sur le pseudo', () async {
-      routes['POST /auth/v1/signup'] = (_) => _json(500, {
+      routes['POST /auth/v1/signup'] = (_) => jsonResponse(500, {
             'code': 500,
             'error_code': 'unexpected_failure',
             'msg': 'Database error saving new user',
@@ -185,7 +140,8 @@ void main() {
     });
 
     test('pseudo : demandé à la fonction pseudo_disponible', () async {
-      routes['POST /rest/v1/rpc/pseudo_disponible'] = (_) => _json(200, false);
+      routes['POST /rest/v1/rpc/pseudo_disponible'] =
+          (_) => jsonResponse(200, false);
       expect(await api.isPseudoAvailable(' Ana '), isFalse);
       expect(jsonDecode(only('POST', '/rest/v1/rpc/pseudo_disponible').body),
           {'p_pseudo': 'ana'});
@@ -220,7 +176,7 @@ void main() {
       expect(jsonDecode(token.body)['email'], 'ana@exemple.fr');
       final profile = only('GET', '/rest/v1/utilisateurs');
       expect(profile.url.queryParameters['user_id'], 'eq.$_uid');
-      expect(profile.headers['Authorization'], 'Bearer ${_jwt()}');
+      expect(profile.headers['Authorization'], 'Bearer ${fakeJwt(_uid)}');
     });
 
     test('préférences lues dans le profil', () async {
@@ -341,7 +297,8 @@ void main() {
     test('préférences et nom : une seule source, la table utilisateurs',
         () async {
       await signIn();
-      routes['PATCH /rest/v1/utilisateurs'] = (_) => _json(200, <Object>[]);
+      routes['PATCH /rest/v1/utilisateurs'] =
+          (_) => jsonResponse(200, <Object>[]);
       requests.clear();
 
       expect(
@@ -368,7 +325,7 @@ void main() {
         () async {
       await signIn();
       routes['PATCH /rest/v1/utilisateurs'] =
-          (_) => _json(500, {'message': 'panne'});
+          (_) => jsonResponse(500, {'message': 'panne'});
 
       expect(
           await api.saveUserPreferences(diet: 'vegan', allergies: {}), isFalse);
@@ -379,7 +336,8 @@ void main() {
 
     test('anciennes copies de user_state : reprises une fois dans utilisateurs',
         () async {
-      routes['PATCH /rest/v1/utilisateurs'] = (_) => _json(200, <Object>[]);
+      routes['PATCH /rest/v1/utilisateurs'] =
+          (_) => jsonResponse(200, <Object>[]);
       await signIn(state: {
         'favorites': ['r1'],
         'preferences': {
@@ -408,7 +366,7 @@ void main() {
     test('reprise impossible (panne) : les anciennes copies sont gardées',
         () async {
       routes['PATCH /rest/v1/utilisateurs'] =
-          (_) => _json(500, {'message': 'panne'});
+          (_) => jsonResponse(500, {'message': 'panne'});
       await signIn(state: {
         'preferences': {'regime': 'vegan', 'allergies': <String>[]},
       });
@@ -450,8 +408,9 @@ void main() {
 
     test('données du compte illisibles : la connexion réussit quand même',
         () async {
-      routes['POST /auth/v1/token'] = (_) => _json(200, _session());
-      routes['GET /rest/v1/utilisateurs'] = (_) => _json(200, [
+      routes['POST /auth/v1/token'] =
+          (_) => jsonResponse(200, fakeSession(_user()));
+      routes['GET /rest/v1/utilisateurs'] = (_) => jsonResponse(200, [
             {'nom': 'Durand', 'prenom': 'Ana'}
           ]);
       routes['GET /rest/v1/user_state'] = (_) => http.Response('panne', 503);
@@ -464,9 +423,9 @@ void main() {
 
     test('favoris : recettes lues dans le catalogue', () async {
       api.configureSupabase(
-        url: _url,
+        url: fakeSupabaseUrl,
         anonKey: 'cle-publique',
-        client: MockClient((_) async => _json(200, [
+        client: MockClient((_) async => jsonResponse(200, [
               {'recette_id': 'r1', 'titre': 'Curry', 'duree_minute': 30},
               {
                 'recette_id': 'r2',
@@ -515,7 +474,7 @@ void main() {
     test('nom changé sur un autre appareil : repris à la relecture du profil',
         () async {
       await signIn();
-      routes['GET /rest/v1/utilisateurs'] = (_) => _json(200, [
+      routes['GET /rest/v1/utilisateurs'] = (_) => jsonResponse(200, [
             {'nom': 'Martin', 'prenom': 'Zoé', 'regime': 'vegetarian'}
           ]);
 
@@ -537,7 +496,7 @@ void main() {
     test('profil sans nom (lecture partielle) : le nom connu est gardé',
         () async {
       await signIn();
-      routes['GET /rest/v1/utilisateurs'] = (_) => _json(200, [
+      routes['GET /rest/v1/utilisateurs'] = (_) => jsonResponse(200, [
             {'regime': 'vegan'}
           ]);
       await api.loadGoal(force: true);
@@ -579,7 +538,7 @@ void main() {
 
       await signIn();
       routes['GET /rest/v1/v_user_swipe_courant'] =
-          (_) => _json(200, <Object>[]);
+          (_) => jsonResponse(200, <Object>[]);
       routes['POST /rest/v1/user_swipe'] = (_) => http.Response('', 201);
 
       final profile = await api.getTasteProfile();
@@ -611,7 +570,7 @@ void main() {
 
     test('votes du serveur retrouvés sur un nouvel appareil', () async {
       await signIn();
-      routes['GET /rest/v1/v_user_swipe_courant'] = (_) => _json(200, [
+      routes['GET /rest/v1/v_user_swipe_courant'] = (_) => jsonResponse(200, [
             {
               'recette_id': 'r3',
               'verdict': 'super_like',
@@ -649,7 +608,7 @@ void main() {
         final limit = int.tryParse(q['limit'] ?? '') ?? 1000;
         final end =
             (offset + (limit < 1000 ? limit : 1000)).clamp(0, votes.length);
-        return _json(200,
+        return jsonResponse(200,
             offset >= votes.length ? <Object>[] : votes.sublist(offset, end));
       };
 
@@ -679,7 +638,7 @@ void main() {
     test('envoi refusé : les votes restent à envoyer', () async {
       await signIn();
       routes['POST /rest/v1/user_swipe'] =
-          (_) => _json(409, {'message': 'refusé'});
+          (_) => jsonResponse(409, {'message': 'refusé'});
       final saved = await api.saveTasteProfile(onboarding);
       expect(saved.needsSync, isTrue);
     });
@@ -712,15 +671,17 @@ void main() {
     });
 
     test('demande du lien', () async {
-      routes['POST /auth/v1/recover'] = (_) => _json(200, <String, Object>{});
+      routes['POST /auth/v1/recover'] =
+          (_) => jsonResponse(200, <String, Object>{});
       expect(await api.requestPasswordReset(' Ana@Exemple.fr'), isNull);
       expect(jsonDecode(only('POST', '/auth/v1/recover').body)['email'],
           'ana@exemple.fr');
     });
 
     test('nouveau mot de passe enregistré, puis déconnexion', () async {
-      routes['POST /auth/v1/verify'] = (_) => _json(200, _session());
-      routes['PUT /auth/v1/user'] = (_) => _json(200, _user());
+      routes['POST /auth/v1/verify'] =
+          (_) => jsonResponse(200, fakeSession(_user()));
+      routes['PUT /auth/v1/user'] = (_) => jsonResponse(200, _user());
 
       expect(
           await api.confirmPasswordReset('hash-du-lien', 'nouveau123'), isNull);
@@ -741,8 +702,9 @@ void main() {
 
     test('déconnexion en panne : tracée sans recopier la réponse du serveur',
         () async {
-      routes['POST /auth/v1/verify'] = (_) => _json(200, _session());
-      routes['PUT /auth/v1/user'] = (_) => _json(200, _user());
+      routes['POST /auth/v1/verify'] =
+          (_) => jsonResponse(200, fakeSession(_user()));
+      routes['PUT /auth/v1/user'] = (_) => jsonResponse(200, _user());
       routes['POST /auth/v1/logout'] =
           (_) => http.Response('ana@exemple.fr', 500);
       final traces = <LogEvent>[];

@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_account.dart';
+import '../helpers/screen.dart';
 
 // L'app entière, avec ses vraies pages et ses vraies adresses, sur un faux
 // Supabase : démarrage, liens, arguments des pages, onglets.
@@ -66,9 +67,7 @@ Future<void> _launch(WidgetTester tester,
     bool signedIn = true,
     String route = '/',
     Size size = const Size(400, 900)}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  setScreenSize(tester, size);
   final fake = account ?? _account();
   signedIn ? await fake.signIn(tester) : fake.connect(tester);
 
@@ -93,13 +92,6 @@ Future<void> _launch(WidgetTester tester,
 Future<void> _go(WidgetTester tester, String route,
     [Map<String, dynamic>? arguments]) async {
   appNavigatorKey.currentState!.pushNamed(route, arguments: arguments);
-  await tester.pumpAndSettle();
-}
-
-Future<void> _tap(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
-  await tester.tap(finder);
   await tester.pumpAndSettle();
 }
 
@@ -253,7 +245,7 @@ void main() {
         ('Profil', 'Modifier mes infos'),
         ('Accueil', 'Bonjour Camille'),
       ]) {
-        await _tap(tester, _tab(label));
+        await tapAndSettle(tester, _tab(label));
         expect(find.textContaining(shown), findsWidgets, reason: label);
         expect(tester.takeException(), isNull, reason: label);
       }
@@ -262,7 +254,7 @@ void main() {
     testWidgets('un onglet ferme la page ouverte, $device', (tester) async {
       await _launch(tester, size: size);
       await _go(tester, '/recipe', {'id': 'r1'});
-      await _tap(tester, _tab('Fil'));
+      await tapAndSettle(tester, _tab('Fil'));
       expect(find.byType(RecipeInfosPage), findsNothing);
       expect(find.text('Les nouvelles recettes des membres que tu suis'),
           findsOneWidget);
@@ -274,7 +266,7 @@ void main() {
     testWidgets('déconnexion, $device : la prochaine fois, l accueil',
         (tester) async {
       await _launch(tester, size: size);
-      await _tap(tester, _tab('Profil'));
+      await tapAndSettle(tester, _tab('Profil'));
       expect(currentTab.value, 3);
       final bar = find.byType(AppSidebar);
       final button = bar.evaluate().isEmpty
@@ -295,10 +287,10 @@ void main() {
   testWidgets('du fil au profil, s abonner : le fil se met à jour',
       (tester) async {
     await _launch(tester);
-    await _tap(tester, _tab('Fil'));
+    await tapAndSettle(tester, _tab('Fil'));
     expect(find.textContaining('Ton fil est vide'), findsOneWidget);
-    await _tap(tester, find.text('@lea'));
-    await _tap(tester, find.text("S'abonner"));
+    await tapAndSettle(tester, find.text('@lea'));
+    await tapAndSettle(tester, find.text("S'abonner"));
     appNavigatorKey.currentState!.pop();
     await tester.pumpAndSettle();
     expect(find.textContaining('Ton fil est vide'), findsNothing);

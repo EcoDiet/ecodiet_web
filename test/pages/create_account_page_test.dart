@@ -15,85 +15,8 @@ import 'package:eco_diet_v0/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Ce que la page envoie à l'inscription.
-typedef _Signup = ({
-  String email,
-  String password,
-  String? lastName,
-  String? firstName,
-  String? pseudo,
-  Map<String, dynamic>? profile,
-});
-
-/// Fausse API : seules les méthodes utilisées par l'inscription sont simulées.
-class _Api implements EcoDietApi {
-  /// Réponses du serveur, modifiables par chaque test.
-  Future<bool> Function(String pseudo) pseudoFree = (_) async => true;
-  Future<List<RecipePreview>> Function() previews =
-      () async => [_preview('a'), _preview('b')];
-  Future<ApiResult<models.User>> Function() signupAnswer = () async =>
-      ApiResult.success(models.User(userId: 'u1', email: 'ana@exemple.fr'));
-
-  @override
-  bool lastSignupNeedsEmailConfirmation = false;
-
-  final checkedPseudos = <String>[];
-  final signups = <_Signup>[];
-  final savedTastes = <({
-    TasteProfile profile,
-    String? email,
-    String? userId,
-    String source
-  })>[];
-  int catalogReads = 0;
-
-  @override
-  bool get isLoggedIn => false;
-
-  @override
-  Future<bool> isPseudoAvailable(String pseudo) {
-    checkedPseudos.add(pseudo);
-    return pseudoFree(pseudo);
-  }
-
-  @override
-  Future<List<RecipePreview>> getAllRecipePreviews() {
-    catalogReads++;
-    return previews();
-  }
-
-  @override
-  Future<ApiResult<models.User>> register({
-    required String email,
-    required String password,
-    String? lastName,
-    String? firstName,
-    String? pseudo,
-    Map<String, dynamic>? profile,
-  }) {
-    signups.add((
-      email: email,
-      password: password,
-      lastName: lastName,
-      firstName: firstName,
-      pseudo: pseudo,
-      profile: profile,
-    ));
-    return signupAnswer();
-  }
-
-  @override
-  Future<TasteProfile> saveTasteProfile(TasteProfile profile,
-      {String? email, String? userId, String source = 'swipe'}) async {
-    savedTastes
-        .add((profile: profile, email: email, userId: userId, source: source));
-    return profile;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName}');
-}
+import '../helpers/fake_signup_api.dart';
+import '../helpers/screen.dart';
 
 RecipePreview _preview(String id,
         {String ingredient = 'tomate', String diet = 'vegan'}) =>
@@ -107,12 +30,16 @@ RecipePreview _preview(String id,
       ingredients: [ingredient],
     );
 
+/// Fausse API qui propose deux recettes.
+FakeSignupApi _fakeApi() =>
+    FakeSignupApi(previews: () async => [_preview('a'), _preview('b')]);
+
 /// La page avec un contrôleur relié à la fausse API, libéré avec elle comme
 /// dans l'app.
 class _Page extends StatefulWidget {
   const _Page(this.api);
 
-  final _Api api;
+  final FakeSignupApi api;
 
   @override
   State<_Page> createState() => _PageState();
@@ -137,14 +64,9 @@ class _PageState extends State<_Page> {
 const _phone = Size(600, 1200);
 const _desktop = Size(1300, 1200);
 
-void _setSize(WidgetTester tester, Size size) {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-}
-
-Future<void> _pump(WidgetTester tester, _Api api, {Size size = _phone}) async {
-  _setSize(tester, size);
+Future<void> _pump(WidgetTester tester, FakeSignupApi api,
+    {Size size = _phone}) async {
+  setScreenSize(tester, size);
   await tester.pumpWidget(MaterialApp(
     home: _Page(api),
     routes: {'/login': (_) => const Scaffold(body: Text('Page connexion'))},
@@ -241,7 +163,7 @@ const _swipeThanks = 'Merci ! Tes suggestions tiendront compte de tes goûts.';
 void main() {
   group('étape 1 : compte', () {
     testWidgets('toutes les erreurs sont affichées ensemble', (tester) async {
-      final api = _Api();
+      final api = _fakeApi();
       await _pump(tester, api);
       await tester.enterText(_field(_password), 'court');
       await _continue(tester);
@@ -261,7 +183,7 @@ void main() {
 
     testWidgets('des espaces seuls ne comptent pas, l\'e-mail est contrôlé',
         (tester) async {
-      await _pump(tester, _Api());
+      await _pump(tester, _fakeApi());
       await _fillAccount(tester);
       await tester.enterText(_field(_firstName), '   ');
       await tester.enterText(_field(_email), 'ana@exemple');
@@ -276,7 +198,7 @@ void main() {
     testWidgets(
         'e-mail : aucune « disponibilité » affichée, l\'inscription '
         'seule peut trancher', (tester) async {
-      await _pump(tester, _Api());
+      await _pump(tester, _fakeApi());
       await tester.enterText(_field(_email), 'deja.inscrit@exemple.fr');
       await tester.pump(const Duration(seconds: 1));
 
@@ -287,7 +209,7 @@ void main() {
     testWidgets('pseudo libre : vérifié après 450 ms sans frappe',
         (tester) async {
       final answer = Completer<bool>();
-      final api = _Api()..pseudoFree = (_) => answer.future;
+      final api = _fakeApi()..pseudoFree = (_) => answer.future;
       await _pump(tester, api);
 
       await tester.enterText(_field(_pseudo), 'anna');
@@ -318,7 +240,7 @@ void main() {
 
     testWidgets('pseudo pris : signalé en rouge, on ne continue pas',
         (tester) async {
-      final api = _Api()..pseudoFree = (_) async => false;
+      final api = _fakeApi()..pseudoFree = (_) async => false;
       await _pump(tester, api);
       await _fillAccount(tester);
       await tester.pump(_afterDebounce);
@@ -335,7 +257,7 @@ void main() {
     testWidgets('« Continuer » pendant la vérification : on fait patienter',
         (tester) async {
       final answer = Completer<bool>();
-      final api = _Api()..pseudoFree = (_) => answer.future;
+      final api = _fakeApi()..pseudoFree = (_) => answer.future;
       await _pump(tester, api);
       await _fillAccount(tester);
       await tester.pump(_afterDebounce);
@@ -353,7 +275,7 @@ void main() {
     testWidgets('« Continuer » avant le délai : le pseudo est vérifié aussitôt',
         (tester) async {
       final answer = Completer<bool>();
-      final api = _Api()..pseudoFree = (_) => answer.future;
+      final api = _fakeApi()..pseudoFree = (_) => answer.future;
       await _pump(tester, api);
       await _fillAccount(tester);
       await tester.tap(find.text('Continuer'));
@@ -368,7 +290,7 @@ void main() {
 
     testWidgets('pseudo changé : l\'ancienne réponse ne sert plus',
         (tester) async {
-      final api = _Api()..pseudoFree = (pseudo) async => pseudo == 'ana_m';
+      final api = _fakeApi()..pseudoFree = (pseudo) async => pseudo == 'ana_m';
       await _pump(tester, api);
       await _fillAccount(tester);
       await tester.pump(_afterDebounce);
@@ -387,7 +309,7 @@ void main() {
     testWidgets('réponse lente d\'un ancien pseudo : ne ramène pas en arrière',
         (tester) async {
       final slow = Completer<bool>();
-      final api = _Api()
+      final api = _fakeApi()
         ..pseudoFree =
             (pseudo) => pseudo == 'ana_m' ? slow.future : Future.value(true);
       await _pump(tester, api);
@@ -408,7 +330,7 @@ void main() {
 
     testWidgets('pseudo au mauvais format : dit sous le champ et au contrôle',
         (tester) async {
-      final api = _Api();
+      final api = _fakeApi();
       await _pump(tester, api);
       await _fillAccount(tester);
       await tester.enterText(_field(_pseudo), 'an');
@@ -431,7 +353,7 @@ void main() {
 
     testWidgets('mots de passe : cachés, affichables séparément, et robustesse',
         (tester) async {
-      await _pump(tester, _Api());
+      await _pump(tester, _fakeApi());
       bool hidden(String hint) =>
           tester.widget<TextField>(_field(hint)).obscureText;
       expect((hidden(_password), hidden(_confirm)), (true, true));
@@ -463,7 +385,7 @@ void main() {
         find.byIcon(Icons.arrow_back_ios),
       ]) {
         await tester.pumpWidget(const SizedBox());
-        await _pump(tester, _Api());
+        await _pump(tester, _fakeApi());
         await tester.tap(target);
         await tester.pumpAndSettle();
         expect(find.text('Page connexion'), findsOneWidget);
@@ -474,7 +396,7 @@ void main() {
 
   group('étapes 2 à 5', () {
     testWidgets('téléphone : de l\'étape 1 à l\'étape 6', (tester) async {
-      await _pump(tester, _Api());
+      await _pump(tester, _fakeApi());
       expect(find.byType(OnboardingBrandingPanel), findsNothing);
       await _goTo(tester, 2);
       _expectStep(2);
@@ -514,7 +436,7 @@ void main() {
 
     testWidgets('ordinateur : panneau vert et titre de chaque étape',
         (tester) async {
-      await _pump(tester, _Api(), size: _desktop);
+      await _pump(tester, _fakeApi(), size: _desktop);
       // La police des tests, plus large que la vraie, fait déborder la ligne
       // « Déjà un compte ? » d'un quart de pixel.
       tester.takeException();
@@ -533,7 +455,7 @@ void main() {
 
     testWidgets('téléphone tourné ou fenêtre agrandie : l\'étape reste',
         (tester) async {
-      await _pump(tester, _Api());
+      await _pump(tester, _fakeApi());
       await _goTo(tester, 4);
       expect(find.byType(DietStep), findsOneWidget);
       for (final size in [_desktop, _phone]) {
@@ -551,7 +473,7 @@ void main() {
       testWidgets(
           'largeur changée pendant le passage à l\'étape suivante '
           '(${from.width.round()} → ${to.width.round()})', (tester) async {
-        await _pump(tester, _Api(), size: from);
+        await _pump(tester, _fakeApi(), size: from);
         await _goTo(tester, 4);
         tester.takeException();
         await tester.tap(find.text('Végan'));
@@ -559,7 +481,7 @@ void main() {
         await tester.tap(find.text('Continuer'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 150));
-        _setSize(tester, to);
+        setScreenSize(tester, to);
         await tester.pumpAndSettle();
         tester.takeException();
         _expectStep(5);
@@ -570,7 +492,7 @@ void main() {
 
     testWidgets('changer de largeur garde les votes déjà donnés',
         (tester) async {
-      await _pump(tester, _Api());
+      await _pump(tester, _fakeApi());
       await _goTo(tester, 5);
       await _openTaste(tester);
       await tester.tap(find.byTooltip('Ça me tente'));
@@ -582,7 +504,7 @@ void main() {
 
     testWidgets('retour en arrière : tout ce qui est saisi reste',
         (tester) async {
-      final api = _Api();
+      final api = _fakeApi();
       await _pump(tester, api);
       await _goTo(tester, 2);
       await tester.tap(find.text('Femme'));
@@ -616,7 +538,7 @@ void main() {
 
     testWidgets('taille : chiffres seulement ; poids : tout est accepté',
         (tester) async {
-      await _pump(tester, _Api());
+      await _pump(tester, _fakeApi());
       await _goTo(tester, 2);
       await tester.enterText(_field('Ex : 170'), '1a6,5');
       await tester.enterText(_field('Ex : 68'), '60,5');
@@ -628,7 +550,7 @@ void main() {
   group('étape 6 : goûts', () {
     testWidgets('chargement puis cartes', (tester) async {
       final answer = Completer<List<RecipePreview>>();
-      final api = _Api()..previews = () => answer.future;
+      final api = _fakeApi()..previews = () => answer.future;
       await _pump(tester, api);
       await _goTo(tester, 5);
       expect(api.catalogReads, 0);
@@ -644,7 +566,7 @@ void main() {
 
     testWidgets('le régime et les allergies choisis filtrent les cartes',
         (tester) async {
-      final api = _Api()
+      final api = _fakeApi()
         ..previews = () async => [
               _preview('a'),
               _preview('b', ingredient: 'saumon', diet: 'pescetarien'),
@@ -665,7 +587,7 @@ void main() {
 
     testWidgets('mêmes choix : le swipe fait est gardé ; sinon, rechargé',
         (tester) async {
-      final api = _Api();
+      final api = _fakeApi();
       await _pump(tester, api);
       await _goTo(tester, 5);
       await _openTaste(tester);
@@ -692,7 +614,7 @@ void main() {
     });
 
     testWidgets('changement de régime : le swipe est rechargé', (tester) async {
-      final api = _Api();
+      final api = _fakeApi();
       await _pump(tester, api);
       await _goTo(tester, 5);
       await _openTaste(tester);
@@ -708,7 +630,7 @@ void main() {
     });
 
     testWidgets('« Recommencer » repropose les mêmes cartes', (tester) async {
-      final api = _Api();
+      final api = _fakeApi();
       await _pump(tester, api);
       await _goTo(tester, 5);
       await _openTaste(tester);
@@ -722,7 +644,7 @@ void main() {
 
     testWidgets('recettes impossibles à charger : « Réessayer »',
         (tester) async {
-      final api = _Api()..previews = () async => throw Exception('panne');
+      final api = _fakeApi()..previews = () async => throw Exception('panne');
       await _pump(tester, api);
       await _goTo(tester, 5);
       await _openTaste(tester);
@@ -743,7 +665,7 @@ void main() {
 
     testWidgets('aucune recette compatible : dit, et on peut terminer',
         (tester) async {
-      final api = _Api()..previews = () async => [];
+      final api = _fakeApi()..previews = () async => [];
       await _pump(tester, api);
       await _goTo(tester, 5);
       await _openTaste(tester);
@@ -758,7 +680,7 @@ void main() {
 
     testWidgets('la réponse d\'anciens choix est ignorée', (tester) async {
       final answers = <Completer<List<RecipePreview>>>[];
-      final api = _Api()
+      final api = _fakeApi()
         ..previews = () {
           answers.add(Completer());
           return answers.last.future;
@@ -783,7 +705,7 @@ void main() {
   group('envoi', () {
     testWidgets('tout rempli : données exactes, puis goûts enregistrés',
         (tester) async {
-      final api = _Api();
+      final api = _fakeApi();
       await _pump(tester, api);
       await _goTo(tester, 2);
       await tester.tap(find.text('Femme'));
@@ -848,7 +770,7 @@ void main() {
 
     testWidgets('champs facultatifs vides ou illisibles : absents de l\'envoi',
         (tester) async {
-      final api = _Api();
+      final api = _fakeApi();
       await _pump(tester, api);
       await _goTo(tester, 2);
       await tester.enterText(_field('Ex : 68'), '60 kg');
@@ -872,7 +794,7 @@ void main() {
 
     testWidgets('e-mail à confirmer : dit sur la page de connexion',
         (tester) async {
-      final api = _Api()..lastSignupNeedsEmailConfirmation = true;
+      final api = _fakeApi()..lastSignupNeedsEmailConfirmation = true;
       await _pump(tester, api);
       await _goTo(tester, 5);
       await _openTaste(tester);
@@ -890,7 +812,7 @@ void main() {
 
     testWidgets('refus : message du serveur, goûts gardés, on peut réessayer',
         (tester) async {
-      final api = _Api()
+      final api = _fakeApi()
         ..signupAnswer = () async => ApiResult.error('Un compte existe déjà.');
       await _pump(tester, api);
       await _goTo(tester, 5);
@@ -915,7 +837,7 @@ void main() {
       for (final label in [_skip, _finish]) {
         await tester.pumpWidget(const SizedBox());
         final answer = Completer<ApiResult<models.User>>();
-        final api = _Api()..signupAnswer = () => answer.future;
+        final api = _fakeApi()..signupAnswer = () => answer.future;
         await _pump(tester, api);
         await _goTo(tester, 5);
         await _openTaste(tester);
@@ -934,7 +856,7 @@ void main() {
     testWidgets('pendant l\'envoi, les boutons de fin sont inactifs',
         (tester) async {
       final answer = Completer<ApiResult<models.User>>();
-      final api = _Api()..signupAnswer = () => answer.future;
+      final api = _fakeApi()..signupAnswer = () => answer.future;
       await _pump(tester, api);
       await _goTo(tester, 5);
       await _openTaste(tester);
@@ -960,7 +882,7 @@ void main() {
 
     testWidgets('avant la fin du délai : le pseudo n\'est pas vérifié',
         (tester) async {
-      final api = _Api();
+      final api = _fakeApi();
       await _pump(tester, api);
       await _fillAccount(tester);
       await close(tester);
@@ -970,7 +892,7 @@ void main() {
     // Comme dans l'app, sans contrôleur fourni : la page crée le sien et le
     // libère. Un minuteur oublié ferait échouer le test.
     testWidgets('la page libère le contrôleur qu\'elle a créé', (tester) async {
-      _setSize(tester, _phone);
+      setScreenSize(tester, _phone);
       await tester.pumpWidget(const MaterialApp(home: CreateAccountPage()));
       await tester.enterText(_field(_pseudo), 'ana_m');
       final field = tester.widget<TextField>(_field(_pseudo)).controller!;
@@ -982,7 +904,7 @@ void main() {
         (tester) async {
       for (final delay in [_afterDebounce, Duration.zero]) {
         final answer = Completer<bool>();
-        final api = _Api()..pseudoFree = (_) => answer.future;
+        final api = _fakeApi()..pseudoFree = (_) => answer.future;
         await _pump(tester, api);
         await _fillAccount(tester);
         await tester.pump(delay);
@@ -999,7 +921,7 @@ void main() {
         (tester) async {
       for (final fails in [false, true]) {
         final answer = Completer<List<RecipePreview>>();
-        await _pump(tester, _Api()..previews = () => answer.future);
+        await _pump(tester, _fakeApi()..previews = () => answer.future);
         await _goTo(tester, 5);
         await _openTaste(tester);
         await close(tester);
@@ -1015,7 +937,7 @@ void main() {
     testWidgets('pendant l\'envoi : les goûts sont quand même enregistrés',
         (tester) async {
       final answer = Completer<ApiResult<models.User>>();
-      final api = _Api()..signupAnswer = () => answer.future;
+      final api = _fakeApi()..signupAnswer = () => answer.future;
       await _pump(tester, api);
       await _goTo(tester, 5);
       await _openTaste(tester);

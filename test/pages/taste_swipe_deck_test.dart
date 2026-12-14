@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/screen.dart';
+
 RecipeDisplayModel _r(String id) => RecipeDisplayModel(
       id: id,
       title: 'Recette $id',
@@ -19,9 +21,7 @@ Future<List<SwipeVote>?> _pump(
   List<RecipeDisplayModel> deck,
   void Function(List<SwipeVote>) onFinished,
 ) async {
-  tester.view.physicalSize = const Size(420, 860);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  setScreenSize(tester, const Size(420, 860));
   await tester.pumpWidget(MaterialApp(
     home: Scaffold(
       body: TasteSwipeDeck(deck: deck, onFinished: onFinished),
@@ -88,9 +88,7 @@ void main() {
 
   testWidgets('fiche détaillée : ouverture, contenu, fermeture et vote',
       (tester) async {
-    tester.view.physicalSize = const Size(420, 860);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setScreenSize(tester, const Size(420, 860));
     final recipe = RecipeDisplayModel(
       id: 'dhal',
       title: 'Dhal de lentilles',
@@ -166,9 +164,7 @@ void main() {
   });
 
   testWidgets('fiche détaillée sans étapes : message clair', (tester) async {
-    tester.view.physicalSize = const Size(420, 860);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setScreenSize(tester, const Size(420, 860));
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: TasteSwipeDeck(
@@ -186,9 +182,7 @@ void main() {
   });
 
   testWidgets('petit écran (360 × 640) : pas de débordement', (tester) async {
-    tester.view.physicalSize = const Size(360, 640);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setScreenSize(tester, const Size(360, 640));
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: Padding(

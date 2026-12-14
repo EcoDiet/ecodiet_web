@@ -15,6 +15,8 @@ import 'package:eco_diet_v0/services/supabase_account.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/screen.dart';
+
 /// Fausse API : seules les méthodes utilisées par l'accueil sont simulées.
 class _FakeApi implements EcoDietApi {
   _FakeApi(this.previews, {this.failLoad = false});
@@ -422,9 +424,7 @@ void main() {
 
   testWidgets('HomePage branchée sur le contrôleur : recherche avec délai',
       (tester) async {
-    tester.view.physicalSize = const Size(1400, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setScreenSize(tester, const Size(1400, 900));
 
     final c = HomeController(
       api: _FakeApi([_preview(1, title: 'Curry'), _preview(2, title: 'Soupe')]),
@@ -447,9 +447,7 @@ void main() {
   testWidgets(
       'allergies illisibles : l\'accueil dit pourquoi rien n\'est '
       'recommandé, sauf pendant une recherche', (tester) async {
-    tester.view.physicalSize = const Size(1400, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setScreenSize(tester, const Size(1400, 900));
     const message = 'Recommandations indisponibles : tes allergies n\'ont pas '
         'pu être chargées.';
 
@@ -476,9 +474,7 @@ void main() {
   });
 
   testWidgets('Voir tout : mêmes cartes épurées, sans cœur', (tester) async {
-    tester.view.physicalSize = const Size(1400, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setScreenSize(tester, const Size(1400, 900));
 
     final api = _FakeApi([_preview(1, title: 'Curry')]);
     final c = HomeController(api: api);
@@ -523,9 +519,7 @@ void main() {
 
   testWidgets('trier depuis le menu affiche la pastille, qui annule le tri',
       (tester) async {
-    tester.view.physicalSize = const Size(1400, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setScreenSize(tester, const Size(1400, 900));
 
     final c = HomeController(
       api: _FakeApi(

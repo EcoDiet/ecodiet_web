@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../helpers/fake_recipe_api.dart';
+import '../helpers/screen.dart';
 
 // La fiche recette entière : parties, ordre, textes et actions. Les avis et
 // l'objectif sont dans `recipe_infos_account_test.dart`.
@@ -26,10 +27,8 @@ Widget _page(EcoDietApi api, {String? type = 'dessert'}) => RecipeInfosPage(
 /// Ouvre la fiche par-dessus une autre page, comme dans l'app.
 Future<void> _open(WidgetTester tester, EcoDietApi api, Size size,
     {double textScale = 1, String? type = 'dessert'}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
+  setScreenSize(tester, size);
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
-  addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   FavoritesService().clear();
   addTearDown(FavoritesService().clear);
@@ -46,13 +45,6 @@ Future<void> _open(WidgetTester tester, EcoDietApi api, Size size,
   tester
       .state<NavigatorState>(find.byType(Navigator))
       .pushNamed<void>('/recipe');
-  await tester.pumpAndSettle();
-}
-
-Future<void> _tap(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
-  await tester.tap(finder);
   await tester.pumpAndSettle();
 }
 
@@ -205,9 +197,9 @@ void main() {
       testWidgets('favori : ajouté, puis retiré', (tester) async {
         final api = FakeRecipeApi(recipe: fakeRecipe());
         await _open(tester, api, size);
-        await _tap(tester, find.text('Ajouter aux favoris'));
+        await tapAndSettle(tester, find.text('Ajouter aux favoris'));
         expect(find.text('Retirer des favoris'), findsOneWidget);
-        await _tap(tester, find.text('Retirer des favoris'));
+        await tapAndSettle(tester, find.text('Retirer des favoris'));
         expect(find.text('Ajouter aux favoris'), findsOneWidget);
         expect(api.calls, ['fav r1', 'unfav r1']);
         expect(find.text(notSavedMessage), findsNothing);
@@ -227,7 +219,7 @@ void main() {
           (tester) async {
         await _open(
             tester, FakeRecipeApi(recipe: fakeRecipe())..saves = false, size);
-        await _tap(tester, find.text('Ajouter aux favoris'));
+        await tapAndSettle(tester, find.text('Ajouter aux favoris'));
         expect(find.text(notSavedMessage), findsOneWidget);
         expect(find.text('Ajouter aux favoris'), findsOneWidget);
       });
@@ -238,7 +230,7 @@ void main() {
           ..saves = false
           ..hold = Completer();
         await _open(tester, api, size);
-        await _tap(tester, find.text('Ajouter aux favoris'));
+        await tapAndSettle(tester, find.text('Ajouter aux favoris'));
         tester.state<NavigatorState>(find.byType(Navigator)).pop();
         await tester.pumpAndSettle();
         api.hold!.complete();
@@ -250,7 +242,7 @@ void main() {
       testWidgets('favori sans compte : invite à se connecter', (tester) async {
         final api = FakeRecipeApi(recipe: fakeRecipe(), isLoggedIn: false);
         await _open(tester, api, size);
-        await _tap(tester, find.text('Ajouter aux favoris'));
+        await tapAndSettle(tester, find.text('Ajouter aux favoris'));
         expect(find.text('Connecte-toi pour enregistrer tes favoris.'),
             findsOneWidget);
         expect(api.calls, isEmpty);
@@ -263,10 +255,10 @@ void main() {
           ..addFolder(1, 'Apéros')
           ..addFolder(2, 'Rapides');
         await _open(tester, api, size);
-        await _tap(tester, find.text('Ajouter à un dossier'));
+        await tapAndSettle(tester, find.text('Ajouter à un dossier'));
         expect(find.text('Apéros'), findsOneWidget);
         expect(find.text('Nouveau dossier'), findsOneWidget);
-        await _tap(tester, find.text('Rapides'));
+        await tapAndSettle(tester, find.text('Rapides'));
         expect(api.calls, ['add r1 to 2']);
         expect(find.text('Ajouté à "Rapides"'), findsOneWidget);
         expect(find.text('Apéros'), findsNothing, reason: 'liste refermée');
@@ -277,40 +269,40 @@ void main() {
           ..addFolder(1, 'Apéros')
           ..saves = false;
         await _open(tester, api, size);
-        await _tap(tester, find.text('Ajouter à un dossier'));
-        await _tap(tester, find.text('Apéros'));
+        await tapAndSettle(tester, find.text('Ajouter à un dossier'));
+        await tapAndSettle(tester, find.text('Apéros'));
         expect(find.text('Erreur lors de l\'ajout'), findsOneWidget);
       });
 
       testWidgets('créer un dossier : la recette y entre', (tester) async {
         final api = FakeRecipeApi(recipe: fakeRecipe());
         await _open(tester, api, size);
-        await _tap(tester, find.text('Ajouter à un dossier'));
+        await tapAndSettle(tester, find.text('Ajouter à un dossier'));
         expect(find.text('Aucun dossier créé'), findsOneWidget);
-        await _tap(tester, find.text('Nouveau dossier'));
+        await tapAndSettle(tester, find.text('Nouveau dossier'));
         expect(find.text('Nom du dossier'), findsWidgets);
         expect(find.text('Couleur du dossier'), findsOneWidget);
 
         // Sans nom : rien ne part, la fenêtre reste ouverte.
         await tester.enterText(find.byType(TextField).last, '  ');
-        await _tap(tester, find.text('Créer'));
+        await tapAndSettle(tester, find.text('Créer'));
         expect(api.calls, isEmpty);
 
         await tester.enterText(find.byType(TextField).last, ' Apéros ');
-        await _tap(tester, find.text('Créer'));
+        await tapAndSettle(tester, find.text('Créer'));
         expect(api.calls, ['create Apéros ff2196f3', 'add r1 to 1']);
         expect(find.text('Couleur du dossier'), findsNothing);
 
-        await _tap(tester, find.text('Ajouter à un dossier'));
+        await tapAndSettle(tester, find.text('Ajouter à un dossier'));
         expect(find.text('Apéros'), findsOneWidget);
       });
 
       testWidgets('créer un dossier : annuler', (tester) async {
         final api = FakeRecipeApi(recipe: fakeRecipe());
         await _open(tester, api, size);
-        await _tap(tester, find.text('Ajouter à un dossier'));
-        await _tap(tester, find.text('Nouveau dossier'));
-        await _tap(tester, find.text('Annuler'));
+        await tapAndSettle(tester, find.text('Ajouter à un dossier'));
+        await tapAndSettle(tester, find.text('Nouveau dossier'));
+        await tapAndSettle(tester, find.text('Annuler'));
         expect(api.calls, isEmpty);
         expect(find.text('Couleur du dossier'), findsNothing);
       });
@@ -325,12 +317,12 @@ void main() {
           expect(find.text(text), findsNothing, reason: text);
         }
 
-        await _tap(tester, find.text('Réessayer'));
+        await tapAndSettle(tester, find.text('Réessayer'));
         expect(api.reads, 2);
         expect(find.text('Recette indisponible'), findsOneWidget);
 
         api.recipe = fakeRecipe();
-        await _tap(tester, find.text('Réessayer'));
+        await tapAndSettle(tester, find.text('Réessayer'));
         expect(find.text('Recette indisponible'), findsNothing);
         expect(find.text('Nouilles sautées'), findsWidgets);
         expect(_shownAllergens(tester), ['Gluten', 'Fruits à coque']);
@@ -338,7 +330,7 @@ void main() {
 
       testWidgets('recette non chargée : on peut revenir', (tester) async {
         await _open(tester, FakeRecipeApi(), size);
-        await _tap(tester, find.text('Retour'));
+        await tapAndSettle(tester, find.text('Retour'));
         expect(find.text('page d avant'), findsOneWidget);
       });
 
@@ -353,17 +345,17 @@ void main() {
           (tester) async {
         final api = FakeRecipeApi(recipe: fakeRecipe())..saves = false;
         await _open(tester, api, size);
-        await _tap(tester, find.text('Ajouter à un dossier'));
-        await _tap(tester, find.text('Nouveau dossier'));
+        await tapAndSettle(tester, find.text('Ajouter à un dossier'));
+        await tapAndSettle(tester, find.text('Nouveau dossier'));
         await tester.enterText(find.byType(TextField).last, 'Apéros');
-        await _tap(tester, find.text('Créer'));
+        await tapAndSettle(tester, find.text('Créer'));
         expect(find.text(notSavedMessage), findsOneWidget);
         expect(find.text('Couleur du dossier'), findsOneWidget);
         expect(find.text('Apéros'), findsOneWidget);
         expect(api.calls, ['create Apéros ff2196f3']);
 
         api.saves = true;
-        await _tap(tester, find.text('Créer'));
+        await tapAndSettle(tester, find.text('Créer'));
         expect(find.text('Couleur du dossier'), findsNothing);
         expect(api.calls.last, 'add r1 to 1');
       });
@@ -372,10 +364,10 @@ void main() {
           (tester) async {
         await _open(tester,
             FakeRecipeApi(recipe: fakeRecipe(), isLoggedIn: false), size);
-        await _tap(tester, find.text('Ajouter à un dossier'));
-        await _tap(tester, find.text('Nouveau dossier'));
+        await tapAndSettle(tester, find.text('Ajouter à un dossier'));
+        await tapAndSettle(tester, find.text('Nouveau dossier'));
         await tester.enterText(find.byType(TextField).last, 'Apéros');
-        await _tap(tester, find.text('Créer'));
+        await tapAndSettle(tester, find.text('Créer'));
         expect(
             find.text('Connecte-toi pour créer un dossier.'), findsOneWidget);
         expect(find.text('Apéros'), findsOneWidget);
@@ -385,10 +377,10 @@ void main() {
           (tester) async {
         final api = FakeRecipeApi(recipe: fakeRecipe())..addsToFolder = false;
         await _open(tester, api, size);
-        await _tap(tester, find.text('Ajouter à un dossier'));
-        await _tap(tester, find.text('Nouveau dossier'));
+        await tapAndSettle(tester, find.text('Ajouter à un dossier'));
+        await tapAndSettle(tester, find.text('Nouveau dossier'));
         await tester.enterText(find.byType(TextField).last, 'Apéros');
-        await _tap(tester, find.text('Créer'));
+        await tapAndSettle(tester, find.text('Créer'));
         expect(find.text('Couleur du dossier'), findsNothing);
         expect(find.text('Erreur lors de l\'ajout'), findsOneWidget);
       });
@@ -400,9 +392,9 @@ void main() {
           api.addFolder(i, 'Dossier $i');
         }
         await _open(tester, api, size);
-        await _tap(tester, find.text('Ajouter à un dossier'));
+        await tapAndSettle(tester, find.text('Ajouter à un dossier'));
         expect(tester.takeException(), isNull);
-        await _tap(tester, find.text('Dossier 30'));
+        await tapAndSettle(tester, find.text('Dossier 30'));
         expect(api.calls, ['add r1 to 30']);
       });
 
@@ -433,7 +425,7 @@ void main() {
             FakeRecipeApi(
                 recipe: fakeRecipe(authorId: 'lea', authorPseudo: 'lea')),
             size);
-        await _tap(tester, _pill('par @lea'));
+        await tapAndSettle(tester, _pill('par @lea'));
         expect(find.text('page /user {id: lea}'), findsOneWidget);
       });
     });

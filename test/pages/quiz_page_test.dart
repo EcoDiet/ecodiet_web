@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../helpers/fake_account.dart';
+import '../helpers/screen.dart';
 
 // Le quiz joué du début à la fin, sur un faux Supabase : ce que la personne
 // voit, ce qu'elle touche et le score envoyé.
@@ -44,9 +45,7 @@ FakeAccount _fiveQuestions() => FakeAccount()
 /// Ouvre le quiz depuis une page « accueil ».
 Future<void> _open(WidgetTester tester, FakeAccount account,
     {Size size = const Size(400, 900), bool signedIn = true}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  setScreenSize(tester, size);
   signedIn ? await account.signIn(tester) : account.connect(tester);
   await tester.pumpWidget(MaterialApp(
     // La police de l'app : celle des tests, très large, fausse les mesures.
@@ -68,12 +67,8 @@ Future<void> _open(WidgetTester tester, FakeAccount account,
   await tester.pumpAndSettle();
 }
 
-Future<void> _tap(WidgetTester tester, String text) async {
-  await tester.ensureVisible(find.text(text));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(text));
-  await tester.pumpAndSettle();
-}
+Future<void> _tap(WidgetTester tester, String text) =>
+    tapAndSettle(tester, find.text(text));
 
 /// Répond à chaque question, puis ouvre les résultats.
 Future<void> _play(WidgetTester tester, List<String> answers) async {

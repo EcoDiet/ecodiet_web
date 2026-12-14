@@ -18,14 +18,14 @@ import 'package:eco_diet_v0/widgets/section_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/screen.dart';
+
 // Pièces communes du style « Doux » : ce que toutes les pages attendent
 // d'elles (action, zone à toucher, lecteurs d'écran, textes longs).
 
 Future<void> _pump(WidgetTester tester, Widget child,
     {double width = 400, double textScale = 1}) async {
-  tester.view.physicalSize = Size(width, 800);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  setScreenSize(tester, Size(width, 800));
   await tester.pumpWidget(MaterialApp(
     // Ordinateur : là où Material rétrécit ses boutons.
     theme: ThemeData(visualDensity: VisualDensity.compact),
@@ -107,9 +107,7 @@ void main() {
 
     testWidgets('occupé : plus rien à toucher', (tester) async {
       var taps = 0;
-      tester.view.physicalSize = const Size(400, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setScreenSize(tester, const Size(400, 800));
       await tester.pumpWidget(MaterialApp(
         home: AppIconButton(
             icon: Icons.delete_outline,

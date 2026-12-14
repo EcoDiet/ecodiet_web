@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../helpers/fake_account.dart';
+import '../helpers/screen.dart';
 
 // La page d'un membre, sur un faux Supabase : son profil, s'abonner et se
 // désabonner, ses listes, et son propre profil.
@@ -43,9 +44,7 @@ Future<void> _open(WidgetTester tester, FakeAccount account,
     {String? userId = 'lea',
     Size size = _computer,
     bool signedIn = true}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  setScreenSize(tester, size);
   signedIn ? await account.signIn(tester) : account.connect(tester);
   await tester.pumpWidget(MaterialApp(
     // La police de l'app : celle des tests, très large, fausse les mesures.
@@ -59,22 +58,13 @@ Future<void> _open(WidgetTester tester, FakeAccount account,
   await tester.pumpAndSettle();
 }
 
-Future<void> _tap(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
-}
-
 /// Compteur de l'en-tête sur ordinateur : « 1 abonné ».
 Finder _count(String text) => find.text(text, findRichText: true);
 
 void main() {
   testWidgets('recettes d un membre : photos à la même hauteur, notées ou non',
       (tester) async {
-    tester.view.physicalSize = const Size(1280, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setScreenSize(tester, const Size(1280, 1000));
     final account = FakeAccount()
       ..publicProfile = {'user_id': fakeAccountId, 'pseudo': 'camille'}
       ..recipes = [
@@ -146,7 +136,7 @@ void main() {
 
   testWidgets('une carte ouvre la recette', (tester) async {
     await _open(tester, _account());
-    await _tap(tester, find.text('Dahl de lentilles'));
+    await tapAndSettle(tester, find.text('Dahl de lentilles'));
     expect(find.textContaining('page /recipe'), findsOneWidget);
     expect(find.textContaining('id: r2'), findsOneWidget);
   });
@@ -163,13 +153,13 @@ void main() {
       await _open(tester, account);
       expect(_count('1 abonné'), findsOneWidget);
 
-      await _tap(tester, find.text("S'abonner"));
+      await tapAndSettle(tester, find.text("S'abonner"));
       expect(account.writes, ['POST abonnements {"suivi_id":"lea"}']);
       expect(find.text('Abonné'), findsOneWidget);
       expect(find.text("S'abonner"), findsNothing);
       expect(_count('2 abonnés'), findsOneWidget);
 
-      await _tap(tester, find.text('Abonné'));
+      await tapAndSettle(tester, find.text('Abonné'));
       expect(account.writes, hasLength(2));
       expect(account.writes.last, startsWith('DELETE abonnements'));
       // Seul son propre abonnement est retiré.
@@ -183,7 +173,7 @@ void main() {
 
     testWidgets('abonnement refusé : le dit, rien ne change', (tester) async {
       await _open(tester, _account()..acceptsFollows = false);
-      await _tap(tester, find.text("S'abonner"));
+      await tapAndSettle(tester, find.text("S'abonner"));
       expect(
           find.text('Abonnement impossible pour le moment.'), findsOneWidget);
       expect(find.text("S'abonner"), findsOneWidget);
@@ -195,7 +185,7 @@ void main() {
       final account = _account()..acceptsFollows = false;
       account.follows.add((follower: _me, followed: 'lea'));
       await _open(tester, account);
-      await _tap(tester, find.text('Abonné'));
+      await tapAndSettle(tester, find.text('Abonné'));
       expect(find.text('Désabonnement impossible : vérifie ta connexion.'),
           findsOneWidget);
       expect(find.text('Abonné'), findsOneWidget);
@@ -205,9 +195,9 @@ void main() {
     testWidgets('après un refus, on peut réessayer', (tester) async {
       final account = _account()..acceptsFollows = false;
       await _open(tester, account);
-      await _tap(tester, find.text("S'abonner"));
+      await tapAndSettle(tester, find.text("S'abonner"));
       account.acceptsFollows = true;
-      await _tap(tester, find.text("S'abonner"));
+      await tapAndSettle(tester, find.text("S'abonner"));
       expect(find.text('Abonné'), findsOneWidget);
     });
 
@@ -215,13 +205,13 @@ void main() {
         (tester) async {
       final account = _account()..publicProfile = null;
       await _open(tester, account);
-      await _tap(tester, find.text("S'abonner"));
+      await tapAndSettle(tester, find.text("S'abonner"));
       expect(find.text('Créer mon profil public'), findsOneWidget);
       expect(
           find.text("Pour t'abonner, choisis d'abord ton pseudo : "
               "c'est lui que verra @lea."),
           findsOneWidget);
-      await _tap(tester, find.text('Annuler'));
+      await tapAndSettle(tester, find.text('Annuler'));
       expect(find.text("S'abonner"), findsOneWidget);
       expect(account.writes, isEmpty);
     });
@@ -230,9 +220,9 @@ void main() {
         (tester) async {
       final account = _account()..publicProfile = null;
       await _open(tester, account);
-      await _tap(tester, find.text("S'abonner"));
+      await tapAndSettle(tester, find.text("S'abonner"));
       await tester.enterText(find.byType(TextField).first, 'camille');
-      await _tap(tester, find.text('Enregistrer'));
+      await tapAndSettle(tester, find.text('Enregistrer'));
       expect(find.text('Créer mon profil public'), findsNothing);
       expect(
           account.writes.where((w) => !w.startsWith('POST pseudo_disponible')),
@@ -247,10 +237,10 @@ void main() {
   group('listes', () {
     testWidgets('abonnés : la liste ouvre le profil choisi', (tester) async {
       await _open(tester, _account());
-      await _tap(tester, _count('1 abonné'));
+      await tapAndSettle(tester, _count('1 abonné'));
       expect(find.text('Abonnés'), findsOneWidget);
       expect(find.text('@zoe'), findsNothing);
-      await _tap(tester, find.text('@tom'));
+      await tapAndSettle(tester, find.text('@tom'));
       expect(find.textContaining('page /user'), findsOneWidget);
       expect(find.textContaining('id: tom'), findsOneWidget);
       // La liste est fermée : « Retour » ramène au profil de Léa.
@@ -262,7 +252,7 @@ void main() {
 
     testWidgets('abonnements : les membres suivis', (tester) async {
       await _open(tester, _account());
-      await _tap(tester, _count('1 abonnement'));
+      await tapAndSettle(tester, _count('1 abonnement'));
       expect(find.text('Abonnements'), findsOneWidget);
       expect(find.text('@zoe'), findsOneWidget);
       expect(find.text('@tom'), findsNothing);
@@ -271,17 +261,17 @@ void main() {
     testWidgets('sur téléphone, les compteurs ouvrent aussi leur liste',
         (tester) async {
       await _open(tester, _account(), size: _phone);
-      await _tap(tester, find.text('abonné'));
+      await tapAndSettle(tester, find.text('abonné'));
       expect(find.text('@tom'), findsOneWidget);
     });
 
     testWidgets('listes vides : le disent', (tester) async {
       await _open(tester, _account()..follows.clear());
-      await _tap(tester, _count('0 abonné'));
+      await tapAndSettle(tester, _count('0 abonné'));
       expect(find.text('Personne ne suit encore @lea.'), findsOneWidget);
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
-      await _tap(tester, _count('0 abonnement'));
+      await tapAndSettle(tester, _count('0 abonnement'));
       expect(find.text('@lea ne suit encore personne.'), findsOneWidget);
     });
 
@@ -289,7 +279,7 @@ void main() {
       final account = _account();
       await _open(tester, account);
       account.followsReadable = false;
-      await _tap(tester, _count('1 abonné'));
+      await tapAndSettle(tester, _count('1 abonné'));
       expect(find.text('Liste indisponible : vérifie ta connexion.'),
           findsOneWidget);
     });
@@ -310,7 +300,7 @@ void main() {
       expect(
           find.text("Tu n'as encore publié aucune recette."), findsOneWidget);
 
-      await _tap(tester, find.text('Modifier le profil'));
+      await tapAndSettle(tester, find.text('Modifier le profil'));
       expect(find.text('Modifier mon profil public'), findsOneWidget);
       expect(find.widgetWithText(TextField, 'camille'), findsOneWidget);
       expect(find.widgetWithText(TextField, 'Bonjour.'), findsOneWidget);

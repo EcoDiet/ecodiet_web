@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_account.dart';
+import '../helpers/screen.dart';
 
 // La page profil entière, avec un compte connecté : parties, ordre, textes et
 // actions. `profile_controller_test.dart` couvre la logique et les dossiers.
@@ -47,9 +48,7 @@ FakeAccount _fullAccount() => FakeAccount()
 
 /// Ouvre la page ; les autres pages sont remplacées par leur adresse.
 Future<void> _open(WidgetTester tester, FakeAccount account, Size size) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  setScreenSize(tester, size);
   await account.signIn(tester);
   await tester.pumpWidget(MaterialApp(
     home: const ProfilePage(),
@@ -58,14 +57,6 @@ Future<void> _open(WidgetTester tester, FakeAccount account, Size size) async {
           body: Text('page ${settings.name} ${settings.arguments ?? ''}')),
     ),
   ));
-  await tester.pumpAndSettle();
-}
-
-/// Touche [finder], après avoir fait défiler la page jusqu'à lui.
-Future<void> _tap(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
-  await tester.tap(finder);
   await tester.pumpAndSettle();
 }
 
@@ -137,11 +128,11 @@ void main() {
             find.text('2 recettes · 1 abonné · 0 abonnement'), findsOneWidget);
         expect(find.text('Cuisine du marché.'), findsOneWidget);
 
-        await _tap(tester, find.text('Modifier mon profil'));
+        await tapAndSettle(tester, find.text('Modifier mon profil'));
         expect(find.text('Modifier mon profil public'), findsOneWidget);
-        await _tap(tester, find.text('Annuler'));
+        await tapAndSettle(tester, find.text('Annuler'));
 
-        await _tap(tester, find.text('Voir mon profil public'));
+        await tapAndSettle(tester, find.text('Voir mon profil public'));
         expect(find.text('page /user {id: $fakeAccountId}'), findsOneWidget);
       });
 
@@ -149,11 +140,11 @@ void main() {
           (tester) async {
         await _open(tester, _fullAccount()..publicProfile = null, size);
         expect(find.text('Ton profil public'), findsOneWidget);
-        await _tap(tester, find.text('Choisir mon pseudo'));
+        await tapAndSettle(tester, find.text('Choisir mon pseudo'));
         expect(find.text('Créer mon profil public'), findsOneWidget);
-        await _tap(tester, find.text('Annuler'));
+        await tapAndSettle(tester, find.text('Annuler'));
 
-        await _tap(tester, find.text('Publier'));
+        await tapAndSettle(tester, find.text('Publier'));
         expect(
             find.text('Tes recettes seront signées de ton pseudo : '
                 'choisis-le avant de publier.'),
@@ -174,13 +165,13 @@ void main() {
           (tester) async {
         final account = _fullAccount()..publicProfileReadable = false;
         await _open(tester, account, size);
-        await _tap(tester, find.text('Réessayer'));
+        await tapAndSettle(tester, find.text('Réessayer'));
         expect(find.text('Profil indisponible : vérifie ta connexion.'),
             findsOneWidget,
             reason: 'toujours en panne');
 
         account.publicProfileReadable = true;
-        await _tap(tester, find.text('Réessayer'));
+        await tapAndSettle(tester, find.text('Réessayer'));
         expect(find.text('@camille'), findsOneWidget);
         expect(find.text('Réessayer'), findsNothing);
       });
@@ -192,7 +183,7 @@ void main() {
         expect(tester.getTopLeft(find.text('Soupe de lentilles')).dx,
             lessThan(tester.getTopLeft(find.text('Gratin de chou')).dx));
 
-        await _tap(tester, find.text('Publier'));
+        await tapAndSettle(tester, find.text('Publier'));
         expect(find.text('page /publish '), findsOneWidget);
         // Une recette publiée vide ce cache.
         account.recipes.add(fakeRecipeRow('r3', 'Tarte aux poires', day: 3));
@@ -202,7 +193,7 @@ void main() {
         expect(find.text('Tarte aux poires'), findsOneWidget,
             reason: 'liste relue au retour');
 
-        await _tap(tester, find.text('Soupe de lentilles'));
+        await tapAndSettle(tester, find.text('Soupe de lentilles'));
         expect(find.text('page /recipe {id: r2}'), findsOneWidget);
       });
 
@@ -244,17 +235,17 @@ void main() {
         final account = _fullAccount();
         await _open(tester, account, size);
 
-        await _tap(tester, find.byTooltip('Supprimer').first);
+        await tapAndSettle(tester, find.byTooltip('Supprimer').first);
         expect(find.text('Supprimer cette recette\u00a0?'), findsOneWidget);
         expect(
             find.text('« Soupe de lentilles » et sa photo seront supprimées '
                 "pour tout le monde. C'est définitif."),
             findsOneWidget);
-        await _tap(tester, find.text('Annuler'));
+        await tapAndSettle(tester, find.text('Annuler'));
         expect(account.writes, isEmpty);
 
-        await _tap(tester, find.byTooltip('Supprimer').first);
-        await _tap(tester, find.text('Supprimer'));
+        await tapAndSettle(tester, find.byTooltip('Supprimer').first);
+        await tapAndSettle(tester, find.text('Supprimer'));
         expect(
             account.writes, ['POST supprimer_recette {"p_recette_id":"r2"}']);
         expect(find.text('Recette supprimée.'), findsOneWidget);
@@ -266,8 +257,8 @@ void main() {
           (tester) async {
         await _open(tester,
             _fullAccount()..deleteRefusal = 'Recette introuvable.', size);
-        await _tap(tester, find.byTooltip('Supprimer').first);
-        await _tap(tester, find.text('Supprimer'));
+        await tapAndSettle(tester, find.byTooltip('Supprimer').first);
+        await tapAndSettle(tester, find.text('Supprimer'));
         expect(find.text('Recette introuvable.'), findsOneWidget);
         expect(find.text('Soupe de lentilles'), findsOneWidget);
       });
@@ -318,13 +309,13 @@ void main() {
           (tester) async {
         final account = _fullAccount();
         await _open(tester, account..recipes = [], size);
-        await _tap(tester, find.byIcon(Icons.more_horiz).first);
-        await _tap(tester, find.text('Supprimer'));
+        await tapAndSettle(tester, find.byIcon(Icons.more_horiz).first);
+        await tapAndSettle(tester, find.text('Supprimer'));
         expect(
             find.text('Veux-tu supprimer le dossier "Apéros" ? '
                 'Cette action est irréversible.'),
             findsOneWidget);
-        await _tap(tester, find.text('Annuler'));
+        await tapAndSettle(tester, find.text('Annuler'));
         expect(account.writes, isEmpty);
         expect(find.text('Apéros'), findsOneWidget);
       });
@@ -333,8 +324,8 @@ void main() {
           (tester) async {
         final semantics = tester.ensureSemantics();
         await _open(tester, _fullAccount()..recipes = [], size);
-        await _tap(tester, find.byIcon(Icons.more_horiz).first);
-        await _tap(tester, find.text('Modifier'));
+        await tapAndSettle(tester, find.byIcon(Icons.more_horiz).first);
+        await tapAndSettle(tester, find.text('Modifier'));
         expect(find.text('Modifier le dossier'), findsOneWidget);
         expect(find.bySemanticsLabel('Orange, sélectionné'), findsOneWidget);
         expect(find.bySemanticsLabel(RegExp(', sélectionné')), findsOneWidget);
@@ -343,7 +334,7 @@ void main() {
 
       testWidgets('toucher un dossier l ouvre', (tester) async {
         await _open(tester, _fullAccount(), size);
-        await _tap(tester, find.text('Batch cooking'));
+        await tapAndSettle(tester, find.text('Batch cooking'));
         expect(find.textContaining('page /folder {id: 2, label: Batch cooking'),
             findsOneWidget);
       });
@@ -352,16 +343,16 @@ void main() {
           (tester) async {
         final account = _fullAccount();
         await _open(tester, account, size);
-        await _tap(tester, find.text('Mon objectif'));
+        await tapAndSettle(tester, find.text('Mon objectif'));
         expect(
             find.text('Chaque recette te dira si elle convient à cet objectif. '
                 "C'est une indication, pas un conseil médical."),
             findsOneWidget);
-        await _tap(tester, find.text('Annuler'));
+        await tapAndSettle(tester, find.text('Annuler'));
         expect(account.writes, isEmpty);
 
-        await _tap(tester, find.text('Mon objectif'));
-        await _tap(tester, find.text('Prendre de la masse'));
+        await tapAndSettle(tester, find.text('Mon objectif'));
+        await tapAndSettle(tester, find.text('Prendre de la masse'));
         expect(
             account.writes, ['PATCH utilisateurs {"objectif":"gain_muscle"}']);
         expect(currentGoal.value, UserGoal.gainMuscle);
@@ -421,9 +412,9 @@ void main() {
           ),
         );
     await tester.pumpWidget(section('Rapides'));
-    await _tap(tester, find.byIcon(Icons.more_horiz));
+    await tapAndSettle(tester, find.byIcon(Icons.more_horiz));
     await tester.pumpWidget(section('Express'));
-    await _tap(tester, find.text('Modifier'));
+    await tapAndSettle(tester, find.text('Modifier'));
     expect(edited, ['Express']);
   });
 
